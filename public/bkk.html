@@ -905,7 +905,7 @@
   .cls .seats.quiet{color:var(--soft);font-weight:400}
   .cls.full,.cls.shut{opacity:.45}
   .olrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:-4px;padding:0 0 14px 76px}
-  .cls.mine + .olrow{padding-left:88px}
+  .cls.mine + .olrow{margin-top:0;padding-left:88px}
   .olb{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:6px 14px;border:1.5px solid var(--plum);border-radius:999px;background:transparent;
     color:var(--plum);font:700 13px/1 var(--f-text);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
   .olb.mine{background:var(--promo-soft);border-color:var(--promo);color:var(--promo-deep)}
@@ -2263,7 +2263,7 @@
     cancelRule: h => `Cancel at least ${h} hours before class to get your credit back.`,
     back: 'Back', teacherL: 'Teacher', online: 'online', mins: n => `${n} min`,
     timeRange: (a, b) => `${a} to ${b}`, dateRange: (a, b) => `${a} to ${b}`,
-    bookOk: 'Booked. See you in the shala 🙏', cancelAsk: 'Cancel this booking?',
+    bookOk: 'Booked. See you in the shala 🙏', bookOkOnline: 'Booked online. You practise from home 🙏', cancelAsk: 'Cancel this booking?',
     cancelBack: 'Cancelled. Your credit is back.',
     cancelLate: h => `Cancelled. It was less than ${h} hours before class, so the credit is used.`,
   });
@@ -2275,7 +2275,7 @@
     cancelRule: h => `ยกเลิกล่วงหน้าอย่างน้อย ${h} ชั่วโมงก่อนคลาส เพื่อไม่เสียสิทธิ์`,
     back: 'กลับ', teacherL: 'ครู', online: 'ออนไลน์', mins: n => `${n} นาที`,
     timeRange: (a, b) => `${a} ถึง ${b}`, dateRange: (a, b) => `${a} ถึง ${b}`,
-    bookOk: 'จองแล้ว แล้วเจอกันที่ชาลา 🙏', cancelAsk: 'ยกเลิกการจองนี้ใช่ไหม',
+    bookOk: 'จองแล้ว แล้วเจอกันที่ชาลา 🙏', bookOkOnline: 'จองคลาสออนไลน์แล้ว ฝึกจากที่บ้าน 🙏', cancelAsk: 'ยกเลิกการจองนี้ใช่ไหม',
     cancelBack: 'ยกเลิกแล้ว ได้สิทธิ์คืนแล้ว',
     cancelLate: h => `ยกเลิกแล้ว เหลือเวลาน้อยกว่า ${h} ชั่วโมงก่อนคลาส จึงไม่ได้สิทธิ์คืน`,
   });
@@ -2287,7 +2287,7 @@
     cancelRule: h => `至少提前${h}小时取消，课时才会退回。`,
     back: '返回', teacherL: '老师', online: '线上', mins: n => `${n} 分钟`,
     timeRange: (a, b) => `${a} 至 ${b}`, dateRange: (a, b) => `${a} 至 ${b}`,
-    bookOk: '预约成功，道场见 🙏', cancelAsk: '要取消这个预约吗？',
+    bookOk: '预约成功，道场见 🙏', bookOkOnline: '线上课预约成功，在家练习 🙏', cancelAsk: '要取消这个预约吗？',
     cancelBack: '已取消，课时已退回。',
     cancelLate: h => `已取消。距离上课不到${h}小时，这次课时已扣除。`,
   });
@@ -2299,7 +2299,7 @@
     cancelRule: h => `Отмените запись минимум за ${h} ч до начала, чтобы сохранить занятие.`,
     back: 'Назад', teacherL: 'Учитель', online: 'онлайн', mins: n => `${n} мин`,
     timeRange: (a, b) => `с ${a} до ${b}`, dateRange: (a, b) => `с ${a} по ${b}`,
-    bookOk: 'Вы записаны. До встречи в шале 🙏', cancelAsk: 'Отменить эту запись?',
+    bookOk: 'Вы записаны. До встречи в шале 🙏', bookOkOnline: 'Вы записаны на онлайн-занятие. Практика из дома 🙏', cancelAsk: 'Отменить эту запись?',
     cancelBack: 'Запись отменена. Занятие вернулось на абонемент.',
     cancelLate: h => `Запись отменена. До занятия было меньше ${h} ч, поэтому занятие списано.`,
   });
@@ -3183,7 +3183,7 @@
     const b = my.map.has(clsKey(o)), shut = !b && (isClosed(o) || o.seatsLeft < 1);
     const at = fmtTime(o.startAt) === fmtTime(c.startAt) ? '' : ' ' + fmtTime(o.startAt);
     return `<button type="button" class="${cls}${b ? ' mine' : shut ? ' shut' : ''}" data-cls="${esc(clsKey(o))}" aria-label="${
-      esc(fmtTime(o.startAt) + ' ' + clsName(o.title) + (b ? ', ' + t('bookedByYou') : isClosed(o) ? ', ' + t('bookClosed') : o.seatsLeft < 1 ? ', ' + t('full') : ''))}">${
+      esc(t('online') + ' ' + fmtTime(o.startAt) + ', ' + clsName(o.title) + (b ? ', ' + t('bookedByYou') : isClosed(o) ? ', ' + t('bookClosed') : o.seatsLeft < 1 ? ', ' + t('full') : ''))}">${
       b ? '<span aria-hidden="true">✓</span> ' : ''}${esc(t('online') + at)}</button>`;
   };
   function weekBlock(c, my) {
@@ -5100,7 +5100,7 @@
       BUSY = false;
       // Said at once; the new seats and marks come in behind the message.
       refreshSchedule();
-      alert(t('bookOk'));
+      alert(t(c && c.isOnline ? 'bookOkOnline' : 'bookOk'));
     } catch (e) { alert(e.message); }
     finally { BUSY = false; }
   };
