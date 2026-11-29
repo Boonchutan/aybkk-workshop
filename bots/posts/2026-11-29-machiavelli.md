@@ -8,3 +8,4 @@
 - Carne: no post today (usual 06:40): something is broken. Plato daily run paused (expected). Machi's 28 Nov 13:08 and 19:08 check-ins did not save.
 - Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
 - Inbox 07:08: 4 new threads, 1 needs a reply (1 hot).
+13:08 check-in: course prices due 19:00 today (2nd nudge, last today; default B). Carne still no post at 13:09. Inbox 13:08: 2 new threads, 1 hot.
