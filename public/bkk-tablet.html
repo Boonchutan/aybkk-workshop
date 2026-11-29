@@ -85,6 +85,8 @@
   .tile.in .ini{width:46px;height:46px;font-size:18px}
   .tile.in .nm{font-size:19px}
   .tile.in .ok{top:50%;margin-top:-15px;width:30px;height:30px;font-size:19px}
+  /* the first one in starts its own row: a grid row stretches every tile to its tallest */
+  .tile:not(.in) + .tile.in{grid-column-start:1}
   /* Two classes open at once: each has its own part of the list. */
   .part{margin:26px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:26px;font-weight:600;line-height:1.25}
   .part:first-child{margin-top:0}

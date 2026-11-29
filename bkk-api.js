@@ -3799,7 +3799,8 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         { cover: s.already ? (s.booking.cover || (s.booking.pass_id ? 'pass' : 'rezerv')) : cover });
     // A drop-in is only sold to someone not on the list yet: takeSeat with no
     // cover checks the class and checks in a seat they already hold.
-    const client = await pool.connect();
+    let client;
+    try { client = await pool.connect(); } catch (e) { return res.status(500).json({ error: e.message }); }
     let seat;
     try {
       await client.query('BEGIN');

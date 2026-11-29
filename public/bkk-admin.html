@@ -2619,7 +2619,9 @@
     $('#adChange').onclick = () => { AD.member = null; AD.err = ''; paintAdd(); $('#adQ').focus(); };
     document.querySelectorAll('#adCovers .opt').forEach(b => b.onclick = () => { AD.cover = b.dataset.cover; AD.err = ''; paintAdd(); });
     document.querySelectorAll('#adMethods .opt').forEach(b => b.onclick = () => { AD.method = b.dataset.method; AD.err = ''; paintAdd(); });
-    $('#adHere').onchange = e => { AD.here = e.target.checked; paintAdd(); };
+    // A new box is a new add (a new requestId): the Retry promise no longer holds. A drop-in
+    // whose sale had no answer keeps its "check Payments" warning.
+    $('#adHere').onchange = e => { AD.here = e.target.checked; if (!(AD.lost && AD.cover === 'dropin')) AD.err = ''; paintAdd(); };
     $('#adGo').onclick = addGo;
     paintHits();
     paintAdd();
@@ -2694,7 +2696,8 @@
     const what = JSON.stringify(body);
     if (!AD.sent || AD.sent.what !== what) AD.sent = { what, id: newId() };
     body.requestId = AD.sent.id;
-    AD.busy = true; AD.err = ''; paintAdd();
+    // the box stays as sent, so the clock cannot change it under a Retry
+    AD.busy = true; AD.err = ''; if (!isOver(c)) AD.here = checkIn; paintAdd();
     let r = null, d = {};
     try {
       r = await apiWait('/api/bkk/admin/walkin', { method: 'POST', body: JSON.stringify(body) }, SALE_WAIT);
