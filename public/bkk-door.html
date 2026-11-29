@@ -441,11 +441,15 @@
     $('#shGo').disabled = true;
     try {
       const r = await api('/api/bkk/admin/walkin', { method: 'POST', body: JSON.stringify(body) });
-      const d = await r.json().catch(() => ({}));
+      const d = (await r.json().catch(() => ({}))) || {};
       // The drop-in is sold (in today's money) but they are not on the list:
       // the cash stays in the drawer and someone books them by hand.
       if (d.paid) { closeSheet(); load(); alert(d.error || `Paid (ref ${d.refno}), but not added to the class. Book them by hand.`); return; }
-      if (!r.ok || !d.success) { toast(d.error || 'Could not add them. Try again.', true); renderSheet(); return; }
+      // No reason from the app: a deploy restarts the server (about a minute) and Railway
+      // answers meanwhile. Add again sends the same requestId, so nobody is added twice.
+      if (!r.ok || !d.success) { toast(d.error || (r.status >= 500
+        ? 'No answer from the server: it may be restarting after an update. Wait a minute and tap Add again. They will not be added twice.'
+        : r.ok ? 'Could not add them. Try again.' : `Could not add them (the server answered ${r.status}). Try again.`), true); renderSheet(); return; }
       closeSheet();
       load();
       // Someone else put them on the list first: no drop-in was sold.
