@@ -978,7 +978,8 @@
     addWasDrop: n => `${n} was already on the list. No drop-in was sold, nothing to charge.`,
     addOver: 'Over capacity now.', addRef: r => `Receipt ref ${r}.`,
     addPaidNot: r => `Paid (ref ${r}), but not added to the class. Book them by hand.`,
-    addFail: 'Could not add them. Try again.',
+    addFail: 'Could not add them. Try again.', addFailCode: s => `Could not add them (the server answered ${s}). Try again.`,
+    addLost: 'No answer from the server: it may be restarting after an update (about a minute). Wait, then press Retry. They will not be added twice.',
     closeH: 'Close this class', closeHelp: 'Everyone booked gets their credit back and an email with the reason.',
     reopenH: 'Reopen this class', reopenHelp: 'Students who were booked are not put back. They book again, with their credit back.',
     reopened: 'Reopened. Students can book it again.',
@@ -1019,7 +1020,8 @@
     addWasDrop: n => `${n} อยู่ในรายชื่อแล้ว ไม่ได้ขาย Drop-in ไม่ต้องเก็บเงิน`,
     addOver: 'ตอนนี้เกินจำนวนที่รับแล้ว', addRef: r => `เลขอ้างอิงใบเสร็จ ${r}`,
     addPaidNot: r => `จ่ายแล้ว (เลขอ้างอิง ${r}) แต่ยังไม่ได้เพิ่มเข้าคลาส กรุณาจองให้เอง`,
-    addFail: 'เพิ่มไม่สำเร็จ ลองอีกครั้ง',
+    addFail: 'เพิ่มไม่สำเร็จ ลองอีกครั้ง', addFailCode: s => `เพิ่มไม่สำเร็จ (เซิร์ฟเวอร์ตอบ ${s}) ลองอีกครั้ง`,
+    addLost: 'เซิร์ฟเวอร์ไม่ตอบ อาจกำลังรีสตาร์ทหลังอัปเดต (ประมาณ 1 นาที) รอสักครู่แล้วกด ลองอีกครั้ง จะไม่เพิ่มซ้ำ',
     closeH: 'ปิดคลาสนี้', closeHelp: 'นักเรียนที่จองไว้ทุกคนจะได้ครั้งคืน และได้รับอีเมลพร้อมเหตุผล',
     reopenH: 'เปิดคลาสนี้อีกครั้ง', reopenHelp: 'นักเรียนที่เคยจองจะไม่กลับเข้ามาเอง ต้องจองใหม่ (ได้ครั้งคืนไปแล้ว)',
     reopened: 'เปิดคลาสแล้ว นักเรียนจองได้อีกครั้ง',
@@ -2696,18 +2698,21 @@
     let r = null, d = {};
     try {
       r = await apiWait('/api/bkk/admin/walkin', { method: 'POST', body: JSON.stringify(body) }, SALE_WAIT);
-      d = await r.json().catch(() => ({}));
+      d = (await r.json().catch(() => ({}))) || {};
     } catch (_) { d = { error: T('addNoNet') }; }
     AD.busy = false;
     if (SUB !== 'class' || CV.ref !== ref) return;
     // A sale with no answer may have gone through: say so, and keep its id for Retry.
-    AD.lost = body.cover === 'dropin' && (!r || r.status >= 500);
-    if (AD.lost) { AD.err = T('sellLost'); paintAdd(); return; }
+    // Any other add the app never answered (a deploy restarts the server, about a minute
+    // with Railway's own error page, 28 Nov 2026): Retry sends the same id, never a second seat.
+    AD.lost = body.cover === 'dropin' ? (!r || r.status >= 500) : !!r && r.status >= 500 && !d.error;
+    if (AD.lost) { AD.err = T(body.cover === 'dropin' ? 'sellLost' : 'addLost'); paintAdd(); return; }
     // The drop-in is sold but they are not on the list: the money stays,
     // and someone books them by hand.
     if (d.paid) { resetAdd(AD.key); alert(d.error || T('addPaidNot', d.refno)); loadClass(); return; }
     if (!r || !r.ok || !d.success) {
-      AD.err = d.noPass && AD.member ? T('hNoPassOn', AD.member.name, ymdLong(d.date || c.date, true)) : d.error || T('addFail');
+      AD.err = d.noPass && AD.member ? T('hNoPassOn', AD.member.name, ymdLong(d.date || c.date, true))
+        : d.error || (r && !r.ok ? T('addFailCode', r.status) : T('addFail'));
       paintAdd(); return;
     }
     // The server checks in anyone added to a class that is over, whatever the box said.
