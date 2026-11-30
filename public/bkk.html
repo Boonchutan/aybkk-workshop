@@ -826,6 +826,11 @@
   .cal .wb .st.full,.cal .wb .st.last{color:#FF8DC0}
   .cal .wb.mine{background:rgba(231,195,141,.16);box-shadow:inset 0 0 0 1.5px var(--promo-hi)}
   .cal .wb.isfull,.cal .wb.isshut{opacity:.6}
+  /* The online class, hung under its shala class: a small button, not a class of its own. */
+  .cal .wol{align-self:flex-start;max-width:100%;margin:-2px 0 0;min-height:32px;padding:5px 9px;border:1px solid rgba(251,245,249,.5);border-radius:8px;
+    background:none;color:var(--aub-ink);font:inherit;font-size:10.5px;font-weight:700;line-height:1.25;letter-spacing:.04em;text-align:left;text-transform:uppercase;cursor:pointer}
+  .cal .wol.mine{border-color:var(--promo-hi);color:var(--promo-hi);background:rgba(231,195,141,.16)}
+  .cal .wol.shut{opacity:.6}
   @media (min-width:560px){ .cal .head b.wkl{font-size:30px} .cal .head b.wkl small{font-size:18px} }
   @media (min-width:600px){ .cal .wkgrid{grid-template-columns:repeat(7,minmax(74px,1fr))} }
   .calsw{display:flex;gap:0;margin:0 0 14px}
@@ -899,6 +904,12 @@
   /* pink is for scarcity; an empty class is just information */
   .cls .seats.quiet{color:var(--soft);font-weight:400}
   .cls.full,.cls.shut{opacity:.45}
+  .olrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:-4px;padding:0 0 14px 76px}
+  .cls.mine + .olrow{margin-top:0;padding-left:88px}
+  .olb{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:6px 14px;border:1.5px solid var(--plum);border-radius:999px;background:transparent;
+    color:var(--plum);font:700 13px/1 var(--f-text);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  .olb.mine{background:var(--promo-soft);border-color:var(--promo);color:var(--promo-deep)}
+  .olb.shut{opacity:.45}
   .cls .closes,.clsv .closes{font-size:14px;font-weight:600;color:var(--plum);margin-top:2px}
   .cls.came{padding:11px 0}
   .cls.came .t{font-size:17px;color:var(--soft)}
@@ -2248,11 +2259,11 @@
     calView: 'Calendar view', viewMonth: 'Month', viewWeek: 'Week', prev: 'Previous', next: 'Next',
     posterSave: 'Save the poster', posterAlt: m => `AYBKK timetable, ${m}`,
     posterBook: 'Book a class', posterBuy: 'Buy a pass', posterTap: 'Tap a date to book it', posterDay: d => `Classes on ${d}`,
-    booked: 'Booked', bookedByYou: 'Booked by you', youBooked: 'You are booked', notBooked: 'Not booked yet',
+    booked: 'Booked', bookedByYou: 'Booked by you', olBooked: 'Booked by you', youBooked: 'You are booked', notBooked: 'Not booked yet',
     cancelRule: h => `Cancel at least ${h} hours before class to get your credit back.`,
     back: 'Back', teacherL: 'Teacher', online: 'online', mins: n => `${n} min`,
     timeRange: (a, b) => `${a} to ${b}`, dateRange: (a, b) => `${a} to ${b}`,
-    bookOk: 'Booked. See you in the shala 🙏', cancelAsk: 'Cancel this booking?',
+    bookOk: 'Booked. See you in the shala 🙏', bookOkOnline: 'Booked online. You practise from home 🙏', cancelAsk: 'Cancel this booking?',
     cancelBack: 'Cancelled. Your credit is back.',
     cancelLate: h => `Cancelled. It was less than ${h} hours before class, so the credit is used.`,
   });
@@ -2260,11 +2271,11 @@
     calView: 'มุมมองปฏิทิน', viewMonth: 'เดือน', viewWeek: 'สัปดาห์', prev: 'ก่อนหน้า', next: 'ถัดไป',
     posterSave: 'บันทึกโปสเตอร์', posterAlt: m => `ตารางเรียน AYBKK ${m}`,
     posterBook: 'จองคลาส', posterBuy: 'ซื้อแพ็กเกจ', posterTap: 'แตะวันที่เพื่อจอง', posterDay: d => `คลาสวัน${d}`,
-    booked: 'จองแล้ว', bookedByYou: 'คลาสที่คุณจอง', youBooked: 'คุณจองคลาสนี้แล้ว', notBooked: 'ยังไม่ได้จอง',
+    booked: 'จองแล้ว', bookedByYou: 'คลาสที่คุณจอง', olBooked: 'จองแล้ว', youBooked: 'คุณจองคลาสนี้แล้ว', notBooked: 'ยังไม่ได้จอง',
     cancelRule: h => `ยกเลิกล่วงหน้าอย่างน้อย ${h} ชั่วโมงก่อนคลาส เพื่อไม่เสียสิทธิ์`,
     back: 'กลับ', teacherL: 'ครู', online: 'ออนไลน์', mins: n => `${n} นาที`,
     timeRange: (a, b) => `${a} ถึง ${b}`, dateRange: (a, b) => `${a} ถึง ${b}`,
-    bookOk: 'จองแล้ว แล้วเจอกันที่ชาลา 🙏', cancelAsk: 'ยกเลิกการจองนี้ใช่ไหม',
+    bookOk: 'จองแล้ว แล้วเจอกันที่ชาลา 🙏', bookOkOnline: 'จองคลาสออนไลน์แล้วค่า ฝึกที่บ้านได้เลย 🙏', cancelAsk: 'ยกเลิกการจองนี้ใช่ไหม',
     cancelBack: 'ยกเลิกแล้ว ได้สิทธิ์คืนแล้ว',
     cancelLate: h => `ยกเลิกแล้ว เหลือเวลาน้อยกว่า ${h} ชั่วโมงก่อนคลาส จึงไม่ได้สิทธิ์คืน`,
   });
@@ -2272,11 +2283,11 @@
     calView: '日历视图', viewMonth: '月', viewWeek: '周', prev: '往前', next: '往后',
     posterSave: '保存海报', posterAlt: m => `AYBKK 课程表，${m}`,
     posterBook: '预约课程', posterBuy: '购买课程卡', posterTap: '点日期即可预约', posterDay: d => `${d}的课程`,
-    booked: '已预约', bookedByYou: '你已预约', youBooked: '你已预约这节课', notBooked: '还没有预约',
+    booked: '已预约', bookedByYou: '你已预约', olBooked: '你已预约', youBooked: '你已预约这节课', notBooked: '还没有预约',
     cancelRule: h => `至少提前${h}小时取消，课时才会退回。`,
     back: '返回', teacherL: '老师', online: '线上', mins: n => `${n} 分钟`,
     timeRange: (a, b) => `${a} 至 ${b}`, dateRange: (a, b) => `${a} 至 ${b}`,
-    bookOk: '预约成功，道场见 🙏', cancelAsk: '要取消这个预约吗？',
+    bookOk: '预约成功，道场见 🙏', bookOkOnline: '线上课预约成功，在家练习 🙏', cancelAsk: '要取消这个预约吗？',
     cancelBack: '已取消，课时已退回。',
     cancelLate: h => `已取消。距离上课不到${h}小时，这次课时已扣除。`,
   });
@@ -2284,11 +2295,11 @@
     calView: 'Вид календаря', viewMonth: 'Месяц', viewWeek: 'Неделя', prev: 'Раньше', next: 'Дальше',
     posterSave: 'Сохранить постер', posterAlt: m => `Расписание AYBKK, ${m}`,
     posterBook: 'Записаться', posterBuy: 'Купить абонемент', posterTap: 'Нажмите на дату, чтобы записаться', posterDay: d => `Занятия: ${d}`,
-    booked: 'Вы записаны', bookedByYou: 'Ваши записи', youBooked: 'Вы записаны', notBooked: 'Вы ещё не записаны',
+    booked: 'Вы записаны', bookedByYou: 'Ваши записи', olBooked: 'Вы записаны', youBooked: 'Вы записаны', notBooked: 'Вы ещё не записаны',
     cancelRule: h => `Отмените запись минимум за ${h} ч до начала, чтобы сохранить занятие.`,
     back: 'Назад', teacherL: 'Учитель', online: 'онлайн', mins: n => `${n} мин`,
     timeRange: (a, b) => `с ${a} до ${b}`, dateRange: (a, b) => `с ${a} по ${b}`,
-    bookOk: 'Вы записаны. До встречи в шале 🙏', cancelAsk: 'Отменить эту запись?',
+    bookOk: 'Вы записаны. До встречи в шале 🙏', bookOkOnline: 'Вы записаны на онлайн-занятие. Практикуйте дома 🙏', cancelAsk: 'Отменить эту запись?',
     cancelBack: 'Запись отменена. Занятие вернулось на абонемент.',
     cancelLate: h => `Запись отменена. До занятия было меньше ${h} ч, поэтому занятие списано.`,
   });
@@ -3152,6 +3163,29 @@
       if (first) selDate = first.date;
     }
   }
+  // An online class hangs under its shala class as one small "online" button (Boonchu, 30 Nov 2026):
+  // as a row of its own beside it, students who meant to come booked it by mistake. Its shala class
+  // is the one of its kind that day nearest in time; with none it keeps its own row.
+  function twins(list) {
+    const under = new Map(), hung = new Set(), gap = (a, b) => Math.abs(Date.parse(a.startAt) - Date.parse(b.startAt));
+    for (const o of list) {
+      if (!o.isOnline || !o.kind) continue;
+      let best = null;
+      for (const c of list) if (!c.isOnline && c.kind === o.kind && c.date === o.date && (!best || gap(c, o) < gap(best, o))) best = c;
+      if (!best) continue;
+      const k = clsKey(best);
+      under.set(k, [...(under.get(k) || []), o]);
+      hung.add(clsKey(o));
+    }
+    return { under, hung };
+  }
+  const onlineBtn = (o, c, my, cls) => {
+    const b = my.map.has(clsKey(o)), shut = !b && (isClosed(o) || o.seatsLeft < 1);
+    const at = fmtTime(o.startAt) === fmtTime(c.startAt) ? '' : ' ' + fmtTime(o.startAt);
+    return `<button type="button" class="${cls}${b ? ' mine' : shut ? ' shut' : ''}" data-cls="${esc(clsKey(o))}" aria-label="${
+      esc(t('online') + ' ' + fmtTime(o.startAt) + ', ' + clsName(o.title) + (b ? ', ' + t('olBooked') : isClosed(o) ? ', ' + t('bookClosed') : o.seatsLeft < 1 ? ', ' + t('full') : ''))}">${
+      b ? '<span aria-hidden="true">✓</span> ' : ''}${esc(t('online') + at)}</button>`;
+  };
   function weekBlock(c, my) {
     const booked = my.map.has(clsKey(c)), full = c.seatsLeft < 1, shut = !booked && isClosed(c);
     const who = teacherList(c);
@@ -3175,8 +3209,10 @@
         ? `<button type="button" class="${cls}" data-act="day" data-day="${iso}" aria-pressed="${iso === selDate}" aria-label="${
             esc(fmtDay(iso + 'T12:00:00+07:00'))}">${head}</button>`
         : `<div class="${cls}">${head}</div>`;
+      const day = CLASSES.filter(c => c.date === iso), tw = twins(day);
       return `<div class="wcol${moon ? ' moonday' : ''}" data-col="${iso}">${hd}${
-        CLASSES.filter(c => c.date === iso).map(c => weekBlock(c, my)).join('')}</div>`;
+        day.filter(c => !tw.hung.has(clsKey(c))).map(c => weekBlock(c, my)
+          + (tw.under.get(clsKey(c)) || []).map(o => onlineBtn(o, c, my, 'wol')).join('')).join('')}</div>`;
     }).join('');
     return `<div class="cal wk">
       <div class="head">
@@ -3193,10 +3229,11 @@
     // Label from the Bangkok class date itself, never from the timestamp — in a
     // viewer's local timezone a 05:30 class can fall on the previous calendar day.
     const dayLabel = fmtDay(selDate + 'T12:00:00+07:00');
-    const dayClasses = CLASSES.filter(c => c.date === selDate);
+    const dayClasses = CLASSES.filter(c => c.date === selDate), tw = twins(dayClasses);
     let html = `<div class="day" id="dayList">${esc(dayLabel)}</div>`;
     if (!dayClasses.length) html += `<p class="note">${esc(t('noDay'))}</p>`;
     for (const c of dayClasses) {
+      if (tw.hung.has(clsKey(c))) continue;
       // A seat already booked keeps its look; Cancel and the mat go at the start (a started seat
       // may already be a visit checked in at the door). A class nobody here booked grays out at bookUntil.
       const key = clsKey(c), b = my.map.get(key), full = c.seatsLeft < 1, shut = isClosed(c), begun = isStarted(c);
@@ -3214,6 +3251,8 @@
           : shut ? '' : `<button type="button" class="btn" ${full ? 'disabled' : ''} data-act="book" data-slot="${Number(c.slotId)}" data-date="${esc(c.date)}">${esc(t('book'))}</button>`}
         ${b ? (begun ? '' : matRow(c, b)) : full || shut ? '' : matRow(c, b)}
       </div>`;
+      const ol = tw.under.get(key);
+      if (ol) html += `<div class="olrow">${ol.map(o => onlineBtn(o, c, my, 'olb')).join('')}</div>`;
     }
     return html;
   }
@@ -5061,7 +5100,7 @@
       BUSY = false;
       // Said at once; the new seats and marks come in behind the message.
       refreshSchedule();
-      alert(t('bookOk'));
+      alert(t(c && c.isOnline ? 'bookOkOnline' : 'bookOk'));
     } catch (e) { alert(e.message); }
     finally { BUSY = false; }
   };

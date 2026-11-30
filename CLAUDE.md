@@ -101,6 +101,8 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   Own `bkk_*` Postgres tables — Rezerv's tables are read-only here.
   Fonts are self-hosted in `public/fonts/` (Long Cang for display, IBM Plex Sans
   Thai for text) because the Google Fonts CDN is blocked in China.
+  On `/book` (day list and week view) an online class hangs under its shala class of the same kind that day
+  as one small "online" button, never a row of its own: students booked it by mistake (Boonchu, 30 Nov 2026).
 - **Door tablet:** `public/bkk-tablet.html` at `/tablet` (an iPad at the door, iPadOS 16 Safari, Guided Access).
   Students tap their own booked tile, "Is this you?", and are checked in. The whole screen follows the language
   button (ไทย, EN, 中文, RU); with none picked it is Thai + English; screens with no buttons (waiting, moon day,
