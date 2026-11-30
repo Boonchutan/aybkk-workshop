@@ -8021,8 +8021,13 @@ const ok = (name, cond, extra = '') => {
         && pub.closedDays['2026-12-31'] === 'New Year' && pub.closedDays['2027-01-01'] === 'New Year'
         && !('2026-12-30' in pub.closedDays), JSON.stringify(pub.closedDays));
     const sat2 = on(staff, '2027-01-02');
-    ok('Sat 2 Jan: Led Primary at 07:00 with M is back (the Saturday turn), the week runs as usual',
-      sat2.some(c => base(c) === 'lp_sat' && c.teachers === 'M' && c.startAt === '2027-01-02T07:00:00+07:00'), JSON.stringify(sat2.map(c => [base(c), c.teachers])));
+    ok('Sat 2 Jan: Led Primary at 07:00 with M (the Saturday turn), at the shala and online, and no Led Intermediate that day',
+      sat2.some(c => base(c) === 'lp_sat' && c.teachers === 'M' && c.startAt === '2027-01-02T07:00:00+07:00')
+        && sat2.some(c => base(c) === 'olp_sat' && c.teachers === 'M') && !sat2.some(c => c.kind === 'led_inter'),
+      JSON.stringify(sat2.map(c => [base(c), c.teachers])));
+    const sat9 = on((await JY('/api/bkk/schedule?from=2027-01-09&days=1', { headers: ADMIN })).body, '2027-01-09');
+    ok('...and the Saturday after has Led Intermediate again (unless it is a moon day)',
+      moonDaysBetween('2027-01-09', '2027-01-09').size ? !sat9.length : sat9.some(c => base(c) === 'li_sat'), JSON.stringify(sat9.map(base)));
     ok('a normal Wednesday keeps both Mysore batches and has no 07:00 Led Primary',
       ['2026-12-23', '2027-01-06'].every(d => on(pub, d).filter(c => c.kind === 'mysore').length === 2 && !on(pub, d).some(c => c.kind === 'led_primary')),
       JSON.stringify(['2026-12-23', '2027-01-06'].map(d => on(pub, d).map(base))));
@@ -8030,7 +8035,7 @@ const ok = (name, cond, extra = '') => {
       on(pub, '2026-12-28').some(c => base(c) === 'lp_mon') && on(pub, '2026-12-29').filter(c => c.kind === 'mysore').length === 2);
 
     const ids = Object.fromEntries((await pool.query(`SELECT code, id FROM bkk_class_slots
-      WHERE code IN ('lp_20261230','my530_3','my530_4','my530_5')`)).rows.map(r => [r.code, r.id]));
+      WHERE code IN ('lp_20261230','my530_3','my530_4','my530_5','li_sat_6','lp_sat_6')`)).rows.map(r => [r.code, r.id]));
     const holder = async n => (await post('/api/bkk/admin/passes',
       { name: `Nia Newyear${n}`, email: `nia.newyear${n}@example.com`, productCode: 'pack8' }, ADMIN)).body.member.code;
     const h1 = await holder(1), h2 = await holder(2), h3 = await holder(3);
@@ -8039,10 +8044,14 @@ const ok = (name, cond, extra = '') => {
     const b31 = await postY('/api/bkk/bookings', { memberCode: h2, slotId: ids.my530_4, date: '2026-12-31' });
     const b1 = await postY('/api/bkk/bookings', { memberCode: h3, slotId: ids.my530_5, date: '2027-01-01' });
     const bWrong = await postY('/api/bkk/bookings', { memberCode: h3, slotId: ids.lp_20261230, date: '2027-01-06' });
+    const bLi2 = await postY('/api/bkk/bookings', { memberCode: h3, slotId: ids.li_sat_6, date: '2027-01-02' });
+    const bLp2 = await postY('/api/bkk/bookings', { memberCode: h3, slotId: ids.lp_sat_6, date: '2027-01-02' });
     ok('a student can book the 30 Dec Led Primary', b30.status === 200 && !!b30.body.booking, JSON.stringify(b30.body));
     ok('...but not the 30 Dec Mysore, nor any class on 31 Dec or 1 Jan: the shala is closed that day',
       [bMy30, b31, b1].every(r => r.status !== 200 && r.body.error === 'the shala is closed that day'), JSON.stringify([bMy30.body, b31.body, b1.body]));
     ok('...and the one-day class is not on any other Wednesday', bWrong.status !== 200 && bWrong.body.error === 'that class is not on that day', JSON.stringify(bWrong.body));
+    ok('Sat 2 Jan: Led Intermediate cannot be booked, Led Primary can',
+      bLi2.status !== 200 && bLi2.body.error === 'the shala is closed that day' && bLp2.status === 200 && !!bLp2.body.booking, JSON.stringify([bLi2.body, bLp2.body]));
 
     // A seat booked before the closed days were set: it stays booked until staff close the class in Admin.
     const member = (await pool.query('SELECT id FROM bkk_members WHERE code=$1', [h2])).rows[0].id;
@@ -8073,7 +8082,9 @@ const ok = (name, cond, extra = '') => {
 
     ok('closedFor: the whole day, or only the classes named that day',
       closedFor('my530_4', '2026-12-31') === 'New Year' && closedFor('lp_20261230', '2026-12-30') === null
-        && closedFor('my730_3', '2026-12-30') === 'led Primary at 7:00 instead' && closedFor('my530_3', '2026-12-23') === null);
+        && closedFor('my730_3', '2026-12-30') === 'led Primary at 7:00 instead' && closedFor('my530_3', '2026-12-23') === null
+        && closedFor('li_sat_6', '2027-01-02') === 'New Year: led Primary only' && closedFor('oli_sat_6', '2027-01-02') === 'New Year: led Primary only'
+        && closedFor('lp_sat_6', '2027-01-02') === null && closedFor('olp_sat_6', '2027-01-02') === null && closedFor('li_sat_6', '2027-01-09') === null);
     ok('slotOn: a one-day slot runs on its date only, read from a database DATE as node-pg gives it',
       slotOn({ weekday: 7, only_date: new Date(2026, 11, 30) }, '2026-12-30') && !slotOn({ weekday: 7, only_date: new Date(2026, 11, 30) }, '2026-12-23')
         && slotOn({ weekday: 3, only_date: null }, '2026-12-23') && !slotOn({ weekday: 3, only_date: null }, '2026-12-24'));

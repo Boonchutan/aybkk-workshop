@@ -461,6 +461,9 @@ const fakeDriver = { session: () => ({
      ny1.includes('\n🧘 05:30 Mysore (1st batch) · Boonchu\n1 booked') && ny1.includes('⚠️ Off the student timetable (New Year)')
        && ny1.includes('07:30 Mysore (2nd batch) · cancelled (New Year)') && !ny1.includes('The shala is closed today'), ny1);
   await pool.query('DELETE FROM bkk_bookings WHERE id=$1', [nyBk]);
+  const ny2 = (await get('/api/bkk/admin/team/preview?kind=morning&date=2027-01-02&lang=en')).body.text || '';
+  ok('...Sat 2 Jan: Led Primary with M, Led Intermediate off with the reason',
+     ny2.includes('\n🧘 07:00 Led Primary series · M\n0 booked') && ny2.includes('08:45 Led Intermediate series · cancelled (New Year: led Primary only)'), ny2);
   ok('preview refuses a bad kind, date or language', (await get('/api/bkk/admin/team/preview?kind=noon')).status === 400
      && (await get('/api/bkk/admin/team/preview?kind=morning&date=2026-02-30')).status === 400
      && (await get('/api/bkk/admin/team/preview?kind=morning&lang=fr')).status === 400);

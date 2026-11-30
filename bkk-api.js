@@ -493,6 +493,7 @@ const CLOSED_DAYS = [
   { date: '2026-12-30', codes: ['my530', 'my730'], why: 'led Primary at 7:00 instead' },
   { date: '2026-12-31', why: 'New Year' },
   { date: '2027-01-01', why: 'New Year' },
+  { date: '2027-01-02', codes: ['li_sat', 'oli_sat'], why: 'New Year: led Primary only' },
 ];
 function closedFor(code, ymdStr) {
   const c = CLOSED_DAYS.find(x => x.date === ymdStr
