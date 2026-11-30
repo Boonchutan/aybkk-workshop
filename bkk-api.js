@@ -41,10 +41,10 @@ const BOOK_LATE_MIN = { mysore: 60, default: 30 };
 // Landing pages counted in bkk_start_events, and the kinds each page may send. The In-Depth
 // pages' 'sent' and 'fit' are written by inbox.js when an application is saved, never by a page.
 const LANDING_KINDS = { start: ['view', 'tap', 'step'], 'in-depth-zh': ['view', 'step2', 'step3'], 'in-depth-en': ['view', 'step2', 'step3'],
-  book: ['consent-shown', 'consent-agreed'] };
+  book: ['consent-shown', 'consent-agreed'], theme: ['view', 'pkgs'] };
 // What the weekly box shows for each page, in ladder order. /start's q1..q3 and done are its 'step' rows.
 const LANDING_COLS = { 'in-depth-zh': ['view', 'step2', 'step3', 'sent', 'fit'], 'in-depth-en': ['view', 'step2', 'step3', 'sent', 'fit'],
-  start: ['view', 'tap', 'q1', 'q2', 'q3', 'done'], book: ['consent-shown', 'consent-agreed'] };
+  start: ['view', 'tap', 'q1', 'q2', 'q3', 'done'], book: ['consent-shown', 'consent-agreed'], theme: ['view', 'pkgs'] };
 const LANDING_WEEKS = 8;
 const LANDING_SPLIT_TOP = 30;                  // a week's split by source or tag: the biggest 30, then one "other" row
 // Counts from one address an hour, kept in memory only. Generous: a phone network in China puts

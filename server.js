@@ -285,6 +285,14 @@ app.get('/in-depth', (req, res) => {
 });
 // Clean tracking links for Reels and bios: aybkk.net/start/sleep instead of ?src=sleep.
 app.get('/start/:tag', (req, res) => res.sendFile(path.join(__dirname, 'public', 'start.html')));
+// The monthly theme's Reel link: /theme always opens the theme of the moment, /bandha is December 2026's
+// (Boonchu, 30 Nov 2026). The ?src= names the channel or post the reader came from, never a person.
+for (const [route, dflt] of [['/theme', 'theme'], ['/bandha', 'bandha']]) {
+  app.get(route, (req, res) => {
+    const src = String(req.query.src || dflt).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || dflt;
+    res.redirect(302, `/book?src=${src}#theme`);
+  });
+}
 for (const [slug, file] of Object.entries({ ...ORIENTATION_SHORTCUTS, ...PAGE_SHORTCUTS })) {
   app.get('/' + slug, (req, res) => {
     if (fs.existsSync(path.join(__dirname, 'public', file))) {

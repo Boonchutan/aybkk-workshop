@@ -316,28 +316,6 @@
     .facts li:nth-child(3){grid-column:5/8}
   }
 
-  /* ── #habits */
-  .habsub{margin:0 0 var(--grp);font:700 var(--fs-l)/1.3 var(--f-text);letter-spacing:-.01em}
-  .habs{display:grid;grid-template-columns:minmax(0,1fr);column-gap:var(--g)}
-  .hab{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:baseline;border-top:2px solid var(--line);padding:14px 0 28px}
-  .hab .hn{font:700 max(24px,var(--fs-l))/1 var(--f-text);font-variant-numeric:tabular-nums;color:var(--ink)}
-  .hab b{display:block;font-weight:700}
-  .hab p{margin:0}
-  .habs > .xm{display:contents}
-  @media (min-width:700px){
-    .habs{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(5,auto)}
-    /* Folded, 3 habits read across: 1 2, then 3. */
-    #habits.shut .habs{grid-auto-flow:row;grid-template-rows:none}
-    .hab{grid-template-columns:56px minmax(0,1fr)}
-  }
-  @media (min-width:1100px){
-    #habits .habsub{grid-column:c 1/c 5;grid-row:3;padding-right:var(--g)}
-    #habits .habs{grid-row:3}
-    #habits .rm{grid-row:4}
-    #habits .act{grid-row:5}
-    #habits .accrm{grid-row:6}
-  }
-
   /* ── #theme: the monthly theme, on a fixed aubergine field */
   #themeMonth{margin:0 0 28px;font:600 var(--fs-s)/20px var(--f-text);color:var(--aub-muted)}
   .vs{display:block;width:100%;border-collapse:collapse;margin:0}
@@ -357,6 +335,11 @@
   .vs.hl-a thead .a{font-weight:700}
   .vs.hl-a thead .b{font-weight:400}
   #themeStakes{margin:var(--grp) 0 0;font:500 var(--fs-l)/1.3 var(--f-text)}
+  /* A theme written as an article (body): its parts, each with a heading or none */
+  #themeBody{max-width:62ch}
+  #themeBody h3{margin:var(--grp) 0 14px;font:700 var(--fs-l)/1.2 var(--f-text);letter-spacing:-.01em;text-wrap:balance}
+  #themeBody p{margin:0 0 14px}
+  #themeBody > :first-child{margin-top:0}
   .tq{margin:var(--grp) 0 0}
   .tq blockquote{margin:0;font:500 var(--fs-l)/1.3 var(--f-quote);font-size-adjust:.5}
   .tq blockquote p{margin:0}
@@ -380,6 +363,7 @@
     .vs .a{grid-column:5/9}
     .vs .b{grid-column:9/13}
     #themeStakes{grid-column:c 5/c 11}
+    #themeBody{grid-column:c 5/c 11}
     #theme .tq{grid-column:c 5/c 12}
     #theme .note{grid-column:c 5/c 11}
   }
@@ -692,7 +676,7 @@
 
   /* ── Thai: the Plex Thai file has one weight, so a bold run showed bold digits and Latin beside
      regular Thai letters. Medium for both, with no fake bold. (No :is(): older WeChat kernels.) */
-  :lang(th) .sec::after,:lang(th) .habsub,:lang(th) .hab b,:lang(th) .hab .hn,:lang(th) .vs thead th,:lang(th) .teacher .auth,
+  :lang(th) .sec::after,:lang(th) .vs thead th,:lang(th) #themeBody h3,:lang(th) .teacher .auth,
   :lang(th) .plan h3,:lang(th) .mnotes h3,:lang(th) .rows .pn > span,:lang(th) .fair,:lang(th) .tee h3,:lang(th) .tee .tp,
   :lang(th) .nlq,:lang(th) #find .addr,:lang(th) #find h3,:lang(th) .btn,:lang(th) .readmore,:lang(th) nav.tabs button,
   :lang(th) .day,:lang(th) .pkg h3,:lang(th) dialog h3,:lang(th) .phh,:lang(th) .phday > summary b{font-weight:500;font-synthesis:none}
@@ -1250,36 +1234,16 @@
     <figure><img id="partyImg" alt="Boonchu in the horse head at last year's AYBKK New Year Party" decoding="async"></figure>
   </section>
 
-  <section id="habits" class="sec sgrid" data-fold>
-    <h2 data-i18n="habH">10 things people do to stay healthy.</h2>
-    <p class="habsub" data-i18n="habSub">Ashtanga does all 10, in one morning.</p>
-    <div class="habs">
-      <div class="hab"><span class="hn">1</span><div><b data-i18n="hab1t">Track</b><p data-i18n="hab1d">Real proof: mornings practised, resting heart rate, sleep. Checked at week 0, 6 and 12.</p></div></div>
-      <div class="hab"><span class="hn">2</span><div><b data-i18n="hab2t">Get stronger</b><p data-i18n="hab2d">Strength from your own body weight, built at 30 and kept at 70.</p></div></div>
-      <div class="hab"><span class="hn">3</span><div><b data-i18n="hab3t">Partners</b><p data-i18n="hab3d">Like-minded people beside you. We struggle together and progress together.</p></div></div>
-      <div class="xm" id="habMore">
-        <div class="hab"><span class="hn">4</span><div><b data-i18n="hab4t">Sleep</b><p data-i18n="hab4d">Early practice, slow breath, early nights. Students tell us sleep changes first.</p></div></div>
-        <div class="hab"><span class="hn">5</span><div><b data-i18n="hab5t">Eat with purpose</b><p data-i18n="hab5d">No diet. You eat lighter because you want to feel light on the mat tomorrow.</p></div></div>
-        <div class="hab"><span class="hn">6</span><div><b data-i18n="hab6t">Calm the mind</b><p data-i18n="hab6d">90 minutes, no phone, only your breath. Calm you train, not buy.</p></div></div>
-        <div class="hab"><span class="hn">7</span><div><b data-i18n="hab7t">Hot and cold</b><p data-i18n="hab7d">Heat from inside, cooled by your breath. Your own warmth, no machine.</p></div></div>
-        <div class="hab"><span class="hn">8</span><div><b data-i18n="hab8t">Mind-body movement</b><p data-i18n="hab8d">Core, balance and breath with movement. The original, 100 years old.</p></div></div>
-        <div class="hab"><span class="hn">9</span><div><b data-i18n="hab9t">Together</b><p data-i18n="hab9d">A quiet room of people who show up. Belonging without noise.</p></div></div>
-        <div class="hab"><span class="hn">10</span><div><b data-i18n="hab10t">Traditional</b><p data-i18n="hab10d">A 100-year-old method, taught by an Authorized teacher.</p></div></div>
-      </div>
-    </div>
-    <p class="rm" hidden><button type="button" class="readmore" aria-expanded="true" aria-controls="habMore">Read more</button></p>
-    <p class="act"><a class="btn pink" href="#mysore" data-i18n="habCta" data-acc-keep>Start with one morning</a></p>
-  </section>
-
   <!-- The monthly theme: public/themes/<YYYY-MM>.json, picked by the Bangkok month. Hidden when there is none. -->
   <section id="theme" class="sec sgrid field-aub" hidden aria-labelledby="themeH" data-fold>
     <h2 id="themeH"></h2>
     <p class="side" id="themeMonth"></p>
     <p class="lead" id="themeLead"></p>
+    <div class="xm" id="themeBody"></div>
     <table class="vs xm" id="themeTable" role="table" aria-labelledby="themeH"></table>
     <p class="xm" id="themeStakes"></p>
     <figure class="tq xm" id="themeQ" hidden><blockquote lang="en"><p></p></blockquote><figcaption></figcaption><p class="qm"></p></figure>
-    <p class="rm" hidden><button type="button" class="readmore" aria-expanded="true" aria-controls="themeTable themeStakes themeQ themeNote">Read more</button></p>
+    <p class="rm" hidden><button type="button" class="readmore" aria-expanded="true" aria-controls="themeBody themeTable themeStakes themeQ themeNote">Read more</button></p>
     <p class="act"><a class="btn pink" id="themeCta" href="#mysore" data-acc-keep></a></p>
     <p class="note xm" id="themeNote"></p>
   </section>
@@ -1873,11 +1837,11 @@
     ACCT.title = t('tabMe');
   }
 
-  // The 10 health habits frame (Boonchu, 4 Oct 2026): what people do to stay healthy, all inside one practice.
-  Object.assign(STR.en, { habH: "10 things people do to stay healthy.", habSub: "Ashtanga does all 10, in one morning.", habCta: "Start with one morning", hab1t: "Track", hab1d: "Real proof: mornings practised, resting heart rate, sleep. Checked at week 0, 6 and 12.", hab2t: "Get stronger", hab2d: "Strength from your own body weight, built at 30 and kept at 70.", hab3t: "Partners", hab3d: "Like-minded people beside you. We struggle together and progress together.", hab4t: "Sleep", hab4d: "Early practice, slow breath, early nights. Students tell us sleep changes first.", hab5t: "Eat with purpose", hab5d: "No diet. You eat lighter because you want to feel light on the mat tomorrow.", hab6t: "Calm the mind", hab6d: "90 minutes, no phone, only your breath. Calm you train, not buy.", hab7t: "Hot and cold", hab7d: "Heat from inside, cooled by your breath. Your own warmth, no machine.", hab8t: "Mind-body movement", hab8d: "Core, balance and breath with movement. The original, 100 years old.", hab9t: "Together", hab9d: "A quiet room of people who show up. Belonging without noise.", hab10t: "Traditional", hab10d: "A 100-year-old method, taught by an Authorized teacher." });
-  Object.assign(STR.th, { habH: "10 สิ่งที่คนทำเพื่อสุขภาพ", habSub: "อัษฎางคโยคะทำครบทั้ง 10 ในเช้าเดียว", habCta: "เริ่มจากเช้าแรก", hab1t: "วัดผลได้", hab1d: "หลักฐานจริง: จำนวนเช้าที่ฝึก ชีพจรขณะพัก และการนอน เช็กสัปดาห์ที่ 0, 6 และ 12", hab2t: "แข็งแรงขึ้น", hab2d: "ความแข็งแรงจากน้ำหนักตัวเอง สร้างตอนอายุ 30 และยังอยู่ถึง 70", hab3t: "มีเพื่อนร่วมทาง", hab3d: "คนที่คิดเหมือนกันฝึกอยู่ข้างๆ เหนื่อยด้วยกัน ก้าวหน้าไปด้วยกัน", hab4t: "นอนหลับดีขึ้น", hab4d: "ฝึกแต่เช้า หายใจช้า เข้านอนเร็ว นักเรียนบอกว่าการนอนเปลี่ยนเป็นอย่างแรก", hab5t: "กินอย่างมีเป้าหมาย", hab5d: "ไม่ต้องไดเอต คุณจะกินเบาลงเองเพราะอยากตัวเบาบนเสื่อพรุ่งนี้", hab6t: "ใจสงบ", hab6d: "90 นาที ไม่มีมือถือ มีแต่ลมหายใจ ความสงบที่ฝึกได้ ไม่ต้องซื้อ", hab7t: "ร้อนและเย็น", hab7d: "ความร้อนจากข้างใน ลมหายใจช่วยให้เย็น ความอุ่นของคุณเอง ไม่ต้องใช้เครื่อง", hab8t: "กายและใจไปด้วยกัน", hab8d: "แกนกลาง การทรงตัว และลมหายใจกับการเคลื่อนไหว ต้นฉบับอายุ 100 ปี", hab9t: "ฝึกร่วมกัน", hab9d: "ห้องที่เงียบสงบของคนที่มาฝึกจริง อบอุ่นโดยไม่ต้องวุ่นวาย", hab10t: "ศาสตร์ดั้งเดิม", hab10d: "วิธีฝึกอายุกว่า 100 ปี สอนโดยครูที่ได้รับ Authorization" });
-  Object.assign(STR.zh, { habH: "人们为健康做的10件事。", habSub: "阿斯汤加一个早上就做到全部10件。", habCta: "从一个早上开始", hab1t: "记录数据", hab1d: "真实的证据：练习次数、静息心率、睡眠。第0、6、12周各检查一次。", hab2t: "变强壮", hab2d: "用自己的体重练出的力量，30岁练成，70岁还在。", hab3t: "有伙伴", hab3d: "志同道合的人在你身边。一起坚持，一起进步。", hab4t: "睡得好", hab4d: "早起练习，慢慢呼吸，早早入睡。学生说最先改变的是睡眠。", hab5t: "有目的地吃", hab5d: "不用节食。你会自然吃得更轻，因为想在明天的垫子上更轻盈。", hab6t: "让心安静", hab6d: "90分钟，没有手机，只有呼吸。安静是练出来的，不是买来的。", hab7t: "冷与热", hab7d: "身体由内发热，呼吸让它降温。自己产生的温暖，不需要机器。", hab8t: "身心合一", hab8d: "核心、平衡、呼吸与动作结合。百年的原版。", hab9t: "一起练", hab9d: "一间安静的房间，大家都认真来练习。有归属感，没有喧闹。", hab10t: "传统", hab10d: "有百年历史的方法，由获得授权的老师教授。" });
-  Object.assign(STR.ru, { habH: "10 вещей, которые люди делают ради здоровья.", habSub: "Аштанга делает все 10 за одно утро.", habCta: "Начните с одного утра", hab1t: "Отслеживать", hab1d: "Реальные данные: сколько утр вы практиковали, пульс в покое, сон. Проверка на 0, 6 и 12 неделе.", hab2t: "Сила", hab2d: "Сила на собственном весе: наберёте в 30 и сохраните в 70.", hab3t: "Партнёры", hab3d: "Единомышленники рядом. Вместе трудно, вместе растём.", hab4t: "Сон", hab4d: "Ранняя практика, медленное дыхание, ранний отбой. Ученики говорят: первым меняется сон.", hab5t: "Осознанное питание", hab5d: "Без диет. Вы едите легче, потому что хотите лёгкости на коврике завтра.", hab6t: "Спокойный ум", hab6d: "90 минут без телефона, только дыхание. Спокойствие тренируют, а не покупают.", hab7t: "Жар и прохлада", hab7d: "Тепло изнутри, дыхание охлаждает. Собственное тепло, без машин.", hab8t: "Тело и ум", hab8d: "Кор, баланс, дыхание с движением. Оригинал, которому 100 лет.", hab9t: "Вместе", hab9d: "Тихий зал людей, которые приходят. Принадлежность без шума.", hab10t: "Традиция", hab10d: "Метод возрастом 100 лет, его ведёт авторизованный учитель." });
+  // The button under the monthly theme when its file names none, and My account's one "start" button.
+  Object.assign(STR.en, { habCta: "Start with one morning" });
+  Object.assign(STR.th, { habCta: "เริ่มจากเช้าแรก" });
+  Object.assign(STR.zh, { habCta: "从一个早上开始" });
+  Object.assign(STR.ru, { habCta: "Начните с одного утра" });
 
   // Jamsai's facts come from "Boonchu & JAMSAI bio.md" in Boonchu's Drive.
   Object.assign(STR.en, {
@@ -2460,6 +2424,21 @@
   // are still loading, the form opens as soon as they are in (unless the visitor has gone to another tab).
   let HERO_BUY = false;
   const heroBuy = () => PRODUCTS.some(x => x.code === HERO_CODE) ? (buy(HERO_CODE), true) : false;
+  // The monthly theme's Reel link (/bandha, /theme: /book?src=…#theme): counts only, by the link's ?src=
+  // (a channel or post, never a person): who came to read, and who went on to the packages.
+  const THEME_SRC = new URLSearchParams(location.search).get('src') || '';
+  const themeEvent = kind => {
+    try { fetch('/api/bkk/start-event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ page: 'theme', kind, src: THEME_SRC, lang: LANG }) }).catch(() => {}); } catch (_) {}
+  };
+  if (location.hash === '#theme') themeEvent('view');
+  $('#themeCta').addEventListener('click', e => {
+    if (!e.currentTarget.dataset.pkgs) return;
+    e.preventDefault();
+    themeEvent('pkgs');
+    tab('packages');
+    toBook();
+  });
   document.querySelectorAll('#h12Btn, #newPkgs, #seePkgs').forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
     tab('packages');
@@ -2516,7 +2495,7 @@
   function unfoldTo(id) {
     let el = null;
     try { el = id && document.getElementById(decodeURIComponent(id)); } catch (_) {}
-    const sec = el && el.closest('.xm') && el.closest('[data-fold]');
+    const sec = el && (el.id === 'theme' ? el : el.closest('.xm') && el.closest('[data-fold]'));
     if (sec && sec.classList.contains('shut')) setFold(sec, true);
     const acc = el && el.closest('.acc');
     if (acc && acc.querySelector('.accrm')) accOpen(acc, true);
@@ -4582,12 +4561,14 @@
   // show:false falls back to the one before it. It changes by itself on the 1st, also on a page
   // left open past midnight. Nothing to show, or the index cannot be read: the section stays hidden.
   async function loadTheme() {
-    const now = bkkTodayP().slice(0, 7);
-    if (THEME.checked === now) return;
-    THEME.checked = now;
+    const today = bkkTodayP(), now = today.slice(0, 7);
+    if (THEME.checked === today) return;
+    THEME.checked = today;
     const months = await fetch('/themes/index.json').then(r => r.ok ? r.json() : []).catch(() => null);
     if (months === null) THEME.checked = null;   // offline: try again when the tab comes back
-    const cands = (Array.isArray(months) ? months : []).filter(m => /^\d{4}-\d{2}$/.test(m) && m <= now).sort().reverse().slice(0, 6);
+    // Next month's theme shows early from its own "from" day (YYYY-MM-DD), the day its Reel goes out.
+    const next = addDays(now + '-28', 7).slice(0, 7);
+    const cands = (Array.isArray(months) ? months : []).filter(m => /^\d{4}-\d{2}$/.test(m) && m <= next).sort().reverse().slice(0, 6);
     let month = null, data = null;
     for (const m of cands) {
       if (!THEME.files[m]) {
@@ -4595,6 +4576,7 @@
         if (f) THEME.files[m] = f;
       }
       const f = THEME.files[m];
+      if (m > now && !(f && /^\d{4}-\d{2}-\d{2}$/.test(f.from || '') && f.from <= today)) continue;
       if (f && f.show !== false && f.title) { month = m; data = f; break; }
     }
     Object.assign(THEME, { now, month, data });
@@ -4611,6 +4593,10 @@
     $('#themeMonth').textContent = cur ? [L(d.eyebrow), L(d.monthName)].filter(Boolean).join(' · ') : '';
     $('#themeMonth').hidden = !$('#themeMonth').textContent;
     $('#themeLead').textContent = L(d.lead);
+    const body = Array.isArray(d.body) ? d.body : [];
+    $('#themeBody').hidden = !body.length;
+    $('#themeBody').innerHTML = body.map(part => (part && part.h ? `<h3>${esc(L(part.h))}</h3>` : '')
+      + (part && Array.isArray(part.p) ? part.p : []).map(x => `<p>${esc(L(x))}</p>`).join('')).join('');
     const c = d.columns || {}, rows = Array.isArray(d.rows) ? d.rows : [];
     const tb = $('#themeTable');
     tb.classList.toggle('hl-a', c.highlight === 'a');
@@ -4634,7 +4620,9 @@
       fig.querySelector('.qm').hidden = !L(q.meaning);
     }
     const cta = d.cta || {}, href = String(cta.href || '#mysore');
-    $('#themeCta').href = /^(#[\w-]+|\/[\w./?=&#-]*)$/.test(href) ? href : '#mysore';
+    // "#packages": the Packages tab, as See packages opens it
+    $('#themeCta').href = href === '#packages' ? '#book' : /^(#[\w-]+|\/[\w./?=&#-]*)$/.test(href) ? href : '#mysore';
+    $('#themeCta').dataset.pkgs = href === '#packages' ? '1' : '';
     $('#themeCta').textContent = L(cta.label) || t('habCta');
     // My account keeps one "Start with one morning": the theme's button hides there while it says the same
     $('#theme .act').classList.toggle('acdup', $('#themeCta').textContent === t('habCta') && $('#themeCta').getAttribute('href') === '#mysore');
