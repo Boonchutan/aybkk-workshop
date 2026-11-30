@@ -1,6 +1,6 @@
 # Machiavelli notebook
 
-Inbox last read: 2026-11-30T00:09:57.889Z
+Inbox last read: 2026-11-30T06:09:43.836Z
 
 ## Standing orders from Boonchu
 - 2026-11-08 BRAND COLOURS CHANGED (Boonchu picked "L1 Grande Galerie", the Louvre palette, for aybkk.net; PR on branch claude/louvre-palette, Neo): Louvre red #7E262E (hero band, headings), oxblood #5F1C23 (deep sections), honey parquet #D6A35C (buttons, offer bars; same hue as the new maple floor), limestone #F4EDE2 (page), soft brass #84621F (prices, gilt), pyramid steel blue #2F507F (links only). The old aubergine #3E1442 + mustard #F2C94C + pink is retired on the website. Posters, carousels, the timetable poster and the review QR card still use aubergine and gold: move them to the Louvre palette only after Boonchu says go for each piece. Small text rule from the same day: nothing under 15 px on the site; keep the grid.
@@ -322,3 +322,4 @@ Inbox last read: 2026-11-30T00:09:57.889Z
 - 2026-11-29 13:08: Inbox 13:08: 2 new threads, 1 hot (LINE tee/tank top buy question, may be answered). Course prices due 19:00 today: 2nd nudge, do not repeat at 19:08, only apply default B (sales Tue 29 Dec, start Tue 5 Jan). Carne still no post at 13:09. No reminders due since 07:08, no wins.
 - 2026-11-29 19:08: check-in. Course prices: no answer by 19:00, default B applied (sales Tue 29 Dec, start Tue 5 Jan); next choice by 19:00 Sun 6 Dec. Carne no post all day (broken). No reminders due since 13:08. No win today; next step given: confirm the 23 Nov renewal slip and 16 Nov 12-month slip in the bank app. Inbox 19:08: 1 new, 1 hot (booking cancel request).
 - 2026-11-30 07:08: Carne posted (0 new leads, 2 open, both quiet 14+ days, A last note or B close asked again, default open); Plato paused (expected). No @Machi requests. Money: renewal slip (23 Nov) + 16 Nov 12-month slip unconfirmed. New decision: drop-in refund ask (flight cancelled, LINE), refund or hold, by 19:00, default no reply. Countdowns: visas Tue 1 Dec (1 day), Google Ads Wed 2 Dec, course prices Sun 6 Dec. Reminders sent: Mysore trip, Google review target / non-brand test. Timetable poster run 14:41 today. Inbox 07:08: 1 new, 1 hot. No wins last week. Board rebuilt; posts before 1 Oct deleted.
+- 2026-11-30 13:08: check-in. Drop-in refund ask and Carne's 2 quiet leads repeated, due 19:00 (2nd today, last; at 19:08 only apply defaults). Mysore visas due Tue 1 Dec (1 day) led. No reminders due since 07:08. Inbox 13:08: 2 new threads, 1 hot (old-price ask again, LINE).
