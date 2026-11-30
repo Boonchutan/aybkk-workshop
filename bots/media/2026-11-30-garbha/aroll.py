@@ -4,7 +4,8 @@ import json, subprocess, os, numpy as np, imageio_ffmpeg
 from concurrent.futures import ThreadPoolExecutor
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 G = '/tmp/claude-0/-home-user-aybkk-workshop/5fef75e8-f96a-51ec-a2b6-837dec39c8e1/scratchpad/garbha/'
-C = json.load(open(G + 'work/cut.json')); OFF = C['off']; keep = C['keep_mic']; SP = C.get('speed', 1.0); fr = C.get('frames_new', C['frames'])
+C = json.load(open(G + 'work/cut.json')); OFF = C['off']; keep = C['keep_mic']; SP = C.get('speed', 1.0); fr = C.get('frames_new', C['frames']); TR = C.get('trim_head', [0.0] * len(keep))
+keep = [[a + t, b] for (a, b), t in zip(keep, TR)]
 TM = open(G + 'work/tm_talk.txt').read().strip()
 os.makedirs(G + 'work/seg', exist_ok=True)
 ZOOM = [1.0, 1.06]; AX, AY = 510, 360; FPS = 24000 / 1001

@@ -232,7 +232,7 @@ def s_legbehind(t):
 def s_lotus(t):
     fold = seg(t, 9.0, 9.9); thread = seg(t, 10.85, 11.9)
     L = reveal(mat(400, 680) + seated_front(540, s=1.05, fold=fold, thread=thread), seg(t, 7.05, 7.8))
-    if t > 9.9 and t < 10.8: L += reveal(burst(540, FL - 30, 70, 82, 10, 9), seg(t, 9.9, 10.1))
+    if t > 9.9 and t < 10.8: L += reveal([r for r in burst(540, FL - 30, 70, 82, 10, 9) if max(p[1] for p in r) < FL - 6], seg(t, 9.9, 10.1))
     if t > 12.3:
         pz = [circ(-20, -6, 22, 50, 340, 18), circ(20, -6, 22, 200, 490, 18), [(-6, 14), (16, 34)], [(6, 14), (-16, 34)]]
         pz = mv(sc(pz, 0, 0, 1.25), 760, 150)
@@ -246,7 +246,7 @@ def s_roll(t):
     L = reveal(floor(360, 720), seg(t, 13.3, 13.5))
     L += reveal(gball(cx, FL - 40, 1.25, ang, shell=seg(t, 15.6, 16.15), eye=True), seg(t, 13.3, 13.65))
     if t > 14.3:
-        a = circ(560, FL - 50, 92, 150, 400, 30); tip = a[-1]
+        a = circ(560, FL - 50, 92, 170, 370, 26); tip = a[-1]
         L += reveal([a, [tip, (tip[0] - 4, tip[1] - 20)], [tip, (tip[0] - 20, tip[1] + 2)]], seg(t, 14.3, 14.9))
     return L, []
 
@@ -257,7 +257,7 @@ def s_fans(t):
         L += reveal(stand(x, s=0.85, arms='wave', wave_t=t + i * 0.4, eyes='dot'), seg(t, 20.8 + 0.12 * i, 21.2 + 0.12 * i))
     for i, x in enumerate((470, 600, 720)):
         y = 120 - ((t - 21.2 - 0.25 * i) * 90) if t > 21.2 + 0.25 * i else None
-        if y is not None and y > 64: L += heart(x, y, 0.55)
+        if y is not None and y > 82: L += heart(x, y, 0.55)
     return L, []
 
 @scene(22.60, 25.30)          # It's not very difficult, it's just annoying.
@@ -294,7 +294,7 @@ def s_side(t):
 
 @scene(31.10, 33.16)          # You bang your head into the wall
 def s_wall(t):
-    wall = [[(420, 64), (420, FL)]] + [[(380, 70 + 36 * i), (420, 70 + 36 * i)] for i in range(5)] + [[(395 + 12 * (i % 2), 70 + 36 * i), (395 + 12 * (i % 2), 106 + 36 * i)] for i in range(4)]
+    wall = [[(420, 78), (420, FL)]] + [[(380, 84 + 34 * i), (420, 84 + 34 * i)] for i in range(5)] + [[(395 + 12 * (i % 2), 84 + 34 * i), (395 + 12 * (i % 2), 118 + 34 * i)] for i in range(4)]
     ang = -95 * seg(t, 31.5, 31.95)
     cx = 600 + ang * 1.05
     L = reveal(floor(380, 720) + wall, seg(t, 31.1, 31.35)) + reveal(gball(cx, FL - 40, 1.2, ang, eye=True), seg(t, 31.1, 31.4))
@@ -316,7 +316,7 @@ def s_domino(t):
         L += reveal(fig, seg(t, 33.5 + 0.25 * i, 33.9 + 0.25 * i))
     if t > 43.6 and t < 44.85:
         for j, (bx, tt) in enumerate(((390, 43.62), (650, 44.12))):
-            if t > tt: L += bubble(bx, 100, 150, 58, (1 if j == 0 else -1, 1)); texts.append(('sorry!', bx, 104))
+            if t > tt: L += bubble(bx, 110, 150, 56, (1 if j == 0 else -1, 0.6)); texts.append(('sorry!', bx, 114))
     if t > 44.9:
         for i, x in enumerate(xs):
             if int(t * 12 + i) % 2 == 0: L += [[(x + 76, FL - 50), (x + 90, FL - 62)]]
@@ -378,7 +378,7 @@ def s_core(t):
 def s_padma(t):
     L = reveal(mat(400, 680) + seated_front(540, s=1.05, fold=1.0), seg(t, 78.1, 78.5))
     if t > 78.6:
-        L += reveal(burst(540, FL - 24, 74, 88, 12, 7), seg(t, 78.6, 78.85))
+        L += reveal([r for r in burst(540, FL - 24, 74, 88, 12, 7) if max(p[1] for p in r) < FL - 6], seg(t, 78.6, 78.85))
         for i, (x, y) in enumerate(((430, 110), (650, 100), (690, 170))): L += reveal(star(x, y, 9), seg(t, 78.8 + 0.1 * i, 79.0 + 0.1 * i))
     return L, []
 

@@ -3179,4 +3179,4 @@ Inbox 07:08: 0 new, 0 hot (1 older LINE thread still open).
 - Serious: 1, silent 30 days. The close-or-last-note choice is still yours, the draft from 14 Nov waits.
 - Keyword test: no Monday score. The log has no Reel numbers yet, so the 25 Nov readout has nothing to judge. Boonchu: paste plays and comments, or call the test off.
 
-- 2026-11-30 plato-chat: Garbha Pindasana talking-head reel done, EN + ZH (class clip start to finish in real time, animated black-ink drawings, captions). Sent to Boonchu in chat. Waiting on his notes or "go". Build files bots/media/2026-11-30-garbha/.
+- 2026-11-30 plato-chat: Garbha Pindasana reel v5 sent, EN + ZH (85 s, rolling teaser first, title whole video, talk 1.1x, class clip start to finish in real time, black-ink drawings). Waiting on his notes or "go". Files bots/media/2026-11-30-garbha/.
