@@ -2259,7 +2259,7 @@
     calView: 'Calendar view', viewMonth: 'Month', viewWeek: 'Week', prev: 'Previous', next: 'Next',
     posterSave: 'Save the poster', posterAlt: m => `AYBKK timetable, ${m}`,
     posterBook: 'Book a class', posterBuy: 'Buy a pass', posterTap: 'Tap a date to book it', posterDay: d => `Classes on ${d}`,
-    booked: 'Booked', bookedByYou: 'Booked by you', youBooked: 'You are booked', notBooked: 'Not booked yet',
+    booked: 'Booked', bookedByYou: 'Booked by you', olBooked: 'Booked by you', youBooked: 'You are booked', notBooked: 'Not booked yet',
     cancelRule: h => `Cancel at least ${h} hours before class to get your credit back.`,
     back: 'Back', teacherL: 'Teacher', online: 'online', mins: n => `${n} min`,
     timeRange: (a, b) => `${a} to ${b}`, dateRange: (a, b) => `${a} to ${b}`,
@@ -2271,11 +2271,11 @@
     calView: 'มุมมองปฏิทิน', viewMonth: 'เดือน', viewWeek: 'สัปดาห์', prev: 'ก่อนหน้า', next: 'ถัดไป',
     posterSave: 'บันทึกโปสเตอร์', posterAlt: m => `ตารางเรียน AYBKK ${m}`,
     posterBook: 'จองคลาส', posterBuy: 'ซื้อแพ็กเกจ', posterTap: 'แตะวันที่เพื่อจอง', posterDay: d => `คลาสวัน${d}`,
-    booked: 'จองแล้ว', bookedByYou: 'คลาสที่คุณจอง', youBooked: 'คุณจองคลาสนี้แล้ว', notBooked: 'ยังไม่ได้จอง',
+    booked: 'จองแล้ว', bookedByYou: 'คลาสที่คุณจอง', olBooked: 'จองแล้ว', youBooked: 'คุณจองคลาสนี้แล้ว', notBooked: 'ยังไม่ได้จอง',
     cancelRule: h => `ยกเลิกล่วงหน้าอย่างน้อย ${h} ชั่วโมงก่อนคลาส เพื่อไม่เสียสิทธิ์`,
     back: 'กลับ', teacherL: 'ครู', online: 'ออนไลน์', mins: n => `${n} นาที`,
     timeRange: (a, b) => `${a} ถึง ${b}`, dateRange: (a, b) => `${a} ถึง ${b}`,
-    bookOk: 'จองแล้ว แล้วเจอกันที่ชาลา 🙏', bookOkOnline: 'จองคลาสออนไลน์แล้ว ฝึกจากที่บ้าน 🙏', cancelAsk: 'ยกเลิกการจองนี้ใช่ไหม',
+    bookOk: 'จองแล้ว แล้วเจอกันที่ชาลา 🙏', bookOkOnline: 'จองคลาสออนไลน์แล้วค่า ฝึกที่บ้านได้เลย 🙏', cancelAsk: 'ยกเลิกการจองนี้ใช่ไหม',
     cancelBack: 'ยกเลิกแล้ว ได้สิทธิ์คืนแล้ว',
     cancelLate: h => `ยกเลิกแล้ว เหลือเวลาน้อยกว่า ${h} ชั่วโมงก่อนคลาส จึงไม่ได้สิทธิ์คืน`,
   });
@@ -2283,7 +2283,7 @@
     calView: '日历视图', viewMonth: '月', viewWeek: '周', prev: '往前', next: '往后',
     posterSave: '保存海报', posterAlt: m => `AYBKK 课程表，${m}`,
     posterBook: '预约课程', posterBuy: '购买课程卡', posterTap: '点日期即可预约', posterDay: d => `${d}的课程`,
-    booked: '已预约', bookedByYou: '你已预约', youBooked: '你已预约这节课', notBooked: '还没有预约',
+    booked: '已预约', bookedByYou: '你已预约', olBooked: '你已预约', youBooked: '你已预约这节课', notBooked: '还没有预约',
     cancelRule: h => `至少提前${h}小时取消，课时才会退回。`,
     back: '返回', teacherL: '老师', online: '线上', mins: n => `${n} 分钟`,
     timeRange: (a, b) => `${a} 至 ${b}`, dateRange: (a, b) => `${a} 至 ${b}`,
@@ -2295,11 +2295,11 @@
     calView: 'Вид календаря', viewMonth: 'Месяц', viewWeek: 'Неделя', prev: 'Раньше', next: 'Дальше',
     posterSave: 'Сохранить постер', posterAlt: m => `Расписание AYBKK, ${m}`,
     posterBook: 'Записаться', posterBuy: 'Купить абонемент', posterTap: 'Нажмите на дату, чтобы записаться', posterDay: d => `Занятия: ${d}`,
-    booked: 'Вы записаны', bookedByYou: 'Ваши записи', youBooked: 'Вы записаны', notBooked: 'Вы ещё не записаны',
+    booked: 'Вы записаны', bookedByYou: 'Ваши записи', olBooked: 'Вы записаны', youBooked: 'Вы записаны', notBooked: 'Вы ещё не записаны',
     cancelRule: h => `Отмените запись минимум за ${h} ч до начала, чтобы сохранить занятие.`,
     back: 'Назад', teacherL: 'Учитель', online: 'онлайн', mins: n => `${n} мин`,
     timeRange: (a, b) => `с ${a} до ${b}`, dateRange: (a, b) => `с ${a} по ${b}`,
-    bookOk: 'Вы записаны. До встречи в шале 🙏', bookOkOnline: 'Вы записаны на онлайн-занятие. Практика из дома 🙏', cancelAsk: 'Отменить эту запись?',
+    bookOk: 'Вы записаны. До встречи в шале 🙏', bookOkOnline: 'Вы записаны на онлайн-занятие. Практикуйте дома 🙏', cancelAsk: 'Отменить эту запись?',
     cancelBack: 'Запись отменена. Занятие вернулось на абонемент.',
     cancelLate: h => `Запись отменена. До занятия было меньше ${h} ч, поэтому занятие списано.`,
   });
@@ -3183,7 +3183,7 @@
     const b = my.map.has(clsKey(o)), shut = !b && (isClosed(o) || o.seatsLeft < 1);
     const at = fmtTime(o.startAt) === fmtTime(c.startAt) ? '' : ' ' + fmtTime(o.startAt);
     return `<button type="button" class="${cls}${b ? ' mine' : shut ? ' shut' : ''}" data-cls="${esc(clsKey(o))}" aria-label="${
-      esc(t('online') + ' ' + fmtTime(o.startAt) + ', ' + clsName(o.title) + (b ? ', ' + t('bookedByYou') : isClosed(o) ? ', ' + t('bookClosed') : o.seatsLeft < 1 ? ', ' + t('full') : ''))}">${
+      esc(t('online') + ' ' + fmtTime(o.startAt) + ', ' + clsName(o.title) + (b ? ', ' + t('olBooked') : isClosed(o) ? ', ' + t('bookClosed') : o.seatsLeft < 1 ? ', ' + t('full') : ''))}">${
       b ? '<span aria-hidden="true">✓</span> ' : ''}${esc(t('online') + at)}</button>`;
   };
   function weekBlock(c, my) {
