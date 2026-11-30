@@ -665,70 +665,15 @@
 "bookUntil": "2026-12-29T08:30:00+07:00"
 },
 {
-"slotId": 3,
+"slotId": 0,
 "date": "2026-12-30",
-"startAt": "2026-12-30T05:30:00+07:00",
-"title": "Mysore (1st batch)",
-"kind": "mysore",
-"teachers": "M",
-"durationMin": 120,
-"isOnline": false,
-"bookUntil": "2026-12-30T06:30:00+07:00"
-},
-{
-"slotId": 8,
-"date": "2026-12-30",
-"startAt": "2026-12-30T07:30:00+07:00",
-"title": "Mysore (2nd batch)",
-"kind": "mysore",
+"startAt": "2026-12-30T07:00:00+07:00",
+"title": "Led Primary series",
+"kind": "led_primary",
 "teachers": "Boonchu",
-"durationMin": 120,
+"durationMin": 90,
 "isOnline": false,
-"bookUntil": "2026-12-30T08:30:00+07:00"
-},
-{
-"slotId": 4,
-"date": "2026-12-31",
-"startAt": "2026-12-31T05:30:00+07:00",
-"title": "Mysore (1st batch)",
-"kind": "mysore",
-"teachers": "M",
-"durationMin": 120,
-"isOnline": false,
-"bookUntil": "2026-12-31T06:30:00+07:00"
-},
-{
-"slotId": 9,
-"date": "2026-12-31",
-"startAt": "2026-12-31T07:30:00+07:00",
-"title": "Mysore (2nd batch)",
-"kind": "mysore",
-"teachers": "Boonchu",
-"durationMin": 120,
-"isOnline": false,
-"bookUntil": "2026-12-31T08:30:00+07:00"
-},
-{
-"slotId": 5,
-"date": "2027-01-01",
-"startAt": "2027-01-01T05:30:00+07:00",
-"title": "Mysore (1st batch)",
-"kind": "mysore",
-"teachers": "",
-"durationMin": 120,
-"isOnline": false,
-"bookUntil": "2027-01-01T06:30:00+07:00"
-},
-{
-"slotId": 10,
-"date": "2027-01-01",
-"startAt": "2027-01-01T07:30:00+07:00",
-"title": "Mysore (2nd batch)",
-"kind": "mysore",
-"teachers": "",
-"durationMin": 120,
-"isOnline": false,
-"bookUntil": "2027-01-01T08:30:00+07:00"
+"bookUntil": "2026-12-30T07:30:00+07:00"
 },
 {
 "slotId": 12,
@@ -1401,5 +1346,9 @@
 "to": "2027-01-30",
 "openUntil": "2027-12-31",
 "cutoffHours": 5,
-"now": 1796017509136
+"now": 1796037952150,
+"closedDays": {
+"2026-12-31": "New Year",
+"2027-01-01": "New Year"
+}
 }

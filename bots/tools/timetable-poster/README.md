@@ -108,6 +108,9 @@ Exit code 1 means a CHECK or a WARNING: look before using it.
   Class names keep the booking page colours (Boonchu, 2 Nov): Mysore red, Primary green, Inter. blue, darkened on the bright boxes (A, C: #A3122A, #155A18, #2E3AA8, bold), light on B (#FC838B, #8BFC83, #9AA2FF).
   Moon days: date, "New moon" or "Full moon" (EN) and a dark or a full yellow moon (Boonchu, 2 Nov), or the booking page's own words in TH: "จันทร์ดับ"
   (new moon) / "จันทร์เต็มดวง" (full moon). No classes on them. No tile for days outside the month.
+  Closed days (the timetable's `closedDays`, from `CLOSED_DAYS` in bkk-api.js; New Year 31 Dec 2026 and 1 Jan 2027):
+  "Closed" and the reason (EN), "ปิด" and the reason in Thai where `why` has Thai words for it ("ปีใหม่"), never English
+  inside the Thai poster. A one-date class (30 Dec 2026, Led Primary 7:00) comes from the timetable like any class.
 - Footer, in the month's empty days when there is room, else a band at the bottom:
   "Book at aybkk.net · LINE @aybkk", "S31 Sukhumvit Hotel, 8th floor, Sukhumvit 31", and
   "Led classes also live on Zoom" only when the month has online classes. TH: "จองที่ aybkk.net ·

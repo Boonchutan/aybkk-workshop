@@ -25,6 +25,7 @@ const TEXT = {
     heads: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     kinds: { mysore: 'Mysore', led_primary: 'Primary', led_inter: 'Inter.' },
     moon: { new: 'New moon', full: 'Full moon' },
+    closed: 'Closed', why: { 'New Year': 'New Year' },
     none: 'No classes',
     book: 'Book at aybkk.net · LINE @aybkk',
     where: 'S31 Sukhumvit Hotel, 8th floor, Sukhumvit 31',
@@ -37,6 +38,7 @@ const TEXT = {
     heads: ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'],
     kinds: { mysore: 'มายซอร์', led_primary: 'Primary', led_inter: 'Inter.' },
     moon: { new: 'จันทร์ดับ', full: 'จันทร์เต็มดวง' },
+    closed: 'ปิด', why: { 'New Year': 'ปีใหม่' },
     none: 'ไม่มีคลาส',
     book: 'จองที่ aybkk.net · LINE @aybkk',
     where: 'โรงแรม S31 ชั้น 8 สุขุมวิท 31',
@@ -133,6 +135,8 @@ function buildMonth(sched, month, today, warn) {
   const daysIn = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
   const moon = { ...sched.moonDays };
+  // Days the shala is closed by Boonchu's word (the timetable's closedDays, e.g. New Year): "Closed" and the reason.
+  const closed = { ...(sched.closedDays || {}) };
   for (const [d, kind] of Object.entries(moonDaysBetween(`${month}-01`, `${month}-${daysIn}`))) if (d < today) moon[d] = kind;
   const byDate = {};
   for (const c of sched.classes) if (!c.isOnline) (byDate[c.date] = byDate[c.date] || []).push(c);
@@ -141,6 +145,7 @@ function buildMonth(sched, month, today, warn) {
   for (let d = 1; d <= daysIn; d++) {
     const date = `${month}-${String(d).padStart(2, '0')}`;
     if (moon[date]) { days.push({ d, date, moon: moon[date] }); continue; }
+    if (closed[date]) { days.push({ d, date, closed: closed[date] }); continue; }
     let src = date;
     // The live timetable hides classes that have started, so a day that is today or past
     // borrows the same weekday two (or one) weeks later; two keeps the Saturday teacher rotation.
@@ -198,6 +203,8 @@ function payload(month, lang, size, look, photo, credit, titleUp = true) {
     const i = month.first + day.d - 1;
     let lines;
     if (day.moon) lines = [{ t: typeof L.moon === 'string' ? L.moon : L.moon[day.moon] }];
+    // The reason only where this language has words for it: no English inside the Thai poster.
+    else if (day.closed) lines = [{ t: L.closed }, ...(L.why[day.closed] ? [{ t: L.why[day.closed] }] : [])];
     else if (!day.groups.length) lines = [{ t: L.none }];
     else lines = day.groups.flatMap(g => [
       { t: L.kinds[g.kind] || cleanTitle(g.title), k: g.kind },
