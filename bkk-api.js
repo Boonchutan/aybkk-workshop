@@ -479,7 +479,8 @@ const SEED_SLOTS = [
 // Saturday Led Primary takes turns week by week, Jamsai first on 17 Oct 2026 (Boonchu, 4 Oct).
 const SAT_PRIMARY_ROTATION = { codes: ['lp_sat', 'olp_sat'], from: '2026-10-17', teachers: ['Jamsai', 'M'] };
 // A class that runs on one date only (only_date on its slot): the last led Primary of
-// 2026 on Wednesday 30 Dec (Boonchu, 30 Nov 2026). Inserted once by its code.
+// 2026 on Wednesday 30 Dec (Boonchu, 30 Nov 2026). Inserted once by its code, with weekday
+// 7: no weekday, so code from before only_date (a deploy overlap, a rollback) never shows it.
 const ONE_OFF_SLOTS = [
   { code: 'lp_20261230', date: '2026-12-30', title: 'Led Primary series', kind: 'led_primary', start_time: '07:00',
     duration_min: 90, capacity: 42, is_online: false, teachers: 'Boonchu' },
@@ -503,7 +504,9 @@ const wholeDaysClosed = (fromYmd, toYmd) => Object.fromEntries(CLOSED_DAYS
 // node-pg reads a DATE as local midnight: its Bangkok day is the date whether the server runs on UTC or Bangkok time.
 const pgDay = v => v instanceof Date ? new Date(v.getTime() + 7 * 3600000).toISOString().slice(0, 10) : String(v || '').slice(0, 10);
 // Whether a slot runs on a date: its weekday, and its one date if it has one.
-const slotOn = (s, ymdStr) => s.weekday === new Date(`${ymdStr}T12:00:00Z`).getUTCDay() && (!s.only_date || pgDay(s.only_date) === ymdStr);
+const slotOn = (s, ymdStr) => s.only_date ? pgDay(s.only_date) === ymdStr : s.weekday === new Date(`${ymdStr}T12:00:00Z`).getUTCDay();
+// The same in SQL, for a query with the weekday as $1 and the date as $2.
+const SLOT_ON_SQL = (a = '') => `((${a}only_date IS NULL AND ${a}weekday=$1) OR ${a}only_date=$2::date)`;
 
 function rotationTeacher(code, ymdStr) {
   if (!SAT_PRIMARY_ROTATION.codes.some(c => code === `${c}_6`)) return null;
@@ -1139,7 +1142,7 @@ function mountBkk(app, opts = {}) {
       await q(`INSERT INTO bkk_class_slots (code,title,kind,teachers,weekday,start_time,duration_min,capacity,is_online,only_date)
                VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::date)
                ON CONFLICT (code) DO UPDATE SET title=EXCLUDED.title, teachers=EXCLUDED.teachers`,
-        [s.code, s.title, s.kind, s.teachers || null, new Date(`${s.date}T12:00:00Z`).getUTCDay(), s.start_time,
+        [s.code, s.title, s.kind, s.teachers || null, 7, s.start_time,
           s.duration_min, s.capacity, !!s.is_online, s.date]);
     }
     // Monday is Led Primary only (Oct 2026). Earlier databases were seeded with
@@ -3516,7 +3519,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
     try {
       await client.query('BEGIN');
       const b = (await client.query(
-        `SELECT b.*, m.code AS mcode,
+        `SELECT b.*, m.code AS mcode, s.code AS slot_code, to_char(b.class_date,'YYYY-MM-DD') AS day,
            b.booked_at > b.start_at + make_interval(mins => coalesce(s.duration_min, 120)) AS added_late
          FROM bkk_bookings b JOIN bkk_members m ON m.id=b.member_id LEFT JOIN bkk_class_slots s ON s.id=b.slot_id
          WHERE b.id=$1 FOR UPDATE OF b, m`, [req.params.id])).rows[0];
@@ -3539,7 +3542,9 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       if (b.moved_at && b.pass_id) await client.query('SELECT 1 FROM bkk_passes WHERE id=$1 FOR UPDATE', [b.pass_id]);
       const ab = isAdmin(req) && b.moved_at && b.pass_id ? await moveAbsorbed(client, b.id) : null;
       const unmove = isAdmin(req) && !!b.moved_at && !!b.pass_id && !ab;
-      const refund = !ab && (hoursLeft >= CANCEL_CUTOFF_HOURS || (isAdmin(req) && b.added_late === true) || unmove);
+      // A class the shala closed (CLOSED_DAYS) never costs the student the credit, whenever they cancel it.
+      const refund = !ab && (hoursLeft >= CANCEL_CUTOFF_HOURS || (isAdmin(req) && b.added_late === true) || unmove
+        || !!closedFor(b.slot_code, b.day));
       await client.query(`UPDATE bkk_bookings SET status='cancelled', cancelled_at=now()${unmove
         ? `, pass_id=NULL, cover='rezerv', moved_at=NULL` : ''} WHERE id=$1`, [b.id]);
       if (refund && b.pass_id) {
@@ -4569,13 +4574,15 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       if (!moonDaysBetween(today, today).size) {
         const wd = new Date(`${today}T12:00:00${TZ_OFFSET}`).getUTCDay();
         const [slots, ovs] = await Promise.all([
-          q('SELECT * FROM bkk_class_slots WHERE active AND weekday=$1 ORDER BY start_time, id', [wd]),
+          q(`SELECT * FROM bkk_class_slots WHERE active AND ${SLOT_ON_SQL()} ORDER BY start_time, id`, [wd, today]),
           q('SELECT * FROM bkk_class_overrides WHERE class_date=$1::date', [today]),
         ]);
         classes = slots.rows.map(s => {
           const ov = ovs.rows.find(o => o.slot_id === s.id);
           if (ov && ov.cancelled) return null;
           const list = r.rows.filter(b => b.slot_id === s.id);
+          // Off the timetable by Boonchu's word: shown only while someone booked before still holds a seat.
+          if (closedFor(s.code, today) && !list.length) return null;
           return { slotId: s.id, date: today, title: s.title, startAt: startAtISO(today, s.start_time),
             durationMin: s.duration_min, isOnline: s.is_online, capacity: (ov && ov.capacity != null) ? ov.capacity : s.capacity,
             booked: list.length, checkedIn: list.filter(b => b.checked_in_at).length,
@@ -7470,9 +7477,11 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
     if (moonDaysBetween(today, today).size) return [];
     const wd = new Date(`${today}T12:00:00${TZ_OFFSET}`).getUTCDay();
     const rows = (await db.query(
-      `SELECT s.* FROM bkk_class_slots s WHERE s.active AND s.weekday=$1 AND (s.only_date IS NULL OR s.only_date=$2::date)
+      `SELECT s.*, EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.slot_id=s.id AND b.class_date=$2::date AND b.status='booked') AS seats
+         FROM bkk_class_slots s WHERE s.active AND ${SLOT_ON_SQL('s.')}
          AND NOT EXISTS (SELECT 1 FROM bkk_class_overrides o
-         WHERE o.slot_id=s.id AND o.class_date=$2::date AND o.cancelled) ORDER BY s.start_time, s.id`, [wd, today])).rows;
+         WHERE o.slot_id=s.id AND o.class_date=$2::date AND o.cancelled) ORDER BY s.start_time, s.id`, [wd, today])).rows
+      .filter(s => s.seats || !closedFor(s.code, today));
     return rows.map(s => {
       const start = Date.parse(startAtISO(today, s.start_time));
       return { slotId: s.id, title: s.title, isOnline: s.is_online, startAt: startAtISO(today, s.start_time),
@@ -9292,20 +9301,24 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
   async function doorState(db = pool) {
     const nowMs = bkkNow().getTime(), today = ymd(new Date(nowMs)), until = addDay(today, 7);
     const moons = moonDaysBetween(today, until);
-    const [slots, ovs] = await Promise.all([
+    const [slots, ovs, booked] = await Promise.all([
       db.query(`SELECT * FROM bkk_class_slots WHERE active AND is_online IS NOT TRUE ORDER BY start_time, id`),
       db.query(`SELECT slot_id, to_char(class_date,'YYYY-MM-DD') AS d FROM bkk_class_overrides
-                WHERE cancelled AND class_date BETWEEN $1::date AND $2::date`, [today, until])]);
+                WHERE cancelled AND class_date BETWEEN $1::date AND $2::date`, [today, until]),
+      db.query(`SELECT DISTINCT slot_id FROM bkk_bookings WHERE class_date=$1::date AND status='booked'`, [today])]);
     const off = new Set(ovs.rows.map(o => `${o.slot_id}|${o.d}`));
-    const on = d => moons.has(d) ? [] : slots.rows
-      .filter(s => slotOn(s, d) && !off.has(`${s.id}|${d}`))
+    // A class off the timetable by Boonchu's word (CLOSED_DAYS) shows at the door only today and
+    // only while someone booked before still holds a seat in it; it is never the "next class".
+    const held = new Set(booked.rows.map(r => r.slot_id));
+    const on = (d, forNext = false) => moons.has(d) ? [] : slots.rows
+      .filter(s => slotOn(s, d) && !off.has(`${s.id}|${d}`) && (!closedFor(s.code, d) || (!forNext && d === today && held.has(s.id))))
       .map(s => {
         const start = Date.parse(startAtISO(d, s.start_time));
         return { slot: s, date: d, start, end: start + (s.duration_min || 120) * 60000, opens: start - DOOR_EARLY_MIN * 60000 };
       }).sort((a, b) => a.start - b.start || a.slot.id - b.slot.id);
     const live = on(today).filter(c => nowMs >= c.opens && nowMs < c.end);
     let next = null;
-    for (let i = 0; i <= 7 && !next; i++) next = on(addDay(today, i)).find(c => c.opens > nowMs) || null;
+    for (let i = 0; i <= 7 && !next; i++) next = on(addDay(today, i), true).find(c => c.opens > nowMs) || null;
     const seats = live.length ? (await db.query(
       `SELECT b.id, b.member_id, b.slot_id, b.checked_in_at, m.name, m.code, m.photo_id FROM bkk_bookings b JOIN bkk_members m ON m.id=b.member_id
        WHERE b.class_date=$1::date AND b.status='booked' AND b.slot_id = ANY($2::int[])`, [today, live.map(c => c.slot.id)])).rows : [];
@@ -9524,5 +9537,5 @@ const express = require('express');
 const express_urlencoded_safe = express.urlencoded({ extended: false });
 
 module.exports = { mountBkk, CANCEL_CUTOFF_HOURS, SEED_PRODUCTS, SEED_SLOTS, moonDaysBetween, rotationTeacher, parseWhen,
-  ONE_OFF_SLOTS, CLOSED_DAYS, closedFor, slotOn,
+  ONE_OFF_SLOTS, CLOSED_DAYS, closedFor, slotOn, SLOT_ON_SQL,
   CONSENT_VERSION, CONSENT_SAME, CONSENT_TEXT, checkConsentText, TEE_NOTICE_VERSION, TEE_NOTICE };

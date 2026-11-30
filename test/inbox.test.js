@@ -43,7 +43,7 @@ const alerts = [];
     start_time TEXT, is_online BOOLEAN DEFAULT false, active BOOLEAN DEFAULT true, only_date DATE)`);
   await pool.query(`INSERT INTO bkk_class_slots (code, title, weekday, start_time, is_online, only_date) VALUES
     ('a','Mysore (1st batch)',1,'05:30',false,NULL), ('b','Mysore (1st batch)',2,'05:30',false,NULL),
-    ('c','[Online] Led Primary series',1,'06:30',true,NULL), ('d','Led Primary series',3,'07:00',false,'2026-12-30')`);
+    ('c','[Online] Led Primary series',1,'06:30',true,NULL), ('d','Led Primary series',7,'07:00',false,'2026-12-30')`);
   // inbox.js counts each saved application in bkk-api.js's anonymous landing table; the same columns.
   await pool.query(`CREATE TABLE bkk_start_events (id SERIAL PRIMARY KEY, kind TEXT NOT NULL, src TEXT, lang TEXT, ch TEXT,
     created_at TIMESTAMPTZ DEFAULT now(), page TEXT NOT NULL DEFAULT 'start', tag TEXT)`);
