@@ -10,3 +10,5 @@
 - Inbox 07:08: 1 new thread, 1 hot.
 
 13:08 check-in: drop-in refund ask and Carne's 2 quiet leads still waiting, due 19:00 (2nd nudge, last). Visas due Tue 1 Dec (1 day). No reminders due. Inbox 13:08: 2 new threads, 1 hot.
+
+19:08 check-in: drop-in refund and Carne's 2 quiet leads: no answer, defaults applied (no reply sent, leads stay open). Visas due Tue 1 Dec (1 day). No win today. Inbox 19:08: 1 new thread, 1 hot.
