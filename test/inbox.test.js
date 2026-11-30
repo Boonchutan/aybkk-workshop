@@ -40,10 +40,10 @@ const alerts = [];
   await pool.query('DROP SCHEMA IF EXISTS inbox_test CASCADE');
   await pool.query('CREATE SCHEMA inbox_test');
   await pool.query(`CREATE TABLE bkk_class_slots (id SERIAL PRIMARY KEY, code TEXT, title TEXT, weekday INTEGER,
-    start_time TEXT, is_online BOOLEAN DEFAULT false, active BOOLEAN DEFAULT true)`);
-  await pool.query(`INSERT INTO bkk_class_slots (code, title, weekday, start_time, is_online) VALUES
-    ('a','Mysore (1st batch)',1,'05:30',false), ('b','Mysore (1st batch)',2,'05:30',false),
-    ('c','[Online] Led Primary series',1,'06:30',true)`);
+    start_time TEXT, is_online BOOLEAN DEFAULT false, active BOOLEAN DEFAULT true, only_date DATE)`);
+  await pool.query(`INSERT INTO bkk_class_slots (code, title, weekday, start_time, is_online, only_date) VALUES
+    ('a','Mysore (1st batch)',1,'05:30',false,NULL), ('b','Mysore (1st batch)',2,'05:30',false,NULL),
+    ('c','[Online] Led Primary series',1,'06:30',true,NULL), ('d','Led Primary series',3,'07:00',false,'2026-12-30')`);
   // inbox.js counts each saved application in bkk-api.js's anonymous landing table; the same columns.
   await pool.query(`CREATE TABLE bkk_start_events (id SERIAL PRIMARY KEY, kind TEXT NOT NULL, src TEXT, lang TEXT, ch TEXT,
     created_at TIMESTAMPTZ DEFAULT now(), page TEXT NOT NULL DEFAULT 'start', tag TEXT)`);
@@ -113,6 +113,7 @@ const alerts = [];
   ok('the whole burst is in the prompt', /tomorrow/.test(call.messages[0].content) && /one week/.test(call.messages[0].content));
   ok('in-person class times are in the system prompt', /Mysore \(1st batch\) 05:30: Mon Tue/.test(call.system) &&
     !/Online/.test(call.system));
+  ok('...and a class on one date only is not a weekly time', !/Led Primary series 07:00/.test(call.system));
   ok('one Telegram alert with the suggested reply', alerts.length === 1 && /🔥 LINE/.test(alerts[0]) &&
     /Suggested reply:\nHi Anna/.test(alerts[0]) && /tomorrow/.test(alerts[0]), alerts.join(' | '));
   r = await rows();

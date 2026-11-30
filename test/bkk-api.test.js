@@ -7,7 +7,7 @@ process.env.TELEGRAM_API_BASE = 'http://127.0.0.1:9';
 const crypto = require('crypto');
 const express = require('express');
 const { Pool } = require('pg');
-const { mountBkk, moonDaysBetween, parseWhen, CANCEL_CUTOFF_HOURS } = require('../bkk-api.js');
+const { mountBkk, moonDaysBetween, parseWhen, CANCEL_CUTOFF_HOURS, closedFor, slotOn } = require('../bkk-api.js');
 
 const pool = new Pool({ connectionString: process.env.TEST_DATABASE_URL ||
   'postgres://test:test@127.0.0.1:5432/bkktest' });
@@ -7994,6 +7994,80 @@ const ok = (name, cond, extra = '') => {
            && 'capacity' in at(staffList, 'test_win_led29') && at(staffList, 'test_win_led29').booked === 1, JSON.stringify(at(pub, 'test_win_led29')));
       await pool.query(`UPDATE bkk_class_slots SET active=false WHERE code LIKE 'test_win_%'`);
     }
+  }
+
+  console.log('\n-- New Year 2026/27: one led Primary on Wed 30 Dec 7:00, closed 31 Dec and 1 Jan (Boonchu, 30 Nov 2026) --');
+  {
+    // Its own server on a class clock fixed at 1 Dec 2026, so this reads the same any day it runs.
+    const cc = Date.parse('2026-12-01T08:00:00+07:00');
+    const appY = express();
+    appY.use(express.json());
+    await mountBkk(appY, { pgPool: pool, now, clock: () => cc });
+    const srvY = appY.listen(0);
+    const BY = `http://127.0.0.1:${srvY.address().port}`;
+    const JY = async (path, o) => { const r = await fetch(BY + path, o); return { status: r.status, body: await r.json().catch(() => ({})) }; };
+    const postY = (p, body, headers = {}) => JY(p, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+    const codeOf = new Map((await pool.query('SELECT id, code FROM bkk_class_slots')).rows.map(r => [r.id, r.code]));
+    const base = c => String(codeOf.get(c.slotId) || '').replace(/_\d$/, '');
+    const pub = (await JY('/api/bkk/schedule?from=2026-12-21&days=17')).body;
+    const staff = (await JY('/api/bkk/schedule?from=2026-12-21&days=17', { headers: ADMIN })).body;
+    const on = (s, d) => (s.classes || []).filter(c => c.date === d && /^(my|lp|li|olp|oli)/.test(base(c)));
+    const lp30 = on(pub, '2026-12-30');
+    ok('Wed 30 Dec: the one class is Led Primary at 07:00 with Boonchu, the Mysore batches are off',
+      lp30.length === 1 && lp30[0].kind === 'led_primary' && lp30[0].startAt === '2026-12-30T07:00:00+07:00'
+        && lp30[0].teachers === 'Boonchu' && !lp30[0].isOnline, JSON.stringify(lp30));
+    ok('Thu 31 Dec and Fri 1 Jan: no class on the timetable, and both named as closed days',
+      !on(pub, '2026-12-31').length && !on(pub, '2027-01-01').length && !on(staff, '2026-12-31').length
+        && pub.closedDays['2026-12-31'] === 'New Year' && pub.closedDays['2027-01-01'] === 'New Year'
+        && !('2026-12-30' in pub.closedDays), JSON.stringify(pub.closedDays));
+    const sat2 = on(staff, '2027-01-02');
+    ok('Sat 2 Jan: Led Primary at 07:00 with M is back (the Saturday turn), the week runs as usual',
+      sat2.some(c => base(c) === 'lp_sat' && c.teachers === 'M' && c.startAt === '2027-01-02T07:00:00+07:00'), JSON.stringify(sat2.map(c => [base(c), c.teachers])));
+    ok('a normal Wednesday keeps both Mysore batches and has no 07:00 Led Primary',
+      ['2026-12-23', '2027-01-06'].every(d => on(pub, d).filter(c => c.kind === 'mysore').length === 2 && !on(pub, d).some(c => c.kind === 'led_primary')),
+      JSON.stringify(['2026-12-23', '2027-01-06'].map(d => on(pub, d).map(base))));
+    ok('Mon 28 Dec Led Primary 06:30 and Tue 29 Dec Mysore are as usual',
+      on(pub, '2026-12-28').some(c => base(c) === 'lp_mon') && on(pub, '2026-12-29').filter(c => c.kind === 'mysore').length === 2);
+
+    const ids = Object.fromEntries((await pool.query(`SELECT code, id FROM bkk_class_slots
+      WHERE code IN ('lp_20261230','my530_3','my530_4','my530_5')`)).rows.map(r => [r.code, r.id]));
+    const holder = async n => (await post('/api/bkk/admin/passes',
+      { name: `Nia Newyear${n}`, email: `nia.newyear${n}@example.com`, productCode: 'pack8' }, ADMIN)).body.member.code;
+    const h1 = await holder(1), h2 = await holder(2), h3 = await holder(3);
+    const b30 = await postY('/api/bkk/bookings', { memberCode: h1, slotId: ids.lp_20261230, date: '2026-12-30' });
+    const bMy30 = await postY('/api/bkk/bookings', { memberCode: h2, slotId: ids.my530_3, date: '2026-12-30' });
+    const b31 = await postY('/api/bkk/bookings', { memberCode: h2, slotId: ids.my530_4, date: '2026-12-31' });
+    const b1 = await postY('/api/bkk/bookings', { memberCode: h3, slotId: ids.my530_5, date: '2027-01-01' });
+    const bWrong = await postY('/api/bkk/bookings', { memberCode: h3, slotId: ids.lp_20261230, date: '2027-01-06' });
+    ok('a student can book the 30 Dec Led Primary', b30.status === 200 && !!b30.body.booking, JSON.stringify(b30.body));
+    ok('...but not the 30 Dec Mysore, nor any class on 31 Dec or 1 Jan: the shala is closed that day',
+      [bMy30, b31, b1].every(r => r.status !== 200 && r.body.error === 'the shala is closed that day'), JSON.stringify([bMy30.body, b31.body, b1.body]));
+    ok('...and the one-day class is not on any other Wednesday', bWrong.status !== 200 && bWrong.body.error === 'that class is not on that day', JSON.stringify(bWrong.body));
+
+    // A seat booked before the closed days were set: it stays booked until staff close the class in Admin.
+    const member = (await pool.query('SELECT id FROM bkk_members WHERE code=$1', [h2])).rows[0].id;
+    const early = (await pool.query(`INSERT INTO bkk_bookings (slot_id, class_date, start_at, member_id, status, source)
+      VALUES ($1, '2026-12-31', '2026-12-31T05:30:00+07:00', $2, 'booked', 'student') RETURNING id`, [ids.my530_4, member])).rows[0].id;
+    await JY('/api/bkk/schedule?from=2026-12-28&days=7');
+    const still = (await pool.query('SELECT status FROM bkk_bookings WHERE id=$1', [early])).rows[0].status;
+    const cal = (await JY('/api/bkk/admin/calendar?from=2026-12-31&to=2026-12-31', { headers: ADMIN })).body;
+    const my31 = (cal.classes || []).find(c => c.slotId === ids.my530_4);
+    ok('a seat booked before stays booked: closing the day cancels nothing by itself', still === 'booked', still);
+    ok('...and Admin still shows that class with its seat, marked off the student timetable, so staff can close it there',
+      !!my31 && my31.booked === 1 && my31.offTimetable === 'New Year' && my31.cancelled === false, JSON.stringify(my31));
+    const lp30cal = ((await JY('/api/bkk/admin/calendar?from=2026-12-30&to=2026-12-30', { headers: ADMIN })).body.classes || [])
+      .find(c => c.slotId === ids.lp_20261230);
+    ok('Admin shows the 30 Dec Led Primary as a normal class', !!lp30cal && !lp30cal.offTimetable && lp30cal.booked === 1, JSON.stringify(lp30cal));
+
+    ok('closedFor: the whole day, or only the classes named that day',
+      closedFor('my530_4', '2026-12-31') === 'New Year' && closedFor('lp_20261230', '2026-12-30') === null
+        && closedFor('my730_3', '2026-12-30') === 'led Primary at 7:00 instead' && closedFor('my530_3', '2026-12-23') === null);
+    ok('slotOn: a one-day slot runs on its date only, read from a database DATE as node-pg gives it',
+      slotOn({ weekday: 3, only_date: new Date(2026, 11, 30) }, '2026-12-30') && !slotOn({ weekday: 3, only_date: new Date(2026, 11, 30) }, '2026-12-23')
+        && slotOn({ weekday: 3, only_date: null }, '2026-12-23'));
+
+    await pool.query('DELETE FROM bkk_bookings WHERE member_id IN (SELECT id FROM bkk_members WHERE email LIKE $1)', ['nia.newyear%@example.com']);
+    srvY.close();
   }
 
   console.log('\n-- the booking window to the millisecond, on a class clock the test sets --');

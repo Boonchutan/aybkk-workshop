@@ -496,7 +496,7 @@ function mountInbox(app, opts = {}) {
     let text = '';
     try {
       const slots = (await q(`SELECT title, weekday, start_time FROM bkk_class_slots
-        WHERE active AND NOT is_online ORDER BY start_time, weekday`)).rows;
+        WHERE active AND NOT is_online AND only_date IS NULL ORDER BY start_time, weekday`)).rows;
       const byClass = new Map();
       for (const s of slots) {
         const k = `${s.title} ${s.start_time}`;

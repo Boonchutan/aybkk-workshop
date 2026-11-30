@@ -36,7 +36,7 @@
 // teacher name is written as stored, never transliterated (Boonchu, 7 Nov 2026).
 
 const crypto = require('crypto');
-const { moonDaysBetween, rotationTeacher } = require('./bkk-api');
+const { moonDaysBetween, rotationTeacher, closedFor } = require('./bkk-api');
 const { telegram } = require('./inbox');
 const { phPath } = require('./lib/r2');
 
@@ -433,13 +433,15 @@ function mountTeam(app, opts = {}) {
     if (moon) return { closed: { why: moon }, classes: [] };
     const wd = new Date(`${date}T12:00:00Z`).getUTCDay();
     const [slots, ovs] = await Promise.all([
-      q('SELECT * FROM bkk_class_slots WHERE active AND weekday=$1 ORDER BY start_time, is_online, id', [wd]),
+      q(`SELECT * FROM bkk_class_slots WHERE active AND weekday=$1 AND (only_date IS NULL OR only_date=$2::date)
+         ORDER BY start_time, is_online, id`, [wd, date]),
       q('SELECT slot_id, cancelled, note FROM bkk_class_overrides WHERE class_date=$1::date', [date]),
     ]);
     const classes = slots.rows.map(s => {
-      const ov = ovs.rows.find(o => o.slot_id === s.id);
+      const ov = ovs.rows.find(o => o.slot_id === s.id), shut = closedFor(s.code, date);
       return { id: s.id, time: s.start_time, title: s.title, online: s.is_online, duration: s.duration_min || 120,
-        teacher: rotationTeacher(s.code, date) || s.teachers || '', off: !!(ov && ov.cancelled), note: ov && ov.cancelled ? ov.note : null };
+        teacher: rotationTeacher(s.code, date) || s.teachers || '', off: !!(ov && ov.cancelled) || !!shut,
+        note: ov && ov.cancelled ? ov.note : shut };
     });
     if (!classes.length) return { closed: { why: 'none' }, classes };
     if (classes.every(c => c.off)) return { closed: { why: 'cancelled', note: classes.map(c => c.note).find(Boolean) }, classes };
