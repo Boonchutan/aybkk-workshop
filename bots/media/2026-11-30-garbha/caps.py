@@ -7,7 +7,8 @@ G = '/tmp/claude-0/-home-user-aybkk-workshop/5fef75e8-f96a-51ec-a2b6-837dec39c8e
 ZH = '--zh' in sys.argv
 FONT = G + ('fonts/NotoSansSC.ttf' if ZH else 'fonts/Montserrat.ttf')
 BW, BH, SIZE, GAP, MAXW = 1080, 300, (62 if ZH else 66), 18, 800
-FPS = 24000 / 1001; N = int(sys.argv[sys.argv.index('--n') + 1]) if '--n' in sys.argv else 2271
+FPS = 24000 / 1001
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import m2o; N = sum(m2o.frn)
 src = G + ('work/captions_zh.json' if ZH else 'work/captions.json')
 f = ImageFont.truetype(FONT, SIZE)
 try: f.set_variation_by_axes([900 if ZH else 800])

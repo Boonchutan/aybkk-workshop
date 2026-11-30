@@ -14,7 +14,7 @@ for k in range(0, len(ims), 12):
         x, y = (j % 6) * 270, (j // 6) * 500; sh.paste(im, (x, y)); d.text((x + 4, y + 481), 't=%.1fs' % ((k + j) * 0.5 + 0.25), font=f, fill=(255, 255, 0))
     sh.save(D + f'/sheet_{n:02d}.jpg', quality=85); n += 1
 cap = json.load(open(G + 'work/captions.json'))
-txt = ['VIDEO: ' + V, '', 'CLASS CLIP (one take, real speed): output t = class t + %.3f' % comp.T0,
+txt = ['VIDEO: ' + V, '', 'TEASER (class clip preview, full screen): output %.2f-%.2f shows class t %.2f on' % comp.TEASER, 'CLASS CLIP (start to finish, real speed): output t = class t + %.3f' % comp.T0,
        'FULL-SCREEN class runs: ' + ', '.join('%.2f-%.2f' % r for r in comp.FULL),
        'CHEST-BOX class runs (crop w,h,x,y of the 1080x1920 class frame): ' + '; '.join('%.2f-%.2f crop %s' % (b['a'], b['b'], b['crop']) for b in comp.BOXES),
        'Everything else: his face; drawings above his head in face moments.', '',

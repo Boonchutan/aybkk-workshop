@@ -2,12 +2,14 @@
 Lines draw on like a pen, figures move between key poses, everything updates on twos (12 drawings a second) with a
 small line boil, like drawn animation. INK=black (white halo) or white (dark shadow).
 Usage: python3 -I draw.py out.mov [--ink black|white] [--frames a,b,c --png prefix]"""
-import math, subprocess, sys, random, imageio_ffmpeg
+import math, subprocess, sys, random, os, imageio_ffmpeg
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import m2o
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 G = '/tmp/claude-0/-home-user-aybkk-workshop/5fef75e8-f96a-51ec-a2b6-837dec39c8e1/scratchpad/garbha/'
 W, H, FL = 1080, 300, 232
-SCL, FLN = 1.18, 270
+SCL, FLN = 0.85, 275
 FPS = 24000 / 1001
 INK = sys.argv[sys.argv.index('--ink') + 1] if '--ink' in sys.argv else 'black'
 LW = 7
@@ -198,7 +200,7 @@ def scene(t0, t1):
     return deco
 X0 = 540
 
-@scene(0.15, 3.05)            # The most devastating asana in yoga class.
+@scene(-9.0, -8.0)            # (teaser covers this line now)
 def s_devastate(t):
     L = reveal(mat(420, 660), seg(t, 0.15, 0.45))
     fall = seg(t, 0.95, 1.35)
@@ -223,7 +225,7 @@ def s_backbend(t):
 def s_legbehind(t):
     L = reveal(floor(380, 700) + legbehind(500, k=0), seg(t, 4.7, 4.95)) if t < 4.95 else floor(380, 700) + legbehind(500, k=seg(t, 4.95, 5.6))
     if 5.65 < t < 6.4: L += reveal(qmark(660, 120, 1.3), seg(t, 5.65, 5.85))
-    if t > 6.4: L += reveal([[(400, 40), (680, 230)], [(680, 40), (400, 230)]], seg(t, 6.42, 6.68))
+    if t > 6.4: L += reveal([[(410, 70), (670, 230)], [(670, 70), (410, 230)]], seg(t, 6.42, 6.68))
     return L, []
 
 @scene(7.05, 13.25)           # Garbha Pindasana, Lotus, Padmasana, arms through the legs like a pretzel
@@ -255,7 +257,7 @@ def s_fans(t):
         L += reveal(stand(x, s=0.85, arms='wave', wave_t=t + i * 0.4, eyes='dot'), seg(t, 20.8 + 0.12 * i, 21.2 + 0.12 * i))
     for i, x in enumerate((470, 600, 720)):
         y = 120 - ((t - 21.2 - 0.25 * i) * 90) if t > 21.2 + 0.25 * i else None
-        if y is not None and y > 10: L += heart(x, y, 0.55)
+        if y is not None and y > 64: L += heart(x, y, 0.55)
     return L, []
 
 @scene(22.60, 25.30)          # It's not very difficult, it's just annoying.
@@ -263,9 +265,9 @@ def s_annoy(t):
     ang = -40 * math.sin(max(0, t - 22.8) * math.pi / 0.9) ** 2
     L = reveal(floor(380, 700), seg(t, 22.6, 22.75)) + reveal(gball(540 + ang * 0.45, FL - 40, 1.2, ang, eye=True), seg(t, 22.6, 22.95))
     if t > 24.45:
-        L += reveal(squiggle(600, 40, 34, 3, seed=4), seg(t, 24.45, 24.85))
+        L += reveal(squiggle(610, 95, 30, 3, seed=4), seg(t, 24.45, 24.85))
         for i, x in enumerate((660, 690)):
-            L += reveal([[(x, 70 - i * 6), (x + 10, 54 - i * 6), (x + 2, 44 - i * 6), (x + 12, 30 - i * 6)]], seg(t, 24.6 + 0.1 * i, 24.85 + 0.1 * i))
+            L += reveal([[(x, 120 - i * 6), (x + 10, 104 - i * 6), (x + 2, 94 - i * 6), (x + 12, 80 - i * 6)]], seg(t, 24.6 + 0.1 * i, 24.85 + 0.1 * i))
     return L, []
 
 @scene(25.40, 28.40)          # One split second wrong and you are a mess.
@@ -274,7 +276,7 @@ def s_mess(t):
     if t < 27.85:
         wob = 0 if t < 26.6 else 18 * math.sin((t - 26.6) * 22) * (1 - seg(t, 26.6, 27.85) * 0.3)
         L += reveal(gball(540, FL - 40, 1.2, -20 + wob, eye=True), seg(t, 25.4, 25.75))
-        if t > 26.7: L += reveal(bang(640, 90, 1.1), seg(t, 26.7, 26.85))
+        if t > 26.7: L += reveal(bang(640, 115, 1.1), seg(t, 26.7, 26.85))
     else:
         L += reveal(squiggle(540, FL - 50, 60, 5, seed=9), seg(t, 27.85, 28.15)) + [circ(578, FL - 106, 13)]
     return L, []
@@ -292,7 +294,7 @@ def s_side(t):
 
 @scene(31.10, 33.16)          # You bang your head into the wall
 def s_wall(t):
-    wall = [[(420, 20), (420, FL)]] + [[(380, 40 + 40 * i), (420, 40 + 40 * i)] for i in range(5)] + [[(395 + 12 * (i % 2), 40 + 40 * i), (395 + 12 * (i % 2), 80 + 40 * i)] for i in range(4)]
+    wall = [[(420, 64), (420, FL)]] + [[(380, 70 + 36 * i), (420, 70 + 36 * i)] for i in range(5)] + [[(395 + 12 * (i % 2), 70 + 36 * i), (395 + 12 * (i % 2), 106 + 36 * i)] for i in range(4)]
     ang = -95 * seg(t, 31.5, 31.95)
     cx = 600 + ang * 1.05
     L = reveal(floor(380, 720) + wall, seg(t, 31.1, 31.35)) + reveal(gball(cx, FL - 40, 1.2, ang, eye=True), seg(t, 31.1, 31.4))
@@ -314,7 +316,7 @@ def s_domino(t):
         L += reveal(fig, seg(t, 33.5 + 0.25 * i, 33.9 + 0.25 * i))
     if t > 43.6 and t < 44.85:
         for j, (bx, tt) in enumerate(((390, 43.62), (650, 44.12))):
-            if t > tt: L += bubble(bx, 48, 150, 58, (1 if j == 0 else -1, 1)); texts.append(('sorry!', bx, 52))
+            if t > tt: L += bubble(bx, 100, 150, 58, (1 if j == 0 else -1, 1)); texts.append(('sorry!', bx, 104))
     if t > 44.9:
         for i, x in enumerate(xs):
             if int(t * 12 + i) % 2 == 0: L += [[(x + 76, FL - 50), (x + 90, FL - 62)]]
@@ -346,7 +348,7 @@ def s_tumbler(t):
 @scene(65.60, 67.15)          # Why not push harder?
 def s_push(t):
     L = reveal(mat(400, 680) + kukku(540, s=1.15, lift=0.75), seg(t, 65.6, 65.9))
-    if t > 66.1: L += reveal([[(660, 170), (660, 50)], [(638, 74), (660, 50), (682, 74)], [(690, 170), (690, 80)], [(672, 100), (690, 80), (708, 100)]], seg(t, 66.1, 66.4))
+    if t > 66.1: L += reveal([[(660, 180), (660, 72)], [(638, 94), (660, 72), (682, 94)], [(690, 180), (690, 96)], [(672, 116), (690, 96), (708, 116)]], seg(t, 66.1, 66.4))
     return L, []
 
 @scene(67.25, 70.85)          # Because you don't want to end up cutting your eyebrows on the floor.
@@ -406,13 +408,13 @@ def s_bandha(t):
 def s_good(t):
     L = reveal(stand(540, arms='thumb', eyes='dot'), seg(t, 87.0, 87.4))
     if t > 87.6:
-        for i, (x, y) in enumerate(((610, 70), (460, 90), (640, 150))): L += reveal(star(x, y, 10 + 2 * math.sin(t * 9 + i)), seg(t, 87.6 + 0.12 * i, 87.8 + 0.12 * i))
+        for i, (x, y) in enumerate(((620, 90), (460, 100), (640, 150))): L += reveal(star(x, y, 10 + 2 * math.sin(t * 9 + i)), seg(t, 87.6 + 0.12 * i, 87.8 + 0.12 * i))
     return L, []
 
 @scene(89.40, 91.25)          # But you're still not convinced.
 def s_cross(t):
     L = reveal(stand(540, arms='cross', eyes='brow'), seg(t, 89.4, 89.8))
-    if t > 90.0: L += reveal(qmark(620, 80, 1.1), seg(t, 90.0, 90.2))
+    if t > 90.0: L += reveal(qmark(630, 112, 1.1), seg(t, 90.0, 90.2))
     return L, []
 
 @scene(91.30, 92.75)          # Love it or hate it?
@@ -423,10 +425,10 @@ def s_hearts(t):
 
 @scene(92.80, 94.70)          # Tell me in the comments.
 def s_comment(t):
-    L = reveal(bubble(540, 120, 230, 110, (-1, 1)), seg(t, 92.8, 93.15))
+    L = reveal(bubble(540, 140, 230, 100, (-1, 1)), seg(t, 92.8, 93.15))
     if t > 93.2:
         n = 1 + int((t - 93.2) * 4) % 3
-        for i in range(n): L += [circ(495 + 45 * i, 120, 7, n=10)]
+        for i in range(n): L += [circ(495 + 45 * i, 140, 7, n=10)]
     return L, []
 
 # ---------- render ----------
@@ -435,7 +437,8 @@ def boil(lines, key):
 INKC = (24, 22, 26, 255) if INK == 'black' else (255, 255, 255, 255)
 HALO = (255, 255, 255, 235) if INK == 'black' else (0, 0, 0, 200)
 def render(t):
-    tq = math.floor(t * 12) / 12 + 0.001
+    tn = t; t = m2o.n2o(tn)
+    tq = m2o.n2o(math.floor(tn * 12) / 12) + 0.001
     cur = [(t0, t1, fn) for t0, t1, fn in SC if t0 <= t < t1]
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     if not cur: return img
@@ -443,7 +446,7 @@ def render(t):
     lines, texts = fn(min(tq, t1 - 0.001))
     lines = [[(540 + (x - 540) * SCL, FLN + (y - FL) * SCL) for x, y in pl] for pl in lines]
     texts = [(tx, 540 + (x - 540) * SCL, FLN + (y - FL) * SCL) for tx, x, y in texts]
-    lines = boil(lines, int(t * 12))
+    lines = boil(lines, int(tn * 12))
     ink = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ink)
     for pl in lines:
         if len(pl) > 1: d.line(pl, fill=INKC, width=LW, joint='curve')
@@ -468,12 +471,13 @@ if __name__ == '__main__':
         ts = [float(v) for v in sys.argv[sys.argv.index('--frames') + 1].split(',')]
         for t in ts: render(t).save(out + '_%.2f.png' % t)
         sys.exit()
-    N = int(sys.argv[sys.argv.index('--n') + 1]) if '--n' in sys.argv else 2270
+    N = sum(m2o.frn)
     p = subprocess.Popen([FF, '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', '24000/1001', '-i', '-',
                           '-c:v', 'qtrle', out], stdin=subprocess.PIPE)
     blank = Image.new('RGBA', (W, H), (0, 0, 0, 0)).tobytes(); last = None
     for n in range(N):
         t = n / FPS
-        if not any(t0 <= t < t1 for t0, t1, _ in SC): p.stdin.write(blank); continue
+        to = m2o.n2o(t)
+        if not any(t0 <= to < t1 for t0, t1, _ in SC): p.stdin.write(blank); continue
         p.stdin.write(render(t).tobytes())
     p.stdin.close(); p.wait(); print('scenes', len(SC), 'frames', N)
