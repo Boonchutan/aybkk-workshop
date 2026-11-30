@@ -1,0 +1,9 @@
+{
+  "about": "Led Intermediate, 21 Nov 2026, AYBKK Bangkok, shot from high in the front corner over the whole room (Drive: AYBKK Nov21st2026-011.jpg), resized to 1333x2000. Boxes in photo pixels [left, top, right, bottom].",
+  "credit": ["AYBKK Shala Bangkok", "Nov 21st Led Intermediate", "Boonchu Tanti"],
+  "creditBox": [440, 1780, 895, 1900],
+  "faces": [[995, 500, 1070, 575], [1170, 640, 1240, 705], [1085, 695, 1145, 765], [995, 715, 1055, 795], [925, 695, 985, 765], [985, 785, 1055, 855],
+            [735, 735, 805, 805], [595, 695, 665, 765], [845, 640, 905, 705], [340, 815, 425, 895], [535, 835, 615, 925], [755, 875, 845, 965],
+            [1105, 915, 1195, 1005], [1225, 815, 1305, 885], [10, 1045, 115, 1155], [395, 1125, 505, 1295], [795, 1375, 905, 1525]],
+  "pos": { "feed": "50% 0%", "story": "55% 50%" }
+}
