@@ -446,6 +446,24 @@ const fakeDriver = { session: () => ({
   }
   const off = await get('/api/bkk/admin/team/preview?kind=morning&date=2026-11-12');
   ok('every class cancelled: closed, with the reason', off.body.text === '☀️ บรีฟเช้า พฤ. 12 พ.ย.\nวันนี้ชาลาปิด ยกเลิกทุกคลาส (teacher training)', JSON.stringify(off.body.text));
+  // New Year 2026/27 (Boonchu, 30 Nov 2026): Led Primary on Wed 30 Dec 07:00 instead of Mysore; closed 31 Dec and 1 Jan.
+  const ny31 = (await get('/api/bkk/admin/team/preview?kind=morning&date=2026-12-31&lang=en')).body.text || '';
+  ok('New Year: 31 Dec with nobody booked is closed, with the reason', ny31 === '☀️ Teaching brief Thu 31 Dec\nThe shala is closed today: every class is cancelled (New Year).', JSON.stringify(ny31));
+  const ny30 = (await get('/api/bkk/admin/team/preview?kind=morning&date=2026-12-30&lang=en')).body.text || '';
+  ok('...30 Dec: the 07:00 Led Primary with Boonchu, the Mysore batches off with the reason',
+     ny30.includes('\n🧘 07:00 Led Primary series · Boonchu\n0 booked') && ny30.includes('05:30 Mysore (1st batch) · cancelled (led Primary at 7:00 instead)')
+       && ny30.includes('07:30 Mysore (2nd batch) · cancelled (led Primary at 7:00 instead)'), ny30);
+  const nyWho = (await pool.query('SELECT id FROM bkk_members ORDER BY id LIMIT 1')).rows[0].id;
+  const nyBk = (await pool.query(`INSERT INTO bkk_bookings (slot_id,class_date,start_at,member_id,cover,source)
+    VALUES ($1,'2027-01-01','2027-01-01T05:30:00+07:00',$2,'rezerv','student') RETURNING id`, [(await slot('my530_5')).id, nyWho])).rows[0].id;
+  const ny1 = (await get('/api/bkk/admin/team/preview?kind=morning&date=2027-01-01&lang=en')).body.text || '';
+  ok('...a closed class someone booked before stays listed with its seat and a line to close it in Admin; the empty one is off',
+     ny1.includes('\n🧘 05:30 Mysore (1st batch) · Boonchu\n1 booked') && ny1.includes('⚠️ Off the student timetable (New Year)')
+       && ny1.includes('07:30 Mysore (2nd batch) · cancelled (New Year)') && !ny1.includes('The shala is closed today'), ny1);
+  await pool.query('DELETE FROM bkk_bookings WHERE id=$1', [nyBk]);
+  const ny2 = (await get('/api/bkk/admin/team/preview?kind=morning&date=2027-01-02&lang=en')).body.text || '';
+  ok('...Sat 2 Jan: Led Primary with M, Led Intermediate off with the reason',
+     ny2.includes('\n🧘 07:00 Led Primary series · M\n0 booked') && ny2.includes('08:45 Led Intermediate series · cancelled (New Year: led Primary only)'), ny2);
   ok('preview refuses a bad kind, date or language', (await get('/api/bkk/admin/team/preview?kind=noon')).status === 400
      && (await get('/api/bkk/admin/team/preview?kind=morning&date=2026-02-30')).status === 400
      && (await get('/api/bkk/admin/team/preview?kind=morning&lang=fr')).status === 400);

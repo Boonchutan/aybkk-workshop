@@ -36,7 +36,7 @@
 // teacher name is written as stored, never transliterated (Boonchu, 7 Nov 2026).
 
 const crypto = require('crypto');
-const { moonDaysBetween, rotationTeacher } = require('./bkk-api');
+const { moonDaysBetween, rotationTeacher, closedFor, SLOT_ON_SQL } = require('./bkk-api');
 const { telegram } = require('./inbox');
 const { phPath } = require('./lib/r2');
 
@@ -175,6 +175,7 @@ const WORDS = {
     cWeek: (n, names) => `สัปดาห์แรก ${n}: ${names}`,
     cMats: (n, names) => `เช่าเสื่อ ${n} (${baht(MAT_THB)} รวม VAT จ่ายที่ชาลา): ${names}`,
     cOff: (time, title, note) => `${time} ${title} · ยกเลิก${note ? ` (${note})` : ''}`,
+    cShut: why => `⚠️ ไม่อยู่ในตารางของนักเรียนแล้ว (${why}) แต่ยังมีคนจองไว้ก่อน: กด "ปิดคลาสนี้" ใน Admin เพื่อคืนครั้งและส่งอีเมลแจ้ง`,
     onlineH: '💻 ออนไลน์ (Zoom)',
     oLine: (time, title, n) => `${time} ${title} · จอง ${n}`,
     boughtH: '🛒 ซื้อแล้ว ยังไม่เคยมา',
@@ -244,6 +245,7 @@ const WORDS = {
     cWeek: (n, names) => `First week ${n}: ${names}`,
     cMats: (n, names) => `Mat rental ${n} (${baht(MAT_THB)} incl. VAT, paid at the shala): ${names}`,
     cOff: (time, title, note) => `${time} ${title} · cancelled${note ? ` (${note})` : ''}`,
+    cShut: why => `⚠️ Off the student timetable (${why}), but people booked before still hold seats: "Close this class" in Admin gives the credit back and an email.`,
     onlineH: '💻 Online (Zoom)',
     oLine: (time, title, n) => `${time} ${title} · ${n} booked`,
     boughtH: '🛒 Bought, not here yet',
@@ -432,14 +434,19 @@ function mountTeam(app, opts = {}) {
     const moon = moonDaysBetween(date, date).get(date);
     if (moon) return { closed: { why: moon }, classes: [] };
     const wd = new Date(`${date}T12:00:00Z`).getUTCDay();
-    const [slots, ovs] = await Promise.all([
-      q('SELECT * FROM bkk_class_slots WHERE active AND weekday=$1 ORDER BY start_time, is_online, id', [wd]),
+    const [slots, ovs, held] = await Promise.all([
+      q(`SELECT * FROM bkk_class_slots WHERE active AND ${SLOT_ON_SQL()} ORDER BY start_time, is_online, id`, [wd, date]),
       q('SELECT slot_id, cancelled, note FROM bkk_class_overrides WHERE class_date=$1::date', [date]),
+      q(`SELECT DISTINCT slot_id FROM bkk_bookings WHERE class_date=$1::date AND status='booked'`, [date]),
     ]);
+    // A class off the timetable by Boonchu's word (CLOSED_DAYS) is off while nobody holds a seat in it;
+    // with seats booked before it stays listed with its names, flagged (shut), until staff close it in Admin.
+    const seated = new Set(held.rows.map(r => r.slot_id));
     const classes = slots.rows.map(s => {
-      const ov = ovs.rows.find(o => o.slot_id === s.id);
+      const ov = ovs.rows.find(o => o.slot_id === s.id), why = closedFor(s.code, date), cut = !!(ov && ov.cancelled);
       return { id: s.id, time: s.start_time, title: s.title, online: s.is_online, duration: s.duration_min || 120,
-        teacher: rotationTeacher(s.code, date) || s.teachers || '', off: !!(ov && ov.cancelled), note: ov && ov.cancelled ? ov.note : null };
+        teacher: rotationTeacher(s.code, date) || s.teachers || '', off: cut || (!!why && !seated.has(s.id)),
+        note: cut ? ov.note : why, shut: !cut && why && seated.has(s.id) ? why : null };
     });
     if (!classes.length) return { closed: { why: 'none' }, classes };
     if (classes.every(c => c.off)) return { closed: { why: 'cancelled', note: classes.map(c => c.note).find(Boolean) }, classes };
@@ -547,6 +554,7 @@ function mountTeam(app, opts = {}) {
       lines.push('', L.cHead(c.time, c.title, c.teacher), L.cBooked(here.length),
         ...[[L.cDrop, part.dropin], [L.cFirst, part.first], [L.cWeek, part.week], [L.cMats, part.mats]]
           .filter(([, rows]) => rows.length).map(([fn, rows]) => fn(rows.length, names(rows))));
+      if (c.shut) lines.push(L.cShut(c.shut));
     }
 
     // Online classes (Zoom) apart, a count each: nobody to welcome or hand a mat.
@@ -757,6 +765,7 @@ function mountTeam(app, opts = {}) {
         const n = nextSeats.find(s => s.slot_id === c.id) || { n: 0, mats: 0 };
         booked += n.n;
         lines.push(L.tLine(c.time, c.title, n.n, n.mats));
+        if (c.shut) lines.push(L.cShut(c.shut));
       }
     }
 

@@ -950,6 +950,7 @@
     nBooked: (b, c) => c == null ? `${b} booked` : `${b}/${c} booked`, nIn: n => `${n} in`, nMin: n => `${n} min`,
     nNoShows: n => `${n} no-show${n === 1 ? '' : 's'}`,
     closedNote: r => r ? `Closed: ${r}` : 'Closed', dayEmpty: 'No classes on this day.',
+    offNote: (r, n) => `Off the student timetable (${r}): nobody new can book.${n ? ` ${n} booked before: "Close this class" gives them the credit back and an email.` : ''}`,
     tBooked: 'Booked', tIn: 'Checked in', tLeft: 'Places left', full: 'Full', nOver: n => `${n} over`,
     slotless: 'Moved from Rezerv. You can look, not change.', ended: 'This class has ended.',
     noTime: 'Time not known', rCame: 'Came',
@@ -992,6 +993,7 @@
     nBooked: (b, c) => c == null ? `จอง ${b}` : `จอง ${b}/${c}`, nIn: n => `เช็คอิน ${n}`, nMin: n => `${n} นาที`,
     nNoShows: n => `ไม่มา ${n} คน`,
     closedNote: r => r ? `ปิดคลาส: ${r}` : 'ปิดคลาส', dayEmpty: 'ไม่มีคลาสในวันที่เลือก',
+    offNote: (r, n) => `ไม่อยู่ในตารางของนักเรียนแล้ว (${r}) จองใหม่ไม่ได้${n ? ` มี ${n} คนจองไว้ก่อน: กด "ปิดคลาสนี้" เพื่อคืนครั้งและส่งอีเมลแจ้ง` : ''}`,
     tBooked: 'จองแล้ว', tIn: 'เช็คอินแล้ว', tLeft: 'ที่ว่าง', full: 'เต็ม', nOver: n => `เกิน ${n} คน`,
     slotless: 'ย้ายมาจาก Rezerv ดูได้อย่างเดียว', ended: 'คลาสนี้จบแล้ว',
     noTime: 'ไม่ทราบเวลา', rCame: 'มาเรียน',
@@ -2285,7 +2287,7 @@
   const olTag = c => c.isOnline ? `<b class="ol">${esc(T('lgOnline'))}</b>` : '';
   const lineTitle = (c, today) => [noTime(c) ? T('noTime') : hm(c.startAt), plainTitle(c), c.isOnline ? T('lgOnline') : '', c.teachers,
     T('nBooked', c.booked, c.capacity), shows(c, today) ? T('nIn', c.checkedIn) : '',
-    c.cancelled ? T('closedNote', c.note) : ''].filter(Boolean).join(' · ');
+    c.cancelled ? T('closedNote', c.note) : c.offTimetable ? T('closedNote', c.offTimetable) : ''].filter(Boolean).join(' · ');
   const kindLegend = () => ['mysore', 'led_primary', 'led_inter'].map(k =>
     `<span class="cl ${k}"><em class="cn">${KIND_LONG[k]}</em></span>`).join('');
 
@@ -2333,7 +2335,7 @@
         ${c.teachers ? `<span class="tc">${esc(c.teachers)}</span>` : ''}
         <span class="cc"><b>${esc(T('nBooked', c.booked, c.capacity))}</b></span>
         ${shows(c, today) ? `<span class="ci">${esc(T('nIn', c.checkedIn))}</span>` : ''}
-        ${c.cancelled ? `<span class="tc">${esc(T('closedNote', c.note))}</span>` : ''}</button>`;
+        ${c.cancelled ? `<span class="tc">${esc(T('closedNote', c.note))}</span>` : c.offTimetable ? `<span class="tc">${esc(T('closedNote', c.offTimetable))}</span>` : ''}</button>`;
     const cols = [0, 1, 2, 3, 4, 5, 6].map(k => {
       const iso = addDays(a, k), moon = d.moonDays[iso];
       const list = d.classes.map((c, i) => [c, i]).filter(([c]) => c.date === iso);
@@ -2354,7 +2356,7 @@
         <span class="tm">${noTime(c) ? '--:--' : time(c.startAt)}</span>
         <span class="bd"><b>${esc(plainTitle(c))}${c.isOnline ? ` <span class="pill onl">${esc(T('lgOnline'))}</span>` : ''}</b>
           <span class="muted">${esc([noTime(c) ? T('noTime') : '', c.teachers, c.durationMin ? T('nMin', c.durationMin) : '',
-            c.cancelled ? T('closedNote', c.note) : ''].filter(Boolean).join(' · '))}</span></span>
+            c.cancelled ? T('closedNote', c.note) : c.offTimetable ? T('closedNote', c.offTimetable) : ''].filter(Boolean).join(' · '))}</span></span>
         <span class="cnt"><b>${esc(countTxt(c))}</b><span class="muted">${esc(T('lgBookedWord'))}</span>${shows(c, today)
           ? `<span class="in">${esc(T('nIn', c.checkedIn))}</span>` : ''}</span>
         <span class="go" aria-hidden="true">›</span></button>`).join('');
@@ -2438,6 +2440,7 @@
       <div class="muted">${esc([ymdLong(c.date, true), noTime(c) ? T('noTime')
         : end ? T('rRange', time(c.startAt), time(end)) : time(c.startAt), c.teachers].filter(Boolean).join(' · '))}</div>
       ${c.cancelled ? `<p class="warnline">${esc(T('closedNote', c.note))}</p>` : ''}
+      ${c.offTimetable ? `<p class="warnline">${esc(T('offNote', c.offTimetable, c.booked))}</p>` : ''}
       ${moon ? `<p class="warnline">${esc(T('moonShut'))}</p>` : ''}
       ${c.slotId == null ? `<p class="muted">${esc(T('slotless'))}</p>` : c.ended ? `<p class="muted">${esc(T('ended'))}</p>` : ''}
       <div class="tiles">
