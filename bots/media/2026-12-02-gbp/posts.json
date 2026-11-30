@@ -1,0 +1,27 @@
+{
+ "status": "sent to Boonchu 30 Nov: post 1 only (Wed); asked him for Fri/Sun photos or 'go 1'",
+ "posts": [
+  {
+   "slot": "1 Wed 2 Dec",
+   "file": "gbp-2026-12-02-28Nov-1008.jpg",
+   "src": "28Nov26 day folder -1008 (Led Primary, from the back; teacher in black helping at the back)",
+   "en": "At home, you can't see your own back. Here, in a full led class, the teacher walks the rows and stops at your mat. Some things only show from the outside.",
+   "th": "อยู่บ้าน คุณมองไม่เห็นหลังตัวเอง ที่นี่ ในคลาส Led คนเต็มห้อง ครูเดินดูทีละแถว แล้วแวะช่วยที่เสื่อของคุณ บางอย่างต้องให้คนอื่นช่วยดูถึงจะเห็น",
+   "cta": "https://aybkk.net/start/gp-261202",
+   "chars": 296,
+   "stakes": "Stakes: alone, nobody sees your back, so the same mistake can run for years. Why care: one look from a teacher ends the guessing."
+  },
+  {
+   "slot": "2 Fri 4 Dec",
+   "file": "rejected-20Nov-135-retouch.jpg",
+   "src": "last week's unposted pick 20Nov-135 (whole Mysore room standing at the start, hands together, all from behind); window drawings now fully blurred to plain glass, shelf blurred",
+   "en": "At home, you wait to feel ready. Here, at the usual time, the whole room stands with hands together and begins. Feeling ready usually comes after you start.",
+   "th": "อยู่บ้าน รอให้รู้สึกพร้อมก่อนค่อยฝึก ที่นี่ พอถึงเวลาเดิม ทั้งห้องยืนพนมมือแล้วเริ่มเลย ความพร้อมมักตามมาหลังจากเริ่มไปแล้ว",
+   "cta": "https://aybkk.net/start/gp-261204",
+   "stakes": "Stakes: if you wait to feel ready, practice keeps moving to tomorrow. Why care: a set time starts you before the feeling does.",
+   "chars": 280,
+   "status": "REJECTED by checker 3 times (shelf retouch reads as a box and softens a student head; drawing string remnants). Text kept for any wide standing-start photo."
+  }
+ ],
+ "no_sunday": "No clean Sunday photo: the only other candidates failed (27Nov-1009 lineage drawings show through the blur and it is a one-student close-up; 21Nov-012 front student's head cut, drawing reflections at the top). Text for any wide room photo Boonchu sends: 'At home, the dishes and the TV call you off the mat. Here, everyone around you is moving, and the teacher watches the room. Nothing calls you away.' / 'อยู่บ้าน จานกับทีวีคอยเรียกให้คุณลุกจากเสื่อ ที่นี่ ทุกคนรอบตัวกำลังฝึก โดยมีครูคอยดูทั้งห้อง ไม่มีอะไรมาเรียกคุณไปไหน' (gp-261206)"
+}
