@@ -4861,11 +4861,11 @@ const ok = (name, cond, extra = '') => {
     const order = c => c.date + (c.timeKnown ? '0' : '1') + c.startAt;
     ok('...classes in time order, each once', list.every((c, i) => !i || order(list[i - 1]) <= order(c))
        && new Set(list.map(c => c.key)).size === list.length);
-    const active = (await pool.query('SELECT id, weekday FROM bkk_class_slots WHERE active')).rows;
+    const active = (await pool.query('SELECT id, weekday, only_date FROM bkk_class_slots WHERE active')).rows;
     const missing = [];
     for (let d = from; d <= to; d = addD(d, 1)) {
       if (isMoon(d)) continue;
-      for (const s of active) if (s.weekday === wdOf(d) && !byKey(`s:${s.id}:${d}`)) missing.push(`${s.id}:${d}`);
+      for (const s of active) if (slotOn(s, d) && !byKey(`s:${s.id}:${d}`)) missing.push(`${s.id}:${d}`);
     }
     ok('every class the timetable runs is there, past days included', !missing.length && list.some(c => c.date < todayB && c.slotId),
        missing.slice(0, 5).join(' '));
