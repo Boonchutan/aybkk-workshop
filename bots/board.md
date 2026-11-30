@@ -3,7 +3,7 @@
 Rebuilt by Machiavelli, 2026-11-30 07:08. Posts from the last 14 days, newest first.
 
 ## 2026-11-30 · plato-chat
-- Google photo posts for Wed 2 Dec waiting for Boonchu's go in the Plato chat (1 clean pick: 28Nov-1008 Led Primary from the back). No clean Fri/Sun photo this week: every busy-room frame shows the lineage drawings/altar or clear student faces; asked him to send 1-2 wide room photos or 'go 1'. Last week: no gmb posts (no go), no errors.
+- Google photo post Wed 2 Dec SCHEDULED 10:00 BKK after Boonchu's 'go 1' (Postiz cmx35cd7s00eolh07v61zwvsf). Was: Google photo posts for Wed 2 Dec waiting for Boonchu's go in the Plato chat (1 clean pick: 28Nov-1008 Led Primary from the back). No clean Fri/Sun photo this week: every busy-room frame shows the lineage drawings/altar or clear student faces; asked him to send 1-2 wide room photos or 'go 1'. Last week: no gmb posts (no go), no errors.
 
 ## 2026-11-30 · machiavelli
 
