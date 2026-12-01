@@ -5,3 +5,7 @@ Least-bad spots, told him: SWING small text on her black top; LEAP touches the b
 Caption: caption_A.txt. Facts and sources: bots/posts/2026-12-01-plato-chat-light-movers.md.
 Postiz: IG cmx4uc4zp01k3mp07s1j9lp4o, FB cmx4uc50h01k4mp07rcqf9w5m (FB PUBLISHED at once, IG PUBLISHED by 22:23 Bangkok). Attachments Sk3YfC3KSE PxOvYTuCII AkLeDCOGhl HSLn2OcpQe CU69QQrVE1 mU2Ad4ybBT XMFy6ZEcfB rTslKFXUcP dPegyw8DtE txpNqXN7R3 (uploads.postiz.com, md5 checked). made_with_ai not set.
 SET B still to do: SAIL? no: ADJUST, SAIL, STILL, FAR, FLOAT, SOFT, YEARS, GLASS, WATER, BANDHA on the other 10 photos (now incl. Nov28-140 and Nov28-1027); needs its own cover line, and his go.
+
+## Set B (Boonchu "go + fb" 1 Dec 23:39 Bangkok) SCHEDULED Wed 2 Dec 05:00 Bangkok (22:00Z)
+Words SKILL ADJUST STILL FAR FLOAT SOFT YEARS GLASS WATER BANDHA on Dec1-277, Dec1-212, Nov28-115, Dec1-388, Nov28-1027, Nov28-065, Nov28-001, Dec1-213, Dec1-351, Nov28-140 (flying squirrel text dropped for the new cover). Least-bad on 5 close-ups (words 360-420 px on STILL, FAR, YEARS, GLASS; FAR text on his shorts), told him.
+Postiz: IG cmx4xajgi034sk4079lw40nz3, FB cmx4xajh7034tk407w7fnzodu. Attachments IvsxXCI6xw Lu4BuaAv0I BJKPVE7ORL DyBPLYTyQ3 XHOvPP4xvz YhR4004yy4 TOCA3b3z56 bKOM1p4rJ3 MMeqSspPOU wIZyl0Qtcz (md5 checked). Caption caption_B.txt.
