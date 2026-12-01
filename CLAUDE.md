@@ -134,7 +134,7 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   the buttons; `href` "#book" opens the timetable, "#packages" the Packages tab; `more`, a second button with its own `label` and `href`). `/theme` (always the current one) sends readers to `/book?src=…#theme`, which opens the
   article whole; Admin's landing box counts them as page `theme` (`view`, `book`, `pkgs`), by `?src=` (a channel or post, never a person).
   `/bandha` (December 2026, Boonchu's text, 1 Dec 2026) is an article page of its own: `public/bandha.html` on aybkk.net,
-  `public/bandha-zh.html` on cn.aybkk.net (style `public/article.css`), both in the sitemap; each counts a `view` and its Book tap as page `theme` (`?src=`, default `bandha`).
+  `public/bandha-zh.html` on cn.aybkk.net (style `public/article.css`), both in the sitemap; each counts a `view` and its Book tap as page `theme` (`?src=`, default `bandha`, on the Chinese page `bandha-zh`; a src with an @ counts as the default).
 - **Passes on the student page and the desk note (24 Nov 2026):** `GET /api/bkk/me/:code` never lists a void pass,
   and marks one whose last day has gone `ended` (a running freeze has moved its end out already); My account shows live passes, with
   ended ones folded under "Past passes". The desk note is `bkk_members.desk_note` (+ `desk_note_at`), one box on the
