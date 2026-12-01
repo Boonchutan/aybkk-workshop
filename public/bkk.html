@@ -1805,41 +1805,54 @@
   const HTML_LANG = { en: 'en', th: 'th', zh: 'zh-Hans', ru: 'ru' };
   let LANG = (() => {
     // ?lang= (a link that names its language, such as /bandha's ไทย and RU) wins, and is kept as the button's choice is.
+    const isLang = v => Object.prototype.hasOwnProperty.call(HTML_LANG, v);
     const q = new URLSearchParams(location.search).get('lang');
-    if (STR[q]) { try { localStorage.setItem('aybkk_lang', q); } catch (_) {} return q; }
-    try { const s = localStorage.getItem('aybkk_lang'); if (STR[s]) return s; } catch (_) {}
+    if (isLang(q)) { try { localStorage.setItem('aybkk_lang', q); } catch (_) {} return q; }
+    try { const s = localStorage.getItem('aybkk_lang'); if (isLang(s)) return s; } catch (_) {}
     const n = (navigator.language || 'en').slice(0, 2).toLowerCase();
     return STR[n] ? n : 'en';
   })();
   // After paying, and paying inside an app (Boonchu, 1 Dec 2026). ZH and RU need a native check.
   Object.assign(STR.en, { paidOk: 'Payment confirmed 🙏 Your pass is active.',
-    apPendH: 'We are checking your payment', apPend: 'This takes a few minutes. You can keep this page open: it checks again by itself.',
+    apPendH: 'Payment not confirmed yet', apPend: 'If you paid, this can take a few minutes. This page checks again by itself for about 6 minutes.',
     apPendMail: 'When it is confirmed, your pass goes on your AYBKK profile, and we email a sign-in link to:',
     apPaidH: 'Payment received 🙏', apPaid: 'Your pass is on your AYBKK profile. To see it on this phone, open the sign-in link we emailed to:',
-    apTip: 'Open the link on this phone, in Safari or Chrome. Not in your inbox? Check spam, or get a new link here.', apClose: 'Close',
-    inappNote: 'You opened this page inside an app. Open it in Safari or Chrome before you pay. After you pay, the bank sends you back there, and your pass shows on that page.',
-    inappHow: 'Tap ⋯ at the top, then "Open in browser".', inappBtn: 'Open in my browser' });
+    apTip: 'Look for the email “Your AYBKK pass” and open its link on this phone, in Safari or Chrome. Not there? Check spam, or get a new link here.', apClose: 'Close',
+    inappNote: 'You opened this page inside an app. Open it in Safari or Chrome before you pay. After you pay, the bank sends you back there, and that page shows your payment and what to do next.',
+    inappHow: 'Tap ⋯ at the top, then "Open in browser".', inappBtn: 'Open in my browser',
+    apStop: 'Stopped before paying? Close this, and choose your package again when you are ready.',
+    apLate: 'Still not confirmed. If you paid, your pass comes on by itself, and we email you. Open this page again later.',
+    apSent: 'A new link is on its way to this email. It works once and expires in 30 minutes. Check spam before you ask again.' });
   Object.assign(STR.th, { paidOk: 'ชำระเงินเรียบร้อย 🙏 แพ็กเกจของคุณใช้งานได้แล้ว',
-    apPendH: 'กำลังตรวจสอบการชำระเงิน', apPend: 'ใช้เวลาไม่กี่นาที เปิดหน้านี้ไว้ได้เลย ระบบจะตรวจสอบให้อีกครั้งเอง',
+    apPendH: 'ยังไม่ได้รับการยืนยันการชำระเงิน', apPend: 'ถ้าชำระแล้ว อาจใช้เวลาสักครู่ หน้านี้จะตรวจสอบให้เองอีกประมาณ 6 นาที',
     apPendMail: 'เมื่อยืนยันแล้ว แพ็กเกจจะอยู่ในโปรไฟล์ AYBKK ของคุณ และเราจะส่งลิงก์เข้าสู่ระบบไปที่:',
     apPaidH: 'ชำระเงินเรียบร้อย 🙏', apPaid: 'แพ็กเกจอยู่ในโปรไฟล์ AYBKK ของคุณแล้ว หากต้องการดูบนมือถือเครื่องนี้ ให้เปิดลิงก์เข้าสู่ระบบที่เราส่งไปที่:',
-    apTip: 'เปิดลิงก์บนมือถือเครื่องนี้ ใน Safari หรือ Chrome ไม่เจออีเมล? ดูในโฟลเดอร์สแปม หรือขอลิงก์ใหม่ที่นี่', apClose: 'ปิด',
-    inappNote: 'คุณเปิดหน้านี้อยู่ในแอป กรุณาเปิดใน Safari หรือ Chrome ก่อนชำระเงิน หลังชำระเงิน ธนาคารจะพากลับไปที่ Safari หรือ Chrome และแพ็กเกจของคุณจะแสดงที่หน้านั้น',
-    inappHow: 'แตะ ⋯ ด้านบน แล้วเลือก "เปิดในเบราว์เซอร์"', inappBtn: 'เปิดในเบราว์เซอร์ของฉัน' });
+    apTip: 'หาอีเมลหัวข้อ “Your AYBKK pass” แล้วเปิดลิงก์บนมือถือเครื่องนี้ ใน Safari หรือ Chrome ไม่เจอ? ดูในโฟลเดอร์สแปม หรือขอลิงก์ใหม่ที่นี่', apClose: 'ปิด',
+    inappNote: 'คุณเปิดหน้านี้อยู่ในแอป กรุณาเปิดใน Safari หรือ Chrome ก่อนชำระเงิน หลังชำระเงิน ธนาคารจะพากลับไปที่ Safari หรือ Chrome และหน้านั้นจะแสดงผลการชำระเงินและขั้นตอนต่อไป',
+    inappHow: 'แตะ ⋯ ด้านบน แล้วเลือก "เปิดในเบราว์เซอร์"', inappBtn: 'เปิดในเบราว์เซอร์ของฉัน',
+    apStop: 'ยังไม่ได้ชำระ? ปิดข้อความนี้ แล้วเลือกแพ็กเกจใหม่เมื่อพร้อม',
+    apLate: 'ยังไม่ได้รับการยืนยัน ถ้าชำระแล้ว แพ็กเกจจะเปิดใช้งานเอง และเราจะส่งอีเมลแจ้ง เปิดหน้านี้อีกครั้งภายหลัง',
+    apSent: 'เราส่งลิงก์ใหม่ไปที่อีเมลนี้แล้ว ลิงก์ใช้ได้ครั้งเดียว และหมดอายุใน 30 นาที ดูในโฟลเดอร์สแปมก่อนขอใหม่' });
   Object.assign(STR.zh, { paidOk: '付款成功 🙏 你的课程卡已生效。',
-    apPendH: '正在确认你的付款', apPend: '需要几分钟。这个页面可以一直开着，它会自己再查一次。',
+    apPendH: '付款还未确认', apPend: '如果你已付款，确认可能需要几分钟。这个页面会在约 6 分钟内自己再查几次。',
     apPendMail: '确认后，课程卡会加到你的 AYBKK 个人主页，我们会把登录链接发到：',
     apPaidH: '付款成功 🙏', apPaid: '课程卡已在你的 AYBKK 个人主页上。要在这部手机上查看，请打开我们发到这个邮箱的登录链接：',
-    apTip: '请在这部手机上用 Safari 或 Chrome 打开链接。收件箱里没有？看看垃圾邮件，或在这里获取新链接。', apClose: '关闭',
-    inappNote: '你是在 App 里打开这个页面的。付款前，请先用 Safari 或 Chrome 打开。付款后，银行会把你带回那里，你的课程卡也会显示在那个页面上。',
-    inappHow: '点右上角的 ⋯，再选"在浏览器中打开"。', inappBtn: '用浏览器打开' });
+    apTip: '找标题为“Your AYBKK pass”的邮件，在这部手机的浏览器（如 Safari）中打开里面的链接。没找到？看看垃圾邮件，或在这里获取新链接。', apClose: '关闭',
+    inappNote: '你是在 App 里打开这个页面的。付款前，请先在手机浏览器（如 Safari）中打开。付款后，银行会把你带回浏览器，付款结果和下一步也会显示在那里。',
+    inappHow: '点右上角「···」，选择「在浏览器打开」。', inappBtn: '用浏览器打开',
+    apStop: '还没付款？关掉这条提示，准备好后再选课程卡。',
+    apLate: '还未确认。如果你已付款，课程卡会自动生效，我们也会发邮件通知你。请稍后再打开这个页面。',
+    apSent: '新链接已发到这个邮箱。链接只能用一次，30分钟内有效。再要之前请先看看垃圾邮件。' });
   Object.assign(STR.ru, { paidOk: 'Оплата получена 🙏 Абонемент активен.',
-    apPendH: 'Проверяем оплату', apPend: 'Это займёт несколько минут. Страницу можно не закрывать: она проверит ещё раз сама.',
+    apPendH: 'Оплата ещё не подтверждена', apPend: 'Если вы оплатили, это может занять несколько минут. Страница сама проверит ещё несколько раз в течение примерно 6 минут.',
     apPendMail: 'Когда оплата подтвердится, абонемент появится в вашем профиле AYBKK, а ссылку для входа мы отправим на:',
     apPaidH: 'Оплата получена 🙏', apPaid: 'Абонемент уже в вашем профиле AYBKK. Чтобы увидеть его на этом телефоне, откройте ссылку для входа, которую мы отправили на:',
-    apTip: 'Откройте ссылку на этом телефоне, в Safari или Chrome. Письма нет во «Входящих»? Проверьте «Спам» или получите новую ссылку здесь.', apClose: 'Закрыть',
-    inappNote: 'Вы открыли эту страницу внутри приложения. Перед оплатой откройте её в Safari или Chrome. После оплаты банк вернёт вас туда, и абонемент будет виден на этой странице.',
-    inappHow: 'Нажмите ⋯ вверху, затем «Открыть в браузере».', inappBtn: 'Открыть в браузере' });
+    apTip: 'Найдите письмо «Your AYBKK pass» и откройте ссылку на этом телефоне, в Safari или Chrome. Нет письма? Проверьте «Спам» или получите новую ссылку здесь.', apClose: 'Закрыть',
+    inappNote: 'Вы открыли эту страницу внутри приложения. Перед оплатой откройте её в Safari или Chrome. После оплаты банк вернёт вас туда, и там будет видно, прошла ли оплата и что делать дальше.',
+    inappHow: 'Нажмите ⋯ вверху, затем «Открыть в браузере».', inappBtn: 'Открыть в браузере',
+    apStop: 'Не завершили оплату? Закройте это сообщение и выберите абонемент снова, когда будете готовы.',
+    apLate: 'Пока не подтверждено. Если вы оплатили, абонемент активируется сам, и мы пришлём письмо. Откройте эту страницу позже.',
+    apSent: 'Новая ссылка отправлена на этот email. Она работает один раз и действует 30 минут. Прежде чем просить снова, проверьте «Спам».' });
   // My account's section 2: upcoming events (Boonchu, 25 Nov 2026: no promo, sale, discount or price anywhere).
   Object.assign(STR.en, { seeEvents: 'Upcoming events',
     evBday: 'Shala ceremony + Teacher Boonchu’s 53rd birthday', evParty: 'AYBKK New Year Party, G.O.A.T theme' });
@@ -5208,18 +5221,29 @@
     const box = document.getElementById('afterPay');
     if (!box) return;
     if (!AFTER.state) { box.hidden = true; box.innerHTML = ''; return; }
+    // A redraw (the language buttons, the first paint of the page) keeps the heading's focus.
+    const kept = !!document.activeElement && document.activeElement.matches('#afterPay h3');
     const mail = AFTER.email ? `<p class="apmail">${esc(AFTER.email)}</p>` : '';
+    const x = `<button type="button" class="apx" id="apX" aria-label="${esc(t('apClose'))}">×</button>`;
     box.innerHTML = AFTER.state === 'paid'
-      ? `<div class="apin"><button type="button" class="apx" id="apX" aria-label="${esc(t('apClose'))}">×</button>
-          <h3>${esc(t('apPaidH'))}</h3><p>${esc(t('apPaid'))}</p>${mail}<p class="note">${esc(t('apTip'))}</p>
+      ? `<div class="apin"><h3 tabindex="-1">${esc(t('apPaidH'))}</h3>${x}<p>${esc(t('apPaid'))}</p>${mail}<p class="note">${esc(t('apTip'))}</p>
           <p class="act"><button type="button" class="btn pink" id="apGo">${esc(t('meMailBtn'))}</button></p><div id="apMsg"></div></div>`
-      : `<div class="apin"><h3>${esc(t('apPendH'))}</h3><p>${esc(t('apPend'))}</p>${AFTER.email ? `<p>${esc(t('apPendMail'))}</p>${mail}` : ''}</div>`;
+      : `<div class="apin"><h3 tabindex="-1">${esc(t('apPendH'))}</h3>${x}<p>${esc(t(AFTER.state === 'late' ? 'apLate' : 'apPend'))}</p>
+          ${AFTER.email ? `<p>${esc(t('apPendMail'))}</p>${mail}` : ''}<p class="note">${esc(t('apStop'))}</p></div>`;
     box.hidden = false;
-    if (AFTER.state === 'paid') {
-      $('#apX').onclick = () => { try { localStorage.removeItem('aybkk_after'); } catch (_) {} drawAfter(''); };
-      $('#apGo').onclick = afterLink;
-    }
+    // Closing a paid box forgets it; closing a waiting one only hides it: the page still asks, and a payment
+    // that comes through still shows.
+    $('#apX').onclick = () => {
+      if (AFTER.state === 'paid') { try { localStorage.removeItem('aybkk_after'); } catch (_) {} }
+      drawAfter('');
+      const on = document.querySelector('nav.tabs button.on');
+      if (on) on.focus();
+    };
+    if (AFTER.state === 'paid') $('#apGo').onclick = afterLink;
+    if (kept) box.querySelector('h3').focus({ preventScroll: true });
   }
+  // Drawn on coming back from the bank: a screen reader hears it (there is no popup now).
+  const focusAfter = () => setTimeout(() => { const h = document.querySelector('#afterPay h3'); if (h) h.focus({ preventScroll: true }); }, 0);
   async function afterLink() {
     const go = $('#apGo'), msg = $('#apMsg');
     go.disabled = true;
@@ -5227,7 +5251,7 @@
       const r = await fetch('/api/bkk/login/request', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: AFTER.email, lang: LANG }) });
       if (!(await r.json()).ok) throw new Error('not sent');
-      msg.innerHTML = `<div class="msg ok">${esc(t('lnkSent'))}<br><span style="font-size:13px">${esc(t('lnkOnce'))}</span></div>`;
+      msg.innerHTML = `<div class="msg ok">${esc(t('apSent'))}</div>`;
       // The server sends at most 3 links an hour to one email (the receipt's counts): a minute between taps.
       setTimeout(() => { if (document.body.contains(go)) go.disabled = false; }, 60e3);
     } catch (_) {
@@ -5273,6 +5297,7 @@
     if (viaMail && pend.email) {
       try { localStorage.setItem('aybkk_after', JSON.stringify({ email: pend.email, at: Date.now() })); } catch (_) {}
       drawAfter('paid', pend.email);
+      focusAfter();
     } else drawAfter('');
     if (j.booking) alert(t('paidBooked', clsName(j.booking.title), clsWhen(j.booking.startAt))
       + (viaMail ? '\n\n' + t('paidBookedMail') : ''));
@@ -5286,12 +5311,14 @@
   // Still being checked: the box says so, and the page asks again a few times (about 6 minutes in all),
   // then on the next visit, as before. The payment watch on the server turns it on in any case.
   const AGAIN_S = [30, 60, 90, 180];
+  const WAIT_MIN = 20;
   function waitPaid(m, n) {
-    if (n >= AGAIN_S.length) return;
+    if (n >= AGAIN_S.length) { if (AFTER.state === 'wait') drawAfter('late', AFTER.email); return; }
     setTimeout(async () => {
-      if (pendingRefno() !== m) return;
+      if (pendingRefno() !== m) { if (AFTER.state === 'wait') drawAfter(''); return; }
       try {
         const j = await fetch('/api/bkk/pay/check/' + encodeURIComponent(m)).then(r => r.json());
+        if (j.kind === 'tee') { drawAfter(''); return teeReturn(m, j); }
         if (j.status === 'paid') {
           const signed = !!myCode();
           onPaid(j);
@@ -5316,11 +5343,18 @@
         else if (j.status === 'mismatch') {
           localStorage.removeItem('aybkk_pending');
           alert(MISMATCH);
-        } else if (pendingInfo().refno === m) {
-          // Not paid yet, or PaySolutions not sure yet: the box, and a few more checks.
+        } else if (j.status === 'pending' && pendingInfo().refno === m && pendingInfo().kind !== 'tee'
+          && Date.now() - pendingInfo().at < WAIT_MIN * 60e3) {
+          // Not confirmed yet: just paid and PaySolutions not sure yet, or stopped before paying (the order
+          // reads the same). The box says both, can be closed, and the page asks a few more times. It jumps
+          // to the box only the first time back; later visits within WAIT_MIN show it in place.
           const pend = pendingInfo();
           drawAfter('wait', pend.existing ? pend.email : '');
-          AFTER.land = true;
+          if (!pend.seen) {
+            AFTER.land = true;
+            focusAfter();
+            try { localStorage.setItem('aybkk_pending', JSON.stringify({ ...pend, seen: true })); } catch (_) {}
+          }
           waitPaid(m, 0);
         }
       } catch (_) {}

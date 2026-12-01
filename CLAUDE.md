@@ -137,8 +137,9 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   `public/bandha-zh.html` on cn.aybkk.net (style `public/article.css`), both in the sitemap; each counts a `view` and its Book tap as page `theme` (`?src=`, default `bandha`, on the Chinese page `bandha-zh`; a src with an @ counts as the default).
   The English page's ไทย and RU links open `/book?src=bandha-th&lang=th#theme` (and `-ru`, `ru`): `/book` takes `?lang=` (en, th, zh, ru) and keeps it as the language button does.
 - **After paying on /book (Boonchu, 1 Dec 2026):** a box under "Book a class" (`#afterPay`, `drawAfter` in `public/bkk.html`)
-  replaces the one popup. While pay/check says not paid yet it shows "We are checking your payment" and asks again 4 times
-  (about 6 minutes). A returning student (email already on a profile, so checkout signs this phone out on purpose) gets
+  replaces the one popup. While pay/check says `pending` within 20 minutes of Pay it shows "Payment not confirmed yet" (a
+  stopped or declined payment reads the same, so the box says both and can be closed; the jump to it happens once) and asks
+  again 4 times (about 6 minutes), then says it stopped; void, unknown and older orders show nothing. A returning student (email already on a profile, so checkout signs this phone out on purpose) gets
   "Payment received" with the email they paid with (kept in `aybkk_pending`, then `aybkk_after` in their own browser) and an
   "Email me a link" button (`/api/bkk/login/request`, the server's 3 links an hour per email); it stays until this phone is
   signed in, they close it, or 2 days pass. A signed-in buyer gets the popup as before (now in 4 languages); a booked class keeps
