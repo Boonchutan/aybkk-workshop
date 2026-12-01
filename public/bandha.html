@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light, Not Tight: The Bandha Feeling | AYBKK Bangkok</title>
+<meta name="description" content="Ashtanga, gym training and Pilates use your muscles in a similar way. So why do strong people from the gym or Pilates often get tired fast in Ashtanga?">
+<link rel="canonical" href="https://aybkk.net/bandha">
+<link rel="alternate" hreflang="en" href="https://aybkk.net/bandha">
+<link rel="alternate" hreflang="zh-Hans" href="https://cn.aybkk.net/bandha">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AYBKK">
+<meta property="og:url" content="https://aybkk.net/bandha">
+<meta property="og:title" content="Light, Not Tight: The Bandha Feeling">
+<meta property="og:description" content="Ashtanga, gym training and Pilates use your muscles in a similar way. So why do strong people from the gym or Pilates often get tired fast in Ashtanga?">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://aybkk.net/img/aybkk-hero-1600.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="1067">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#7e262e">
+<link rel="preload" href="/fonts/worksans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/article.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="/book"><span class="brush">AYBKK</span><span>Ashtanga Yoga Bangkok</span></a>
+  <a class="other" href="https://cn.aybkk.net/bandha" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+</header>
+<main>
+  <div class="head"><h1>Light, Not Tight: The Bandha Feeling</h1></div>
+  <article class="text">
+    <p>Ashtanga, gym training and Pilates use your muscles in a similar way. So why do strong people from the gym or Pilates often get tired fast in Ashtanga?</p>
+    <p>Two things make Ashtanga different: the breathing system and bandha control. Pilates also works with the breath and the deep belly. In Ashtanga, breath and bandha work together as one system, from the first movement to the last.</p>
+    <p>This month's theme is bandha. Here is what it is, what it is not, and how it feels.</p>
+    <h2>Where they are alike</h2>
+    <p>Your muscles work in two main ways.</p>
+    <p>Sometimes a muscle works while it stays the same length, and the joint does not move, like when you hold a plank. This is called isometric.</p>
+    <p>Sometimes a muscle works while it gets shorter or longer, like when you lower and lift your body in a push-up. This is called isotonic.</p>
+    <p>Both kinds build strength in your muscles and joints. Your heart gets exercise, and your lungs move more air. So far, all three are alike.</p>
+    <h2>Why strong people get tired</h2>
+    <p>Ashtanga asks for endurance (staying power). The practice flows from one asana to the next, and the breath keeps going the whole time.</p>
+    <p>In my classes, I often see strong people from fitness, the gym or Pilates get tired early. They are not weak. The main reason I see is bandha. They have not learned a steady, light bandha yet.</p>
+    <p>Without bandha, you hold yourself up with force. You get tired fast, your body stays tight, and your mind gets tense too. When practice always feels this hard, it is hard to keep going.</p>
+    <h2>What bandha is, and what it is not</h2>
+    <p>Bandha is a control of the belly and the floor of the pelvis, the area around the anus. In Ashtanga, the base part is called mula bandha, and the belly part is called uddiyana bandha.</p>
+    <p>Some people think bandha means squeezing the anus hard, or sucking the whole belly in. It is neither. Bandha is a light hold of the muscles around the anus. At the same time, the belly is gently flat.</p>
+    <p>It is a soft control, a small and quiet effort. The rest of the lower body does not need to squeeze. This is what makes the lower body feel light. Your hips, thighs and legs can stay relaxed. When a movement needs them, they work, without you having to think about it.</p>
+    <h2>The Viking ship feeling</h2>
+    <p>Imagine you are a kid on the Viking, the big swinging ship ride at a fun park. When the ship swings up to the very top, for a moment you float. Your belly goes whoosh, and you feel almost no weight. Then gravity pulls you back, and down you go with the ship.</p>
+    <p>That moment at the top is very close to the bandha feeling Ashtanga students look for. No tension. A lower body that feels like it weighs nothing.</p>
+    <h2>Why lightness matters</h2>
+    <p>This lightness helps your stamina last, so you can keep going. You feel less tired and more relaxed. Your mind stays calmer too.</p>
+    <p>Once you have practiced this way, you can keep building strength and mobility (how freely your joints move) without extra tension. It works in strength movements and in flexibility positions. In stretches, the lightness also helps your muscles lengthen. You are not gripping them to begin with, so they can let go.</p>
+    <p>This is why Ashtanga can be a good support for other sports and training. And on its own, it is magnificent and good for you.</p>
+    <p class="stakes">When practice leaves you light instead of worn out, it is easier to come back tomorrow.</p>
+    <p class="end">Come feel it in a Mysore class at AYBKK, Bangkok.<br>aybkk.net</p>
+    <p class="act"><a class="btn" href="/book" data-book>Book at aybkk.net</a></p>
+  </article>
+</main>
+<script>
+(() => {
+  // The December theme's counts (Admin, Landing pages): page 'theme', a view here and a tap on Book.
+  // ?src= names the channel or post the reader came from, never a person: one with an @ counts as none.
+  const raw = new URLSearchParams(location.search).get('src') || '';
+  const src = (!raw.includes('@') && raw.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40)) || 'bandha';
+  const send = kind => { try { fetch('/api/bkk/start-event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+    body: JSON.stringify({ page: 'theme', kind, src, lang: 'en' }) }).catch(() => {}); } catch (_) {} };
+  send('view');
+  document.querySelector('[data-book]').addEventListener('click', () => send('book'));
+})();
+</script>
+</body>
+</html>
