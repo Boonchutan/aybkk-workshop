@@ -141,7 +141,8 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   stopped or declined payment reads the same, so the box says both and can be closed; the jump to it happens once) and asks
   again 4 times (about 6 minutes), then says it stopped; void, unknown and older orders show nothing. A returning student (email already on a profile, so checkout signs this phone out on purpose) gets
   "Payment received" with the email they paid with (kept in `aybkk_pending`, then `aybkk_after` in their own browser) and an
-  "Email me a link" button (`/api/bkk/login/request`, the server's 3 links an hour per email); it stays until this phone is
+  "Email me a link" button (`/api/bkk/login/request`; the server sends 3 links an hour per email, the receipt's included, so
+  the box allows 2 taps an hour and then says so); it stays until this phone is
   signed in, they close it, or 2 days pass. A signed-in buyer gets the popup as before (now in 4 languages); a booked class keeps
   its popup. Inside LINE, Instagram, Facebook or WeChat the buy dialog says to open the page in Safari or Chrome before paying
   (LINE gets a button: `?openExternalBrowser=1`), because the bank often hands the student back to the phone's browser.
