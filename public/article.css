@@ -1,0 +1,61 @@
+/* Monthly theme articles (/bandha, December 2026): the Louvre palette and type of /book.
+   Fonts are self-hosted: the Google CDN is blocked in China. Chinese uses the phone's own font. */
+@font-face{font-family:'Long Cang';src:url('/fonts/longcang.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Plex';src:url('/fonts/worksans.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{
+  color-scheme:light;
+  --ink:#2e1518; --wall:#f4ede2; --plum:#7e262e; --soft:#6b5759; --line:rgba(46,21,24,.13);
+  --header:#7e262e; --aub:#5f1c23; --aub-ink:#fbf4e8; --honey:#d6a35c; --honey-ink:#5f1c23;
+  --ring:#2f507f;
+  --f-text:'Plex',-apple-system,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif;
+  --f-mark:'Long Cang',cursive;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ink:#f3e9e1; --wall:#1b1113; --plum:#e09a9f; --soft:#c9b5b0; --line:rgba(243,233,225,.14); --ring:#a9c3e6;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ink:#f3e9e1; --wall:#1b1113; --plum:#e09a9f; --soft:#c9b5b0; --line:rgba(243,233,225,.14); --ring:#a9c3e6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:400 clamp(17px,16.56px + .11vw,18px)/1.65 var(--f-text);overflow-wrap:break-word}
+body:lang(zh-Hans){line-height:1.85;letter-spacing:.02em}
+a{color:inherit;text-decoration-thickness:.08em;text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+
+/* The top: Louvre red, the wordmark, the other language */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:0 16px;
+  background:var(--header);color:var(--aub-ink);--ring:var(--aub-ink)}
+.mark{display:flex;align-items:baseline;gap:10px;min-width:0;color:inherit;text-decoration:none}
+.mark .brush{font:400 32px/1 var(--f-mark)}
+.mark span:last-child{font-size:15px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.other{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-weight:600;color:inherit}
+
+/* The title on the oxblood field, as the theme on /book */
+.head{background:var(--aub);color:var(--aub-ink);padding:44px 16px 52px}
+.head h1{max-width:40rem;margin:0 auto;padding-top:24px;border-top:4px solid var(--honey);
+  font:700 clamp(36px,9vw,64px)/1.06 var(--f-text);letter-spacing:-.025em;text-wrap:balance}
+.head h1:lang(zh-Hans){letter-spacing:0;line-height:1.2}
+
+/* The words: one readable column */
+.text{box-sizing:content-box;max-width:40rem;margin:0 auto;padding:44px 16px 72px}
+.text h2{margin:44px 0 12px;font:700 clamp(23px,5.4vw,28px)/1.2 var(--f-text);letter-spacing:-.01em;color:var(--plum);text-wrap:balance}
+.text h2:lang(zh-Hans){letter-spacing:0}
+.text p{margin:0 0 16px}
+.text > :first-child{margin-top:0}
+.stakes{margin-top:40px!important;padding-top:20px;border-top:4px solid var(--ink);font:500 clamp(21px,4.8vw,26px)/1.35 var(--f-text)}
+.end{margin-top:28px!important;color:var(--soft)}
+.act{margin:24px 0 0!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 28px;border:0;border-radius:0;
+  background:var(--honey);color:var(--honey-ink);font:600 18px/1.2 var(--f-text);text-decoration:none;transition:background-color .18s,color .18s}
+@media (hover:hover){ .btn:hover{background:var(--ink);color:var(--wall)} }
+.btn:active{transform:translateY(1px)}
+@media (min-width:700px){
+  .top{padding:0 32px}
+  .head{padding:72px 32px 80px}
+  .text{padding:64px 32px 96px}
+}

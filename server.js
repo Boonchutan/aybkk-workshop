@@ -285,14 +285,18 @@ app.get('/in-depth', (req, res) => {
 });
 // Clean tracking links for Reels and bios: aybkk.net/start/sleep instead of ?src=sleep.
 app.get('/start/:tag', (req, res) => res.sendFile(path.join(__dirname, 'public', 'start.html')));
-// The monthly theme's Reel link: /theme always opens the theme of the moment, /bandha is December 2026's
-// (Boonchu, 30 Nov 2026). The ?src= names the channel or post the reader came from, never a person.
-for (const [route, dflt] of [['/theme', 'theme'], ['/bandha', 'bandha']]) {
-  app.get(route, (req, res) => {
-    const src = String(req.query.src || dflt).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || dflt;
-    res.redirect(302, `/book?src=${src}#theme`);
-  });
-}
+// The monthly theme's Reel link: /theme always opens the theme of the moment on /book.
+// The ?src= names the channel or post the reader came from, never a person.
+app.get('/theme', (req, res) => {
+  const src = String(req.query.src || 'theme').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || 'theme';
+  res.redirect(302, `/book?src=${src}#theme`);
+});
+// December 2026's theme as an article page of its own (Boonchu, 1 Dec 2026): English on aybkk.net,
+// Chinese on cn.aybkk.net. Each page counts its view and its Book tap as the theme's.
+app.get('/bandha', (req, res) => {
+  const cn = String(req.headers.host || '').toLowerCase().startsWith('cn.');
+  res.sendFile(path.join(__dirname, 'public', cn ? 'bandha-zh.html' : 'bandha.html'));
+});
 for (const [slug, file] of Object.entries({ ...ORIENTATION_SHORTCUTS, ...PAGE_SHORTCUTS })) {
   app.get('/' + slug, (req, res) => {
     if (fs.existsSync(path.join(__dirname, 'public', file))) {
@@ -2660,7 +2664,8 @@ app.get('/robots.txt', (req, res) => {
     'Sitemap: https://aybkk.net/sitemap.xml\n');
 });
 app.get('/sitemap.xml', (req, res) => {
-  const urls = ['https://aybkk.net/', 'https://aybkk.net/start', 'https://aybkk.net/in-depth'];
+  const urls = ['https://aybkk.net/', 'https://aybkk.net/start', 'https://aybkk.net/in-depth',
+    'https://aybkk.net/bandha', 'https://cn.aybkk.net/bandha'];
   res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n') + '\n</urlset>\n');
 });

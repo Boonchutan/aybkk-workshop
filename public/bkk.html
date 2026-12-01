@@ -2430,7 +2430,7 @@
   // are still loading, the form opens as soon as they are in (unless the visitor has gone to another tab).
   let HERO_BUY = false;
   const heroBuy = () => PRODUCTS.some(x => x.code === HERO_CODE) ? (buy(HERO_CODE), true) : false;
-  // The monthly theme's Reel link (/bandha, /theme: /book?src=…#theme): counts only, by the link's ?src=
+  // The monthly theme's Reel link (/theme: /book?src=…#theme): counts only, by the link's ?src=
   // (a channel or post, never a person): who came to read, and who went on to the packages.
   const THEME_SRC = new URLSearchParams(location.search).get('src') || '';
   const themeEvent = kind => {
