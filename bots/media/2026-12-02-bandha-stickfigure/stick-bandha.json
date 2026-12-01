@@ -1,0 +1,23 @@
+{
+  "title": "Is bandha the same as pooping?",
+  "answer": "Same area, opposite direction",
+  "answerAt": 2.7,
+  "scene": "room",
+  "props": [{"type": "plant", "x": 0.08}, {"type": "lamp", "x": 0.92}],
+  "figures": [
+    {"id": "dad", "x": 0.33, "label": "Me", "hat": "hair", "hatColor": "#1F1A17", "glasses": true},
+    {"id": "son", "x": 0.70, "label": "My son", "scale": 0.68, "hat": "hair", "hatColor": "#2B2320"}
+  ],
+  "beats": [
+    {"who": "son", "do": "talk", "at": 0.0, "for": 1.7, "to": "dad", "say": "Dad, is bandha pooping?"},
+    {"who": "dad", "do": "look", "at": 0.2, "for": 1.0, "to": "son"},
+    {"who": "dad", "do": "laugh", "at": 1.5, "for": 1.0},
+    {"who": "dad", "do": "talk", "at": 2.6, "for": 1.6, "to": "son", "say": "Push down? No. Lift up."},
+    {"who": "son", "do": "surprised", "at": 3.0, "for": 0.9},
+    {"who": "dad", "do": "raise", "at": 4.3, "for": 1.4, "say": "Light hold. Belly flat."},
+    {"who": "son", "do": "think", "at": 4.5, "for": 1.2},
+    {"who": "dad", "do": "shrug", "at": 5.8, "for": 1.1, "say": "No squeeze!"},
+    {"who": "dad", "do": "cheer", "at": 7.0, "for": 1.6, "say": "Like the pirate ship top!"},
+    {"who": "son", "do": "jump", "at": 7.3, "for": 1.4}
+  ]
+}
