@@ -10,3 +10,5 @@
 - Inbox 07:08: 3 threads with news, 1 needs a reply, 0 hot.
 
 13:08 check-in: India visas due today. 12-month buyer price and Carne's 2 quiet leads still waiting (19:00 today). Inbox: 0 new, 0 hot.
+
+19:08 check-in: 12-month buyer price and Carne's 2 quiet leads: no answer by 19:00, defaults applied (no reply sent; both leads stay open). No reminders due. No win today. Inbox: 2 new, 1 hot (new pass buyer cannot connect account).
