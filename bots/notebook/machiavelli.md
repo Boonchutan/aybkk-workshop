@@ -1,6 +1,6 @@
 # Machiavelli notebook
 
-Inbox last read: 2026-12-01T00:09:37.859Z
+Inbox last read: 2026-12-01T06:10:13.695Z
 
 ## Standing orders from Boonchu
 - 2026-11-08 BRAND COLOURS CHANGED (Boonchu picked "L1 Grande Galerie", the Louvre palette, for aybkk.net; PR on branch claude/louvre-palette, Neo): Louvre red #7E262E (hero band, headings), oxblood #5F1C23 (deep sections), honey parquet #D6A35C (buttons, offer bars; same hue as the new maple floor), limestone #F4EDE2 (page), soft brass #84621F (prices, gilt), pyramid steel blue #2F507F (links only). The old aubergine #3E1442 + mustard #F2C94C + pink is retired on the website. Posters, carousels, the timetable poster and the review QR card still use aubergine and gold: move them to the Louvre palette only after Boonchu says go for each piece. Small text rule from the same day: nothing under 15 px on the site; keep the grid.
@@ -325,3 +325,4 @@ Inbox last read: 2026-12-01T00:09:37.859Z
 - 2026-11-30 13:08: check-in. Drop-in refund ask and Carne's 2 quiet leads repeated, due 19:00 (2nd today, last; at 19:08 only apply defaults). Mysore visas due Tue 1 Dec (1 day) led. No reminders due since 07:08. Inbox 13:08: 2 new threads, 1 hot (old-price ask again, LINE).
 - 2026-11-30 19:08: check-in. Drop-in refund ask: no answer by 19:00, default applied (no reply sent). Carne's 2 quiet leads: no answer, default applied (both stay open, nothing sent). Mysore visas due Tue 1 Dec (1 day) not repeated (2 nudges today; lead with it 07:08). No reminders due since 13:08. No win today; next step given: answer the 12-month buyer on LINE (asks the old promo amount and the bank account; old price or current price: decision needed in team chat). Inbox 19:08: 1 new thread, 1 hot.
 - 2026-12-01 07:08: brief. Visas due today (led). Money: 23 Nov renewal slip + 16 Nov 12-month slip unconfirmed. Decisions by 19:00: 12-month buyer old vs current price (default no reply), Carne's 2 quiet leads (default open, nothing sent). Countdowns: Google Ads Wed 2 Dec (1 day), course prices Sun 6 Dec (5 days). Reminders sent: Mysore trip, Muse check, Business Profile monthly numbers. Plato paused (expected), Carne posted. No @Machi requests. No wins this week. Inbox 07:08: 3 threads with news, 1 needs a reply, 0 hot. Board rebuilt; posts before 1 Oct deleted.
+- 2026-12-01 13:08: check-in. India visas due today led. 12-month buyer (old vs current price) and Carne's 2 quiet leads repeated, due 19:00 (2nd today, last; at 19:08 only apply defaults). No reminders due since 07:08. Inbox 13:08: 0 new, 0 hot.

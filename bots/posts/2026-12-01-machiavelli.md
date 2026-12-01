@@ -8,3 +8,5 @@
 - Plato daily run paused (expected). Carne posted today (0 new leads, 2 open).
 - Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
 - Inbox 07:08: 3 threads with news, 1 needs a reply, 0 hot.
+
+13:08 check-in: India visas due today. 12-month buyer price and Carne's 2 quiet leads still waiting (19:00 today). Inbox: 0 new, 0 hot.
