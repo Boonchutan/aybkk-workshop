@@ -79,10 +79,27 @@ draw your guesses on it and look:
 Then render and open every image. The faces keep the white month name off them on the tall
 image and make the command print CHECK wherever a month name or header still lands on one.
 
+## Chinese (WeChat and Xiaohongshu)
+
+`--all` also makes one Simplified Chinese image, `aybkk-<YYYY-MM>-zh-feed-C.png` (1080x1350, 4:5, which both
+WeChat and Xiaohongshu show whole), and `--lang zh` works with any size. Readers there may think the shala is in
+China, so the header line says "泰国曼谷 Bangkok, Thailand" and the footer gives the address in Bangkok
+("泰国曼谷 素坤逸31巷 S31酒店8楼") and the link that opens from China, `cn.aybkk.net` (never LINE). The title is
+"2026年12月"; it is held to the English title's size (`--bigmax` 104px on feed), or a short title grows tall and
+squeezes the tiles. Class words: 迈索尔 / 初级引导 / 中级引导, moon days 新月 / 满月, a closed day 停课 + 新年.
+Teacher names stay in Latin letters. The Chinese words need a native check before posting.
+
+The font is Noto Sans SC (SIL Open Font License) in three weights (600, 800, 900), cut down to the characters
+in `fonts/sc-chars.txt` (about 13 KB each). A new Chinese word with a character not in that file shows in a
+fallback font: add the characters to `sc-chars.txt` and cut the fonts again from the full files (npm package
+`@expo-google-fonts/noto-sans-sc`):
+`pyftsubset NotoSansSC_900Black.ttf --text-file=fonts/sc-chars.txt --layout-features='*' --output-file=fonts/noto-sans-sc-900.ttf`
+(the same for 600SemiBold and 800ExtraBold).
+
 ## One image
 
 ```
-node render.js --month 2026-11 --lang en|th --size feed|story|tall [--look A|B|C] [--title up|down] [--photo p] [--data file] --out file.png
+node render.js --month 2026-11 --lang en|th|zh --size feed|story|tall [--look A|B|C] [--title up|down] [--photo p] [--data file] --out file.png
 ```
 
 `--data` takes a saved copy of the schedule JSON instead of fetching it. `--today 2026-11-10`

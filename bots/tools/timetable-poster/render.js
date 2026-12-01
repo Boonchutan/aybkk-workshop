@@ -45,6 +45,23 @@ const TEXT = {
     zoom: 'คลาส Led ถ่ายทอดสดทาง Zoom ด้วย',
     place: 'อัษฎางคโยคะ กรุงเทพฯ ประเทศไทย',
   },
+  // Simplified Chinese for WeChat and Xiaohongshu (feed size only). Readers there may think the shala is in China,
+  // so the place line says Bangkok, Thailand in both scripts. Booking link: cn.aybkk.net (reachable from China).
+  // A word not in fonts/noto-sans-sc-*.ttf needs the font subset made again (README, "Chinese").
+  zh: {
+    months: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+    year: y => y,
+    title: (m, y) => `${y}年${m}月`,
+    heads: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
+    kinds: { mysore: '迈索尔', led_primary: '初级引导', led_inter: '中级引导' },
+    moon: { new: '新月', full: '满月' },
+    closed: '停课', why: { 'New Year': '新年' },
+    none: '无课',
+    book: '预约 cn.aybkk.net',
+    where: '泰国曼谷 素坤逸31巷 S31酒店8楼',
+    zoom: '引导课同步线上直播',
+    place: '泰国曼谷 Bangkok, Thailand',
+  },
 };
 
 const USAGE = `AYBKK timetable poster
@@ -231,7 +248,7 @@ function payload(month, lang, size, look, photo, credit, titleUp = true) {
     // month; story: the row must start below the top strip that Instagram covers).
     lock: look === 'C' && size !== 'tall',
     header: look === 'C' ? { brand: 'AYBKK', place: L.place, logo: 'data:image/png;base64,' + fs.readFileSync(LOGO).toString('base64') } : null,
-    title: `${L.months[month.m - 1]} ${L.year(month.y)}`,
+    title: L.title ? L.title(month.m, L.year(month.y)) : `${L.months[month.m - 1]} ${L.year(month.y)}`,
     heads: L.heads, rows: month.rows, lead, trail, titleIn, footIn, creditIn, cells, foot,
     photo: {
       src: photo.url,
@@ -249,6 +266,7 @@ async function renderOne(browser, template, data, out) {
   const html = template
     .replace('__INTER__', () => 'data:font/woff2;base64,' + fs.readFileSync(path.join(DIR, 'fonts/inter.woff2')).toString('base64'))
     .replace('__THAI__', () => 'data:font/ttf;base64,' + fs.readFileSync(path.join(DIR, 'fonts/noto-sans-thai.ttf')).toString('base64'))
+    .replace(/__SC(\d00)__/g, (_, w) => 'data:font/ttf;base64,' + fs.readFileSync(path.join(DIR, `fonts/noto-sans-sc-${w}.ttf`)).toString('base64'))
     .replace('__DATA__', () => JSON.stringify(data).replace(/</g, '\\u003c'));
   await page.setContent(html, { waitUntil: 'load' });
   const r = await page.evaluate(() => window.layout());
@@ -301,7 +319,7 @@ async function main() {
   const today = a.today || bkkToday();
   const month = a.month || nextMonth(today);
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error('--month must look like 2026-11');
-  for (const [k, ok] of [['lang', ['en', 'th']], ['size', Object.keys(SIZES)], ['look', LOOKS], ['title', ['up', 'down']]]) {
+  for (const [k, ok] of [['lang', Object.keys(TEXT)], ['size', Object.keys(SIZES)], ['look', LOOKS], ['title', ['up', 'down']]]) {
     if (a[k] && !ok.includes(a[k])) throw new Error(`--${k} must be one of ${ok.join(', ')}`);
   }
   const { s: sched, raw } = loadSchedule(a.data);
@@ -322,6 +340,8 @@ async function main() {
     for (const lang of ['en', 'th']) {
       jobs.push({ lang, size: 'tall', look: 'C', out: path.join(dir, `aybkk-${month}-${lang}-tall-C.png`), web: path.join(dir, 'web', `${month}-${lang}.jpg`) });
     }
+    // One Chinese image for WeChat and Xiaohongshu (4:5 fits both).
+    jobs.push({ lang: 'zh', size: 'feed', look, out: path.join(dir, `aybkk-${month}-zh-feed-${look}.png`) });
     fs.mkdirSync(dir, { recursive: true });
     if (!a.data) fs.writeFileSync(path.join(dir, 'schedule.json'), raw);
   } else {

@@ -4,14 +4,19 @@
 @font-face{font-family:'Inter';src:url(__INTER__) format('woff2');font-weight:100 900}
 @font-face{font-family:'Noto Sans Thai';src:url(__THAI__) format('truetype');font-weight:100 900;
   ascent-override:97%;descent-override:25%;line-gap-override:0%}
+@font-face{font-family:'Noto Sans SC';src:url(__SC600__) format('truetype');font-weight:100 699;ascent-override:97%;descent-override:25%;line-gap-override:0%}
+@font-face{font-family:'Noto Sans SC';src:url(__SC800__) format('truetype');font-weight:700 850;ascent-override:97%;descent-override:25%;line-gap-override:0%}
+@font-face{font-family:'Noto Sans SC';src:url(__SC900__) format('truetype');font-weight:851 900;ascent-override:97%;descent-override:25%;line-gap-override:0%}
 *{box-sizing:border-box}
 html,body{margin:0;background:#17121a}
 
 /* One big style (the month), one middle (date numbers), one small (everything else). */
 #p{--m:22px;--gap:10px;--small:22px;--w:600;--lh:1.15;--padx:7px;--pady:10px;--tgap:24px;
   position:relative;width:1080px;height:var(--H);overflow:hidden;color:var(--ink);
-  font:var(--w) var(--small)/var(--lh) 'Inter','Noto Sans Thai',sans-serif;font-feature-settings:'tnum' 0}
+  font:var(--w) var(--small)/var(--lh) 'Inter','Noto Sans Thai','Noto Sans SC',sans-serif;font-feature-settings:'tnum' 0}
 #p.size-feed{--top:var(--m);--bot:var(--m);--date:40px;--bigmax:150px}
+/* "2026年12月" is short, so filling the row would make it taller than the English month and squeeze the tiles. */
+#p.size-feed.lang-zh{--bigmax:104px}
 #p.size-story{--top:220px;--bot:260px;--date:60px;--bigmax:150px}
 /* Tall, and story in look C: the feed's calendar block, same height, at the bottom; the photo above
    it is the header (story C then pins the calendar where the tall image has it, see PIN). */
@@ -179,7 +184,7 @@ function fitTitle() {
   h1.style.setProperty('--big', size + 'px');
   // Pull the first letter back by its side bearing so its stem sits on the tiles' left edge.
   const ctx = document.createElement('canvas').getContext('2d');
-  ctx.font = `900 ${size}px Inter, "Noto Sans Thai"`;
+  ctx.font = `900 ${size}px Inter, "Noto Sans Thai", "Noto Sans SC"`;
   const m = ctx.measureText(P.title.slice(0, 1));
   h1.style.marginLeft = (m.actualBoundingBoxLeft) + 'px';
   // The box is trimmed to cap height and baseline. Thai marks above it and descenders below it
@@ -237,7 +242,7 @@ function titleInk() {
   const cv = document.createElement('canvas');
   cv.width = w; cv.height = h;
   const ctx = cv.getContext('2d', { willReadFrequently: true });
-  ctx.font = `900 ${size}px Inter, "Noto Sans Thai"`;
+  ctx.font = `900 ${size}px Inter, "Noto Sans Thai", "Noto Sans SC"`;
   ctx.letterSpacing = cs.letterSpacing;
   ctx.fillText(P.title, m, b);
   const d = ctx.getImageData(0, 0, w, h).data, a = new Uint8Array(w * h);
