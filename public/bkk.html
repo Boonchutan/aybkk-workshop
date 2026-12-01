@@ -1099,6 +1099,20 @@
   .msg.ok{background:var(--blush);color:var(--plum)}
   .msg.bad{background:#fdeaea;color:#a33}
   .msg .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  /* Paying inside LINE, Instagram, Facebook or WeChat: the note before Pay. */
+  .msg.inapp{background:var(--promo-soft);color:var(--ink);border-left:4px solid var(--promo)}
+  .msg.inapp p{margin:0}
+  .msg.inapp p + p{margin-top:10px}
+  /* After paying: the box that stays until this phone is signed in (1 Dec 2026). */
+  #afterPay{padding-bottom:28px}
+  #afterPay .apin{position:relative;padding:18px 20px 20px;background:var(--promo-soft);border-left:4px solid var(--promo);color:var(--ink)}
+  #afterPay h3{margin:0 40px 8px 0;font:700 var(--fs-l)/1.2 var(--f-text);letter-spacing:-.01em}
+  #afterPay p{margin:0 0 10px}
+  #afterPay .apmail{font-weight:700;overflow-wrap:anywhere}
+  #afterPay .note{font-size:var(--fs-s);line-height:1.45;color:var(--soft)}
+  #afterPay .act{margin:14px 0 0}
+  #afterPay .apx{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:var(--ink);font:400 28px/1 var(--f-text);cursor:pointer}
+  @media (min-width:1100px){ #afterPay .apin{grid-column:c 5/c 11} }
   /* The student agreement: step 2 of buying, the booking and My account dialog, and the page sections. */
   .agree .terms{margin:10px 0 0}
   .agree #cHead:focus{outline:none}
@@ -1162,6 +1176,7 @@
      ends the sticky tabs here, so they do not follow the reader down the rest of the page. -->
 <div class="booking">
   <div class="sec sgrid bookhead"><h2 data-i18n="bookH">Book a class</h2></div>
+  <div class="sgrid" id="afterPay" hidden aria-live="polite"></div>
   <nav class="tabs sgrid" id="book">
     <button id="t-schedule" class="on" onclick="tab('schedule')" data-i18n="tabSchedule">Timetable</button>
     <button id="t-packages" onclick="tab('packages')" data-i18n="tabPackages">Packages</button>
@@ -1423,6 +1438,10 @@
   // view: 'pick' → 'details' → 'confirm' (the order exists, its link shown) → PaySolutions; 'status' for one order.
   const TEE = { p: null, lang: '', drop: null, view: 'pick', sel: {}, cart: [], form: {}, err: {}, msg: null,
     made: null, busy: false, token: '', st: null, stErr: '', poll: null, pollEnd: 0, land: false };
+  // The box after paying (drawAfter): declared up here because applyLang() and drawAcct() redraw it.
+  // state: 'wait' (the payment is still being checked), 'paid' (a returning student's pass is on their profile,
+  // which this phone is not signed in to), or ''. land: scroll to it once the page is drawn.
+  const AFTER = { state: '', email: '', land: false };
   // A tee order's status link (/book#tee=<token>): the token is read, then taken out of the address bar at
   // once, before the ads tag or a copied address can see it.
   const TEE_AT = (() => {
@@ -1785,10 +1804,42 @@
   Object.assign(STR.ru, {"letterH": "Письмо по понедельникам", "letterLead": "Короткое письмо из шалы каждый понедельник и одно небольшое задание на коврик на эту неделю. Бесплатно. Отписаться можно в любой момент.", "letterQ": "Куда его присылать?", "letterEmail": "Email", "letterLine": "Добавьте LINE @aybkk в друзья. Письмо будет приходить туда каждый понедельник.", "letterLineBtn": "Добавить LINE @aybkk", "letterWx": "Добавьте aybkkwechat в WeChat и отправьте слово: letter", "letterTg": "Подпишитесь на наш канал в Telegram. Письмо будет приходить туда каждый понедельник.", "letterTgBtn": "Открыть канал в Telegram", "letterEmailL": "Ваш email", "letterConsent": "Присылайте мне письмо AYBKK по понедельникам. Я могу отписаться в любой момент.", "letterBtn": "Подписаться", "letterPrivacy": "Мы используем ваш email только для этого письма и никогда не продаём и не передаём его другим компаниям.", "letterBadEmail": "Пожалуйста, проверьте адрес email.", "letterNeedOk": "Пожалуйста, сначала поставьте галочку.", "letterSent": "Почти готово: откройте письмо, которое мы только что отправили, и нажмите «Да, присылайте письмо».", "letterFail": "Сейчас не получилось. Попробуйте позже или выберите другой способ выше.", "letterMoreH": "Подробнее", "letterMore": "AYBKK (Ashtanga Yoga Center of Bangkok) хранит ваш email, язык и даты подписки, подтверждения и отписки. Неподтверждённая подписка удаляется через 7 дней. Чтобы бороться со спамом, мы храним IP-адрес, с которого вы подписались, 1 день. Письма отправляются через наш почтовый сервис Resend (США). В каждом письме есть ссылка для отписки. Чтобы посмотреть или удалить свои данные, напишите в LINE @aybkk."});
   const HTML_LANG = { en: 'en', th: 'th', zh: 'zh-Hans', ru: 'ru' };
   let LANG = (() => {
+    // ?lang= (a link that names its language, such as /bandha's ไทย and RU) wins, and is kept as the button's choice is.
+    const q = new URLSearchParams(location.search).get('lang');
+    if (STR[q]) { try { localStorage.setItem('aybkk_lang', q); } catch (_) {} return q; }
     try { const s = localStorage.getItem('aybkk_lang'); if (STR[s]) return s; } catch (_) {}
     const n = (navigator.language || 'en').slice(0, 2).toLowerCase();
     return STR[n] ? n : 'en';
   })();
+  // After paying, and paying inside an app (Boonchu, 1 Dec 2026). ZH and RU need a native check.
+  Object.assign(STR.en, { paidOk: 'Payment confirmed 🙏 Your pass is active.',
+    apPendH: 'We are checking your payment', apPend: 'This takes a few minutes. You can keep this page open: it checks again by itself.',
+    apPendMail: 'When it is confirmed, your pass goes on your AYBKK profile, and we email a sign-in link to:',
+    apPaidH: 'Payment received 🙏', apPaid: 'Your pass is on your AYBKK profile. To see it on this phone, open the sign-in link we emailed to:',
+    apTip: 'Open the link on this phone, in Safari or Chrome. Not in your inbox? Check spam, or get a new link here.', apClose: 'Close',
+    inappNote: 'You opened this page inside an app. Open it in Safari or Chrome before you pay. After you pay, the bank sends you back there, and your pass shows on that page.',
+    inappHow: 'Tap ⋯ at the top, then "Open in browser".', inappBtn: 'Open in my browser' });
+  Object.assign(STR.th, { paidOk: 'ชำระเงินเรียบร้อย 🙏 แพ็กเกจของคุณใช้งานได้แล้ว',
+    apPendH: 'กำลังตรวจสอบการชำระเงิน', apPend: 'ใช้เวลาไม่กี่นาที เปิดหน้านี้ไว้ได้เลย ระบบจะตรวจสอบให้อีกครั้งเอง',
+    apPendMail: 'เมื่อยืนยันแล้ว แพ็กเกจจะอยู่ในโปรไฟล์ AYBKK ของคุณ และเราจะส่งลิงก์เข้าสู่ระบบไปที่:',
+    apPaidH: 'ชำระเงินเรียบร้อย 🙏', apPaid: 'แพ็กเกจอยู่ในโปรไฟล์ AYBKK ของคุณแล้ว หากต้องการดูบนมือถือเครื่องนี้ ให้เปิดลิงก์เข้าสู่ระบบที่เราส่งไปที่:',
+    apTip: 'เปิดลิงก์บนมือถือเครื่องนี้ ใน Safari หรือ Chrome ไม่เจออีเมล? ดูในโฟลเดอร์สแปม หรือขอลิงก์ใหม่ที่นี่', apClose: 'ปิด',
+    inappNote: 'คุณเปิดหน้านี้อยู่ในแอป กรุณาเปิดใน Safari หรือ Chrome ก่อนชำระเงิน หลังชำระเงิน ธนาคารจะพากลับไปที่ Safari หรือ Chrome และแพ็กเกจของคุณจะแสดงที่หน้านั้น',
+    inappHow: 'แตะ ⋯ ด้านบน แล้วเลือก "เปิดในเบราว์เซอร์"', inappBtn: 'เปิดในเบราว์เซอร์ของฉัน' });
+  Object.assign(STR.zh, { paidOk: '付款成功 🙏 你的课程卡已生效。',
+    apPendH: '正在确认你的付款', apPend: '需要几分钟。这个页面可以一直开着，它会自己再查一次。',
+    apPendMail: '确认后，课程卡会加到你的 AYBKK 个人主页，我们会把登录链接发到：',
+    apPaidH: '付款成功 🙏', apPaid: '课程卡已在你的 AYBKK 个人主页上。要在这部手机上查看，请打开我们发到这个邮箱的登录链接：',
+    apTip: '请在这部手机上用 Safari 或 Chrome 打开链接。收件箱里没有？看看垃圾邮件，或在这里获取新链接。', apClose: '关闭',
+    inappNote: '你是在 App 里打开这个页面的。付款前，请先用 Safari 或 Chrome 打开。付款后，银行会把你带回那里，你的课程卡也会显示在那个页面上。',
+    inappHow: '点右上角的 ⋯，再选"在浏览器中打开"。', inappBtn: '用浏览器打开' });
+  Object.assign(STR.ru, { paidOk: 'Оплата получена 🙏 Абонемент активен.',
+    apPendH: 'Проверяем оплату', apPend: 'Это займёт несколько минут. Страницу можно не закрывать: она проверит ещё раз сама.',
+    apPendMail: 'Когда оплата подтвердится, абонемент появится в вашем профиле AYBKK, а ссылку для входа мы отправим на:',
+    apPaidH: 'Оплата получена 🙏', apPaid: 'Абонемент уже в вашем профиле AYBKK. Чтобы увидеть его на этом телефоне, откройте ссылку для входа, которую мы отправили на:',
+    apTip: 'Откройте ссылку на этом телефоне, в Safari или Chrome. Письма нет во «Входящих»? Проверьте «Спам» или получите новую ссылку здесь.', apClose: 'Закрыть',
+    inappNote: 'Вы открыли эту страницу внутри приложения. Перед оплатой откройте её в Safari или Chrome. После оплаты банк вернёт вас туда, и абонемент будет виден на этой странице.',
+    inappHow: 'Нажмите ⋯ вверху, затем «Открыть в браузере».', inappBtn: 'Открыть в браузере' });
   // My account's section 2: upcoming events (Boonchu, 25 Nov 2026: no promo, sale, discount or price anywhere).
   Object.assign(STR.en, { seeEvents: 'Upcoming events',
     evBday: 'Shala ceremony + Teacher Boonchu’s 53rd birthday', evParty: 'AYBKK New Year Party, G.O.A.T theme' });
@@ -1822,6 +1873,7 @@
   };
   function drawAcct() {
     const code = myCode(), who = code && ACCT_WHO.code === code ? ACCT_WHO : null;
+    if (code) signedAfter();
     const live = !!who && !who.gone;
     const ini = live ? initials(who.name) : '';
     const face = live && who.photo !== ACCT_BAD ? who.photo : '';
@@ -2476,6 +2528,7 @@
     renderTheme();
     if (typeof nlDefault === 'function') nlDefault();
     drawAcct();
+    drawAfter(AFTER.state, AFTER.email);
     if (EVENTS_OPEN) drawEvents(true);
   }
   document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => {
@@ -2674,7 +2727,8 @@
     // /tees, a tee order's status link, or back from paying for tees: the tee section.
     if (!id && (TEE.land || /^\/tees\/?$/.test(location.pathname))) id = 'tees';
     // Landing on My account (a sign-in link, a payment coming back): it sits under the hero, a screen down.
-    if (!id && current === 'me') id = 'book';
+    // So does a payment still being checked, whose box sits there.
+    if (!id && (current === 'me' || AFTER.land)) id = 'book';
     const el = id && !moved && (id === 'book' ? $('.bookhead') : document.getElementById(id));
     if (!el) return;
     // Instant, then again on the next two frames: the browser's own smooth scroll can still add one step.
@@ -4912,6 +4966,7 @@
     // Step 1 is the form; step 2 (bs2) the agreement, before the gateway. Back keeps the form as typed.
     $('#dlgIn').innerHTML = `<div id="bs1"><h3>${esc(name)} · ${baht(p.price_thb)} +VAT</h3>
       <p class="note" style="margin:0 0 4px">${esc(t('ppPay'))} <b>${baht(p.total_thb)}</b> ${esc(t('ppIncl', SURCHARGE, VAT))}</p>
+      ${inappNote()}
       ${intro ? `<p class="note" style="margin:0 0 4px">${esc(intro)}</p>` : ''}
       ${picker}
       ${single && opts.length ? `<label class="mat"><input type="checkbox" id="bmat"${MAT_WANT.has(preKey) ? ' checked' : ''}>${esc(t('needMat'))}</label>` : ''}
@@ -4994,8 +5049,9 @@
         if (j.pay) {
           // PaySolutions appends nothing to the return URL, so the only way to
           // know which order came back is to remember it before leaving.
+          // A returning student's email too: the box after paying names it and sends a fresh link to it.
           localStorage.setItem('aybkk_pending',
-            JSON.stringify({ refno: j.pay.refno || j.order.refno, at: Date.now(), existing: !known }));
+            JSON.stringify({ refno: j.pay.refno || j.order.refno, at: Date.now(), existing: !known, ...(known ? {} : { email }) }));
           // hand off to the gateway's hosted page
           const f = document.createElement('form');
           f.method = 'POST'; f.action = j.pay.action;
@@ -5140,9 +5196,114 @@
     } catch (_) { return null; }
   }
   // Paid for a profile this phone is not signed in to: the receipt email opens it.
-  const pendingForExisting = () => {
-    try { return !!(JSON.parse(localStorage.getItem('aybkk_pending') || 'null') || {}).existing; } catch (_) { return false; }
-  };
+  const pendingInfo = () => { try { return JSON.parse(localStorage.getItem('aybkk_pending') || 'null') || {}; } catch (_) { return {}; } };
+
+  // After paying (Boonchu, 1 Dec 2026): one popup was easy to miss, then the page went quiet. Now a box under
+  // "Book a class" stays: while the payment is checked, and for a returning student (whose email already had a
+  // profile, so this phone was not signed in) until this phone is signed in, they close it, or 2 days pass.
+  // Its button sends a fresh sign-in link to the email they paid with (the same request as My account's).
+  const AFTER_DAYS = 2;
+  function drawAfter(state, email) {
+    AFTER.state = state || ''; AFTER.email = email || '';
+    const box = document.getElementById('afterPay');
+    if (!box) return;
+    if (!AFTER.state) { box.hidden = true; box.innerHTML = ''; return; }
+    const mail = AFTER.email ? `<p class="apmail">${esc(AFTER.email)}</p>` : '';
+    box.innerHTML = AFTER.state === 'paid'
+      ? `<div class="apin"><button type="button" class="apx" id="apX" aria-label="${esc(t('apClose'))}">×</button>
+          <h3>${esc(t('apPaidH'))}</h3><p>${esc(t('apPaid'))}</p>${mail}<p class="note">${esc(t('apTip'))}</p>
+          <p class="act"><button type="button" class="btn pink" id="apGo">${esc(t('meMailBtn'))}</button></p><div id="apMsg"></div></div>`
+      : `<div class="apin"><h3>${esc(t('apPendH'))}</h3><p>${esc(t('apPend'))}</p>${AFTER.email ? `<p>${esc(t('apPendMail'))}</p>${mail}` : ''}</div>`;
+    box.hidden = false;
+    if (AFTER.state === 'paid') {
+      $('#apX').onclick = () => { try { localStorage.removeItem('aybkk_after'); } catch (_) {} drawAfter(''); };
+      $('#apGo').onclick = afterLink;
+    }
+  }
+  async function afterLink() {
+    const go = $('#apGo'), msg = $('#apMsg');
+    go.disabled = true;
+    try {
+      const r = await fetch('/api/bkk/login/request', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: AFTER.email, lang: LANG }) });
+      if (!(await r.json()).ok) throw new Error('not sent');
+      msg.innerHTML = `<div class="msg ok">${esc(t('lnkSent'))}<br><span style="font-size:13px">${esc(t('lnkOnce'))}</span></div>`;
+      // The server sends at most 3 links an hour to one email (the receipt's counts): a minute between taps.
+      setTimeout(() => { if (document.body.contains(go)) go.disabled = false; }, 60e3);
+    } catch (_) {
+      msg.innerHTML = `<div class="msg bad">${esc(t('lnkFail'))}</div>`;
+      go.disabled = false;
+    }
+  }
+  // Signed in on this phone (the receipt link, a staff link, a member code): the box has done its job.
+  function signedAfter() {
+    try { localStorage.removeItem('aybkk_after'); } catch (_) {}
+    if (AFTER.state === 'paid') drawAfter('');
+  }
+  // A returning student's paid box, kept for later visits until one of the above.
+  function keptAfter() {
+    try {
+      const a = JSON.parse(localStorage.getItem('aybkk_after') || 'null');
+      if (!a || !a.email) return;
+      if (myCode() || Date.now() - a.at > AFTER_DAYS * 864e5) { localStorage.removeItem('aybkk_after'); return; }
+      drawAfter('paid', a.email);
+    } catch (_) {}
+  }
+  // Paying inside LINE, Instagram, Facebook or WeChat: the bank's app often sends the student back to Safari or
+  // Chrome, which holds neither this order nor their sign-in, so the pass seems lost. A note before Pay says so.
+  // LINE opens a page in the phone's own browser when the address has ?openExternalBrowser=1.
+  const UA = navigator.userAgent || '';
+  const IN_LINE = /\bLine\//.test(UA);
+  const IN_APP = IN_LINE || /FBAN|FBAV|FB_IAB|Instagram|MicroMessenger/.test(UA);
+  function inappNote() {
+    if (!IN_APP) return '';
+    const u = new URL(location.href);
+    u.searchParams.set('openExternalBrowser', '1');
+    u.hash = 'prices';
+    return `<div class="msg inapp"><p>${esc(t('inappNote'))}</p>${IN_LINE
+      ? `<p><a class="btn ghost" href="${esc(u.href)}">${esc(t('inappBtn'))}</a></p>` : `<p>${esc(t('inappHow'))}</p>`}</div>`;
+  }
+
+  // What came back from pay/check. Paid: the pass is on. A returning student gets the box (no popup for the plain
+  // case); a signed-in buyer the popup as before, and a booked class keeps its popup in every case.
+  function onPaid(j) {
+    const pend = pendingInfo();
+    const viaMail = !!pend.existing && !myCode();
+    localStorage.removeItem('aybkk_pending');
+    if (viaMail && pend.email) {
+      try { localStorage.setItem('aybkk_after', JSON.stringify({ email: pend.email, at: Date.now() })); } catch (_) {}
+      drawAfter('paid', pend.email);
+    } else drawAfter('');
+    if (j.booking) alert(t('paidBooked', clsName(j.booking.title), clsWhen(j.booking.startAt))
+      + (viaMail ? '\n\n' + t('paidBookedMail') : ''));
+    // The class they picked was cancelled or over by the time the payment
+    // came through: they must not travel to it.
+    else if (j.notBooked) alert(t('paidNotBooked', clsName(j.notBooked.title), clsWhen(j.notBooked.startAt))
+      + (viaMail ? '\n\n' + t('paidBookedMail') : ''));
+    else if (!viaMail || !pend.email) alert(viaMail ? t('paidMail') : t('paidOk'));
+  }
+  const MISMATCH = 'The amount received does not match this order. Please contact the shala.';
+  // Still being checked: the box says so, and the page asks again a few times (about 6 minutes in all),
+  // then on the next visit, as before. The payment watch on the server turns it on in any case.
+  const AGAIN_S = [30, 60, 90, 180];
+  function waitPaid(m, n) {
+    if (n >= AGAIN_S.length) return;
+    setTimeout(async () => {
+      if (pendingRefno() !== m) return;
+      try {
+        const j = await fetch('/api/bkk/pay/check/' + encodeURIComponent(m)).then(r => r.json());
+        if (j.status === 'paid') {
+          const signed = !!myCode();
+          onPaid(j);
+          if (signed && current === 'me') renderMe();
+          refreshSchedule();
+          return;
+        }
+        if (j.status === 'mismatch') { localStorage.removeItem('aybkk_pending'); drawAfter(''); return alert(MISMATCH); }
+      } catch (_) {}
+      waitPaid(m, n + 1);
+    }, AGAIN_S[n] * 1000);
+  }
 
   (async () => {
     const m = pendingRefno();
@@ -5151,24 +5312,19 @@
         const j = await fetch('/api/bkk/pay/check/' + encodeURIComponent(m)).then(r => r.json());
         history.replaceState({}, '', location.pathname);
         if (j.kind === 'tee') teeReturn(m, j);
-        else if (j.status === 'paid') {
-          const viaMail = pendingForExisting();
+        else if (j.status === 'paid') { current = 'me'; onPaid(j); }
+        else if (j.status === 'mismatch') {
           localStorage.removeItem('aybkk_pending');
-          current = 'me';
-          if (j.booking) alert(t('paidBooked', clsName(j.booking.title), clsWhen(j.booking.startAt))
-            + (viaMail ? '\n\n' + t('paidBookedMail') : ''));
-          // The class they picked was cancelled or over by the time the payment
-          // came through: they must not travel to it.
-          else if (j.notBooked) alert(t('paidNotBooked', clsName(j.notBooked.title), clsWhen(j.notBooked.startAt))
-            + (viaMail ? '\n\n' + t('paidBookedMail') : ''));
-          else alert(viaMail ? t('paidMail') : 'Payment confirmed — your pass is active 🙏');
-        } else if (j.status === 'mismatch') {
-          localStorage.removeItem('aybkk_pending');
-          alert('The amount received does not match this order. Please contact the shala.');
+          alert(MISMATCH);
+        } else if (pendingInfo().refno === m) {
+          // Not paid yet, or PaySolutions not sure yet: the box, and a few more checks.
+          const pend = pendingInfo();
+          drawAfter('wait', pend.existing ? pend.email : '');
+          AFTER.land = true;
+          waitPaid(m, 0);
         }
-        // otherwise: leave it pending and check again next visit
       } catch (_) {}
-    }
+    } else keptAfter();
     load();
   })();
 })();
