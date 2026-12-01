@@ -3157,3 +3157,4 @@ Inbox 07:08: 1 new, 1 hot, 1 needs a reply.
 
 
 - 2026-12-01 plato-chat: December theme post ready (bandha video 4:5 with EN+TH captions + Machi calendar EN/TH), media in Postiz, waiting for Boonchu go. Flagged: calendar shows Boonchu teaching 19-26 Dec vs Mysore trip.
+- 2026-12-01 plato-chat: December theme POSTED (go + FB): IG carousel bandha video + calendar EN/TH; FB video post + calendar post. Calendar shows Boonchu teaching 19-26 Dec (Mysore trip clash) asked, not answered: @Machi keep in the trip chase.
