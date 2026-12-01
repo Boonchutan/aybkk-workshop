@@ -47,6 +47,29 @@ def title_png():
     g = Image.new('RGBA', (W, 400), (0, 0, 0, 255)); g.putalpha(band.resize((W, 400)))
     base = Image.new('RGBA', (W, H), (0, 0, 0, 0)); base.alpha_composite(g, (0, H - 400 - (0 if not TALL else 230)))
     base.alpha_composite(im); base.save(D + 'work/overlay%s.png' % ('_tall' if TALL else '')); return lines
+
+SW_H = 130
+def swipe_frame(t):
+    """Pill under the title: 'Swipe -> for December schedule' + Thai, the arrow nudges right every second."""
+    fe = mont(38, 800); ft = thai(30, 700); fl = mont(26, 700)
+    en, th = 'Swipe', 'for December schedule'; tht = 'ปัด ดูตารางเดือนธันวาคม'
+    aw = 64; gap = 14
+    w1 = fe.getlength(en) + gap + aw + gap + fe.getlength(th)
+    w = int(max(w1, mixlen(tht, ft, fl)) + 60); h = 112
+    im = Image.new('RGBA', (W, SW_H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    x0 = (W - w) // 2; y0 = 8
+    d.rounded_rectangle((x0, y0, x0 + w, y0 + h), 22, fill=(25, 18, 22, 185))
+    x = (W - w1) / 2; y = y0 + 10
+    d.text((x, y), en, font=fe, fill=(255, 255, 255, 255)); x += fe.getlength(en) + gap
+    k = (t % 1.0); nud = 10 * (1 - abs(2 * k - 1)) if k < 1 else 0
+    ax = x + nud; ay = y + 24
+    gold = (224, 181, 43, 255)
+    d.line((ax, ay, ax + aw - 14, ay), fill=gold, width=7)
+    d.polygon([(ax + aw, ay), (ax + aw - 22, ay - 15), (ax + aw - 22, ay + 15)], fill=gold)
+    x += aw + gap
+    d.text((x, y), th, font=fe, fill=(255, 255, 255, 255))
+    mixdraw(d, (W - mixlen(tht, ft, fl)) / 2, y0 + 58, tht, ft, fl, (255, 236, 190, 255))
+    return im
 cache = {}
 def card(i):
     if i in cache: return cache[i]
@@ -75,12 +98,20 @@ def main():
         if al < 1: im = im.copy(); im.putalpha(im.getchannel('A').point(lambda v, al=al: int(v * max(al, 0))))
         p.stdin.write(im.tobytes())
     p.stdin.close(); p.wait()
+    q = subprocess.Popen([FF, '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{SW_H}', '-r', str(FPS), '-i', '-', '-c:v', 'qtrle',
+                          D + 'work/swipe%s.mov' % ('_tall' if TALL else '')], stdin=subprocess.PIPE)
+    fr = {}
+    for n in range(N):
+        t = n / FPS; key = round((t % 1.0) * FPS)
+        if key not in fr: fr[key] = swipe_frame(t).tobytes()
+        q.stdin.write(fr[key])
+    q.stdin.close(); q.wait()
     if TALL: crop = 'crop=2160:3840:0:0'
     else: crop = "crop=2160:2700:0:'if(lt(t,7),576,if(lt(t,9),576+(730-576)*(t-7)/2,730))'"
     out = D + ('work/bandha_tall.mp4' if TALL else 'work/bandha_45.mp4')
     subprocess.run([FF, '-loglevel', 'error', '-y', '-i', D + 'src/IMG_8177.MOV', '-loop', '1', '-i', D + 'work/overlay%s.png' % ('_tall' if TALL else ''),
-                    '-i', D + 'work/caps%s.mov' % ('_tall' if TALL else ''), '-filter_complex',
-                    f'[0:v]{TM},{crop},scale={W}:{H}:flags=lanczos,fps={FPS}[v];[v][1:v]overlay=0:0[v1];[v1][2:v]overlay=0:{capy}:eof_action=pass,format=yuv420p[vo];'
+                    '-i', D + 'work/caps%s.mov' % ('_tall' if TALL else ''), '-i', D + 'work/swipe%s.mov' % ('_tall' if TALL else ''), '-filter_complex',
+                    f'[0:v]{TM},{crop},scale={W}:{H}:flags=lanczos,fps={FPS}[v];[v][1:v]overlay=0:0[v1];[v1][2:v]overlay=0:{capy}:eof_action=pass[v2];[v2][3:v]overlay=0:{180 if not TALL else 290}:eof_action=pass,format=yuv420p[vo];'
                     '[0:2]highpass=f=60,loudnorm=I=-24:TP=-3:LRA=11[ao]',
                     '-map', '[vo]', '-map', '[ao]', '-t', f'{DUR:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-maxrate', '9M', '-bufsize', '18M', '-r', str(FPS),
                     '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
