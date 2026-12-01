@@ -3155,3 +3155,5 @@ Inbox 07:08: 1 new, 1 hot, 1 needs a reply.
 - Serious: 1, silent 32 days. Close or last note is still your call; the 14 Nov draft waits.
 - Keyword test: 0 keyword chats. Readout Wed 25 Nov.
 
+
+- 2026-12-01 plato-chat: December theme post ready (bandha video 4:5 with EN+TH captions + Machi calendar EN/TH), media in Postiz, waiting for Boonchu go. Flagged: calendar shows Boonchu teaching 19-26 Dec vs Mysore trip.
