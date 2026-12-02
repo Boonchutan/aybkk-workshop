@@ -957,7 +957,9 @@ function mountIdcn(app, opts = {}) {
   // daily drill videos: a student sends their assignment work into their own
   // profile. Kept per-student (never in the shared course feed). For a session
   // of the calendar (sessionNo) a written answer alone is enough.
-  app.post('/api/idcn/:course/submissions', (req, res) => mediaUpload(req, res, async (mErr) => {
+  // a hand-in is dated when it reaches the server, before its upload is read: a big video
+  // that takes minutes to arrive keeps the minute the student tapped Hand in
+  app.post('/api/idcn/:course/submissions', (req, res) => (req.handInAt = new Date(), mediaUpload(req, res, async (mErr) => {
     try {
       if (mErr) return res.status(400).json({ error: mErr.code === 'LIMIT_FILE_SIZE'
         ? 'video too large — keep it under 100MB' : mErr.message });
@@ -977,6 +979,9 @@ function mountIdcn(app, opts = {}) {
         target = (await q(`SELECT id, title, body, due_at FROM idc_notes
           WHERE id=$1 AND student_id=$2 AND kind='assignment' AND session_no IS NULL AND day_no IS NULL`, [forNote, s.id])).rows[0];
         if (!target) return res.status(404).json({ error: 'assignment not found' });
+        if (s.status === 'withdrawn' && !isAdmin(req)) return res.status(403).json({ error: 'this place was withdrawn' });
+        // the work is the video (or a photo of it): words alone are not a hand-in
+        if (!req.file) return res.status(400).json({ error: 'attach your video', needFile: true });
       }
       if (sessionNo != null || forNote) {
         const signed = (await q('SELECT 1 FROM idc_consents WHERE student_id=$1', [s.id])).rowCount > 0;
@@ -1002,12 +1007,12 @@ function mountIdcn(app, opts = {}) {
         }
       }
       const r = await q(
-        `INSERT INTO idc_notes (student_id, kind, title, body, created_by, media_url, media_type, session_no, media_state, for_note)
-         VALUES ($1,'submission',$2,$3,$4,$5,$6,$7,$8,$9)
+        `INSERT INTO idc_notes (student_id, kind, title, body, created_by, media_url, media_type, session_no, media_state, for_note, created_at)
+         VALUES ($1,'submission',$2,$3,$4,$5,$6,$7,$8,$9,$10)
          RETURNING ${NOTE_COLS}`,
         [s.id, String(b.title || '').slice(0, 200) || null,
          sessionNo != null || forNote ? body : String(b.body || '').slice(0, 4000),
-         s.name_zh || s.name_en, up.url, up.type, sessionNo, upFailed ? 'failed' : null, forNote]);
+         s.name_zh || s.name_en, up.url, up.type, sessionNo, upFailed ? 'failed' : null, forNote, req.handInAt || new Date()]);
       const n = r.rows[0];
       handInPing(course, s, n, sessionNo, target).catch(e => console.warn('[idcn] hand-in ping:', e.message));
       res.json({ success: true, note: sessionNo != null || forNote ? noteOut(n) : { id: n.id, kind: n.kind, title: n.title,
@@ -1015,7 +1020,7 @@ function mountIdcn(app, opts = {}) {
         created_at: n.created_at, ...failedKey(n.media_state, 'media_failed') }, ...(upFailed || {}) });
     } catch (e) { res.status(refused(e) ? 400 : 500).json(why(e)); }
     finally { dropUpload(req); }
-  }));
+  })));
 
   // The file of a hand-in saved without it, sent again: the student's own, or staff.
   app.post('/api/idcn/:course/submissions/:id/media', (req, res) => mediaUpload(req, res, async (mErr) => {
@@ -1428,6 +1433,7 @@ function mountIdcn(app, opts = {}) {
       const dueAt = dueField(b.dueAt);
       if (dueAt === false) return res.status(400).json({ error: 'dueAt is a date and time: YYYY-MM-DDTHH:MM (Bangkok)' });
       if (dueAt && kind !== 'assignment') return res.status(400).json({ error: 'a deadline is for an assignment' });
+      if (dueAt && sessionNo != null) return res.status(400).json({ error: 'a deadline is for an assignment outside the calendar' });
       let ids;
       if (b.all === true || b.all === 'true') {
         ids = (await q(
@@ -2007,7 +2013,8 @@ function mountIdcn(app, opts = {}) {
         `SELECT a.id, a.title, a.body, a.due_at, s.id AS sid, s.name_en, s.name_zh, s.slug, h.first_at, coalesce(h.n, 0)::int AS n
          FROM idc_notes a JOIN idc_students s ON s.id = a.student_id
          LEFT JOIN (SELECT for_note, min(created_at) AS first_at, count(*) AS n FROM idc_notes
-                    WHERE kind='submission' AND for_note IS NOT NULL GROUP BY for_note) h ON h.for_note = a.id
+                    WHERE kind='submission' AND for_note IS NOT NULL AND media_url IS NOT NULL AND media_state IS NULL
+                    GROUP BY for_note) h ON h.for_note = a.id
          WHERE s.course_code=$1 AND s.status != 'withdrawn' AND a.kind='assignment' AND a.due_at IS NOT NULL
          ORDER BY a.due_at DESC, a.title NULLS FIRST, a.body, s.name_en, s.id`, [course.code])).rows;
       const sends = new Map();
