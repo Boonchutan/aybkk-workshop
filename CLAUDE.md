@@ -209,7 +209,12 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
 - **Course files and old workshop photos off Cloudinary (25 Nov 2026, `lib/media-store.js`):** with the same four
   `R2_*` variables, every IDCN upload (hub photos, hand-ins with videos up to 100 MB, notes, payment screenshots) goes to
   R2; the database keeps `r2:<key>` and pages get signed `/md/<exp>.<sig>/idcn/...` links made when sent (`private`,
-  byte ranges for video; a payment screenshot's link ends within 2 days). The hub lists from `idc_hub_photos`, plus
+  byte ranges for video; a payment screenshot's link ends within 2 days). Assignment and note files (`/note/`) are watch-only
+  (Boonchu, 2 Dec 2026): their link ends within 2 days too and one that never ends, handed out before, opens nothing
+  (`SHORT` in `lib/media-store.js`); on the student page their player has no Download, picture in picture or right-click,
+  a "For course members only" line under it, and fetches the page again when its link has ended; a withdrawn student
+  keeps the words of notes and assignments, never their files (staff still see them). Hand-ins keep links that never end.
+  No page can stop a screen recording: a name burned into the video by the editor is the deterrent. The hub lists from `idc_hub_photos`, plus
   Cloudinary's tag search until `hub_copied`. A file that fails never costs the words or the payment: the row is saved
   with `media_state`/`proof_state` 'failed' and the file is sent again (student: the button on the hand-in; staff:
   Send again or Day by day; a payment shows "Screenshot missing" on its student's card with Upload screenshot, and

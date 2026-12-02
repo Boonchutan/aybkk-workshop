@@ -260,6 +260,14 @@ const J = base => async (p, opts = {}, headers = {}) => {
   ok('the same link all day long (a browser keeps it)', media.mdPath(key, { days: 1 }) === p1);
   ok('the database value: "r2:<key>" is a link, a Cloudinary link stays as it is',
      media.linkFor('r2:' + key) === p0 && media.linkFor(OLD('x')) === OLD('x') && media.linkFor(null) === null);
+  const nkey = 'idcn/idcn3/note/' + 'd'.repeat(32) + '.mp4';
+  const pn = media.linkFor('r2:' + nkey), [en, sn] = pn.split('/')[2].split('.');
+  ok('an assignment file never gets a link that never ends: it ends within two days',
+     Number(en) * 1000 - Date.now() > 86400e3 - 60e3 && Number(en) * 1000 - Date.now() <= 2 * 86400e3
+       && media.mdCheck(en, sn, nkey) === 'ok' && media.mdPath(nkey) === pn && media.mdPath(nkey, { days: 1 }) === pn);
+  ok('...a link of one that never ends, handed out before, is an ended link; a hand-in’s still opens',
+     media.mdCheck('0', require('../lib/r2').phSig('md0', nkey, 'm'), nkey) === 'expired' && media.mdCheck('0', 'x'.repeat(22), nkey) === 'bad'
+       && media.mdCheck(e0, s0, key) === 'ok');
 
 
   console.log('\n[a start the database refused is tried again; copies another server made are picked up]');

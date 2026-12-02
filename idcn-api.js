@@ -717,6 +717,12 @@ function mountIdcn(app, opts = {}) {
   const feedNote = ({ media_state, ...n }) => ({ ...n, media_url: media.linkFor(n.media_url), ...failedKey(media_state, 'media_failed') });
   // a payment screenshot's link ends within two days
   const payOut = ({ proof_state, ...p }) => ({ ...p, proof_url: media.linkFor(p.proof_url, { days: 1 }), ...failedKey(proof_state, 'proof_failed') });
+  // a withdrawn student keeps the words, never the teaching team's files (Boonchu, 2 Dec 2026)
+  const noFile = n => {
+    if (n.kind === 'submission') return n;
+    const { media_failed, ...o } = n;
+    return { ...o, media_url: null, media_type: null };
+  };
   // dated notes → { sessionsWork: { "<no>": { assignments, submissions } }, comments: { "<day>": note } }
   function workOf(rows) {
     const sessionsWork = {}, comments = {};
@@ -780,6 +786,8 @@ function mountIdcn(app, opts = {}) {
       `SELECT id, kind, title, body, created_by, media_url, media_type, created_at, media_state
        FROM idc_notes WHERE student_id=$1 AND session_no IS NULL AND day_no IS NULL
        ORDER BY id DESC LIMIT 100`, [s.id])).rows.map(feedNote);
+    const gone = s.status === 'withdrawn' && !view.admin;
+    if (gone) notes.forEach((n, i) => { notes[i] = noFile(n); });
     const version = consent ? consent.policy_version : currentVersion(course);
     const terms = termsFor(course, version);
     const held = heldFor(terms, s, !!consent, payments.length);
@@ -795,6 +803,10 @@ function mountIdcn(app, opts = {}) {
         `SELECT ${NOTE_COLS} FROM idc_notes
          WHERE student_id=$1 AND (session_no IS NOT NULL OR day_no IS NOT NULL) ORDER BY id`, [s.id])).rows;
       const w = workOf(dated);
+      if (gone) {
+        for (const x of Object.values(w.sessionsWork)) x.assignments = x.assignments.map(noFile);
+        for (const d of Object.keys(w.comments)) w.comments[d] = noFile(w.comments[d]);
+      }
       if (Object.keys(w.sessionsWork).length) more.sessionsWork = w.sessionsWork;
       if (Object.keys(w.comments).length) more.comments = w.comments;
     }
@@ -862,6 +874,8 @@ function mountIdcn(app, opts = {}) {
       const course = await courseFor(req, res); if (!course) return;
       const s = await studentFrom(req, res, course, req.params.slug); if (!s) return;
       const b = req.body || {};
+      // staff withdrew this place: signing never brings it (or the course files) back
+      if (s.status === 'withdrawn') return res.status(403).json({ error: 'this place was withdrawn: ask AYBKK' });
       const already = (await q('SELECT 1 FROM idc_consents WHERE student_id=$1', [s.id])).rows[0];
       if (already) return res.status(409).json({ error: 'already signed' });
       // the page says which wording it showed; a page loaded before the terms
@@ -894,7 +908,7 @@ function mountIdcn(app, opts = {}) {
          b.mediaPublic === true,
          String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim(),
          qt && qt.installments ? JSON.stringify(qt.installments) : null]);
-      await q(`UPDATE idc_students SET status='confirmed' WHERE id=$1`, [s.id]);
+      await q(`UPDATE idc_students SET status='confirmed' WHERE id=$1 AND status != 'withdrawn'`, [s.id]);
       res.json({ success: true, status: 'confirmed' });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });

@@ -1136,6 +1136,48 @@ const B_THB = 100; // satang per baht
   ok('...the file sent once reaches every note of that send', bnr.status === 200 && bnr.body.updated === bn.body.sentTo
      && bn2.every(r => r.media_state === null && /^r2:idcn\/idcn3\/note\//.test(r.media_url) && r.media_url === bn2[0].media_url));
 
+  console.log('\n[an assignment video is for the course only]');
+  const DEMO = 'Test demo for all', DEMO3 = 'Test demo for session 3';
+  const as1 = await multi(B3, '/api/idcn/admin/idcn3/notes', { all: 'true', kind: 'assignment', body: DEMO },
+    { body: vid, type: 'video/mp4', name: 'demo.mp4' }, A);
+  const as3 = await multi(B3, '/api/idcn/admin/idcn3/notes', { studentId: String(AL), kind: 'assignment', body: DEMO3, sessionNo: '3' },
+    { body: vid.subarray(0, 8192), type: 'video/mp4', name: 'demo3.mp4' }, A);
+  ok('staff send an assignment video to everyone, and one to a session', as1.status === 200 && as1.body.sentTo > 1
+     && !('mediaFailed' in as1.body) && as3.status === 200 && as3.body.session === 3, JSON.stringify([as1.body, as3.body]));
+  const own = async h => (await J3('/api/idcn/idcn3/students/test-alum-a', {}, h)).body;
+  const pdm = await own(alumA);
+  const demo = pdm.notes.find(n => n.body === DEMO), demo3 = pdm.sessionsWork['3'].assignments.find(n => n.body === DEMO3);
+  const expOf = u => Number(String(u).split('/')[2].split('.')[0]) * 1000;
+  const NOTE_LINK = /^\/md\/[1-9]\d*\.[\w-]{22}\/idcn\/idcn3\/note\/[0-9a-f]{32}\.mp4$/;
+  ok('...the member’s links end within two days (each page load brings a fresh one)',
+     !!demo && !!demo3 && NOTE_LINK.test(demo.media_url) && NOTE_LINK.test(demo3.media_url)
+       && [demo, demo3].every(n => expOf(n.media_url) - Date.now() > 86400e3 - 60e3 && expOf(n.media_url) - Date.now() <= 2 * 86400e3),
+     JSON.stringify([demo, demo3]));
+  const dg = await fetch(B3 + demo.media_url, { headers: { Range: 'bytes=0-1' } });
+  ok('...it plays (206), kept privately for an hour at most', dg.status === 206 && dg.headers.get('cache-control') === 'private, max-age=3600'
+     && dg.headers.get('content-range') === `bytes 0-1/${vid.length}`);
+  const dkey = demo.media_url.split('/').slice(3).join('/');
+  const ever = await fetch(B3 + `/md/0.${require('../lib/r2').phSig('md0', dkey, 'm')}/${dkey}`);
+  ok('...a link of it that never ends (as handed out before) opens nothing: 403, reload the page',
+     ever.status === 403 && /ended/.test((await ever.json()).error));
+  const hand = pdm.sessionsWork['3'].submissions.find(n => n.media_url);
+  ok('...the member’s own hand-in keeps its link that never ends', !!hand && /^\/md\/0\./.test(hand.media_url)
+     && (await fetch(B3 + hand.media_url, { method: 'HEAD' })).status === 200);
+  const was = (await pool.query('SELECT status FROM idc_students WHERE id=$1', [AL])).rows[0].status;
+  await pool.query(`UPDATE idc_students SET status='withdrawn' WHERE id=$1`, [AL]);
+  const pw = await own(alumA);
+  const wd = pw.notes.find(n => n.body === DEMO), wd3 = pw.sessionsWork && pw.sessionsWork['3'].assignments.find(n => n.body === DEMO3);
+  ok('withdrawn: she keeps the words of each assignment, never its video',
+     !!wd && !!wd3 && [wd, wd3].every(n => n.media_url === null && n.media_type === null && !('media_failed' in n)), JSON.stringify([wd, wd3]));
+  ok('...her own hand-in stays hers', pw.sessionsWork['3'].submissions.some(n => n.media_url === hand.media_url));
+  const resign = await J3('/api/idcn/idcn3/students/test-alum-a/consent', { method: 'POST', body: JSON.stringify({ policyVersion: 'x' }) }, alumA);
+  ok('...signing the terms does not bring her place back (403, still withdrawn)', resign.status === 403
+     && (await pool.query('SELECT status FROM idc_students WHERE id=$1', [AL])).rows[0].status === 'withdrawn', JSON.stringify(resign.body));
+  const pa = await own(A);
+  ok('...staff still see the videos on her page', NOTE_LINK.test(pa.notes.find(n => n.body === DEMO).media_url)
+     && NOTE_LINK.test(pa.sessionsWork['3'].assignments.find(n => n.body === DEMO3).media_url));
+  await pool.query('UPDATE idc_students SET status=$2 WHERE id=$1', [AL, was]);
+
   console.log('\n[the copy of the course files still on Cloudinary]');
   const OLD = {
     v: 'https://res.cloudinary.com/dw1uubecu/video/upload/v1/aybkk/idcn3/submissions/test-alum-a/testold1.mov',
