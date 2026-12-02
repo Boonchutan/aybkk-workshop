@@ -495,13 +495,14 @@ const CLOSED_DAYS = [
   { date: '2027-01-01', why: 'New Year' },
   { date: '2027-01-02', codes: ['li_sat', 'oli_sat'], why: 'New Year: led Primary only' },
 ];
-// Birthday code (Boonchu, 2 Dec 2026): 53% off 1 month unlimited, bought online on 5 Dec (Bangkok time), one
+// Birthday code (Boonchu, 2 Dec 2026): 53% off 1 month unlimited, bought online on 6 Dec (Bangkok time; moved from
+// 5 Dec by Boonchu, 3 Dec 2026), one
 // per person (a profile that paid with the code once). A student holding an active pass that runs to startFrom
 // or later (or one not started) gets the month undated, waiting behind it; anyone else gets startFrom or the
 // payment day, whichever is later, fixed (a frozen pass held: the day after its end).
 // The campaign is public (Boonchu posts the code), so the word is no secret.
-const PROMOS = [{ code: 'BOONCHU53', product: 'unlim1', pct: 53, from: '2026-12-05T00:00:00+07:00',
-  until: '2026-12-06T00:00:00+07:00', startFrom: '2026-12-07' }];
+const PROMOS = [{ code: 'BOONCHU53', product: 'unlim1', pct: 53, from: '2026-12-06T00:00:00+07:00',
+  until: '2026-12-07T00:00:00+07:00', startFrom: '2026-12-07' }];
 function closedFor(code, ymdStr) {
   const c = CLOSED_DAYS.find(x => x.date === ymdStr
     && (!x.codes || x.codes.some(b => code === b || String(code || '').startsWith(b + '_'))));
@@ -1617,7 +1618,7 @@ function mountBkk(app, opts = {}) {
   // ── public: catalogue + schedule ──────────────────────────────────────────
   // ── the birthday code (PROMOS) ────────────────────────────────────────────
   const promoNow = (now = nowMs()) => PROMOS.find(x => now >= Date.parse(x.from) && now < Date.parse(x.until)) || null;
-  const PROMO_ERR = { wrong: 'That code does not work.', closed: 'This code works on 5 December only.',
+  const PROMO_ERR = { wrong: 'That code does not work.', closed: 'This code works on 6 December only.',
     product: 'This code is for 1 month unlimited only.', used: 'This code was already used with this email: one per person.' };
   function promoFor(code, productCode, now = nowMs()) {
     const x = PROMOS.find(p => p.code === String(code || '').replace(/\s+/g, '').toUpperCase());

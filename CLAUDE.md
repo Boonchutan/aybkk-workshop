@@ -187,7 +187,7 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   (Admin card) voids its payment (`/admin/orders/:id/void`): the bill is owed again (or stays paid by its other payment, or cancelled). Merges carry bills. Receipts are
   `billReceipt` (EN). ZH and RU texts on the card need a native check.
 - **Birthday code BOONCHU53 (Boonchu's 53rd, 2 Dec 2026):** `PROMOS` in `bkk-api.js`: 53% off 1 month unlimited (`unlim1`),
-  bought online on 5 Dec 2026 (00:00 to 23:59 Bangkok), everyone, one per person (a profile that paid with it, by the email
+  bought online on 6 Dec 2026 (00:00 to 23:59 Bangkok; moved from 5 Dec by Boonchu, 3 Dec 2026, so nothing shows before 6 Dec 00:00), everyone, one per person (a profile that paid with it, by the email
   typed; `promoUsed`); the fee and VAT go on the discounted price. `POST /api/bkk/promo/check` prices it for the code box;
   `/api/bkk/products` has `promo` (package, %, from, until, start, never the word) from a day before until it ends;
   /book shows a line on that package and a code box in its buy dialog only between from and until (`promoOn()`, the page
