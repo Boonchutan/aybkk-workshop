@@ -477,7 +477,7 @@
         const d = await r.json().catch(() => ({}));
         if (r.ok && d.success) { b.status = 'booked'; toast('✓ ' + b.name); return; }
         b.checked_in_at = null; renderList(); renderClasses();
-        toast(b.name + ' — ' + (d.error || 'could not check in'), true);
+        toast(b.name + ': ' + (d.error || 'could not check in'), true);
         return;
       }
       const r = await api('/api/bkk/checkin', {
