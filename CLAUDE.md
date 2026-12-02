@@ -204,14 +204,24 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   else bkk's email sign-in); My account shows an IDCN card. Admin: bulk add (code or email, never a second account),
   "Link AYBKK account", a 7-day login link per student (bkk's `staffSigninLink`), the calendar pasted as Boonchu's table
   (`idc_days`, `idc_sessions` from "#N"/"SN" in a slot), assignments per session and one teacher comment per student per
-  day; hand-ins are per session only (the old daily video box is gone, Boonchu, 25 Nov 2026; earlier videos still
-  list under Assignments & notes). `start_date` is per student (alumni start 2027-01-24, session #13); Mon 11 Jan 2027 is arrival (morning practice only), Tue 12 Jan the first session, Tue 9 Feb the last day (`COURSE_DAYS`, Boonchu, 27 Nov 2026), shown beside the signed terms, whose date line stays "11 Jan to 9 Feb"; `terms_arranged` opens the course
+  day; hand-ins are per session (the old daily video box is gone, Boonchu, 25 Nov 2026; earlier videos still
+  list under Assignments & notes), or answer one of the student's own assignments outside the calendar (`for_note`, a form
+  under each such assignment). An assignment may carry a deadline (`due_at`, Admin's "Deadline, Bangkok time", through the
+  end of that minute; Boonchu, 2 Dec 2026): the student page shows a red banner on top and a red box on it (Bangkok and China
+  time, time left) until it is handed in, then "on time" or "late"; a late one is still taken. Every hand-in pings Boonchu's
+  Telegram (bkk's `notify`: name, what, Bangkok time, on time or late), and Admin, Students lists "Hand-ins with a deadline"
+  (`/api/idcn/admin/<course>/due`: the first hand-in decides; withdrawn students left out). `start_date` is per student (alumni start 2027-01-24, session #13); Mon 11 Jan 2027 is arrival (morning practice only), Tue 12 Jan the first session, Tue 9 Feb the last day (`COURSE_DAYS`, Boonchu, 27 Nov 2026), shown beside the signed terms, whose date line stays "11 Jan to 9 Feb"; `terms_arranged` opens the course
   without the sign flow. The staff note (`cohort_note`) never reaches the student. The roster, calendar text and links
   are entered in Admin, never in git.
 - **Course files and old workshop photos off Cloudinary (25 Nov 2026, `lib/media-store.js`):** with the same four
   `R2_*` variables, every IDCN upload (hub photos, hand-ins with videos up to 100 MB, notes, payment screenshots) goes to
   R2; the database keeps `r2:<key>` and pages get signed `/md/<exp>.<sig>/idcn/...` links made when sent (`private`,
-  byte ranges for video; a payment screenshot's link ends within 2 days). The hub lists from `idc_hub_photos`, plus
+  byte ranges for video; a payment screenshot's link ends within 2 days). Assignment and note files (`/note/`) are watch-only
+  (Boonchu, 2 Dec 2026): their link ends within 2 days too and one that never ends, handed out before, opens nothing
+  (`SHORT` in `lib/media-store.js`); on the student page their player has no Download, picture in picture or right-click,
+  a "For course members only" line under it, and fetches the page again when its link has ended; a withdrawn student
+  keeps the words of notes and assignments, never their files (staff still see them). Hand-ins keep links that never end.
+  No page can stop a screen recording: a name burned into the video by the editor is the deterrent. The hub lists from `idc_hub_photos`, plus
   Cloudinary's tag search until `hub_copied`. A file that fails never costs the words or the payment: the row is saved
   with `media_state`/`proof_state` 'failed' and the file is sent again (student: the button on the hand-in; staff:
   Send again or Day by day; a payment shows "Screenshot missing" on its student's card with Upload screenshot, and
