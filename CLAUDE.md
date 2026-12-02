@@ -163,10 +163,12 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   `UPDATE bkk_bookings SET status='booked' WHERE status='noshow' AND source IS DISTINCT FROM 'rezerv'` (the trigger closes
   the marks), since older code only knows Rezerv no-shows; the table and trigger can stay.
 - **Class counts on a student's record (Boonchu, 2 Dec 2026):** came, cancelled and no-show, all and the last 30 days, by one
-  rule (`classCounts` in `bkk-api.js`): came = checked in (`ATTENDED`); cancelled = the student's own cancels or staff's for
-  them, not a class the shala closed (`class cancelled:`), a merged double or a /teach mistake; no-show = status `noshow`
-  (the sweep's marks and Rezerv's own; an older seat never checked in is not counted); 30 days by class day, a cancel by the
-  day it was cancelled. The student sees them in My account ("My classes", under the mornings practised, with a line on how
+  rule (`classCounts` in `bkk-api.js`): came = checked in (`ATTENDED`, as mornings practised; online classes have no
+  check-in); cancelled = the student's own cancels or staff's for them, not a class the shala closed (`class cancelled:`, or
+  `closed day:` written when a student cancels a CLOSED_DAYS seat), a merged double or a name staff or /teach added by
+  mistake (`added … by mistake`); no-show = recorded here (`noshow`, not Rezerv's own; older seats never checked in are not
+  counted: their check-ins were not reliable); 30 days by class day, a cancel by the earlier of the day it was made and the
+  class day. The student sees them in My account ("My classes", under the mornings practised, with a line on how
   to fix a wrong no-show; `classes` in `GET /api/bkk/me/:code`, numbers only); staff on the Admin Students card and at the
   top of History (`counts`).
 - **Passes on the student page and the desk note (24 Nov 2026):** `GET /api/bkk/me/:code` never lists a void pass,

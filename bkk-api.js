@@ -1347,13 +1347,16 @@ function mountBkk(app, opts = {}) {
     AND b.class_date < (now() AT TIME ZONE 'Asia/Bangkok')::date
     AND NOT EXISTS (SELECT 1 FROM bkk_class_slots os WHERE os.id=b.slot_id AND os.is_online)))`;
   // The three counts on a student's record (Boonchu, 2 Dec 2026), one rule wherever they show: the student in
-  // My account (a reminder each time it opens), staff on the Students card and in History. Came: checked in.
-  // Cancelled: the student's own cancels (or staff's for them); not a class the shala closed, a merged double or a
-  // name /teach added by mistake. No-show: status 'noshow' (the sweep's marks since noshow_from, and Rezerv's own);
-  // a seat from before the sweep that was never checked in is not counted (check-ins were not reliable then).
-  // Last 30 days: by the class day; a cancel by the day it was cancelled.
+  // My account (a reminder each time it opens), staff on the Students card and in History. Came: checked in (as
+  // "mornings practised"; an online class has no check-in). Cancelled: the student's own cancels (or staff's for them);
+  // not a class the shala closed (Close this class, or a closed day the student cancelled), a merged double or a name
+  // staff or /teach added by mistake. No-show: a no-show recorded here (the sweep's, since noshow_from); Rezerv's own
+  // and older seats never checked in are left out, their check-ins were not reliable (staff still see them in History).
+  // Last 30 days: by the class day; a cancel by the day it was cancelled, or the class day if that came first.
   const CXL_OWN = `b.status='cancelled' AND coalesce(b.cancel_reason,'') NOT LIKE 'class cancelled:%'
-    AND coalesce(b.cancel_reason,'') NOT LIKE 'merged:%' AND coalesce(b.cancel_reason,'') NOT LIKE 'added on /teach by mistake%'`;
+    AND coalesce(b.cancel_reason,'') NOT LIKE 'closed day:%' AND coalesce(b.cancel_reason,'') NOT LIKE 'merged:%'
+    AND coalesce(b.cancel_reason,'') NOT LIKE 'added % by mistake%'`;
+  const NS_HERE = `b.status='noshow' AND b.source IS DISTINCT FROM 'rezerv'`;
   const zeroCounts = () => ({ came: { all: 0, d30: 0 }, cancelled: { all: 0, d30: 0 }, noShows: { all: 0, d30: 0 } });
   async function classCounts(ids, db = pool) {
     const out = new Map(ids.map(id => [id, zeroCounts()]));
@@ -1363,10 +1366,11 @@ function mountBkk(app, opts = {}) {
          count(*) FILTER (WHERE ${ATTENDED})::int AS came,
          count(*) FILTER (WHERE ${ATTENDED} AND b.class_date > $2::date AND b.class_date <= $3::date)::int AS came30,
          count(*) FILTER (WHERE ${CXL_OWN})::int AS cxl,
-         count(*) FILTER (WHERE ${CXL_OWN}
-           AND coalesce((b.cancelled_at AT TIME ZONE 'Asia/Bangkok')::date, b.class_date) > $2::date)::int AS cxl30,
-         count(*) FILTER (WHERE b.status='noshow')::int AS ns,
-         count(*) FILTER (WHERE b.status='noshow' AND b.class_date > $2::date AND b.class_date <= $3::date)::int AS ns30
+         count(*) FILTER (WHERE ${CXL_OWN} AND least(coalesce((b.cancelled_at AT TIME ZONE 'Asia/Bangkok')::date, b.class_date),
+           b.class_date) > $2::date AND least(coalesce((b.cancelled_at AT TIME ZONE 'Asia/Bangkok')::date, b.class_date),
+           b.class_date) <= $3::date)::int AS cxl30,
+         count(*) FILTER (WHERE ${NS_HERE})::int AS ns,
+         count(*) FILTER (WHERE ${NS_HERE} AND b.class_date > $2::date AND b.class_date <= $3::date)::int AS ns30
        FROM bkk_bookings b WHERE b.member_id = ANY($1::int[]) GROUP BY b.member_id`,
       [ids, bkkDaysAgo(30), bkkToday()])).rows;
     for (const r of rows) out.set(r.id, { came: { all: r.came, d30: r.came30 }, cancelled: { all: r.cxl, d30: r.cxl30 },
@@ -3666,8 +3670,13 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       // A class the shala closed (CLOSED_DAYS) never costs the student the credit, whenever they cancel it.
       const refund = !ab && (hoursLeft >= CANCEL_CUTOFF_HOURS || (isAdmin(req) && b.added_late === true) || unmove
         || !!closedFor(b.slot_code, b.day));
-      await client.query(`UPDATE bkk_bookings SET status='cancelled', cancelled_at=now()${unmove
-        ? `, pass_id=NULL, cover='rezerv', moved_at=NULL` : ''} WHERE id=$1`, [b.id]);
+      // Not the student's own cancel, so their count leaves it out: a class the shala closed, or a name staff
+      // added to a class that was over and took off again (the wrong person picked).
+      const shut = closedFor(b.slot_code, b.day);
+      const why = shut ? `closed day: ${shut}` : isAdmin(req) && b.added_late === true ? 'added by staff by mistake' : null;
+      await client.query(`UPDATE bkk_bookings SET status='cancelled', cancelled_at=now(),
+        cancel_reason=coalesce($2, cancel_reason)${unmove
+        ? `, pass_id=NULL, cover='rezerv', moved_at=NULL` : ''} WHERE id=$1`, [b.id, why]);
       if (refund && b.pass_id) {
         await client.query(
           `UPDATE bkk_passes SET credits_used = GREATEST(0, credits_used - 1)
