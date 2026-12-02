@@ -11158,7 +11158,8 @@ const ok = (name, cond, extra = '') => {
          bad.slice(0, 6).every(r => r.status === 400) && bad[6].status === 404, bad.map(r => r.status).join());
       const n0 = (await one('SELECT count(*)::int AS n FROM bkk_bills')).n;
       const pv = await AB(url(ana.code), { item: 'Mat rental', amount: 200, preview: true });
-      ok('a preview says what the student pays (200 + VAT 14 = 214 at the desk) and saves nothing', pv.status === 200 && pv.body.preview === true
+      ok('a preview says what the student pays at the desk (cash 200, nothing added; transfer or card 200 + VAT 14 = 214) and saves nothing',
+        pv.status === 200 && pv.body.preview === true && pv.body.bill.cash === 200
         && pv.body.bill.total === 214 && pv.body.bill.vat === 14 && pv.body.bill.fee === 0 && pv.body.bill.online === false
         && (await one('SELECT count(*)::int AS n FROM bkk_bills')).n === n0, JSON.stringify(pv.body));
 
@@ -11180,8 +11181,10 @@ const ok = (name, cond, extra = '') => {
         cb.length === 2 && cb.every(b => b.status === 'open') && card.billOnlineFrom === 2000, JSON.stringify(card).slice(0, 400));
 
       const me1 = await meBills(ana.code);
-      ok('My account shows both to pay: the mat at the desk, the tee online, and nothing staff-only', me1.length === 2
-        && me1.find(b => b.id === mat.body.bill.id).online === false && me1.find(b => b.id === tee.body.bill.id).online === true
+      ok('My account shows both to pay: the mat at the desk (cash 200, or 214 with VAT), the tee online, and nothing staff-only', me1.length === 2
+        && me1.find(b => b.id === mat.body.bill.id).online === false && me1.find(b => b.id === mat.body.bill.id).cash === 200
+        && me1.find(b => b.id === mat.body.bill.id).total === 214 && me1.find(b => b.id === tee.body.bill.id).online === true
+        && !('cash' in me1.find(b => b.id === tee.body.bill.id))
         && me1.find(b => b.id === tee.body.bill.id).total === total && !/request|cancel|member|created|status/i.test(JSON.stringify(me1)), JSON.stringify(me1));
       ok("...and another student's My account shows none of them", (await meBills(ben.code)).length === 0);
       const payDesk = await post(`/api/bkk/me/${ana.code}/bills/${mat.body.bill.id}/pay`, {});
@@ -11197,15 +11200,15 @@ const ok = (name, cond, extra = '') => {
       const desk = await AB(`bills/${mat.body.bill.id}/desk`, { method: 'cash' });
       const desk2 = await AB(`bills/${mat.body.bill.id}/desk`, { method: 'transfer' });
       const dr = await one('SELECT * FROM bkk_orders WHERE refno=$1', [desk.body.order && desk.body.order.refno]);
-      ok('Paid at the desk records the money once: a bill order, cash, 214 (200 + VAT 14, no fee), paid, with its item and student; a second tap changes nothing',
-        desk.status === 200 && dr.kind === 'bill' && dr.method === 'cash' && dr.status === 'paid' && dr.base_thb === 200 && dr.fee_thb === 0
-        && dr.vat_thb === 14 && dr.amount_thb === 214 && dr.item_name === 'Mat rental' && dr.member_id === ana.id && dr.product_id === null
+      ok('Paid at the desk in cash records the money once: a bill order, 200 as typed with VAT inside (187 + 13, no fee), paid, with its item and student; a second tap changes nothing',
+        desk.status === 200 && dr.kind === 'bill' && dr.method === 'cash' && dr.status === 'paid' && dr.base_thb === 187 && dr.fee_thb === 0
+        && dr.vat_thb === 13 && dr.amount_thb === 200 && desk.body.order.amount === 200 && dr.item_name === 'Mat rental' && dr.member_id === ana.id && dr.product_id === null
         && !!dr.verified_at && desk2.status === 200 && desk2.body.already === true
         && (await one('SELECT count(*)::int AS n FROM bkk_orders WHERE bill_id=$1', [mat.body.bill.id])).n === 1
         && (await one('SELECT count(*)::int AS n FROM bkk_passes WHERE order_id=$1', [dr.id])).n === 0, JSON.stringify([desk.body, desk2.body]));
       await until(() => mail.slice(mailN).some(m => m.to === 'bill.ana@example.com'));
       const rc = mail.slice(mailN).find(m => m.to === 'bill.ana@example.com');
-      ok('...and emails a receipt for the mat, never a pass', !!rc && /Mat rental/.test(rc.subject) && rc.text.includes('Paid ฿214 (฿200 + ฿14 VAT 7%)')
+      ok('...and emails a receipt for the mat, never a pass', !!rc && /Mat rental/.test(rc.subject) && rc.text.includes('Paid ฿200 (฿187 + ฿13 VAT 7%)')
         && /Cash at the shala/.test(rc.text) && !/pass/i.test(rc.text) && /\/api\/bkk\/login\//.test(rc.text), rc && rc.text);
       const ords = (await J('/api/bkk/admin/orders?limit=2000', { headers: ADMIN })).body.orders || [];
       const inList = ords.find(o => String(o.refno) === String(desk.body.order.refno));
@@ -11213,7 +11216,7 @@ const ok = (name, cond, extra = '') => {
       const cardPaid = (((await J('/api/bkk/admin/members?q=BBILLTEST001', { headers: ADMIN })).body.members || [])[0] || {}).bills || [];
       const shown = (cardPaid.find(b => b.id === mat.body.bill.id) || {}).paid || {};
       ok('the student card shows it paid, with the payment its Undo button voids', shown.orderId === dr.id && shown.refno === String(dr.refno)
-        && shown.method === 'cash' && shown.amount === 214, JSON.stringify(cardPaid));
+        && shown.method === 'cash' && shown.amount === 200, JSON.stringify(cardPaid));
       const me2 = await meBills(ana.code);
       ok('a paid bill leaves My account', me2.length === 1 && me2[0].id === tee.body.bill.id, JSON.stringify(me2));
       const cancelPaid = await AB(`bills/${mat.body.bill.id}/cancel`, {});
@@ -11295,8 +11298,18 @@ const ok = (name, cond, extra = '') => {
       const pb = await AB(url(ben.code), { item: 'Mat rental', amount: 200 });
       const tgN = tg.length;
       await AB(`bills/${pb.body.bill.id}/desk`, { method: 'card' });
-      ok('with a ping for each sale on, a bill paid at the desk pings its item and amount',
+      ok('with a ping for each sale on, a bill paid at the desk by card adds VAT (200 + 14) and pings its item and amount',
         await until(() => tg.slice(tgN).some(x => /Bill: Mat rental · ฿214/.test(x) && /\(card\)/.test(x))), JSON.stringify(tg.slice(tgN)));
+      const pbRow = await one(`SELECT o.* FROM bkk_orders o JOIN bkk_bills b ON b.order_id=o.id WHERE b.id=$1`, [pb.body.bill.id]);
+      ok('...recorded as 200 + VAT 14 = 214, no fee', pbRow.method === 'card' && pbRow.base_thb === 200 && pbRow.vat_thb === 14 && pbRow.fee_thb === 0
+        && pbRow.amount_thb === 214, JSON.stringify(pbRow));
+      const tr = await AB(url(ben.code), { item: 'Tee, size L', amount: 1999 });
+      const trPaid = await AB(`bills/${tr.body.bill.id}/desk`, { method: 'transfer' });
+      const cs = await AB(url(ben.code), { item: 'Tee, size L', amount: 1999 });
+      const csPaid = await AB(`bills/${cs.body.bill.id}/desk`, { method: 'cash' });
+      ok('just under 2,000: a transfer adds VAT (1,999 + 140 = 2,139), cash is 1,999 with VAT inside (1,868 + 131)',
+        trPaid.body.order.amount === 2139 && trPaid.body.order.vat === 140 && csPaid.body.order.amount === 1999 && csPaid.body.order.vat === 131,
+        JSON.stringify([trPaid.body.order, csPaid.body.order]));
 
       const carl = await one(`INSERT INTO bkk_members (code,name,email) VALUES ('BBILLTEST003','Bill Carl','bill.carl@example.com') RETURNING id, code`);
       const cb1 = await AB(url(carl.code), { item: 'Mat rental', amount: 200 });
