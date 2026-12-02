@@ -10959,9 +10959,12 @@ const ok = (name, cond, extra = '') => {
     const one = async (sql, args = []) => (await pool.query(sql, args)).rows[0] || {};
     const AT = (d, t) => Date.parse(`${d}T${t}+07:00`);
     const plus = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 86400000).toISOString().slice(0, 10);
-    // A plain day well ahead: no moon, not one of the New Year closures.
+    // A plain day well ahead: no moon, not a closed day, and no other test's seats on it or the day before
+    // (the sweep looks at every class of those days).
+    const seatsOn = async d => (await pool.query(`SELECT 1 FROM bkk_bookings WHERE class_date BETWEEN ($1::date - 2) AND $1::date
+      AND status IN ('booked','noshow') LIMIT 1`, [d])).rows.length > 0;
     let D = plus(new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), 45);
-    while (moonDaysBetween(D, D).size || moonDaysBetween(plus(D, -7), plus(D, -7)).size) D = plus(D, 1);
+    while (moonDaysBetween(D, D).size || moonDaysBetween(plus(D, -7), plus(D, -7)).size || closedFor('my530', D) || await seatsOn(D)) D = plus(D, 1);
     const wd = new Date(`${D}T12:00:00Z`).getUTCDay();
     const fromWas = (await one(`SELECT value FROM bkk_settings WHERE key='noshow_from'`)).value;
     await pool.query(`UPDATE bkk_settings SET value=$1 WHERE key='noshow_from'`, [JSON.stringify(plus(D, -1))]);
@@ -10994,19 +10997,23 @@ const ok = (name, cond, extra = '') => {
     try {
       cc = AT(D, '07:10');   // the 06:00 class ended at 07:00: still inside the 15 minutes
       const early = await nsApi.noShowSweep();
-      ok('no-shows: nothing is marked within 15 minutes of the class end', early.ran === true && early.marked === 0
-         && (await st(B.miss)).status === 'booked', JSON.stringify(early));
+      ok('no-shows: nothing is marked within 15 minutes of the class end', early.ran === true
+         && (await Promise.all(Object.values(B).map(st))).every(x => x.status === 'booked' && x.marks === 0), JSON.stringify(early));
       cc = AT(D, '07:16');
       const s1 = await nsApi.noShowSweep();
       const [miss, came, online, rz, paused, off, old] = await Promise.all([B.miss, B.came, B.online, B.rz, B.paused, B.off, B.old].map(st));
-      ok('after the class, a booked seat never checked in becomes a no-show with one mark', s1.marked === 3 && miss.status === 'noshow'
+      ok('after the class, a booked seat never checked in becomes a no-show with one mark', s1.marked >= 3 && miss.status === 'noshow'
+         && (await st(B.back)).status === 'noshow' && (await st(B.teach)).status === 'noshow'
          && miss.marks === 1 && miss.marked_via === 'sweep' && !miss.undone_at && came.status === 'booked' && came.marks === 0, JSON.stringify([s1, miss, came]));
       ok('...never an online class, a Rezerv seat, a paused pass, a cancelled class, or a day before the start day',
          online.status === 'booked' && rz.status === 'booked' && paused.status === 'booked' && off.status === 'booked' && old.status === 'booked'
          && [online, rz, paused, off, old].every(x => x.marks === 0), JSON.stringify([online, rz, paused, off, old].map(x => x.status)));
       ok('...and a class still running is left alone', (await st(B.shut)).status === 'booked');
       const s2 = await nsApi.noShowSweep();
-      ok('a second run marks nothing twice', s2.marked === 0 && (await st(B.miss)).marks === 1, JSON.stringify(s2));
+      ok('a second run marks nothing twice', (await st(B.miss)).marks === 1 && (await st(B.miss)).marked_at.getTime() === AT(D, '07:16'), JSON.stringify(s2));
+      const stuNs = await postN(`/api/bkk/bookings/${B.miss}/cancel`, { memberCode: mem.miss.code });
+      ok('a student who taps Cancel on a swept seat reads that the class is over, never the mark', stuNs.status === 409
+         && stuNs.body.error === 'that class is over' && !/noshow|no-show/i.test(stuNs.raw), stuNs.raw);
 
       // Admin's In: came, at the class start; the mark is closed, saying how.
       const ain = await postN(`/api/bkk/admin/bookings/${B.back}/checkin`, {}, ADMIN);
@@ -11067,8 +11074,16 @@ const ok = (name, cond, extra = '') => {
       ok('the 09:00 class is swept once over', (await st(B.shut)).status === 'noshow' && (await st(keep)).status === 'noshow');
       const cls = await postN('/api/bkk/admin/classes/cancel', { slotId: sShut, date: D, reason: 'did not run' }, ADMIN);
       const [shut, kept] = [await st(B.shut), await st(keep)];
-      ok('Close this class releases seats already marked no-show and closes their marks', cls.status === 200 && shut.status === 'cancelled'
-         && kept.status === 'cancelled' && shut.undone_via === 'cancelled' && kept.undone_via === 'cancelled', JSON.stringify([cls.body, shut, kept]));
+      ok('Close this class releases seats already marked no-show and closes their marks (closed, not excused)', cls.status === 200
+         && shut.status === 'cancelled' && kept.status === 'cancelled' && shut.undone_via === 'closed' && kept.undone_via === 'closed',
+         JSON.stringify([cls.body, shut, kept]));
+
+      // An older seat is never judged again: 3 days on, a seat of D still unchecked stays as it is.
+      cc = AT(plus(D, 3), '12:00');
+      const late = await bk(sIn, D, mem.old);
+      await nsApi.noShowSweep();
+      ok('a seat more than 2 days old is left alone (a later pause or slot change never marks it)', (await st(late)).status === 'booked'
+         && (await st(late)).marks === 0);
     } finally {
       const ids = (await pool.query(`SELECT id FROM bkk_bookings WHERE slot_id = ANY($1::int[])`, [[sIn, sOn, sOff, sShut]])).rows.map(r => r.id);
       await pool.query('DELETE FROM bkk_noshows WHERE booking_id = ANY($1::int[])', [ids]);

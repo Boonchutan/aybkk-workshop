@@ -485,14 +485,14 @@ function mountTeam(app, opts = {}) {
              AND coalesce(p.note,'') NOT LIKE $2)) AS dropin
          FROM bkk_bookings b JOIN bkk_members m ON m.id=b.member_id LEFT JOIN bkk_passes p ON p.id=b.pass_id
          LEFT JOIN bkk_products pr ON pr.id=p.product_id
-         WHERE b.class_date=$1::date AND b.status='booked' AND b.slot_id IS NOT NULL ORDER BY lower(m.name), b.id`, [date, CREDIT_BACK]),
+         WHERE b.class_date=$1::date AND b.status IN ('booked','noshow') AND b.slot_id IS NOT NULL ORDER BY lower(m.name), b.id`, [date, CREDIT_BACK]),
       // New to the shala, booked today. fresh: the first class ever is today
       // (joined in the last 7 days, or no join date). Otherwise the first week:
       // came before, and joined or first came in the last 7 days.
       q(`SELECT m.id AS member_id, fv.first IS NULL AS fresh FROM bkk_members m
          JOIN LATERAL (SELECT min(x.class_date) AS first FROM bkk_bookings x WHERE x.member_id=m.id AND x.status='booked'
            AND x.checked_in_at IS NOT NULL AND x.class_date < $1::date) fv ON true
-         WHERE EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.member_id=m.id AND b.class_date=$1::date AND b.status='booked')
+         WHERE EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.member_id=m.id AND b.class_date=$1::date AND b.status IN ('booked','noshow'))
            AND NOT ${FROM_REZERV}
            AND CASE WHEN fv.first IS NULL THEN m.joined_on IS NULL OR m.joined_on >= $1::date - 7
              ELSE m.joined_on >= $1::date - 7 OR fv.first >= $1::date - 7 END`, [date]),
@@ -506,7 +506,7 @@ function mountTeam(app, opts = {}) {
          WHERE fp.at >= ($1::date - 7)::timestamp AT TIME ZONE 'Asia/Bangkok'
            AND fp.at < ($1::date + 1)::timestamp AT TIME ZONE 'Asia/Bangkok' AND NOT ${FROM_REZERV}
            AND NOT EXISTS (SELECT 1 FROM bkk_bookings x WHERE x.member_id=m.id
-             AND ((x.status='booked' AND x.checked_in_at IS NOT NULL) OR (x.class_date=$1::date AND x.status='booked')))
+             AND ((x.status='booked' AND x.checked_in_at IS NOT NULL) OR (x.class_date=$1::date AND x.status IN ('booked','noshow'))))
          ORDER BY fp.at`, [date]),
       // Ends within 7 days, or 2 or fewer classes left, nothing after it, and came in the last 30 days.
       q(`SELECT * FROM (SELECT DISTINCT ON (p.member_id) m.name, p.kind, p.credits_total - p.credits_used AS left,

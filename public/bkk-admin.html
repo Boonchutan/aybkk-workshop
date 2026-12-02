@@ -351,6 +351,7 @@
   .qrlive{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .qrbtns{display:flex;gap:8px;margin-top:14px}
   .qrbtns .btn{flex:1 1 0;min-height:44px}
+  @media (prefers-color-scheme:dark){.nsl{color:#ff8f86}}
   @media (prefers-color-scheme:dark){.rr .in,.drow .in,td .in,.hit em.ok{color:#3ddc97}.now .no{color:#ff8f86}.now{border-left-color:#3ddc97}
     .onote.warn{color:#f2c94c}}
   @media (min-width:560px){
@@ -1362,15 +1363,19 @@
     nsAt: (d, t) => `no-show recorded ${d} ${t}`,
     nsUndone: (via, by) => `was a no-show, then ${via}${by ? ` (${by})` : ''}`,
     nsVia: { tablet: 'checked in on the door tablet', teacher: 'checked in on /teach', door: 'checked in on the door page',
-      admin: 'checked in in Admin', rezerv: 'Rezerv says they came', staff: 'checked in by staff', cancelled: 'excused (seat cancelled)' },
+      admin: 'checked in in Admin', rezerv: 'Rezerv says they came', staff: 'checked in by staff', cancelled: 'excused (seat cancelled)',
+      closed: 'the class was closed', merged: 'a double seat, merged' },
+    nsExcused: n => `${n}'s no-show is excused. The class stays used.`,
     calNs: n => `✗${n}`, calNsT: n => `${n} no-show${n === 1 ? '' : 's'}`,
   });
   Object.assign(STR.th, {
-    ns30: (n, d) => `จองแล้วไม่มา ${n} ครั้งใน 30 วันล่าสุด · ล่าสุด ${d}`,
+    ns30: (n, d) => `จองแล้วไม่มา ${n} ครั้งใน 30 วันที่ผ่านมา · ครั้งล่าสุด ${d}`,
     nsAt: (d, t) => `บันทึกว่าไม่มา ${d} ${t}`,
-    nsUndone: (via, by) => `เคยบันทึกว่าไม่มา แล้ว${via}${by ? ` (${by})` : ''}`,
+    nsUndone: (via, by) => `เคยบันทึกว่าไม่มา แล้ว ${via}${by ? ` (${by})` : ''}`,
     nsVia: { tablet: 'เช็คอินที่แท็บเล็ตหน้าประตู', teacher: 'เช็คอินใน /teach', door: 'เช็คอินที่หน้าประตู',
-      admin: 'เช็คอินในแอดมิน', rezerv: 'Rezerv บอกว่ามา', staff: 'ทีมงานเช็คอินให้', cancelled: 'ยกเว้นการขาด (ยกเลิกที่นั่ง)' },
+      admin: 'เช็คอินในแอดมิน', rezerv: 'ใน Rezerv บอกว่ามา', staff: 'ทีมงานเช็คอินให้', cancelled: 'ยกเว้นการขาด (ยกเลิกที่นั่ง)',
+      closed: 'คลาสถูกปิด', merged: 'ที่นั่งซ้ำ รวมโปรไฟล์แล้ว' },
+    nsExcused: n => `ยกเว้นการขาดของ ${n} แล้ว คลาสนี้ยังนับว่าใช้แล้ว`,
     calNs: n => `✗${n}`, calNsT: n => `จองแล้วไม่มา ${n} คน`,
   });
   // The student agreement (20 Nov 2026): the profile line, the lists, the switch.
@@ -2243,7 +2248,7 @@
   const kindCls = k => KIND_SHORT[k] ? k : 'other';
   const plainTitle = c => cls(String(c.title || '').replace(/^\[Online\]\s*/i, ''));
   const shortName = c => KIND_SHORT[c.kind] || plainTitle(c);
-  const isFull = c => c.capacity != null && c.booked >= c.capacity;
+  const isFull = c => c.capacity != null && seatsOf(c) >= c.capacity;
   // A seat the server marked a no-show after its class was still a seat taken: booked counts it, as before the sweep.
   const seatsOf = c => c.booked + (c.swept || 0);
   const countTxt = c => c.capacity != null ? `${seatsOf(c)}/${c.capacity}` : String(seatsOf(c));
@@ -2459,7 +2464,7 @@
     const today = bkkYmd(), canIn = c.date <= today;
     const end = c.endAt || (c.durationMin ? new Date(Date.parse(c.startAt) + c.durationMin * 60000).toISOString() : null);
     const moon = CAL.data && CAL.data.moonDays && CAL.data.moonDays[c.date];
-    const left = c.capacity != null ? c.capacity - c.booked : null;
+    const left = c.capacity != null ? c.capacity - seatsOf(c) : null;
     const head = `<div class="box hhead"><p style="margin:0">${calBackBtn()}${c.canAdd
         ? ` <button class="btn pink sm" onclick="addJump()">${T('addJump')}</button>` : ''}</p>
       <h2>${esc(plainTitle(c))}${c.isOnline ? ` <span class="pill onl">${esc(T('lgOnline'))}</span>` : ''}</h2>
@@ -2556,6 +2561,7 @@
     // The server's rule decides the credit, and says its number of hours.
     const hrs = j.cutoffHours ?? (String(j.message || '').match(/(\d+)\s*h/) || [])[1];
     const rezerv = b.cover === 'rezerv' && !b.passName;
+    if (excuse) { CV.flash = { kind: 'ok', fresh: true, text: T('nsExcused', b.name) }; loadClass(); return; }
     CV.flash = { kind: j.creditReturned || rezerv ? 'ok' : 'warn', fresh: true,
       text: T('bkCancelled', b.name, !!j.creditReturned, hrs, rezerv || !!j.carried) + (j.carried ? ' ' + T('ontoCarried', j.carried.classes, ymdLong(j.carried.on)) : '') };
     loadClass();
