@@ -496,8 +496,9 @@ const CLOSED_DAYS = [
   { date: '2027-01-02', codes: ['li_sat', 'oli_sat'], why: 'New Year: led Primary only' },
 ];
 // Birthday code (Boonchu, 2 Dec 2026): 53% off 1 month unlimited, bought online on 5 Dec (Bangkok time), one
-// per person (a profile that paid with the code once). The month starts on startFrom, or the day after the
-// student's own live pass ends, whichever is later; with a pass bought but not started yet, it waits behind it.
+// per person (a profile that paid with the code once). A student holding an active pass that runs to startFrom
+// or later (or one not started) gets the month undated, waiting behind it; anyone else gets startFrom or the
+// payment day, whichever is later, fixed (a frozen pass held: the day after its end).
 // The campaign is public (Boonchu posts the code), so the word is no secret.
 const PROMOS = [{ code: 'BOONCHU53', product: 'unlim1', pct: 53, from: '2026-12-05T00:00:00+07:00',
   until: '2026-12-06T00:00:00+07:00', startFrom: '2026-12-07' }];
@@ -2256,15 +2257,19 @@ function mountBkk(app, opts = {}) {
       // Bought with the birthday code. A student holding a pass that runs on to its start day (or one bought and
       // not started): the month waits behind it, undated, like any renewal, so a freeze, an extension or a pack
       // used up early moves it along. Anyone else: it starts on its day, or today if the payment came in later.
+      // A frozen pass is never booked on, so a month waiting behind it would start at the next booking: it is
+      // dated the day after the frozen pass's end instead. The day is the money clock's, as the code's window.
       const promo = order.promo && PROMOS.find(x => x.code === order.promo);
       if (promo) {
-        const w = (await client.query(`SELECT bool_or(valid_until IS NULL OR valid_until >= $3::date) AS holds FROM bkk_passes
+        const today = ymd(new Date(nowMs()));
+        const w = (await client.query(`SELECT bool_or(valid_until IS NULL OR valid_until >= $3::date) AS holds,
+            bool_or(status='frozen') AS frozen, to_char(max(valid_until),'YYYY-MM-DD') AS last FROM bkk_passes
           WHERE member_id=$1 AND status IN ('active','frozen') AND NOT (kind='credits' AND credits_total=1)
             AND (kind='unlimited' OR credits_used < credits_total) AND (valid_until IS NULL OR valid_until >= $2::date)`,
-          [order.member_id, bkkToday(), promo.startFrom])).rows[0];
-        if (w.holds) passQueued = true;
+          [order.member_id, today, promo.startFrom])).rows[0];
+        if (w.holds && !w.frozen) passQueued = true;
         else {
-          const from = [promo.startFrom, bkkToday()].sort().pop();
+          const from = [promo.startFrom, today, w.frozen && w.last ? addDaysYmd(w.last, 1) : ''].sort().pop();
           passDates = { from, until: addDaysYmd(from, pr.valid_days) };
         }
         promoTwice = (await client.query(`SELECT 1 FROM bkk_orders WHERE member_id=$1 AND promo=$2 AND status='paid' AND id<>$3 LIMIT 1`,

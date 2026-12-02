@@ -11450,6 +11450,18 @@ const ok = (name, cond, extra = '') => {
       await until(() => mail.slice(mailA).some(m => m.to === 'bday.active@example.com' && m.tag === 'receipt'));
       const rcA = mail.slice(mailA).find(m => m.to === 'bday.active@example.com' && m.tag === 'receipt');
       ok('...and the receipt says so', !!rcA && rcA.text.includes('starts after the pass you hold now'), rcA && rcA.text);
+      // A frozen pass is never booked on: the month is dated the day after its (moved) end, fixed.
+      const fz = await post('/api/bkk/admin/passes', { name: 'Bday Frozen', email: 'bday.frozen@example.com', productCode: 'unlim1',
+        validFrom: '2026-11-15', validUntil: '2026-12-14', source: 'manual' }, ADMIN);
+      const fzPass = await one(`SELECT id FROM bkk_passes WHERE member_id=(SELECT id FROM bkk_members WHERE code=$1)`, [fz.body.member.code]);
+      const frz = await post(`/api/bkk/admin/passes/${fzPass.id}/freeze`, { days: 14, reason: 'travel' }, ADMIN);
+      const fzEnd = (await one(`SELECT to_char(valid_until,'YYYY-MM-DD') AS u FROM bkk_passes WHERE id=$1`, [fzPass.id])).u;
+      const f1 = await buy('bday.frozen@example.com');
+      await turnOn(f1.body.order.id);
+      const pf = await passOf(f1.body.order.id);
+      const dayAfter = new Date(Date.parse(fzEnd + 'T12:00:00Z') + 86400e3).toISOString().slice(0, 10);
+      ok('with a frozen pass held, the month starts the day after its end, fixed (a booking meanwhile is refused, not started early)',
+        frz.status === 200 && pf.f === dayAfter && pf.start_fixed === true, JSON.stringify([frz.body, fzEnd, pf]));
       // A pass that ends before 7 Dec: still 7 Dec.
       await post('/api/bkk/admin/passes', { name: 'Bday Ends', email: 'bday.ends@example.com', productCode: 'unlim1',
         validFrom: '2026-11-05', validUntil: '2026-12-05', source: 'manual' }, ADMIN);

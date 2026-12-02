@@ -1882,25 +1882,25 @@
   // ZH and RU NEED A NATIVE CHECK.
   Object.assign(STR.en, { bdayLine: pct => `🎂 Today only, 5 December: ${pct}% off with the birthday code.`,
     codeL: 'Birthday code', codeApply: 'Apply', codeOk: (pct, x) => `${pct}% off: you pay ${x}.`,
-    codeStart: d => `Your month starts on ${d}, or the day after your current pass ends.`,
+    codeStart: d => `Your month starts on ${d}, or if you hold a pass now, at your first class after it ends.`,
     codeErr_wrong: 'That code does not work.', codeErr_closed: 'This code works on 5 December only.',
     codeErr_product: 'This code is for 1 month unlimited only.', codeErr_used: 'This code was already used with this email: one per person.',
     codeErr_retry: 'Could not check the code just now. Please try again.' });
   Object.assign(STR.th, { bdayLine: pct => `🎂 วันนี้วันเดียว 5 ธันวาคม: ลด ${pct}% ด้วยโค้ดวันเกิด`,
     codeL: 'โค้ดวันเกิด', codeApply: 'ใช้โค้ด', codeOk: (pct, x) => `ลด ${pct}%: ชำระ ${x}`,
-    codeStart: d => `แพ็กเกจเริ่ม ${d} หรือวันถัดจากวันที่แพ็กเกจปัจจุบันหมด`,
+    codeStart: d => `แพ็กเกจเริ่ม ${d} หรือถ้ามีแพ็กเกจอยู่ตอนนี้ จะเริ่มในคลาสแรกหลังแพ็กเกจปัจจุบันหมด`,
     codeErr_wrong: 'โค้ดนี้ใช้ไม่ได้', codeErr_closed: 'โค้ดนี้ใช้ได้เฉพาะวันที่ 5 ธันวาคม',
     codeErr_product: 'โค้ดนี้ใช้กับแพ็กเกจ 1 เดือน ไม่จำกัด เท่านั้น', codeErr_used: 'อีเมลนี้ใช้โค้ดนี้ไปแล้ว ใช้ได้คนละครั้ง',
     codeErr_retry: 'ตรวจโค้ดไม่สำเร็จ กรุณาลองอีกครั้ง' });
   Object.assign(STR.zh, { bdayLine: pct => `🎂 仅限今天（12月5日）：使用生日优惠码立减 ${pct}%`,
     codeL: '生日优惠码', codeApply: '使用', codeOk: (pct, x) => `立减 ${pct}%：需付 ${x}`,
-    codeStart: d => `从 ${d} 开始，或在你目前的课程卡到期后的第二天开始。`,
+    codeStart: d => `从 ${d} 开始；如果你现在有课程卡，则在它到期后的第一节课开始。`,
     codeErr_wrong: '这个优惠码无效。', codeErr_closed: '这个优惠码仅限 12 月 5 日使用。',
     codeErr_product: '这个优惠码仅适用于 1 个月无限次。', codeErr_used: '这个邮箱已经用过这个优惠码：每人限用一次。',
     codeErr_retry: '暂时无法验证优惠码，请再试一次。' });
   Object.assign(STR.ru, { bdayLine: pct => `🎂 Только сегодня, 5 декабря: скидка ${pct}% по коду дня рождения`,
     codeL: 'Код дня рождения', codeApply: 'Применить', codeOk: (pct, x) => `Скидка ${pct}%: к оплате ${x}`,
-    codeStart: d => `Абонемент начнётся ${d} или на следующий день после окончания текущего.`,
+    codeStart: d => `Абонемент начнётся ${d}, а если у вас уже есть абонемент, то с первого занятия после его окончания.`,
     codeErr_wrong: 'Этот код не подходит.', codeErr_closed: 'Этот код действует только 5 декабря.',
     codeErr_product: 'Этот код только для абонемента на 1 месяц.', codeErr_used: 'Этот код уже использован с этим email: один раз на человека.',
     codeErr_retry: 'Не удалось проверить код. Попробуйте ещё раз.' });
@@ -2874,7 +2874,8 @@
     { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' });
 
   // A sign-in link lands on /book?me=1: open the student's profile straight away.
-  let current = new URLSearchParams(location.search).has('me') ? 'me' : 'schedule';
+  // ?me opens My account; a link ending #packages (a Reel's, 2 Dec 2026) opens the Packages tab.
+  let current = new URLSearchParams(location.search).has('me') ? 'me' : location.hash === '#packages' ? 'packages' : 'schedule';
   window.tab = t => {
     if (t !== current) OPEN = null;
     current = t;
@@ -3012,8 +3013,7 @@
     rollDay();
     if (DIRTY || phases() !== DRAWN) quietRedraw();
     // The birthday code starting or ending while the Packages tab is open (not mid-purchase): its line comes or goes.
-    const pOn = !!promoOn();
-    if (pOn !== PROMO_DRAWN) { PROMO_DRAWN = pOn; if (current === 'packages' && !$('#dlg').open) renderPackages(); }
+    if (current === 'packages' && !$('#dlg').open && !!promoOn() !== PROMO_DRAWN) renderPackages();
     armEdge();
     if (Date.now() - LOAD_TRY >= 15 * 60e3) refetch();
   }
@@ -3687,6 +3687,7 @@
   function renderPackages() {
     // Until the products are in, the page's own loading rows (or its load error with Try again) stay up.
     if (!LOADED) return;
+    PROMO_DRAWN = !!promoOn();
     if (PP_NOTES === null) PP_NOTES = matchMedia('(min-width:1100px)').matches;
     const mem = PRODUCTS.filter(p => p.kind === 'unlimited').sort((a, b) => b.valid_days - a.valid_days);
     const packs = PRODUCTS.filter(p => p.kind !== 'unlimited');
@@ -5158,7 +5159,7 @@
     let apply = async () => {};
     if (promo) {
       apply = async () => {
-        applied = null; $('#btot').innerHTML = priceLine();
+        applied = null; $('#btot').innerHTML = priceLine(); $('#bmsg').innerHTML = '';
         const c = codeTyped();
         if (!c) return codeSay('', '');
         try {
@@ -5175,7 +5176,7 @@
       };
       $('#bcodeGo').onclick = apply;
       $('#bcode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
-      $('#bcode').addEventListener('input', () => { if (applied) { applied = null; $('#btot').innerHTML = priceLine(); codeSay('', ''); } });
+      $('#bcode').addEventListener('input', () => { $('#bmsg').innerHTML = ''; if (applied) { applied = null; $('#btot').innerHTML = priceLine(); codeSay('', ''); } });
     }
     const onStep2 = () => !$('#bs2').hidden;
     const toStep1 = () => { $('#bs2').hidden = true; $('#bs1').hidden = false; };
