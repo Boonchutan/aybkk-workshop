@@ -1132,6 +1132,13 @@
   .agreebar .linkbtn{min-height:44px;color:var(--plum);font-weight:700;text-decoration:underline;text-underline-offset:.18em}
   .agreecard{border-left:4px solid var(--plum)}
   p.agreed{margin:0 0 14px}
+  .billcard{border-left:4px solid var(--gold)}
+  .billrow{padding:12px 0;border-top:1px solid var(--blush-line)}
+  .billrow:first-of-type{border-top:0;padding-top:6px}
+  .billrow .bt{display:flex;justify-content:space-between;gap:12px;align-items:baseline;overflow-wrap:anywhere}
+  .billrow .bt b:last-child{white-space:nowrap}
+  .billrow .bp{margin:10px 0 0}
+  .billrow .bd{margin:6px 0 0;font-weight:600;color:var(--plum)}
   .terms .tbody{max-width:70ch}
   @media (min-width:1100px){ .sec.terms > .card > .tbody{grid-column:c 1/c 9} }
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1857,6 +1864,36 @@
     apLate: 'Пока не подтверждено. Если вы оплатили, абонемент активируется сам, и мы пришлём письмо. Откройте эту страницу позже.',
     apSent: 'Новая ссылка отправлена на этот email. Она работает один раз и действует 30 минут. Прежде чем просить снова, проверьте «Спам».',
     apMax: 'На этот email больше нельзя отправить ссылку в этот час. Проверьте «Спам» или напишите в шалу.' });
+  // My account's "To pay" card (2 Dec 2026): what the shala asked this student to pay. Under 2,000 baht at the
+  // desk, from 2,000 online. ZH and RU NEED A NATIVE CHECK.
+  Object.assign(STR.en, { billH: 'To pay', billDeskSum: (p, v) => `${p} + VAT ${v}`,
+    billOnlineSum: (p, f, v) => `${p} + ${f} online fee + VAT ${v}`,
+    billDesk: 'Please pay at the shala desk: cash, bank transfer or card.', billPay: x => `Pay ${x} online`,
+    billChecking: 'We are checking a payment for this. It can take a few minutes. If you stopped before paying, you can pay again.',
+    billPaid: 'Payment received 🙏 Thank you.',
+    billGone: 'This payment is no longer needed.', billErr: 'Could not open the payment page. Please try again in a few minutes, or message the shala.',
+    billRef: r => `Reference #${r}`, billLinkNote: 'Keep this reference. The shala confirms the payment by hand, usually the same day.' });
+  Object.assign(STR.th, { billH: 'รายการที่ต้องชำระ', billDeskSum: (p, v) => `${p} + VAT ${v}`,
+    billOnlineSum: (p, f, v) => `${p} + ค่าธรรมเนียมออนไลน์ ${f} + VAT ${v}`,
+    billDesk: 'กรุณาชำระที่เคาน์เตอร์ชาลา: เงินสด โอนเงิน หรือบัตร', billPay: x => `ชำระออนไลน์ ${x}`,
+    billChecking: 'กำลังตรวจสอบการชำระเงินรายการนี้ อาจใช้เวลาสักครู่ ถ้ายังไม่ได้ชำระ กดชำระใหม่ได้',
+    billPaid: 'ได้รับการชำระเงินแล้ว 🙏 ขอบคุณ',
+    billGone: 'รายการนี้ไม่ต้องชำระแล้ว', billErr: 'เปิดหน้าชำระเงินไม่ได้ กรุณาลองใหม่อีกครั้งในอีกสักครู่ หรือติดต่อชาลา',
+    billRef: r => `เลขอ้างอิง #${r}`, billLinkNote: 'กรุณาเก็บเลขอ้างอิงนี้ไว้ ชาลาจะยืนยันการชำระเงินให้ ปกติภายในวันเดียวกัน' });
+  Object.assign(STR.zh, { billH: '待付款', billDeskSum: (p, v) => `${p} + 增值税 ${v}`,
+    billOnlineSum: (p, f, v) => `${p} + 在线手续费 ${f} + 增值税 ${v}`,
+    billDesk: '请在道场前台付款：现金、银行转账或刷卡。', billPay: x => `在线支付 ${x}`,
+    billChecking: '我们正在确认这笔付款，可能需要几分钟。如果你还没有付款，可以再付一次。',
+    billPaid: '已收到付款 🙏 谢谢！',
+    billGone: '这笔款项已不需要支付。', billErr: '无法打开付款页面。请过几分钟再试，或联系道场。',
+    billRef: r => `参考编号 #${r}`, billLinkNote: '请保留这个参考编号。道场会人工确认付款，通常在当天。' });
+  Object.assign(STR.ru, { billH: 'К оплате', billDeskSum: (p, v) => `${p} + НДС ${v}`,
+    billOnlineSum: (p, f, v) => `${p} + онлайн-комиссия ${f} + НДС ${v}`,
+    billDesk: 'Пожалуйста, оплатите на стойке в шале: наличными, переводом или картой.', billPay: x => `Оплатить онлайн ${x}`,
+    billChecking: 'Мы проверяем оплату. Это может занять несколько минут. Если вы не завершили оплату, можно оплатить снова.',
+    billPaid: 'Оплата получена 🙏 Спасибо!',
+    billGone: 'Эту сумму больше не нужно оплачивать.', billErr: 'Не удалось открыть страницу оплаты. Попробуйте через несколько минут или напишите в шалу.',
+    billRef: r => `Номер #${r}`, billLinkNote: 'Сохраните этот номер. Шала подтвердит оплату вручную, обычно в тот же день.' });
   // My account's section 2: upcoming events (Boonchu, 25 Nov 2026: no promo, sale, discount or price anywhere).
   Object.assign(STR.en, { seeEvents: 'Upcoming events',
     evBday: 'Shala ceremony + Teacher Boonchu’s 53rd birthday', evParty: 'AYBKK New Year Party, G.O.A.T theme' });
@@ -3620,6 +3657,41 @@
   // Only the latest renderMe may draw: a slow answer for a code that was just
   // signed out must not paint that profile back.
   let ME_SEQ = 0;
+  // What the shala asked this student to pay (2 Dec 2026): at the desk under 2,000 baht, online from it.
+  const billCard = bills => !bills || !bills.length ? '' : `<div class="pkg billcard"><h3>${esc(t('billH'))}</h3>
+    ${bills.map(b => `<div class="billrow"><div class="bt"><b>${esc(b.item)}</b><b>${baht(b.total)}</b></div>
+      <div class="note">${esc(b.online ? t('billOnlineSum', baht(b.price), baht(b.fee), baht(b.vat)) : t('billDeskSum', baht(b.price), baht(b.vat)))}</div>
+      ${b.online ? `${b.checking ? `<p class="note">${esc(t('billChecking'))}</p>` : ''}
+        <p class="bp"><button type="button" class="btn pink" data-bill="${Number(b.id)}">${esc(t('billPay', baht(b.total)))}</button></p>`
+        : `<p class="note bd">${esc(t('billDesk'))}</p>`}</div>`).join('')}<div id="billMsg" role="status"></div></div>`;
+  async function payBill(code, id, btn) {
+    const say = h => { const m = $('#billMsg'); if (m) m.innerHTML = h; };
+    btn.disabled = true; say('');
+    try {
+      const r = await fetch(`/api/bkk/me/${encodeURIComponent(code)}/bills/${id}/pay`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const j = await r.json().catch(() => ({}));
+      if (j.status === 'paid') { alert(t('billPaid')); return renderMe(); }
+      if (j.cancelled || j.status === 'cancelled') { alert(t('billGone')); return renderMe(); }
+      if (j.desk) { btn.disabled = false; return say(`<p class="msg">${esc(t('billDesk'))}</p>`); }
+      if (!r.ok) throw new Error('pay');
+      if (j.pay) {
+        // PaySolutions appends nothing to the return URL: the page remembers which payment it was.
+        localStorage.setItem('aybkk_pending', JSON.stringify({ refno: j.pay.refno || j.order.refno, at: Date.now(), kind: 'bill' }));
+        const f = document.createElement('form');
+        f.method = 'POST'; f.action = j.pay.action;
+        for (const [k, v] of Object.entries(j.pay.fields)) {
+          const i = document.createElement('input');
+          i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i);
+        }
+        document.body.appendChild(f);
+        return f.submit();
+      }
+      if (j.payLink) return say(`<p class="msg">${esc(t('billRef', j.payLink.refno))}<br>${esc(t('billLinkNote'))}</p>
+        <p><a class="btn pink" href="${esc(j.payLink.url)}" target="_blank" rel="noopener">${esc(t('billPay', baht(j.payLink.amount)))}</a></p>`);
+      throw new Error('pay');
+    } catch (_) { btn.disabled = false; say(`<p class="msg bad">${esc(t('billErr'))}</p>`); }
+  }
   async function renderMe(gone) {
     const seq = ++ME_SEQ;
     const code = myCode();
@@ -3699,6 +3771,7 @@
       $('#view').innerHTML = `<p class="note">${esc(t('member'))} <b>${esc(d.member.code)}</b> · ${esc(d.member.name)}
         · <button type="button" class="signout" style="min-height:0;padding:0" onclick="signOutMe()">${esc(t('notYou', d.member.name))}</button></p>
         ${agree}
+        ${billCard(d.bills)}
         <div id="faceBox"></div>
         ${habit}
         ${CN_HOST ? '' : '<div id="revBox"></div>'}
@@ -3714,6 +3787,7 @@
         <div class="day">${esc(t('upcoming'))}</div>${bookings}
         <div class="day">${esc(t('cameH'))}</div>${came}
         ${CN_HOST ? '' : `<p class="revlink"><a href="/review" target="_blank" rel="noopener" id="revLink">${esc(t('revBtn'))}</a></p>`}`;
+      $('#view').querySelectorAll('[data-bill]').forEach(b => { b.onclick = () => payBill(code, Number(b.dataset.bill), b); });
       drawFace(code);
       drawReview(code);
       // Google, like Facebook, does not open in China: cn.aybkk.net has no review card or link.
@@ -5330,6 +5404,24 @@
     else if (!viaMail || !pend.email) alert(viaMail ? t('paidMail') : t('paidOk'));
   }
   const MISMATCH = 'The amount received does not match this order. Please contact the shala.';
+  // Back from paying a bill: paid says so; still being checked, the page asks a few more times
+  // (My account says it is being checked meanwhile); the payment watch settles it in any case.
+  function billReturn(m, j, n) {
+    if (j.status === 'paid') {
+      localStorage.removeItem('aybkk_pending');
+      alert(t('billPaid'));
+      if (n && current === 'me') renderMe();
+      return;
+    }
+    if (j.status === 'mismatch') { localStorage.removeItem('aybkk_pending'); return alert(MISMATCH); }
+    if (n >= AGAIN_S.length) return;
+    setTimeout(async () => {
+      if (pendingRefno() !== m) return;
+      let k = { status: 'pending' };
+      try { k = await fetch('/api/bkk/pay/check/' + encodeURIComponent(m)).then(r => r.json()); } catch (_) {}
+      billReturn(m, k, n + 1);
+    }, AGAIN_S[n] * 1000);
+  }
   // Still being checked: the box says so, and the page asks again a few times (about 6 minutes in all),
   // then on the next visit, as before. The payment watch on the server turns it on in any case.
   const AGAIN_S = [30, 60, 90, 180];
@@ -5341,6 +5433,7 @@
       try {
         const j = await fetch('/api/bkk/pay/check/' + encodeURIComponent(m)).then(r => r.json());
         if (j.kind === 'tee') { drawAfter(''); return teeReturn(m, j); }
+        if (j.kind === 'bill') { drawAfter(''); return billReturn(m, j, n + 1); }
         if (j.status === 'paid') {
           const signed = !!myCode();
           onPaid(j);
@@ -5361,6 +5454,11 @@
         const j = await fetch('/api/bkk/pay/check/' + encodeURIComponent(m)).then(r => r.json());
         history.replaceState({}, '', location.pathname);
         if (j.kind === 'tee') teeReturn(m, j);
+        else if (j.kind === 'bill') {
+          // Settled, or paid within WAIT_MIN: My account says so. An older unfinished try leaves the timetable alone.
+          const p = pendingInfo();
+          if (j.status === 'paid' || j.status === 'mismatch' || (p.refno === m && Date.now() - p.at < WAIT_MIN * 60e3)) { current = 'me'; billReturn(m, j, 0); }
+        }
         else if (j.status === 'paid') { current = 'me'; onPaid(j); }
         else if (j.status === 'mismatch') {
           localStorage.removeItem('aybkk_pending');
@@ -5377,6 +5475,11 @@
   // more times. It jumps to the box only the first time back; later visits within WAIT_MIN show it in place.
   function waitBox(m) {
     const pend = pendingInfo();
+    // A bill's first check did not get through: its own checks, never the package box ("your pass is on").
+    if (pend.refno === m && pend.kind === 'bill') {
+      if (Date.now() - pend.at < WAIT_MIN * 60e3) { current = 'me'; billReturn(m, { status: 'pending' }, 0); }
+      return;
+    }
     if (pend.refno !== m || pend.kind === 'tee' || !(Date.now() - pend.at < WAIT_MIN * 60e3)) return;
     if (!pend.closed) drawAfter('wait', pend.existing ? pend.email : '');
     if (!pend.seen && !pend.closed) {
