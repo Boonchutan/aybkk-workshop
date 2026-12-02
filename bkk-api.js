@@ -9340,6 +9340,8 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
     if (adminOnly(req, res)) return;
     if (!/^\d{1,9}$/.test(req.params.id)) return res.status(404).json({ error: 'booking not found' });
     const undo = (req.body || {}).undo === true;
+    // The staff /door page checks a no-show in through here too, and says so (History names where).
+    const via = (req.body || {}).via === 'door' ? 'door' : 'admin';
     try {
       const b = (await q(`SELECT id, slot_id, status, to_char(class_date,'YYYY-MM-DD') AS date FROM bkk_bookings WHERE id=$1`,
         [Number(req.params.id)])).rows[0];
@@ -9354,12 +9356,12 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         : `UPDATE bkk_bookings b SET status='booked',
              checked_in_at=COALESCE(b.checked_in_at, CASE WHEN b.class_date < $2::date
                OR now() > b.start_at + make_interval(mins => coalesce(s.duration_min, 120)) THEN b.start_at ELSE now() END),
-             checkin_via = CASE WHEN b.checked_in_at IS NULL THEN 'admin' ELSE b.checkin_via END,
+             checkin_via = CASE WHEN b.checked_in_at IS NULL THEN $3 ELSE b.checkin_via END,
              checkin_by = CASE WHEN b.checked_in_at IS NULL THEN NULL ELSE b.checkin_by END
            FROM bkk_class_slots s
            WHERE b.id=$1 AND s.id=b.slot_id AND b.status IN ('booked','noshow')
            RETURNING b.id, b.status, b.checked_in_at`,
-        undo ? [b.id] : [b.id, today])).rows[0];
+        undo ? [b.id] : [b.id, today, via])).rows[0];
       if (!r) return res.status(409).json({ error: 'that booking was cancelled' });
       res.json({ success: true, booking: { id: r.id, status: r.status, checkedInAt: r.checked_in_at } });
     } catch (e) {

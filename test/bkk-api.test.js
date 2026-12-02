@@ -11009,8 +11009,11 @@ const ok = (name, cond, extra = '') => {
          online.status === 'booked' && rz.status === 'booked' && paused.status === 'booked' && off.status === 'booked' && old.status === 'booked'
          && [online, rz, paused, off, old].every(x => x.marks === 0), JSON.stringify([online, rz, paused, off, old].map(x => x.status)));
       ok('...and a class still running is left alone', (await st(B.shut)).status === 'booked');
+      cc = AT(D, '07:30');
       const s2 = await nsApi.noShowSweep();
-      ok('a second run marks nothing twice', (await st(B.miss)).marks === 1 && (await st(B.miss)).marked_at.getTime() === AT(D, '07:16'), JSON.stringify(s2));
+      const miss2 = await st(B.miss);
+      ok('a second run marks nothing twice (the mark keeps its first time)', s2.ran === true && miss2.marks === 1
+         && miss2.marked_at.getTime() === AT(D, '07:16') && !miss2.undone_at, JSON.stringify([s2, miss2]));
       const stuNs = await postN(`/api/bkk/bookings/${B.miss}/cancel`, { memberCode: mem.miss.code });
       ok('a student who taps Cancel on a swept seat reads that the class is over, never the mark', stuNs.status === 409
          && stuNs.body.error === 'that class is over' && !/noshow|no-show/i.test(stuNs.raw), stuNs.raw);
@@ -11081,9 +11084,9 @@ const ok = (name, cond, extra = '') => {
       // An older seat is never judged again: 3 days on, a seat of D still unchecked stays as it is.
       cc = AT(plus(D, 3), '12:00');
       const late = await bk(sIn, D, mem.old);
-      await nsApi.noShowSweep();
-      ok('a seat more than 2 days old is left alone (a later pause or slot change never marks it)', (await st(late)).status === 'booked'
-         && (await st(late)).marks === 0);
+      const s3 = await nsApi.noShowSweep();
+      ok('a seat more than 2 days old is left alone (a later pause or slot change never marks it)', s3.ran === true
+         && (await st(late)).status === 'booked' && (await st(late)).marks === 0, JSON.stringify(s3));
     } finally {
       const ids = (await pool.query(`SELECT id FROM bkk_bookings WHERE slot_id = ANY($1::int[])`, [[sIn, sOn, sOff, sShut]])).rows.map(r => r.id);
       await pool.query('DELETE FROM bkk_noshows WHERE booking_id = ANY($1::int[])', [ids]);

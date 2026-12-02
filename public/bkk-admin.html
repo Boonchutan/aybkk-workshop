@@ -2561,7 +2561,7 @@
     // The server's rule decides the credit, and says its number of hours.
     const hrs = j.cutoffHours ?? (String(j.message || '').match(/(\d+)\s*h/) || [])[1];
     const rezerv = b.cover === 'rezerv' && !b.passName;
-    if (excuse) { CV.flash = { kind: 'ok', fresh: true, text: T('nsExcused', b.name) }; loadClass(); return; }
+    if (excuse && !j.creditReturned) { CV.flash = { kind: 'ok', fresh: true, text: T('nsExcused', b.name) }; loadClass(); return; }
     CV.flash = { kind: j.creditReturned || rezerv ? 'ok' : 'warn', fresh: true,
       text: T('bkCancelled', b.name, !!j.creditReturned, hrs, rezerv || !!j.carried) + (j.carried ? ' ' + T('ontoCarried', j.carried.classes, ymdLong(j.carried.on)) : '') };
     loadClass();

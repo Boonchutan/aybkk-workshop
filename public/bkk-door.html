@@ -473,9 +473,13 @@
       // A no-show (the class is over, so the time window would miss it, or find their next class instead):
       // that seat itself, by its booking. It comes back as came, at the class start.
       if (b && b.status === 'noshow' && b.id) {
-        const r = await api(`/api/bkk/admin/bookings/${encodeURIComponent(b.id)}/checkin`, { method: 'POST', body: '{}' });
+        const r = await api(`/api/bkk/admin/bookings/${encodeURIComponent(b.id)}/checkin`, { method: 'POST', body: '{"via":"door"}' });
         const d = await r.json().catch(() => ({}));
-        if (r.ok && d.success) { b.status = 'booked'; toast('✓ ' + b.name); return; }
+        if (r.ok && d.success) {
+          b.status = 'booked';
+          if (d.booking && d.booking.checkedInAt) { b.checked_in_at = d.booking.checkedInAt; renderList(); renderClasses(); }
+          toast('✓ ' + b.name); return;
+        }
         b.checked_in_at = null; renderList(); renderClasses();
         toast(b.name + ': ' + (d.error || 'could not check in'), true);
         return;
