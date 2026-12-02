@@ -186,6 +186,14 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   and a payment after a cancel, or a second one, is kept (bill paid, Telegram says so). "Undo payment" on a paid bill
   (Admin card) voids its payment (`/admin/orders/:id/void`): the bill is owed again (or stays paid by its other payment, or cancelled). Merges carry bills. Receipts are
   `billReceipt` (EN). ZH and RU texts on the card need a native check.
+- **Birthday code BOONCHU53 (Boonchu's 53rd, 2 Dec 2026):** `PROMOS` in `bkk-api.js`: 53% off 1 month unlimited (`unlim1`),
+  bought online on 5 Dec 2026 (00:00 to 23:59 Bangkok), everyone, one per person (a profile that paid with it, by the email
+  typed; `promoUsed`); the fee and VAT go on the discounted price. `POST /api/bkk/promo/check` prices it for the code box;
+  `/api/bkk/products` has `promo` (package, %, start, never the word) only while it runs, and /book shows a line on that
+  package and a code box in its buy dialog only then. `bkk_orders.promo` keeps the code (Payments shows it). Paid, the month
+  starts on 7 Dec or the day after the student's own live pass ends, whichever is later, with `bkk_passes.start_fixed` so a
+  class booked before it never moves it earlier; with a pass bought but not started it stays undated and waits behind it.
+  Two tries both paid keep both months and ping `promo-twice`. The receipt says when the month runs. Online only (Boonchu).
 - **Photo costs (Cloudinary free plan):** never change a `PHOTO_SIZES` or `FACE_SIZES` string in `bkk-api.js` (a new string re-bills every photo opened again). Download goes through the signed `/api/bkk/photo/<id>.<sig>/AYBKK-photo.jpg` (the stored JPEG, no copy made); staff `/photos` shows Drive thumbnails for Drive imports (the Drive id never reaches a student); `photos_daily_cap` (default 100, 0 = none, Admin, Settings) limits new photos a day while Cloudinary is 90% used or more.
 - **IDCN#3 teacher training (24 Nov 2026):** Machi's `idcn-api.js` app (`idc_*` tables, `/idcn3/<slug>`, admin
   `public/idcn-admin.html`), now tied to AYBKK accounts: `idc_students.member_id` links a student to their

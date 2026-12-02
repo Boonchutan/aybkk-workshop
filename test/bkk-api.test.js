@@ -11376,6 +11376,125 @@ const ok = (name, cond, extra = '') => {
     }
   }
 
+  console.log('\n— birthday code BOONCHU53: 53% off 1 month, 5 Dec 2026 only, one per person —');
+  {
+    const one = async (sql, args = []) => (await pool.query(sql, args)).rows[0] || {};
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const until = async (cond, ms = 3000) => { const end = Date.now() + ms; while (!(await cond()) && Date.now() < end) await wait(20); return cond(); };
+    const mail = require('../mailer.js').outbox;
+    const clockWas = clock;
+    const KEYS = ['consent_mode'];
+    const keysWas = (await pool.query('SELECT key, value FROM bkk_settings WHERE key = ANY($1::text[])', [KEYS])).rows;
+    await pool.query(`INSERT INTO bkk_settings (key,value) VALUES ('consent_mode','"off"') ON CONFLICT (key) DO UPDATE SET value='"off"'`);
+    const chk = (code, productCode = 'unlim1') => post('/api/bkk/promo/check', { code, productCode });
+    const buy = (email, extra = {}) => post('/api/bkk/orders', { productCode: 'unlim1', name: 'Bday ' + email.split('@')[0], email, promoCode: 'BOONCHU53', ...extra });
+    const turnOn = (id, body = {}) => post(`/api/bkk/admin/orders/${id}/force-activate`, body, ADMIN);
+    const passOf = id => one(`SELECT to_char(valid_from,'YYYY-MM-DD') AS f, to_char(valid_until,'YYYY-MM-DD') AS u, start_fixed, valid_days
+      FROM bkk_passes WHERE order_id=$1`, [id]);
+    try {
+      clock = Date.parse('2026-12-03T23:59:59+07:00');
+      const dayEarly = (await J('/api/bkk/products')).body;
+      clock = Date.parse('2026-12-04T23:59:59+07:00');
+      const before = (await J('/api/bkk/products')).body, c0 = await chk('BOONCHU53');
+      ok('more than a day before, the products say nothing; the last day before, they say when it starts (for an open page to switch on at midnight), and the code is still refused',
+        !dayEarly.promo && before.promo && before.promo.from === '2026-12-05T00:00:00+07:00' && before.promo.until === '2026-12-06T00:00:00+07:00'
+        && c0.status === 409 && c0.body.promoError === 'closed', JSON.stringify([dayEarly.promo, before.promo, c0.body]));
+      clock = Date.parse('2026-12-05T10:00:00+07:00');
+      const on = (await J('/api/bkk/products')).body;
+      const m1 = on.products.find(p => p.code === 'unlim1'), pct = on.surchargePct;
+      const base = Math.round(m1.price_thb * 47 / 100), fee = Math.round(base * pct / 100), vat = Math.round((base + fee) * 7 / 100);
+      ok('on 5 Dec the products say which package and how much off, never the code itself', on.promo && on.promo.product === 'unlim1'
+        && on.promo.pct === 53 && on.promo.startFrom === '2026-12-07' && !JSON.stringify(on).includes('BOONCHU53'), JSON.stringify(on.promo));
+      const c1 = await chk(' boonchu 53 ');
+      ok('the code, in any case and with spaces, is 53% off the price, then the online fee and VAT as always',
+        c1.status === 200 && c1.body.base === base && c1.body.fee === fee && c1.body.vat === vat && c1.body.total === base + fee + vat
+        && c1.body.startFrom === '2026-12-07', JSON.stringify(c1.body));
+      const [w, o3] = await Promise.all([chk('BOONCHU52'), chk('BOONCHU53', 'unlim3')]);
+      ok('a wrong code, or the code on another package, is refused', w.status === 409 && w.body.promoError === 'wrong'
+        && o3.status === 409 && o3.body.promoError === 'product');
+      clock = Date.parse('2026-12-06T00:00:00+07:00');
+      const c6 = await chk('BOONCHU53'), b6 = await buy('bday.late@example.com');
+      ok('from midnight on 6 Dec the code is over: neither the check nor an order takes it', c6.body.promoError === 'closed'
+        && b6.status === 409 && b6.body.promoError === 'closed', JSON.stringify([c6.body, b6.body]));
+      clock = Date.parse('2026-12-05T23:59:30+07:00');
+
+      // A new student: the month starts on 7 Dec.
+      const mailN = mail.length;
+      const n1 = await buy('bday.new@example.com');
+      const n1row = await one('SELECT * FROM bkk_orders WHERE id=$1', [n1.body.order && n1.body.order.id]);
+      ok('an order with the code: 53% off, the fee and VAT on that, the code kept on the order', n1.status === 200
+        && n1.body.order.amount === base + fee + vat && n1.body.order.promo.code === 'BOONCHU53' && n1row.promo === 'BOONCHU53'
+        && n1row.base_thb === base && n1row.fee_thb === fee && n1row.vat_thb === vat, JSON.stringify([n1.body, n1row]));
+      const t1 = await turnOn(n1.body.order.id);
+      const p1 = await passOf(n1.body.order.id);
+      ok('paid, a new student\'s month runs from 7 Dec, its start fixed', t1.status === 200 && p1.f === '2026-12-07'
+        && p1.u === '2027-01-06' && p1.start_fixed === true, JSON.stringify([t1.body, p1]));
+      await until(() => mail.slice(mailN).some(m => m.to === 'bday.new@example.com' && m.tag === 'receipt'));
+      const rc = mail.slice(mailN).find(m => m.to === 'bday.new@example.com' && m.tag === 'receipt');
+      ok('...and the receipt says when it runs and names the code', !!rc && rc.text.includes('runs from Mon 7 Dec 2026 to Wed 6 Jan 2027')
+        && rc.text.includes('Birthday code BOONCHU53: 53% off'), rc && rc.text);
+      const again = await buy('bday.new@example.com');
+      ok('the same email cannot use it again: one per person', again.status === 409 && again.body.promoError === 'used', JSON.stringify(again.body));
+      const ords = (await J('/api/bkk/admin/orders?limit=2000', { headers: ADMIN })).body.orders || [];
+      ok('Payments shows the code on its order', (ords.find(o => o.id === n1.body.order.id) || {}).promo === 'BOONCHU53');
+
+      // A student with a live pass: the month comes after it.
+      const act = await post('/api/bkk/admin/passes', { name: 'Bday Active', email: 'bday.active@example.com', productCode: 'unlim1',
+        validFrom: '2026-11-21', validUntil: '2026-12-20', source: 'manual' }, ADMIN);
+      const mailA = mail.length;
+      const a1 = await buy('bday.active@example.com');
+      await turnOn(a1.body.order.id);
+      const pa = await passOf(a1.body.order.id);
+      ok("an active member's month waits behind the live pass, undated, so it starts at the first class after it ends (a freeze or extension moves it along)",
+        act.status === 200 && pa.f === null && pa.u === null && pa.start_fixed === false, JSON.stringify([act.body, pa]));
+      await until(() => mail.slice(mailA).some(m => m.to === 'bday.active@example.com' && m.tag === 'receipt'));
+      const rcA = mail.slice(mailA).find(m => m.to === 'bday.active@example.com' && m.tag === 'receipt');
+      ok('...and the receipt says so', !!rcA && rcA.text.includes('starts after the pass you hold now'), rcA && rcA.text);
+      // A pass that ends before 7 Dec: still 7 Dec.
+      await post('/api/bkk/admin/passes', { name: 'Bday Ends', email: 'bday.ends@example.com', productCode: 'unlim1',
+        validFrom: '2026-11-05', validUntil: '2026-12-05', source: 'manual' }, ADMIN);
+      const e1 = await buy('bday.ends@example.com');
+      await turnOn(e1.body.order.id);
+      const pe = await passOf(e1.body.order.id);
+      ok('a pass ending before 7 Dec: the month still starts on 7 Dec', pe.f === '2026-12-07' && pe.u === '2027-01-06', JSON.stringify(pe));
+      // A pass bought but not started: the month waits behind it, undated.
+      await post('/api/bkk/admin/passes', { name: 'Bday Waiting', email: 'bday.wait@example.com', productCode: 'unlim1', source: 'manual' }, ADMIN);
+      const q1 = await buy('bday.wait@example.com');
+      await turnOn(q1.body.order.id);
+      const pq = await passOf(q1.body.order.id);
+      ok('with a pass not started yet, the month waits behind it: no dates, starting at a first class after', pq.f === null && pq.u === null
+        && pq.start_fixed === false, JSON.stringify(pq));
+
+      // Two tries made before either was paid, both paid: both months are kept, and Boonchu is told.
+      const d1 = await buy('bday.twice@example.com'), d2 = await buy('bday.twice@example.com');
+      await turnOn(d1.body.order.id);
+      const d2a = await turnOn(d2.body.order.id), d2b = await turnOn(d2.body.order.id, { confirm: true });
+      ok('a second paid try of the code by one student: staff are asked first, then both months stay and the double is flagged',
+        d2a.status === 409 && d2b.status === 200 && (await one(`SELECT count(*)::int AS n FROM bkk_passes p JOIN bkk_orders o ON o.id=p.order_id
+          WHERE o.promo='BOONCHU53' AND o.member_id=(SELECT member_id FROM bkk_orders WHERE id=$1)`, [d1.body.order.id])).n === 2
+        && await until(async () => (await one(`SELECT count(*)::int AS n FROM bkk_pay_alerts WHERE order_id=$1 AND kind='promo-twice'`, [d2.body.order.id])).n === 1),
+        JSON.stringify([d2a.body, d2b.body]));
+
+      // A start set by the code is never moved earlier by a class booked before it.
+      const sch = (await J('/api/bkk/schedule?days=14', { headers: ADMIN })).body.classes || [];
+      const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+      const cls = sch.filter(c => !c.isOnline && c.date > today && c.seatsLeft > 0).pop();
+      const fx = await post('/api/bkk/admin/passes', { name: 'Bday Fixed', email: 'bday.fixed@example.com', productCode: 'unlim1', source: 'manual' }, ADMIN);
+      const later = new Date(Date.parse(cls.date + 'T12:00:00Z') + 3 * 86400e3).toISOString().slice(0, 10);
+      await pool.query(`UPDATE bkk_passes SET valid_from=$2::date, valid_until=$2::date + valid_days, start_fixed=true
+        WHERE member_id=(SELECT id FROM bkk_members WHERE code=$1)`, [fx.body.member.code, later]);
+      const early = await post('/api/bkk/bookings', { memberCode: fx.body.member.code, slotId: cls.slotId, date: cls.date });
+      await pool.query(`UPDATE bkk_passes SET start_fixed=false WHERE member_id=(SELECT id FROM bkk_members WHERE code=$1)`, [fx.body.member.code]);
+      const moved = await post('/api/bkk/bookings', { memberCode: fx.body.member.code, slotId: cls.slotId, date: cls.date });
+      ok('a pass whose start the code set is not moved earlier by a class booked before it (one without the mark still is)',
+        early.status !== 200 && /starts on/.test(early.body.error || '') && moved.status === 200, JSON.stringify([early.body, moved.body]));
+    } finally {
+      clock = clockWas;
+      await pool.query('DELETE FROM bkk_settings WHERE key = ANY($1::text[])', [KEYS]);
+      for (const r of keysWas) await pool.query('INSERT INTO bkk_settings (key,value) VALUES ($1,$2)', [r.key, JSON.stringify(r.value)]);
+    }
+  }
+
   console.log(`\n${PASS} passed, ${FAIL} failed`);
   srv.close(); await pool.end();
   process.exit(FAIL ? 1 : 0);

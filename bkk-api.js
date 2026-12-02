@@ -495,6 +495,12 @@ const CLOSED_DAYS = [
   { date: '2027-01-01', why: 'New Year' },
   { date: '2027-01-02', codes: ['li_sat', 'oli_sat'], why: 'New Year: led Primary only' },
 ];
+// Birthday code (Boonchu, 2 Dec 2026): 53% off 1 month unlimited, bought online on 5 Dec (Bangkok time), one
+// per person (a profile that paid with the code once). The month starts on startFrom, or the day after the
+// student's own live pass ends, whichever is later; with a pass bought but not started yet, it waits behind it.
+// The campaign is public (Boonchu posts the code), so the word is no secret.
+const PROMOS = [{ code: 'BOONCHU53', product: 'unlim1', pct: 53, from: '2026-12-05T00:00:00+07:00',
+  until: '2026-12-06T00:00:00+07:00', startFrom: '2026-12-07' }];
 function closedFor(code, ymdStr) {
   const c = CLOSED_DAYS.find(x => x.date === ymdStr
     && (!x.codes || x.codes.some(b => code === b || String(code || '').startsWith(b + '_'))));
@@ -1095,6 +1101,11 @@ function mountBkk(app, opts = {}) {
       cancelled_at TIMESTAMPTZ, cancel_note TEXT)`);
     await q(`CREATE INDEX IF NOT EXISTS bkk_bills_member ON bkk_bills (member_id, status)`);
     await q(`ALTER TABLE bkk_orders ADD COLUMN IF NOT EXISTS bill_id INTEGER REFERENCES bkk_bills(id)`);
+    // The birthday code (PROMOS): the code an order was bought with, and a pass whose start the code set, which
+    // a class booked before it never moves earlier.
+    await q(`ALTER TABLE bkk_orders ADD COLUMN IF NOT EXISTS promo TEXT`);
+    await q(`CREATE INDEX IF NOT EXISTS bkk_orders_promo ON bkk_orders (member_id, promo) WHERE promo IS NOT NULL`);
+    await q(`ALTER TABLE bkk_passes ADD COLUMN IF NOT EXISTS start_fixed BOOLEAN NOT NULL DEFAULT false`);
     await q(`CREATE INDEX IF NOT EXISTS bkk_orders_bill ON bkk_orders (bill_id) WHERE bill_id IS NOT NULL`);
     // A drop: one 7-day pre-order. cap is all its tees together. Pickup points [{key, label}] are
     // typed in Admin and live only here (a label names a city and a team member).
@@ -1603,11 +1614,44 @@ function mountBkk(app, opts = {}) {
   });
 
   // ── public: catalogue + schedule ──────────────────────────────────────────
+  // ── the birthday code (PROMOS) ────────────────────────────────────────────
+  const promoNow = (now = nowMs()) => PROMOS.find(x => now >= Date.parse(x.from) && now < Date.parse(x.until)) || null;
+  const PROMO_ERR = { wrong: 'That code does not work.', closed: 'This code works on 5 December only.',
+    product: 'This code is for 1 month unlimited only.', used: 'This code was already used with this email: one per person.' };
+  function promoFor(code, productCode, now = nowMs()) {
+    const x = PROMOS.find(p => p.code === String(code || '').replace(/\s+/g, '').toUpperCase());
+    if (!x) return { error: 'wrong' };
+    if (now < Date.parse(x.from) || now >= Date.parse(x.until)) return { error: 'closed' };
+    if (x.product !== productCode) return { error: 'product' };
+    return { promo: x };
+  }
+  const promoBase = (price, x) => Math.round(price * (100 - x.pct) / 100);
+  // One per person: the profile this email opens (a folded one's kept profile too) already paid with the code.
+  async function promoUsed(email, x) {
+    const m = await memberByEmail(email);
+    return !!m && (await q(`SELECT 1 FROM bkk_orders WHERE member_id=$1 AND promo=$2 AND status='paid' LIMIT 1`, [m.id, x.code])).rows.length > 0;
+  }
+  // The code box on the buy dialog: what the package costs with it. The email is checked when the order is made.
+  app.post('/api/bkk/promo/check', async (req, res) => {
+    try {
+      const b = req.body || {};
+      await switchPrices();
+      const pr = (await q('SELECT * FROM bkk_products WHERE code = $1 AND active', [String(b.productCode || '')])).rows[0];
+      if (!pr) return res.status(404).json({ error: 'product not found' });
+      const v = promoFor(b.code, pr.code);
+      if (v.error) return res.status(409).json({ error: PROMO_ERR[v.error], promoError: v.error });
+      const base = promoBase(pr.price_thb, v.promo), sum = breakdown(base, await surcharge());
+      res.set('Cache-Control', 'no-store').json({ ok: true, code: v.promo.code, pct: v.promo.pct, price: pr.price_thb, base, ...sum,
+        startFrom: v.promo.startFrom });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
+
   app.get('/api/bkk/products', async (req, res) => {
     try {
       await switchPrices();
       const pct = await surcharge();
       const r = await q('SELECT * FROM bkk_products WHERE active ORDER BY sort, id');
+      const now = nowMs(), pz = PROMOS.find(x => now >= Date.parse(x.from) - 86400000 && now < Date.parse(x.until));
       res.json({
         surchargePct: pct,
         vatPct: VAT_PCT,
@@ -1618,6 +1662,10 @@ function mountBkk(app, opts = {}) {
         // The promotion calculator counts real classes, and a doubled 3-month
         // Duo bought on the last day runs about 7 months.
         moonDays: Object.fromEntries(moonDaysBetween(ymd(new Date()), ymd(new Date(Date.now() + 260 * 86400000)))),
+        // The birthday code from a day before it runs until it ends: which package, how much off and when, never the
+        // word. The page shows it only between from and until (its own clock, set by the server's), so a tab left
+        // open across midnight shows the box on the minute.
+        ...(pz ? { promo: { product: pz.product, pct: pz.pct, from: pz.from, until: pz.until, startFrom: pz.startFrom } } : {}),
         products: r.rows.map(p => {
           const b = breakdown(p.price_thb, pct);
           return { ...p, fee_thb: b.fee, vat_thb: b.vat, total_thb: b.total };
@@ -1764,8 +1812,16 @@ function mountBkk(app, opts = {}) {
           consent = c.value;
         }
       }
+      // The birthday code: checked here, and once per person (a profile that already paid with it).
+      let promo = null;
+      if (req.body.promoCode) {
+        const v = promoFor(req.body.promoCode, pr.code);
+        if (v.error) return res.status(409).json({ error: PROMO_ERR[v.error], promoError: v.error });
+        promo = v.promo;
+        if (await promoUsed(email, promo)) return res.status(409).json({ error: PROMO_ERR.used, promoError: 'used' });
+      }
       const pct = await surcharge();
-      const { fee, vat, total } = breakdown(pr.price_thb, pct);
+      const { fee, vat, total } = breakdown(promo ? promoBase(pr.price_thb, promo) : pr.price_thb, pct);
 
       // refno is unique-indexed and partly random, so a clash is possible if two
       // orders land in the same millisecond. Retry rather than 500 at a student.
@@ -1781,12 +1837,12 @@ function mountBkk(app, opts = {}) {
           await client.query('SAVEPOINT o');
           try {
             o = (await client.query(
-              `INSERT INTO bkk_orders (refno,product_id,member_id,base_thb,fee_thb,vat_thb,amount_thb,slot_id,class_date,need_mat,mail_to,consent)
-               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
-              [newRefno(), pr.id, member.id, pr.price_thb, fee, vat, total,
+              `INSERT INTO bkk_orders (refno,product_id,member_id,base_thb,fee_thb,vat_thb,amount_thb,slot_id,class_date,need_mat,mail_to,consent,promo)
+               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
+              [newRefno(), pr.id, member.id, total - fee - vat, fee, vat, total,
                cls && cls.slotId, cls && cls.date, !!cls && req.body.needMat === true,
                before && before.id !== member.id ? String(email).trim().toLowerCase() : null,
-               consent && JSON.stringify(consent)])).rows[0];
+               consent && JSON.stringify(consent), promo && promo.code])).rows[0];
             await client.query('RELEASE SAVEPOINT o');
           } catch (e) {
             await client.query('ROLLBACK TO SAVEPOINT o');
@@ -1805,7 +1861,8 @@ function mountBkk(app, opts = {}) {
 
       const cfg = paysoConfig();
       res.json({
-        order: { id: o.id, refno: String(o.refno), amount: total, product: pr.name_en },
+        order: { id: o.id, refno: String(o.refno), amount: total, product: pr.name_en,
+          ...(promo ? { promo: { code: promo.code, pct: promo.pct, startFrom: promo.startFrom } } : {}) },
         member: showCode ? { code: holder ? String(req.body.memberCode) : member.code } : { existing: true },
         pay: cfg ? buildPayForm(cfg, o, pr, member, req) : null,
         payLink: cfg ? null : paysnLink(o, pr),
@@ -2168,7 +2225,7 @@ function mountBkk(app, opts = {}) {
     if (order.kind === 'bill') return activateBill(order, verdict, opts);
     const pr = (await q('SELECT * FROM bkk_products WHERE id = $1', [order.product_id])).rows[0];
     const client = await pool.connect();
-    let seat = null, cls = null;
+    let seat = null, cls = null, passDates = null, passQueued = false, promoTwice = false;
     try {
       await client.query('BEGIN');
       const upd = await client.query(
@@ -2196,10 +2253,28 @@ function mountBkk(app, opts = {}) {
       }
       // A pass order with no package makes no broken pass: it fails here and stays as it was.
       if (!pr) throw new Error('order has no package');
+      // Bought with the birthday code. A student holding a pass that runs on to its start day (or one bought and
+      // not started): the month waits behind it, undated, like any renewal, so a freeze, an extension or a pack
+      // used up early moves it along. Anyone else: it starts on its day, or today if the payment came in later.
+      const promo = order.promo && PROMOS.find(x => x.code === order.promo);
+      if (promo) {
+        const w = (await client.query(`SELECT bool_or(valid_until IS NULL OR valid_until >= $3::date) AS holds FROM bkk_passes
+          WHERE member_id=$1 AND status IN ('active','frozen') AND NOT (kind='credits' AND credits_total=1)
+            AND (kind='unlimited' OR credits_used < credits_total) AND (valid_until IS NULL OR valid_until >= $2::date)`,
+          [order.member_id, bkkToday(), promo.startFrom])).rows[0];
+        if (w.holds) passQueued = true;
+        else {
+          const from = [promo.startFrom, bkkToday()].sort().pop();
+          passDates = { from, until: addDaysYmd(from, pr.valid_days) };
+        }
+        promoTwice = (await client.query(`SELECT 1 FROM bkk_orders WHERE member_id=$1 AND promo=$2 AND status='paid' AND id<>$3 LIMIT 1`,
+          [order.member_id, promo.code, order.id])).rows.length > 0;
+      }
       const pass = (await client.query(
-        `INSERT INTO bkk_passes (member_id,product_id,order_id,kind,credits_total,daily_cap,valid_days)
-         VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
-        [order.member_id, pr.id, order.id, pr.kind, pr.credits, pr.daily_cap, pr.valid_days])).rows[0];
+        `INSERT INTO bkk_passes (member_id,product_id,order_id,kind,credits_total,daily_cap,valid_days,valid_from,valid_until,start_fixed)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
+        [order.member_id, pr.id, order.id, pr.kind, pr.credits, pr.daily_cap, pr.valid_days,
+         passDates && passDates.from, passDates && passDates.until, !!passDates])).rows[0];
       const { slot_id: slotId, class_date: date } = upd.rows[0];
       if (slotId && date) {
         // The seat must never cost the student the payment. A class cancelled
@@ -2251,10 +2326,13 @@ function mountBkk(app, opts = {}) {
         await notify(lines.join('\n'));
       }
       await doubleCheck(order, pr, opts.byHand);
+      if (promoTwice) await alertOnce(order, 'promo-twice', `⚠ The birthday code ${order.promo} was paid twice by one student.`,
+        'Both months are on. Keep both, or refund one in PaySolutions.');
     })().catch(e => console.error('[bkk pay] ping failed:', e.message));
     // After COMMIT, and awaited only so failures are logged. The pass already
     // exists; a mail server having a bad day must not undo a paid order.
-    emailReceipt(order, pr, cls && { ...cls, booked }).catch(e => console.error('[bkk] receipt failed:', e.message));
+    emailReceipt(order, pr, cls && { ...cls, booked }, passDates || (passQueued ? { queued: true } : null))
+      .catch(e => console.error('[bkk] receipt failed:', e.message));
     emailOrderAgreement(order).catch(e => console.error('[bkk] agreement copy failed:', e.message));
     return {
       booking: booked ? { title: cls.name, startAt: seat.startAt, overCapacity: seat.overCapacity, already: seat.already } : null,
@@ -2264,7 +2342,8 @@ function mountBkk(app, opts = {}) {
 
   // The receipt doubles as the student's way back in: it carries a sign-in link,
   // so nobody has to keep a member code safe to keep their pass.
-  async function emailReceipt(order, product, cls) {
+  // dates: the pass's own start and end when the purchase set them (the birthday code).
+  async function emailReceipt(order, product, cls, dates) {
     const m = (await q('SELECT * FROM bkk_members WHERE id=$1', [order.member_id])).rows[0];
     // Bought with a folded profile's email: mail that address, and its link signs
     // in as that profile (which opens this one while the merge stands).
@@ -2283,6 +2362,8 @@ function mountBkk(app, opts = {}) {
       name: m.name, product: product.name_en,
       amount: order.amount_thb, base: order.base_thb, fee: order.fee_thb, vat: order.vat_thb || 0,
       refno: order.refno, link: `${baseUrl()}/api/bkk/login/${token}`, cls, agreement,
+      starts: dates && dates.from ? dates : null, queued: !!(dates && dates.queued),
+      promo: order.promo ? (PROMOS.find(x => x.code === order.promo) || null) : null,
     });
     await sendMail({ to: via.email, subject: t.subject, html: t.html, text: t.text, tag: 'receipt' });
   }
@@ -3521,7 +3602,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         pass = (await db.query(
           `SELECT p.* FROM bkk_passes p
            WHERE p.member_id=$1 AND p.status='active' AND p.valid_from > $2::date
-             AND p.valid_until = p.valid_from + p.valid_days
+             AND p.valid_until = p.valid_from + p.valid_days AND NOT p.start_fixed
              AND (p.kind='unlimited' OR p.credits_used < p.credits_total) AND ${oneOk}
              ${passId ? 'AND p.id=$3' : ''}
              AND NOT EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.pass_id=p.id AND b.status <> 'cancelled'

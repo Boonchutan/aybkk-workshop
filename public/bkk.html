@@ -977,6 +977,9 @@
   .pp-nm{grid-area:nm;align-self:start;overflow-wrap:break-word}
   .pp-nm h5{display:flex;margin:0;flex-wrap:wrap;align-items:center;gap:6px 10px;font:800 var(--fs-l)/1.1 var(--f-text);letter-spacing:-.025em}
   .pp-nm p{margin:6px 0 0;font-size:var(--fs-s);line-height:1.4;color:var(--soft);text-wrap:balance}
+  .pp-bday{display:block;width:fit-content;margin:8px 0 0;padding:6px 10px;background:var(--promo);color:var(--aub);font-weight:700;line-height:1.35}
+  .codebox{display:flex;gap:8px;align-items:stretch}
+  .codebox input{flex:1;min-width:0;text-transform:uppercase}
   .pp-tag{padding:5px 8px 4px;background:var(--promo);color:var(--aub);font:800 12px/1 var(--f-text);letter-spacing:.08em;
     text-transform:uppercase;white-space:nowrap}
   .pp-pr{grid-area:pr;align-self:start;text-align:right;white-space:nowrap}
@@ -1438,6 +1441,10 @@
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
   const baht = n => '฿' + Number(n).toLocaleString('en-US');
   let MOON = {}, CLASSES = [], PRODUCTS = [], SURCHARGE = 0, VAT = 0, LOADED = false;
+  // The birthday code (5 Dec 2026): { product, pct, from, until, startFrom }, never the code itself, sent from a day
+  // before. promoOn() is it only between from and until, by the page's clock (set by the server's).
+  let PROMO = null, PROMO_DRAWN = null;
+  const promoOn = () => PROMO && clock() >= Date.parse(PROMO.from) && clock() < Date.parse(PROMO.until) ? PROMO : null;
   let POSTERS = {};                     // { 'YYYY-MM': ['en','th'] } from /img/timetable/posters.json
   const POSTER_MAPS = {};               // '<YYYY-MM>-<lang>' -> where each date box sits, or null
   // Storage can be blocked (privacy settings, some in-app browsers): then nobody is signed in.
@@ -1871,6 +1878,32 @@
     apLate: 'Пока не подтверждено. Если вы оплатили, абонемент активируется сам, и мы пришлём письмо. Откройте эту страницу позже.',
     apSent: 'Новая ссылка отправлена на этот email. Она работает один раз и действует 30 минут. Прежде чем просить снова, проверьте «Спам».',
     apMax: 'На этот email больше нельзя отправить ссылку в этот час. Проверьте «Спам» или напишите в шалу.' });
+  // The birthday code (5 Dec 2026, Boonchu's 53rd): a line on its package and a code box in its buy dialog.
+  // ZH and RU NEED A NATIVE CHECK.
+  Object.assign(STR.en, { bdayLine: pct => `🎂 Today only, 5 December: ${pct}% off with the birthday code.`,
+    codeL: 'Birthday code', codeApply: 'Apply', codeOk: (pct, x) => `${pct}% off: you pay ${x}.`,
+    codeStart: d => `Your month starts on ${d}, or the day after your current pass ends.`,
+    codeErr_wrong: 'That code does not work.', codeErr_closed: 'This code works on 5 December only.',
+    codeErr_product: 'This code is for 1 month unlimited only.', codeErr_used: 'This code was already used with this email: one per person.',
+    codeErr_retry: 'Could not check the code just now. Please try again.' });
+  Object.assign(STR.th, { bdayLine: pct => `🎂 วันนี้วันเดียว 5 ธันวาคม: ลด ${pct}% ด้วยโค้ดวันเกิด`,
+    codeL: 'โค้ดวันเกิด', codeApply: 'ใช้โค้ด', codeOk: (pct, x) => `ลด ${pct}%: ชำระ ${x}`,
+    codeStart: d => `แพ็กเกจเริ่ม ${d} หรือวันถัดจากวันที่แพ็กเกจปัจจุบันหมด`,
+    codeErr_wrong: 'โค้ดนี้ใช้ไม่ได้', codeErr_closed: 'โค้ดนี้ใช้ได้เฉพาะวันที่ 5 ธันวาคม',
+    codeErr_product: 'โค้ดนี้ใช้กับแพ็กเกจ 1 เดือน ไม่จำกัด เท่านั้น', codeErr_used: 'อีเมลนี้ใช้โค้ดนี้ไปแล้ว ใช้ได้คนละครั้ง',
+    codeErr_retry: 'ตรวจโค้ดไม่สำเร็จ กรุณาลองอีกครั้ง' });
+  Object.assign(STR.zh, { bdayLine: pct => `🎂 仅限今天（12月5日）：使用生日优惠码立减 ${pct}%`,
+    codeL: '生日优惠码', codeApply: '使用', codeOk: (pct, x) => `立减 ${pct}%：需付 ${x}`,
+    codeStart: d => `从 ${d} 开始，或在你目前的课程卡到期后的第二天开始。`,
+    codeErr_wrong: '这个优惠码无效。', codeErr_closed: '这个优惠码仅限 12 月 5 日使用。',
+    codeErr_product: '这个优惠码仅适用于 1 个月无限次。', codeErr_used: '这个邮箱已经用过这个优惠码：每人限用一次。',
+    codeErr_retry: '暂时无法验证优惠码，请再试一次。' });
+  Object.assign(STR.ru, { bdayLine: pct => `🎂 Только сегодня, 5 декабря: скидка ${pct}% по коду дня рождения`,
+    codeL: 'Код дня рождения', codeApply: 'Применить', codeOk: (pct, x) => `Скидка ${pct}%: к оплате ${x}`,
+    codeStart: d => `Абонемент начнётся ${d} или на следующий день после окончания текущего.`,
+    codeErr_wrong: 'Этот код не подходит.', codeErr_closed: 'Этот код действует только 5 декабря.',
+    codeErr_product: 'Этот код только для абонемента на 1 месяц.', codeErr_used: 'Этот код уже использован с этим email: один раз на человека.',
+    codeErr_retry: 'Не удалось проверить код. Попробуйте ещё раз.' });
   // My account's "To pay" card (2 Dec 2026): what the shala asked this student to pay. Under 2,000 baht at the
   // desk (cash: the price, nothing added; a transfer or card adds VAT), from 2,000 online. ZH and RU NEED A NATIVE CHECK.
   Object.assign(STR.en, { billH: 'To pay', billDeskSum: (c, x, v) => `Cash ${c} · transfer or card ${x} (+ VAT ${v})`,
@@ -2887,6 +2920,7 @@
       takeSchedule(s);
       LOADED_AT = LOAD_TRY = Date.now();
       PRODUCTS = p.products || [];
+      PROMO = p.promo || null;
       SURCHARGE = p.surchargePct || 0;
       VAT = p.vatPct || 0;
       applyLang();
@@ -2944,7 +2978,9 @@
   function refetch() {
     if (REFETCH) return REFETCH;
     LOAD_TRY = Date.now();
-    REFETCH = Promise.all([getSchedule(), loadMine()]).then(([s]) => {
+    REFETCH = Promise.all([getSchedule(), loadMine(), getJSON('/api/bkk/products').catch(() => null)]).then(([s, , p]) => {
+      // Prices and the birthday code too, so a tab left open picks them up.
+      if (p && Array.isArray(p.products)) { PRODUCTS = p.products; PROMO = p.promo || null; SURCHARGE = p.surchargePct || 0; VAT = p.vatPct || 0; }
       if (!Array.isArray(s.classes)) return;
       takeSchedule(s); LOADED_AT = Date.now(); DIRTY = true; rollDay();
       refreshFar().then(ok => { if (ok) { DIRTY = true; tick(); } });
@@ -2975,6 +3011,9 @@
     }
     rollDay();
     if (DIRTY || phases() !== DRAWN) quietRedraw();
+    // The birthday code starting or ending while the Packages tab is open (not mid-purchase): its line comes or goes.
+    const pOn = !!promoOn();
+    if (pOn !== PROMO_DRAWN) { PROMO_DRAWN = pOn; if (current === 'packages' && !$('#dlg').open) renderPackages(); }
     armEdge();
     if (Date.now() - LOAD_TRY >= 15 * 60e3) refetch();
   }
@@ -3636,8 +3675,10 @@
     } else note = t('valid', p.valid_days);
     const tag = !k ? '' : k[2] ? t(k[2]) : !unl && n > 1 && mo ? t('ppValid', mo) : '';
     const per = unl ? mo && t('ppPerMo', ppNum(p.price_thb / mo)) : n > 1 && t('ppPerCls', ppNum(p.price_thb / n));
+    // Inside the note, so the narrow layouts (one grid area for the note) keep it under the words.
+    const bday = promoOn() && promoOn().product === p.code ? `<span class="pp-bday">${esc(t('bdayLine', promoOn().pct))}</span>` : '';
     return `<li class="pp-row${k && k[2] ? ' pick' : ''}">
-      <div class="pp-nm"><h5>${esc(name)}${tag ? ` <span class="pp-tag">${esc(tag)}</span>` : ''}</h5>${note ? `<p>${ppTxt(note, true)}</p>` : ''}</div>
+      <div class="pp-nm"><h5>${esc(name)}${tag ? ` <span class="pp-tag">${esc(tag)}</span>` : ''}</h5>${note || bday ? `<p>${note ? ppTxt(note, true) : ''}${bday}</p>` : ''}</div>
       <div class="pp-pr"><b><i>฿</i>${ppNum(p.price_thb)}</b><small>+VAT</small>${per ? `<span>${esc(per)}</span>` : ''}</div>
       <p class="pp-tot"><span>${esc(t('ppPay'))} <b>${baht(p.total_thb)}</b></span> <span>${esc(t('ppIncl', SURCHARGE, VAT))}</span></p>
       <button class="btn pink" aria-label="${esc(t('buy') + ' ' + name)}" onclick="buy('${esc(p.code)}')">${esc(t('buy'))}</button>
@@ -5080,8 +5121,17 @@
     // The price as every price list shows it, before VAT, then what is paid online and why it is more.
     const name = PP[p.code] ? t(PP[p.code][0]) : pkgName(p);
     // Step 1 is the form; step 2 (bs2) the agreement, before the gateway. Back keeps the form as typed.
+    // The birthday code: a box on its package's dialog while it runs; Apply shows the price with it.
+    const promo = promoOn() && promoOn().product === p.code ? promoOn() : null;
+    let applied = null;
+    const priceLine = () => applied ? `${esc(t('ppPay'))} <s>${baht(p.total_thb)}</s> <b>${baht(applied.total)}</b> ${esc(t('ppIncl', SURCHARGE, VAT))}`
+      : `${esc(t('ppPay'))} <b>${baht(p.total_thb)}</b> ${esc(t('ppIncl', SURCHARGE, VAT))}`;
     $('#dlgIn').innerHTML = `<div id="bs1"><h3>${esc(name)} · ${baht(p.price_thb)} +VAT</h3>
-      <p class="note" style="margin:0 0 4px">${esc(t('ppPay'))} <b>${baht(p.total_thb)}</b> ${esc(t('ppIncl', SURCHARGE, VAT))}</p>
+      <p class="note" id="btot" style="margin:0 0 4px">${priceLine()}</p>
+      ${promo ? `<p class="pp-bday">${esc(t('bdayLine', promo.pct))}</p>
+        <label for="bcode">${esc(t('codeL'))}</label><div class="codebox"><input id="bcode" autocomplete="off" autocapitalize="characters"
+          spellcheck="false" maxlength="40"><button type="button" class="btn ghost" id="bcodeGo">${esc(t('codeApply'))}</button></div>
+        <div id="bcodeMsg" role="status"></div>` : ''}
       ${inappNote()}
       ${intro ? `<p class="note" style="margin:0 0 4px">${esc(intro)}</p>` : ''}
       ${picker}
@@ -5102,6 +5152,31 @@
     if ($('#bc')) $('#bc').addEventListener('change', syncMat);
     syncMat();
     if ($('#bhave')) $('#bhave').onclick = () => { $('#dlg').close(); tab('me'); };
+    const codeTyped = () => ($('#bcode') ? $('#bcode').value.trim() : '');
+    const codeSay = (kind, txt) => { $('#bcodeMsg').innerHTML = txt ? `<p class="msg ${kind}">${txt}</p>` : ''; };
+    const codeErr = k => { applied = null; $('#btot').innerHTML = priceLine(); codeSay('bad', esc(t('codeErr_' + (k || 'wrong')))); };
+    let apply = async () => {};
+    if (promo) {
+      apply = async () => {
+        applied = null; $('#btot').innerHTML = priceLine();
+        const c = codeTyped();
+        if (!c) return codeSay('', '');
+        try {
+          const r = await fetch('/api/bkk/promo/check', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: c, productCode: code }) });
+          const j = await r.json().catch(() => ({}));
+          if (codeTyped() !== c) return;
+          // Only a refusal of the code says the code is wrong: a server or line that failed asks to try again.
+          if (!r.ok || !j.ok) return j.promoError ? codeErr(j.promoError) : codeErr('retry');
+          applied = j;
+          $('#btot').innerHTML = priceLine();
+          codeSay('ok', `${esc(t('codeOk', j.pct, baht(j.total)))}<br>${esc(t('codeStart', dayLong(j.startFrom)))}`);
+        } catch (_) { codeErr('retry'); }
+      };
+      $('#bcodeGo').onclick = apply;
+      $('#bcode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+      $('#bcode').addEventListener('input', () => { if (applied) { applied = null; $('#btot').innerHTML = priceLine(); codeSay('', ''); } });
+    }
     const onStep2 = () => !$('#bs2').hidden;
     const toStep1 = () => { $('#bs2').hidden = true; $('#bs1').hidden = false; };
     const say = html => { (onStep2() && $('#cMsg') ? $('#cMsg') : $('#bmsg')).innerHTML = html; };
@@ -5116,7 +5191,7 @@
       const email = $('#be').value.trim(), me = held(email);
       $('#bs1').hidden = true;
       $('#bs2').hidden = false;
-      $('#bs2').innerHTML = agreementForm('buy', { total: p.total_thb, practised: !!(me && me.history && me.history.practised > 0) });
+      $('#bs2').innerHTML = agreementForm('buy', { total: applied ? applied.total : p.total_thb, practised: !!(me && me.history && me.history.practised > 0) });
       const read = wireAgreement($('#bs2'), 'buy', () => $('#bn').value, !shown);
       shown = true;
       if (note) $('#cMsg').innerHTML = `<div class="msg bad">${esc(note)}</div>`;
@@ -5142,9 +5217,17 @@
         const r = await fetch('/api/bkk/orders', { method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ productCode: code, name, email, phone, memberCode: myCode(), ...(consent ? { consent } : {}),
+            ...(promo && codeTyped() ? { promoCode: applied ? applied.code : codeTyped() } : {}),
             ...(single ? { slotId: Number(slotId), date, needMat: !!($('#bmat') && $('#bmat').checked) && !onlinePick() } : {}) }) });
         const j = await r.json();
         if (!r.ok && CLOSED_RE.test(j.error || '')) { busy(false); return shut(); }
+        // The code refused (a typo, past midnight, this email used it already): back to the form, which says why.
+        if (r.status === 409 && j.promoError && $('#bcodeMsg')) {
+          busy(false); toStep1(); codeErr(j.promoError);
+          $('#bmsg').innerHTML = `<div class="msg bad">${esc(t('codeErr_' + j.promoError))}</div>`;
+          $('#bcode').scrollIntoView({ block: 'center' });
+          return;
+        }
         // The agreement the server asks for (or a newer version of it): step 2, with the text as it is now.
         // A page opened while the switch was off loads the text now; if it cannot, it says so plainly.
         if (r.status === 409 && j.error === 'consent') {
@@ -5206,6 +5289,11 @@
       if (picked && isClosed(picked)) return send(null);
       if (!name || !email) { $('#bmsg').innerHTML = '<div class="msg bad">Name and email are required.</div>'; return; }
       $('#bmsg').innerHTML = '';
+      // A birthday code typed but not applied is checked first: the price shown is the price paid.
+      if (promo && codeTyped() && !applied) {
+        busy(true); await apply(); busy(false);
+        if (!applied) { $('#bmsg').innerHTML = $('#bcodeMsg').innerHTML; $('#bcode').scrollIntoView({ block: 'center' }); return; }
+      }
       // The agreement always comes before the gateway: on the way back the page knows the order only from this browser.
       // Known text is used as it is; a switch changed since is the server's 409, which loads it again.
       if (!CONSENT) { busy(true); await loadConsent(); busy(false); }
