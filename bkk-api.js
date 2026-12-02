@@ -1651,6 +1651,7 @@ function mountBkk(app, opts = {}) {
       await switchPrices();
       const pct = await surcharge();
       const r = await q('SELECT * FROM bkk_products WHERE active ORDER BY sort, id');
+      const now = nowMs(), pz = PROMOS.find(x => now >= Date.parse(x.from) - 86400000 && now < Date.parse(x.until));
       res.json({
         surchargePct: pct,
         vatPct: VAT_PCT,
@@ -1661,8 +1662,10 @@ function mountBkk(app, opts = {}) {
         // The promotion calculator counts real classes, and a doubled 3-month
         // Duo bought on the last day runs about 7 months.
         moonDays: Object.fromEntries(moonDaysBetween(ymd(new Date()), ymd(new Date(Date.now() + 260 * 86400000)))),
-        // The birthday code while it runs: which package and how much off, never the code itself.
-        ...(promoNow() ? { promo: (x => ({ product: x.product, pct: x.pct, until: x.until, startFrom: x.startFrom }))(promoNow()) } : {}),
+        // The birthday code from a day before it runs until it ends: which package, how much off and when, never the
+        // word. The page shows it only between from and until (its own clock, set by the server's), so a tab left
+        // open across midnight shows the box on the minute.
+        ...(pz ? { promo: { product: pz.product, pct: pz.pct, from: pz.from, until: pz.until, startFrom: pz.startFrom } } : {}),
         products: r.rows.map(p => {
           const b = breakdown(p.price_thb, pct);
           return { ...p, fee_thb: b.fee, vat_thb: b.vat, total_thb: b.total };
@@ -2222,7 +2225,7 @@ function mountBkk(app, opts = {}) {
     if (order.kind === 'bill') return activateBill(order, verdict, opts);
     const pr = (await q('SELECT * FROM bkk_products WHERE id = $1', [order.product_id])).rows[0];
     const client = await pool.connect();
-    let seat = null, cls = null, passDates = null, promoTwice = false;
+    let seat = null, cls = null, passDates = null, passQueued = false, promoTwice = false;
     try {
       await client.query('BEGIN');
       const upd = await client.query(
@@ -2250,17 +2253,18 @@ function mountBkk(app, opts = {}) {
       }
       // A pass order with no package makes no broken pass: it fails here and stays as it was.
       if (!pr) throw new Error('order has no package');
-      // Bought with the birthday code: the month starts on its day, or after the pass the student holds.
+      // Bought with the birthday code. A student holding a pass that runs on to its start day (or one bought and
+      // not started): the month waits behind it, undated, like any renewal, so a freeze, an extension or a pack
+      // used up early moves it along. Anyone else: it starts on its day, or today if the payment came in later.
       const promo = order.promo && PROMOS.find(x => x.code === order.promo);
       if (promo) {
-        const w = (await client.query(`SELECT bool_or(valid_from IS NULL AND valid_until IS NULL) AS waiting,
-            to_char(max(valid_until),'YYYY-MM-DD') AS last FROM bkk_passes
+        const w = (await client.query(`SELECT bool_or(valid_until IS NULL OR valid_until >= $3::date) AS holds FROM bkk_passes
           WHERE member_id=$1 AND status IN ('active','frozen') AND NOT (kind='credits' AND credits_total=1)
             AND (kind='unlimited' OR credits_used < credits_total) AND (valid_until IS NULL OR valid_until >= $2::date)`,
-          [order.member_id, bkkToday()])).rows[0];
-        if (!w.waiting) {
-          const after = w.last ? addDaysYmd(w.last, 1) : promo.startFrom;
-          const from = after > promo.startFrom ? after : promo.startFrom;
+          [order.member_id, bkkToday(), promo.startFrom])).rows[0];
+        if (w.holds) passQueued = true;
+        else {
+          const from = [promo.startFrom, bkkToday()].sort().pop();
           passDates = { from, until: addDaysYmd(from, pr.valid_days) };
         }
         promoTwice = (await client.query(`SELECT 1 FROM bkk_orders WHERE member_id=$1 AND promo=$2 AND status='paid' AND id<>$3 LIMIT 1`,
@@ -2327,7 +2331,8 @@ function mountBkk(app, opts = {}) {
     })().catch(e => console.error('[bkk pay] ping failed:', e.message));
     // After COMMIT, and awaited only so failures are logged. The pass already
     // exists; a mail server having a bad day must not undo a paid order.
-    emailReceipt(order, pr, cls && { ...cls, booked }, passDates).catch(e => console.error('[bkk] receipt failed:', e.message));
+    emailReceipt(order, pr, cls && { ...cls, booked }, passDates || (passQueued ? { queued: true } : null))
+      .catch(e => console.error('[bkk] receipt failed:', e.message));
     emailOrderAgreement(order).catch(e => console.error('[bkk] agreement copy failed:', e.message));
     return {
       booking: booked ? { title: cls.name, startAt: seat.startAt, overCapacity: seat.overCapacity, already: seat.already } : null,
@@ -2357,7 +2362,8 @@ function mountBkk(app, opts = {}) {
       name: m.name, product: product.name_en,
       amount: order.amount_thb, base: order.base_thb, fee: order.fee_thb, vat: order.vat_thb || 0,
       refno: order.refno, link: `${baseUrl()}/api/bkk/login/${token}`, cls, agreement,
-      starts: dates || null, promo: order.promo ? (PROMOS.find(x => x.code === order.promo) || null) : null,
+      starts: dates && dates.from ? dates : null, queued: !!(dates && dates.queued),
+      promo: order.promo ? (PROMOS.find(x => x.code === order.promo) || null) : null,
     });
     await sendMail({ to: via.email, subject: t.subject, html: t.html, text: t.text, tag: 'receipt' });
   }

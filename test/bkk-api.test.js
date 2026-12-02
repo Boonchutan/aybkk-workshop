@@ -11392,10 +11392,13 @@ const ok = (name, cond, extra = '') => {
     const passOf = id => one(`SELECT to_char(valid_from,'YYYY-MM-DD') AS f, to_char(valid_until,'YYYY-MM-DD') AS u, start_fixed, valid_days
       FROM bkk_passes WHERE order_id=$1`, [id]);
     try {
+      clock = Date.parse('2026-12-03T23:59:59+07:00');
+      const dayEarly = (await J('/api/bkk/products')).body;
       clock = Date.parse('2026-12-04T23:59:59+07:00');
       const before = (await J('/api/bkk/products')).body, c0 = await chk('BOONCHU53');
-      ok('before 5 Dec (Bangkok): no birthday line, and the code is refused as not today',
-        !before.promo && c0.status === 409 && c0.body.promoError === 'closed', JSON.stringify([before.promo, c0.body]));
+      ok('more than a day before, the products say nothing; the last day before, they say when it starts (for an open page to switch on at midnight), and the code is still refused',
+        !dayEarly.promo && before.promo && before.promo.from === '2026-12-05T00:00:00+07:00' && before.promo.until === '2026-12-06T00:00:00+07:00'
+        && c0.status === 409 && c0.body.promoError === 'closed', JSON.stringify([dayEarly.promo, before.promo, c0.body]));
       clock = Date.parse('2026-12-05T10:00:00+07:00');
       const on = (await J('/api/bkk/products')).body;
       const m1 = on.products.find(p => p.code === 'unlim1'), pct = on.surchargePct;
@@ -11438,11 +11441,15 @@ const ok = (name, cond, extra = '') => {
       // A student with a live pass: the month comes after it.
       const act = await post('/api/bkk/admin/passes', { name: 'Bday Active', email: 'bday.active@example.com', productCode: 'unlim1',
         validFrom: '2026-11-21', validUntil: '2026-12-20', source: 'manual' }, ADMIN);
+      const mailA = mail.length;
       const a1 = await buy('bday.active@example.com');
       await turnOn(a1.body.order.id);
       const pa = await passOf(a1.body.order.id);
-      ok('an active member\'s month starts the day after the live pass ends (20 Dec -> 21 Dec to 20 Jan)', act.status === 200
-        && pa.f === '2026-12-21' && pa.u === '2027-01-20' && pa.start_fixed === true, JSON.stringify([act.body, pa]));
+      ok("an active member's month waits behind the live pass, undated, so it starts at the first class after it ends (a freeze or extension moves it along)",
+        act.status === 200 && pa.f === null && pa.u === null && pa.start_fixed === false, JSON.stringify([act.body, pa]));
+      await until(() => mail.slice(mailA).some(m => m.to === 'bday.active@example.com' && m.tag === 'receipt'));
+      const rcA = mail.slice(mailA).find(m => m.to === 'bday.active@example.com' && m.tag === 'receipt');
+      ok('...and the receipt says so', !!rcA && rcA.text.includes('starts after the pass you hold now'), rcA && rcA.text);
       // A pass that ends before 7 Dec: still 7 Dec.
       await post('/api/bkk/admin/passes', { name: 'Bday Ends', email: 'bday.ends@example.com', productCode: 'unlim1',
         validFrom: '2026-11-05', validUntil: '2026-12-05', source: 'manual' }, ADMIN);

@@ -99,11 +99,13 @@ const TEMPLATES = {
     // the payment came through, so the student must not travel to it.
     // agreement: { version, link } once the student agreement is on and this profile signed it.
     // starts: { from, until } when the purchase set the pass's dates (the birthday code); promo: { code, pct }.
-    en: ({ name, product, amount, base, fee, vat, refno, link, cls, agreement, starts, promo }) => ({
+    // queued: the month waits behind the pass the student holds now (the birthday code).
+    en: ({ name, product, amount, base, fee, vat, refno, link, cls, agreement, starts, queued, promo }) => ({
       subject: `Your AYBKK pass — ${product}`,
       text: [
         `Hello ${name},`, '',
-        starts ? `Your ${product} runs from ${day(starts.from)} to ${day(starts.until)}.` : `Your ${product} is active.`,
+        starts ? `Your ${product} runs from ${day(starts.from)} to ${day(starts.until)}.`
+          : queued ? `Your ${product} starts after the pass you hold now, at your first class after it ends.` : `Your ${product} is active.`,
         ...(promo ? [`Birthday code ${promo.code}: ${promo.pct}% off. Thank you for celebrating with us.`] : []),
         ...(cls ? [cls.booked ? `You are booked into ${cls.name}, ${cls.when} (Bangkok time).`
           : `We could not book ${cls.name}, ${cls.when} (Bangkok time). Your ${product} is kept for another class, and the shala will contact you.`] : []),
@@ -119,6 +121,7 @@ const TEMPLATES = {
       html: shell(`
         <p>Hello ${esc(name)},</p>
         <p>${starts ? `Your <b>${esc(product)}</b> runs from <b>${esc(day(starts.from))}</b> to <b>${esc(day(starts.until))}</b>.`
+          : queued ? `Your <b>${esc(product)}</b> starts after the pass you hold now, at your first class after it ends.`
           : `Your <b>${esc(product)}</b> is active.`}</p>
         ${promo ? `<p>Birthday code <b>${esc(promo.code)}</b>: ${esc(promo.pct)}% off. Thank you for celebrating with us.</p>` : ''}
         ${cls ? (cls.booked ? `<p>You are booked into <b>${esc(cls.name)}</b>, ${esc(cls.when)} (Bangkok time).</p>`
