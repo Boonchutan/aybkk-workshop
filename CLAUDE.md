@@ -180,7 +180,8 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   a tee) on the Admin student card; `bkk_bills` (item, `base_thb` = the price before VAT); the student sees a "To pay" card at
   the top of My account (`/me` `bills`: open ones only, never who asked or a cancel note). Under 2,000 baht (`BILL_ONLINE_FROM`,
   on the price before VAT) it is paid at the desk: "Paid at the desk" (cash, transfer, card) records a paid `bkk_orders` row
-  of kind `'bill'` (VAT added, no fee, like a desk sale). From 2,000 the student pays online (`POST /api/bkk/me/:code/bills/:id/pay`,
+  of kind `'bill'`, no fee: cash is the price typed with VAT inside it, never zero (Boonchu, 2 Dec 2026: a 200 mat is 200
+  cash, booked 187 + 13 VAT, `billCash`); a transfer or the card machine adds VAT like a desk sale (200 + 14). From 2,000 the student pays online (`POST /api/bkk/me/:code/bills/:id/pay`,
   fee and VAT added as a package; a try is used again for a day and asked about first); `activateBill` never makes a pass,
   and a payment after a cancel, or a second one, is kept (bill paid, Telegram says so). "Undo payment" on a paid bill
   (Admin card) voids its payment (`/admin/orders/:id/void`): the bill is owed again (or stays paid by its other payment, or cancelled). Merges carry bills. Receipts are

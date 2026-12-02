@@ -3354,6 +3354,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         bookings, startedToday,
         bills: open.map(x => { const v = billView(x, pct);
           return { id: v.id, item: v.item, price: v.price, fee: v.fee, vat: v.vat, total: v.total, online: v.online,
+            ...(v.online ? {} : { cash: v.cash }),
             ...(x.checking ? { checking: true } : {}) }; }),
       });
     } catch (e) { res.status(500).json({ error: e.message }); }
@@ -4388,8 +4389,9 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
   // Staff ask one student to pay for something that is not a package (a mat, a tee):
   // Admin, the student's card, "Ask to pay". The student sees it in My account. The
   // amount typed is the price before VAT, as on the price list. Under BILL_ONLINE_FROM it
-  // is paid at the desk and staff tap "Paid at the desk" (VAT added, no fee, as a desk
-  // sale); from it, the student pays online (fee and VAT added, as a package). Its money
+  // is paid at the desk and staff tap "Paid at the desk": cash is the price typed (VAT inside
+  // it), a transfer or the card machine adds VAT (no fee, as a desk sale); from it, the student
+  // pays online (fee and VAT added, as a package). Its money
   // is a bkk_orders row of kind 'bill', so Payments, the money line, VAT and the books
   // count it. It never makes a pass. A payment never goes missing: one that arrives after
   // a cancel turns the bill paid, and one for a bill already paid is kept and flagged.
@@ -4398,9 +4400,12 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
   const BILL_ITEM_MAX = 80;
   const billOnline = base => base >= BILL_ONLINE_FROM;
   const billSum = (base, pct) => breakdown(base, billOnline(base) ? pct : 0);
+  // Cash at the desk (Boonchu, 2 Dec 2026): the student pays the price typed, nothing added. VAT is
+  // inside it, not zero (a VAT-registered shala owes it on cash too): 200 is 187 + 13 VAT in the books.
+  const billCash = base => { const vat = Math.round(base * VAT_PCT / (100 + VAT_PCT)); return { fee: 0, vat, total: base }; };
   // What staff and the student see of a bill. pct: the online fee now. A paid one says what was paid.
   const billView = (b, pct) => ({ id: b.id, item: b.item, price: b.base_thb, ...billSum(b.base_thb, pct),
-    online: billOnline(b.base_thb), status: b.status, createdAt: b.created_at, paidAt: b.paid_at, cancelledAt: b.cancelled_at,
+    online: billOnline(b.base_thb), ...(billOnline(b.base_thb) ? {} : { cash: b.base_thb }), status: b.status, createdAt: b.created_at, paidAt: b.paid_at, cancelledAt: b.cancelled_at,
     ...(b.paid_refno ? { paid: { orderId: b.order_id, refno: String(b.paid_refno), amount: b.paid_amount, method: b.paid_method } } : {}),
     ...(b.paid_n > 1 ? { paidTimes: b.paid_n } : {}) });
   const billsOf = (memberId, openOnly, db = pool) => db.query(
@@ -4423,7 +4428,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         const o = (await db.query(
           `INSERT INTO bkk_orders (refno,kind,bill_id,member_id,item_name,base_thb,fee_thb,vat_thb,amount_thb,method,status,verified_at,gateway_note)
            VALUES ($1,'bill',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
-          [newRefno(), bill.id, bill.member_id, bill.item, bill.base_thb, fee, vat, total, method,
+          [newRefno(), bill.id, bill.member_id, bill.item, total - fee - vat, fee, vat, total, method,
            method === 'online' ? 'pending' : 'paid', method === 'online' ? null : new Date(),
            method === 'online' ? null : `${method} at the desk`])).rows[0];
         await db.query('RELEASE SAVEPOINT bo');
@@ -4501,7 +4506,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       if (bill.status === 'cancelled') return await stop(409, { error: 'This bill was cancelled.' });
       if (billOnline(bill.base_thb)) return await stop(409, { online: true,
         error: `From ${BILL_ONLINE_FROM.toLocaleString('en-US')} baht a bill is paid online, from the student's My account.` });
-      o = await billOrder(client, bill, breakdown(bill.base_thb, 0), method);
+      o = await billOrder(client, bill, method === 'cash' ? billCash(bill.base_thb) : breakdown(bill.base_thb, 0), method);
       bill = (await client.query(`UPDATE bkk_bills SET status='paid', paid_at=now(), order_id=$2 WHERE id=$1 RETURNING *`,
         [id, o.id])).rows[0];
       await client.query('COMMIT');

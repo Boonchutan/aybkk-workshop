@@ -548,10 +548,11 @@
       billAmountQ: 'Price in baht, before VAT, as on the price list:', billAmountBad: 'Type whole baht, for example 200.',
       billConfirm: (name, b) => `Ask ${name} to pay for ${b.item}:\n`
         + (b.online ? `฿${b.price.toLocaleString()} + online fee ฿${b.fee.toLocaleString()} + VAT ฿${b.vat.toLocaleString()} = ฿${b.total.toLocaleString()}\n\nFrom 2,000 baht the student pays online, from My account.`
-          : `฿${b.price.toLocaleString()} + VAT ฿${b.vat.toLocaleString()} = ฿${b.total.toLocaleString()}\n\nUnder 2,000 baht the student pays at the desk. Tap "Paid at the desk" when they pay.`),
+          : `Cash ฿${b.cash.toLocaleString()} (nothing added)\nTransfer or card ฿${b.total.toLocaleString()} (฿${b.price.toLocaleString()} + VAT ฿${b.vat.toLocaleString()})\n\nUnder 2,000 baht the student pays at the desk. Tap "Paid at the desk" when they pay.`),
       billDone: name => `Done. ${name} sees it in My account. Send the sign-in link if they need to open it.`,
-      billOpenL: 'To pay', billPaidL: 'Paid', billCancelledL: 'Cancelled',
+      billOpenL: 'Open', billPaidL: 'Paid', billCancelledL: 'Cancelled',
       billAtDesk: 'pay at the desk', billOnlineL: 'pays online, in My account', billCheckingL: 'a payment is being checked',
+      billTrCard: 'transfer or card',
       billDeskBtn: 'Paid at the desk', billCancelBtn: 'Cancel',
       billDeskConfirm: (name, item, total, how) => `${name} paid ${total} for ${item}, ${how}?`,
       billCancelQ: 'Cancel this? The student will not see it any more.', billCancelWhy: 'Why? (you can leave this empty)',
@@ -683,10 +684,11 @@
       billAmountQ: 'ราคาเป็นบาท ก่อน VAT (เหมือนในรายการราคา):', billAmountBad: 'พิมพ์จำนวนบาทเต็ม เช่น 200',
       billConfirm: (name, b) => `แจ้งให้ ${name} ชำระ ${b.item}:\n`
         + (b.online ? `฿${b.price.toLocaleString()} + ค่าธรรมเนียมออนไลน์ ฿${b.fee.toLocaleString()} + VAT ฿${b.vat.toLocaleString()} = ฿${b.total.toLocaleString()}\n\nตั้งแต่ 2,000 บาท นักเรียนชำระออนไลน์ใน My account`
-          : `฿${b.price.toLocaleString()} + VAT ฿${b.vat.toLocaleString()} = ฿${b.total.toLocaleString()}\n\nต่ำกว่า 2,000 บาท นักเรียนชำระที่เคาน์เตอร์ เมื่อชำระแล้วให้กด "ชำระที่เคาน์เตอร์แล้ว"`),
+          : `เงินสด ฿${b.cash.toLocaleString()} (ไม่บวกเพิ่ม)\nโอนหรือรูดบัตร ฿${b.total.toLocaleString()} (฿${b.price.toLocaleString()} + VAT ฿${b.vat.toLocaleString()})\n\nต่ำกว่า 2,000 บาท นักเรียนชำระที่เคาน์เตอร์ เมื่อชำระแล้วให้กด "ชำระที่เคาน์เตอร์แล้ว"`),
       billDone: name => `เรียบร้อย ${name} จะเห็นรายการนี้ใน My account ส่งลิงก์เข้าโปรไฟล์ให้ถ้าต้องการ`,
       billOpenL: 'รอชำระ', billPaidL: 'ชำระแล้ว', billCancelledL: 'ยกเลิกแล้ว',
       billAtDesk: 'ชำระที่เคาน์เตอร์', billOnlineL: 'ชำระออนไลน์ใน My account', billCheckingL: 'กำลังตรวจสอบการชำระ',
+      billTrCard: 'โอนหรือรูดบัตร',
       billDeskBtn: 'ชำระที่เคาน์เตอร์แล้ว', billCancelBtn: 'ยกเลิก',
       billDeskConfirm: (name, item, total, how) => `${name} ชำระ ${item} ${total} (${how}) ใช่ไหม?`,
       billCancelQ: 'ยกเลิกรายการนี้ไหม? นักเรียนจะไม่เห็นรายการนี้อีก', billCancelWhy: 'เหตุผล (เว้นว่างได้)',
@@ -1939,7 +1941,8 @@
     const pill = b.status === 'paid' ? `<span class="pill paid">${esc(T('billPaidL'))}</span>`
       : b.status === 'cancelled' ? `<span class="pill">${esc(T('billCancelledL'))}</span>` : `<span class="pill pending">${esc(T('billOpenL'))}</span>`;
     const what = b.status === 'paid' && b.paid ? `${thbTxt(b.paid.amount)} · ${esc(W(b.paid.method))} · ref ${esc(b.paid.refno)}`
-      : `${thbTxt(b.total)}${b.status === 'open' ? ` · ${esc(T(b.online ? 'billOnlineL' : 'billAtDesk'))}${b.checking ? ` · ${esc(T('billCheckingL'))}` : ''}` : ''}`;
+      : `${b.online || b.cash == null ? thbTxt(b.total) : `${thbTxt(b.cash)} ${esc(W('cash'))} · ${thbTxt(b.total)} ${esc(T('billTrCard'))}`}${b.status === 'open'
+        ? ` · ${esc(T(b.online ? 'billOnlineL' : 'billAtDesk'))}${b.checking ? ` · ${esc(T('billCheckingL'))}` : ''}` : ''}`;
     const twice = b.paidTimes > 1 ? `<br><b style="color:var(--red,#b3261e)">⚠ ${esc(T('billTwice', b.paidTimes))}</b>` : '';
     const undo = b.status === 'paid' && b.paid && b.paid.orderId ? ` <button class="btn sm gray" onclick="billUndo(${Number(b.paid.orderId)},'${esc(m.code)}',${Number(b.id)})">${esc(T('billUndoBtn'))}</button>` : '';
     return `<div style="margin-top:6px">${pill} ${esc(b.item)} — ${what}${undo}${twice}${b.status !== 'open' ? '' : `<br>
@@ -1972,7 +1975,7 @@
     const k = ask(T('qPaidHow'), '1'); if (!k) return;
     const method = { 1: 'cash', 2: 'transfer', 3: 'card' }[k];
     if (!method) return alert(T('pick123'));
-    if (!confirm(T('billDeskConfirm', m.name, b.item, thbTxt(b.total), W(method)))) return;
+    if (!confirm(T('billDeskConfirm', m.name, b.item, thbTxt(method === 'cash' ? b.cash : b.total), W(method)))) return;
     const j = await billSend(`/api/bkk/admin/bills/${id}/desk`, { method });
     if (j) { if (j.order) alert(T(m.email ? 'billDeskDone' : 'billDeskNoMail', thbTxt(j.order.amount), W(j.order.method), j.order.refno)); findStudents(); }
   };
