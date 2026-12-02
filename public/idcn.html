@@ -281,10 +281,11 @@
     const step = !open ? 1 : ((P.payments || []).length ? 3 : 2);
     let html = `<div class="steps"><span class="${step >= 1 ? 'on' : ''}"></span>
       <span class="${step >= 2 ? 'on' : ''}"></span><span class="${step >= 3 ? 'on' : ''}"></span></div>`;
-    if (open) html += pendingDue().map(a => `<button type="button" class="dueTop" onclick="toAsg(${a.id})">
+    if (s.status !== 'withdrawn') html += pendingDue().map(a => `<button type="button" class="dueTop"${open ? ` onclick="toAsg(${a.id})"` : ''}>
       <b>${T2('作业截止', 'Assignment due')}${a.title ? ' · ' + esc(a.title) : ''}</b>
       ${whenText(a.due_at)}<br><span data-due="${Date.parse(a.due_at)}">${leftText(Date.parse(a.due_at))}</span>
-      · ${T2('点这里提交 ↓', 'Tap here to hand it in ↓')}</button>`).join('');
+      · ${open ? T2('点这里提交 ↓', 'Tap here to hand it in ↓')
+        : T2('请先在下面确认你的名额，作业就会出现在这个页面。', 'Confirm your spot below first: then the assignment opens on this page.')}</button>`).join('');
 
     html += `<div class="card"><b class="h">${T('课程安排', 'Course schedule')}</b>
       ${c.sessions.map((x, i) => `<div style="padding:6px 0">
@@ -460,8 +461,8 @@
       <span class="muted" style="display:block">${esc(bkkDay(n.created_at))}${n.kind === 'submission' ? '' : ' · ' + esc(n.created_by || 'AYBKK')}</span></div>`; };
   // no: a session number, or 'a<id>' for one of the student's own assignments outside the calendar
   const handForm = (no, video) => `<div class="hand">
-      ${video ? `<ol class="hsteps"><li>${T2('用手机录好你的视频（一分钟左右就够，请不要用 4K）。',
-          'Record your video on your phone (about a minute is enough; please do not use 4K).')}</li>
+      ${video ? `<ol class="hsteps"><li>${T2('用手机录好你的视频：30到40秒就够了。相机请用 720p 或 1080p，不要用 4K。',
+          'Record your video on your phone: 30 to 40 seconds is enough. Set the camera to 720p or 1080p, not 4K.')}</li>
         <li>${T2('点「选择你的视频」。', 'Tap “Choose your video”.')}</li>
         <li>${T2('点「提交」，等到显示「已提交 ✓」再离开这个页面。', 'Tap “Hand in”, and stay on this page until it says “Handed in ✓”.')}</li></ol>` : ''}
       <textarea data-sess="${no}" id="ans-${no}" maxlength="4000"
@@ -546,7 +547,7 @@
     f.onchange = () => {
       const file = f.files && f.files[0];
       if (file && file.size > 100 * 1024 * 1024) {
-        $('#ansm-' + no).textContent = T2('视频太大了，请控制在100MB以内（1-2分钟足够）。', 'That file is over 100MB. A 1 to 2 minute clip is enough.');
+        $('#ansm-' + no).textContent = T2('视频超过 100MB 了。请录短一点，或把相机设为 720p 再录。', 'That video is over 100 MB. Record it shorter, or set the camera to 720p.');
         f.value = ''; return;
       }
       $('#ansm-' + no).textContent = file ? T2('已选：', 'Added: ') + file.name : '';
@@ -577,6 +578,7 @@
   window.handIn = async no => {
     const ta = $('#ans-' + no), f = $('#ansf-' + no), msg = $('#ansm-' + no), btn = $('#ansb-' + no);
     const body = ta.value.trim(), file = await asJpeg(f.files && f.files[0]);
+    if (target(no)[0] === 'forNote' && !file) { msg.textContent = T2('请先点「选择你的视频」。', 'Tap “Choose your video” first.'); return; }
     if (!body && !file) { msg.textContent = T2('请写下你的回答，或加一个视频。', 'Write your answer, or add a video.'); return; }
     if (body.length > 4000) { msg.textContent = T2('回答请控制在4000字以内。', 'Keep the answer under 4000 characters.'); return; }
     msg.textContent = file ? T2('上传中… 视频较大时需要一点时间，请不要关闭页面。', 'Uploading… a video can take a while, keep the page open.')
@@ -695,12 +697,17 @@
   setInterval(() => document.querySelectorAll('[data-due]').forEach(e => { e.textContent = leftText(+e.dataset.due); }), 30e3);
   // the student's own hand-ins for an assignment outside the calendar, oldest first
   const answersTo = id => (P.notes || []).filter(n => n.kind === 'submission' && n.for_note === id).reverse();
-  const pendingDue = () => (P.notes || []).filter(n => n.kind === 'assignment' && n.due_at && !answersTo(n.id).length)
+  // a hand-in counts once its file arrived (one that did not shows "Send the file again")
+  const arrived = n => !!n.media_url && !n.media_failed;
+  const pendingDue = () => (P.notes || []).filter(n => n.kind === 'assignment' && n.due_at && !answersTo(n.id).some(arrived))
     .sort((a, b) => Date.parse(a.due_at) - Date.parse(b.due_at));
   window.toAsg = id => { const e = document.getElementById('asg-' + id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   function dueBox(a, answers) {
     if (!a.due_at) return '';
-    const due = Date.parse(a.due_at), first = answers[0];
+    const due = Date.parse(a.due_at), first = answers.find(arrived);
+    if (!first && answers.length) return `<div class="warn" style="margin:10px 0">${T2('你的视频没有上传成功。请在下面点「重新上传文件」。',
+      'Your video did not upload. Tap “Send the file again” below.')}</div><div class="due"><b>${T2('截止时间 · DEADLINE', 'DEADLINE')}</b>
+      <span class="dw">${whenText(a.due_at)}</span><span class="dl" data-due="${due}">${leftText(due)}</span></div>`;
     if (first) {
       const on = Date.parse(first.created_at) <= due;
       return `<div class="${on ? 'okbox' : 'warn'}" style="margin:10px 0">${on ? T2('已按时提交 ✓', 'Handed in on time ✓') : T2('已提交（迟交）', 'Handed in late')}
@@ -731,7 +738,7 @@
         ${n.body ? `<span style="white-space:pre-wrap">${esc(n.body)}</span>` : ''}
         ${MEDIA(n)}
         <span class="muted">${esc(String(n.created_at).slice(0, 10))} · ${esc(n.created_by || 'AYBKK')}</span>
-        ${n.kind !== 'assignment' ? '' : mine.map(handed).join('') + (mine.length
+        ${n.kind !== 'assignment' ? '' : mine.map(handed).join('') + (P.student.status === 'withdrawn' ? '' : mine.some(arrived)
           ? `<details style="margin-top:8px"><summary class="muted">${T2('再交一个', 'Hand in another one')}</summary>${handForm('a' + n.id, true)}</details>`
           : handForm('a' + n.id, true))}
       </div>`; }).join('')}</div>`;
