@@ -12,3 +12,4 @@ SET B (NORMAL ... MYSORE) still in the placement workflow; slide 18 photo 101 sh
 - Only Boonchu's 10 set B photos (057 063 110 011 088 062 085 101 207 039); crops 057W (11), 062Z (16), 039Z (20) are re-crops of his own photos. 010 and 077 stay out (he removed them). Slide 18 altar portraits kept: Boonchu "keep as is".
 - Known weak spots he saw: small word on 12 MILE and 14 ONE; 14 text over blurred background people.
 - Lesson: a placement workflow left alone swaps photos to get clean spots (it used 010, 077 and set A photos). Lock the photo list in the prompt and reject any swap.
+- 05:12 Bangkok 3 Dec check: IG cmx69iw9b06b7qe07qsjogc5k PUBLISHED. FB cmx69iw9w06b8qe07qbda6ucz ERROR "Invalid file" (all 10 uploads still served fine as image/jpeg, same kind as set A which FB took). Not reposted: waiting for Boonchu's "go fb". He deletes the failed FB post in the Postiz app.
