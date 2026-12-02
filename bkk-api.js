@@ -10049,7 +10049,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       return Promise.all([moveStopAtBoot(), switchPrices().catch(e => console.error('✗ bkk: price switch failed:', e.message))]);
     })
     .catch(e => { console.error('✗ bkk-api schema init failed:', e.message); bootStopDone(); })
-    .then(() => ({ paySweep, noShowSweep, moneyTick, moneyLine, resendAlerts, teePurge, findOrCreateMember, staffSigninLink, photoMove: moveStep, photoSweep: sweepPhotos, faceSweep: sweepFaces }));
+    .then(() => ({ paySweep, noShowSweep, moneyTick, moneyLine, resendAlerts, teePurge, findOrCreateMember, staffSigninLink, notify, photoMove: moveStep, photoSweep: sweepPhotos, faceSweep: sweepFaces }));
 }
 
 // PaySolutions posts application/x-www-form-urlencoded; make sure that body is
