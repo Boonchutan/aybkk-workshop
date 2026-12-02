@@ -1865,29 +1865,29 @@
     apSent: 'Новая ссылка отправлена на этот email. Она работает один раз и действует 30 минут. Прежде чем просить снова, проверьте «Спам».',
     apMax: 'На этот email больше нельзя отправить ссылку в этот час. Проверьте «Спам» или напишите в шалу.' });
   // My account's "To pay" card (2 Dec 2026): what the shala asked this student to pay. Under 2,000 baht at the
-  // desk, from 2,000 online. ZH and RU NEED A NATIVE CHECK.
-  Object.assign(STR.en, { billH: 'To pay', billDeskSum: (p, v) => `${p} + VAT ${v}`,
+  // desk (cash: the price, nothing added; a transfer or card adds VAT), from 2,000 online. ZH and RU NEED A NATIVE CHECK.
+  Object.assign(STR.en, { billH: 'To pay', billDeskSum: (c, x, v) => `Cash ${c} · transfer or card ${x} (+ VAT ${v})`,
     billOnlineSum: (p, f, v) => `${p} + ${f} online fee + VAT ${v}`,
     billDesk: 'Please pay at the shala desk: cash, bank transfer or card.', billPay: x => `Pay ${x} online`,
     billChecking: 'We are checking a payment for this. It can take a few minutes. If you stopped before paying, you can pay again.',
     billPaid: 'Payment received 🙏 Thank you.',
     billGone: 'This payment is no longer needed.', billErr: 'Could not open the payment page. Please try again in a few minutes, or message the shala.',
     billRef: r => `Reference #${r}`, billLinkNote: 'Keep this reference. The shala confirms the payment by hand, usually the same day.' });
-  Object.assign(STR.th, { billH: 'รายการที่ต้องชำระ', billDeskSum: (p, v) => `${p} + VAT ${v}`,
+  Object.assign(STR.th, { billH: 'รายการที่ต้องชำระ', billDeskSum: (c, x, v) => `เงินสด ${c} · โอนหรือบัตร ${x} (+ VAT ${v})`,
     billOnlineSum: (p, f, v) => `${p} + ค่าธรรมเนียมออนไลน์ ${f} + VAT ${v}`,
     billDesk: 'กรุณาชำระที่เคาน์เตอร์ชาลา: เงินสด โอนเงิน หรือบัตร', billPay: x => `ชำระออนไลน์ ${x}`,
     billChecking: 'กำลังตรวจสอบการชำระเงินรายการนี้ อาจใช้เวลาสักครู่ ถ้ายังไม่ได้ชำระ กดชำระใหม่ได้',
     billPaid: 'ได้รับการชำระเงินแล้ว 🙏 ขอบคุณ',
     billGone: 'รายการนี้ไม่ต้องชำระแล้ว', billErr: 'เปิดหน้าชำระเงินไม่ได้ กรุณาลองใหม่อีกครั้งในอีกสักครู่ หรือติดต่อชาลา',
     billRef: r => `เลขอ้างอิง #${r}`, billLinkNote: 'กรุณาเก็บเลขอ้างอิงนี้ไว้ ชาลาจะยืนยันการชำระเงินให้ ปกติภายในวันเดียวกัน' });
-  Object.assign(STR.zh, { billH: '待付款', billDeskSum: (p, v) => `${p} + 增值税 ${v}`,
+  Object.assign(STR.zh, { billH: '待付款', billDeskSum: (c, x, v) => `现金 ${c} · 转账或刷卡 ${x}（另加增值税 ${v}）`,
     billOnlineSum: (p, f, v) => `${p} + 在线手续费 ${f} + 增值税 ${v}`,
     billDesk: '请在道场前台付款：现金、银行转账或刷卡。', billPay: x => `在线支付 ${x}`,
     billChecking: '我们正在确认这笔付款，可能需要几分钟。如果你还没有付款，可以再付一次。',
     billPaid: '已收到付款 🙏 谢谢！',
     billGone: '这笔款项已不需要支付。', billErr: '无法打开付款页面。请过几分钟再试，或联系道场。',
     billRef: r => `参考编号 #${r}`, billLinkNote: '请保留这个参考编号。道场会人工确认付款，通常在当天。' });
-  Object.assign(STR.ru, { billH: 'К оплате', billDeskSum: (p, v) => `${p} + НДС ${v}`,
+  Object.assign(STR.ru, { billH: 'К оплате', billDeskSum: (c, x, v) => `Наличными ${c} · переводом или картой ${x} (+ НДС ${v})`,
     billOnlineSum: (p, f, v) => `${p} + онлайн-комиссия ${f} + НДС ${v}`,
     billDesk: 'Пожалуйста, оплатите на стойке в шале: наличными, переводом или картой.', billPay: x => `Оплатить онлайн ${x}`,
     billChecking: 'Мы проверяем оплату. Это может занять несколько минут. Если вы не завершили оплату, можно оплатить снова.',
@@ -3659,8 +3659,8 @@
   let ME_SEQ = 0;
   // What the shala asked this student to pay (2 Dec 2026): at the desk under 2,000 baht, online from it.
   const billCard = bills => !bills || !bills.length ? '' : `<div class="pkg billcard"><h3>${esc(t('billH'))}</h3>
-    ${bills.map(b => `<div class="billrow"><div class="bt"><b>${esc(b.item)}</b><b>${baht(b.total)}</b></div>
-      <div class="note">${esc(b.online ? t('billOnlineSum', baht(b.price), baht(b.fee), baht(b.vat)) : t('billDeskSum', baht(b.price), baht(b.vat)))}</div>
+    ${bills.map(b => `<div class="billrow"><div class="bt"><b>${esc(b.item)}</b><b>${baht(b.online ? b.total : b.cash ?? b.price)}</b></div>
+      <div class="note">${esc(b.online ? t('billOnlineSum', baht(b.price), baht(b.fee), baht(b.vat)) : t('billDeskSum', baht(b.cash ?? b.price), baht(b.total), baht(b.vat)))}</div>
       ${b.online ? `${b.checking ? `<p class="note">${esc(t('billChecking'))}</p>` : ''}
         <p class="bp"><button type="button" class="btn pink" data-bill="${Number(b.id)}">${esc(t('billPay', baht(b.total)))}</button></p>`
         : `<p class="note bd">${esc(t('billDesk'))}</p>`}</div>`).join('')}<div id="billMsg" role="status"></div></div>`;
