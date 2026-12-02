@@ -717,6 +717,12 @@ function mountIdcn(app, opts = {}) {
   const feedNote = ({ media_state, ...n }) => ({ ...n, media_url: media.linkFor(n.media_url), ...failedKey(media_state, 'media_failed') });
   // a payment screenshot's link ends within two days
   const payOut = ({ proof_state, ...p }) => ({ ...p, proof_url: media.linkFor(p.proof_url, { days: 1 }), ...failedKey(proof_state, 'proof_failed') });
+  // a withdrawn student keeps the words, never the teaching team's files (Boonchu, 2 Dec 2026)
+  const noFile = n => {
+    if (n.kind === 'submission') return n;
+    const { media_failed, ...o } = n;
+    return { ...o, media_url: null, media_type: null };
+  };
   // dated notes → { sessionsWork: { "<no>": { assignments, submissions } }, comments: { "<day>": note } }
   function workOf(rows) {
     const sessionsWork = {}, comments = {};
@@ -780,6 +786,8 @@ function mountIdcn(app, opts = {}) {
       `SELECT id, kind, title, body, created_by, media_url, media_type, created_at, media_state
        FROM idc_notes WHERE student_id=$1 AND session_no IS NULL AND day_no IS NULL
        ORDER BY id DESC LIMIT 100`, [s.id])).rows.map(feedNote);
+    const gone = s.status === 'withdrawn' && !view.admin;
+    if (gone) notes.forEach((n, i) => { notes[i] = noFile(n); });
     const version = consent ? consent.policy_version : currentVersion(course);
     const terms = termsFor(course, version);
     const held = heldFor(terms, s, !!consent, payments.length);
@@ -795,6 +803,10 @@ function mountIdcn(app, opts = {}) {
         `SELECT ${NOTE_COLS} FROM idc_notes
          WHERE student_id=$1 AND (session_no IS NOT NULL OR day_no IS NOT NULL) ORDER BY id`, [s.id])).rows;
       const w = workOf(dated);
+      if (gone) {
+        for (const x of Object.values(w.sessionsWork)) x.assignments = x.assignments.map(noFile);
+        for (const d of Object.keys(w.comments)) w.comments[d] = noFile(w.comments[d]);
+      }
       if (Object.keys(w.sessionsWork).length) more.sessionsWork = w.sessionsWork;
       if (Object.keys(w.comments).length) more.comments = w.comments;
     }

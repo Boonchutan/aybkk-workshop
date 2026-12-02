@@ -600,11 +600,26 @@
       <input type="file" id="rf-${n.id}" accept="video/*,image/*" hidden>
       <p style="margin:8px 0 0"><button type="button" class="btn ghost" id="rb-${n.id}" onclick="resend(${n.id})">${T2('重新上传文件', 'Send the file again')}</button></p>
       <p class="muted" id="rm-${n.id}" role="status" style="margin:6px 0 0"></p></div>`)
-    : !n.media_url ? '' : (n.media_type === 'video'
+    : !n.media_url ? '' : (n.media_type === 'video' ? (n.kind === 'submission'
     ? `<video controls playsinline preload="metadata" style="width:100%;border-radius:8px;margin:6px 0"
          src="${esc(n.media_url)}"></video>`
+    // the teaching team's video: watch here only (Boonchu, 2 Dec 2026); its link ends within two days
+    : `<video controls playsinline preload="metadata" controlslist="nodownload noremoteplayback" disablepictureinpicture
+         oncontextmenu="return false" onerror="vidAgain(this)" style="width:100%;border-radius:8px;margin:6px 0 2px"
+         src="${esc(n.media_url)}"></video>
+       <span class="muted" style="display:block;font-size:13px;margin:0 0 6px">${T2('仅供本课程学员观看，请勿下载、录制或分享。',
+         'For course members only. Please do not download, record or share.')}</span>`)
     : `<img src="${esc(n.media_url)}" style="max-width:100%;border-radius:8px;margin:6px 0"
          onclick="lightbox('${esc(n.media_url)}')" alt="">`);
+
+  // a page left open past its video's link: fetch the page again (at most once a minute);
+  // a video that fails for any other reason is left as it is
+  window.vidAgain = v => {
+    const m = /\/md\/(\d+)\./.exec(v.getAttribute('src') || '');
+    if (!m || +m[1] * 1000 > Date.now() || Date.now() - (vidAgain.at || 0) < 60e3) return;
+    vidAgain.at = Date.now();
+    load();
+  };
 
   window.resend = id => {
     const f = $('#rf-' + id), msg = $('#rm-' + id), btn = $('#rb-' + id);
