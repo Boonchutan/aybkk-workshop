@@ -10,3 +10,5 @@
 - Inbox 07:08: 0 new, 0 hot.
 
 13:08 check-in: Google Ads keep or cut still waiting (due 19:00 today). Course prices 4 days. Inbox: 1 new, 1 hot.
+
+19:08 check-in: Google Ads keep or cut: no answer by 19:00, default applied (nothing changes, ask again Thu 3 Dec 07:08). Course prices not repeated (2 nudges today, 4 days left). No win today. Inbox: 0 new, 0 hot.
