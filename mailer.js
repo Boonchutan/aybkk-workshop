@@ -72,6 +72,8 @@ async function sendMail({ to, subject, html, text, tag }) {
 // is the fallback for any language we do not have yet.
 
 const baht = n => '฿' + Number(n || 0).toLocaleString('en-US');
+// 'YYYY-MM-DD' as "Mon 7 Dec 2026".
+const day = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace(',', '');
 const esc = s => String(s ?? '').replace(/[&<>"]/g,
   c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -96,11 +98,13 @@ const TEMPLATES = {
     // Bangkok time. booked false: the class was cancelled or over by the time
     // the payment came through, so the student must not travel to it.
     // agreement: { version, link } once the student agreement is on and this profile signed it.
-    en: ({ name, product, amount, base, fee, vat, refno, link, cls, agreement }) => ({
+    // starts: { from, until } when the purchase set the pass's dates (the birthday code); promo: { code, pct }.
+    en: ({ name, product, amount, base, fee, vat, refno, link, cls, agreement, starts, promo }) => ({
       subject: `Your AYBKK pass — ${product}`,
       text: [
         `Hello ${name},`, '',
-        `Your ${product} is active.`,
+        starts ? `Your ${product} runs from ${day(starts.from)} to ${day(starts.until)}.` : `Your ${product} is active.`,
+        ...(promo ? [`Birthday code ${promo.code}: ${promo.pct}% off. Thank you for celebrating with us.`] : []),
         ...(cls ? [cls.booked ? `You are booked into ${cls.name}, ${cls.when} (Bangkok time).`
           : `We could not book ${cls.name}, ${cls.when} (Bangkok time). Your ${product} is kept for another class, and the shala will contact you.`] : []),
         `Paid ${baht(amount)} (${baht(base)} + ${baht(fee)} online transaction fee + ${baht(vat)} VAT 7%).`,
@@ -114,7 +118,9 @@ const TEMPLATES = {
       ].join('\n'),
       html: shell(`
         <p>Hello ${esc(name)},</p>
-        <p>Your <b>${esc(product)}</b> is active.</p>
+        <p>${starts ? `Your <b>${esc(product)}</b> runs from <b>${esc(day(starts.from))}</b> to <b>${esc(day(starts.until))}</b>.`
+          : `Your <b>${esc(product)}</b> is active.`}</p>
+        ${promo ? `<p>Birthday code <b>${esc(promo.code)}</b>: ${esc(promo.pct)}% off. Thank you for celebrating with us.</p>` : ''}
         ${cls ? (cls.booked ? `<p>You are booked into <b>${esc(cls.name)}</b>, ${esc(cls.when)} (Bangkok time).</p>`
           : `<p>We could not book <b>${esc(cls.name)}</b>, ${esc(cls.when)} (Bangkok time). Your ${esc(product)}
              is kept for another class, and the shala will contact you.</p>`) : ''}

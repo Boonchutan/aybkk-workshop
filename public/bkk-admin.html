@@ -3121,7 +3121,7 @@
       <td>${tee ? `<b>${esc(o.tee_name || T('tpPurged'))}</b> <span class="pill tee">${esc(T('tpPill', o.tee_drop || ''))}</span>`
         : `${o.member_code ? whoBtn(o.member_code, o.member_name, 'who-' + o.id) : `<b>${esc(o.member_name || '–')}</b>`}<br><span class="muted">${esc(o.email || '')}<br>${esc(o.member_code)}</span>`}
         ${notes.map(([n, w]) => `<span class="onote${w ? ' warn' : ''}">${esc(n)}</span>`).join('')}</td>
-      <td>${esc(tee ? T('tpItem', o.tee_drop || '') : pkgName(o))}${cl ? `<span class="onote">${esc(cl)}</span>` : '<br>'}<b${o.status === 'void' ? ' class="gone"' : ''}>฿${o.amount_thb.toLocaleString()}</b>
+      <td>${esc(tee ? T('tpItem', o.tee_drop || '') : pkgName(o))}${o.promo ? ` <span class="pill">${esc(o.promo)}</span>` : ''}${cl ? `<span class="onote">${esc(cl)}</span>` : '<br>'}<b${o.status === 'void' ? ' class="gone"' : ''}>฿${o.amount_thb.toLocaleString()}</b>
         <br><span class="muted">${o.base_thb.toLocaleString()} + ${T('fee')} ${o.fee_thb.toLocaleString()} + ${T('vat')} ${(o.vat_thb || 0).toLocaleString()}</span></td>
       <td><span class="pill ${zero ? 'zero' : esc(o.status)}">${esc(ordPill(o))}</span> <span class="muted">${esc(W(o.method || 'online'))}</span>${isRz(o) ? ' <span class="badge">Rezerv</span>' : ''}<br>
         <span class="muted">${o.created_at ? ordWhen(o) : ''}</span>
