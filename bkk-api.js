@@ -1346,6 +1346,37 @@ function mountBkk(app, opts = {}) {
   const NOSHOW = `(b.status='noshow' OR (b.status='booked' AND b.checked_in_at IS NULL
     AND b.class_date < (now() AT TIME ZONE 'Asia/Bangkok')::date
     AND NOT EXISTS (SELECT 1 FROM bkk_class_slots os WHERE os.id=b.slot_id AND os.is_online)))`;
+  // The three counts on a student's record (Boonchu, 2 Dec 2026), one rule wherever they show: the student in
+  // My account (a reminder each time it opens), staff on the Students card and in History. Came: checked in (as
+  // "mornings practised"; an online class has no check-in). Cancelled: the student's own cancels (or staff's for them);
+  // not a class the shala closed (Close this class, or a closed day the student cancelled), a merged double or a name
+  // staff or /teach added by mistake. No-show: a no-show recorded here (the sweep's, since noshow_from); Rezerv's own
+  // and older seats never checked in are left out, their check-ins were not reliable (staff still see them in History).
+  // Last 30 days: by the class day; a cancel by the day it was cancelled, or the class day if that came first.
+  const CXL_OWN = `b.status='cancelled' AND coalesce(b.cancel_reason,'') NOT LIKE 'class cancelled:%'
+    AND coalesce(b.cancel_reason,'') NOT LIKE 'closed day:%' AND coalesce(b.cancel_reason,'') NOT LIKE 'merged:%'
+    AND coalesce(b.cancel_reason,'') NOT LIKE 'added % by mistake%'`;
+  const NS_HERE = `b.status='noshow' AND b.source IS DISTINCT FROM 'rezerv'`;
+  const zeroCounts = () => ({ came: { all: 0, d30: 0 }, cancelled: { all: 0, d30: 0 }, noShows: { all: 0, d30: 0 } });
+  async function classCounts(ids, db = pool) {
+    const out = new Map(ids.map(id => [id, zeroCounts()]));
+    if (!ids.length) return out;
+    const rows = (await db.query(
+      `SELECT b.member_id AS id,
+         count(*) FILTER (WHERE ${ATTENDED})::int AS came,
+         count(*) FILTER (WHERE ${ATTENDED} AND b.class_date > $2::date AND b.class_date <= $3::date)::int AS came30,
+         count(*) FILTER (WHERE ${CXL_OWN})::int AS cxl,
+         count(*) FILTER (WHERE ${CXL_OWN} AND least(coalesce((b.cancelled_at AT TIME ZONE 'Asia/Bangkok')::date, b.class_date),
+           b.class_date) > $2::date AND least(coalesce((b.cancelled_at AT TIME ZONE 'Asia/Bangkok')::date, b.class_date),
+           b.class_date) <= $3::date)::int AS cxl30,
+         count(*) FILTER (WHERE ${NS_HERE})::int AS ns,
+         count(*) FILTER (WHERE ${NS_HERE} AND b.class_date > $2::date AND b.class_date <= $3::date)::int AS ns30
+       FROM bkk_bookings b WHERE b.member_id = ANY($1::int[]) GROUP BY b.member_id`,
+      [ids, bkkDaysAgo(30), bkkToday()])).rows;
+    for (const r of rows) out.set(r.id, { came: { all: r.came, d30: r.came30 }, cancelled: { all: r.cxl, d30: r.cxl30 },
+      noShows: { all: r.ns, d30: r.ns30 } });
+    return out;
+  }
   // A Rezerv class with no time on file is stored at 00:00 with no slot; no
   // class starts at midnight, so that time is shown as unknown.
   const VISIT_TIME = `CASE WHEN b.slot_id IS NULL AND to_char(b.start_at AT TIME ZONE 'Asia/Bangkok','HH24:MI') = '00:00'
@@ -3286,7 +3317,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
          ORDER BY n.created_at DESC LIMIT 10`, [m.id])).rows;
       // The habit proof: every class they came to, the ones moved over from
       // Rezerv included.
-      const [count, recent] = await Promise.all([
+      const [count, recent, counts] = await Promise.all([
         q(`SELECT count(*)::int AS practised, count(DISTINCT b.class_date)::int AS days,
              count(DISTINCT b.class_date) FILTER (WHERE date_trunc('month', b.class_date) = date_trunc('month', $2::date))::int AS this_month
            FROM bkk_bookings b WHERE b.member_id=$1 AND ${ATTENDED}`, [m.id, bkkToday()]),
@@ -3294,6 +3325,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
            FROM bkk_bookings b LEFT JOIN bkk_class_slots s ON s.id=b.slot_id
            WHERE b.member_id=$1 AND ${ATTENDED}
            ORDER BY b.start_at DESC, b.id DESC LIMIT 10`, [m.id]),
+        classCounts([m.id]),
       ]);
       const c = count.rows[0];
       // The agreement, once it is on: signed or not, and whether a guardian still has to come.
@@ -3308,6 +3340,8 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         member: { code: m.code, name: m.name, email: m.email, journalId: await journalId(m) },
         photo: faceLinks(m.photo_id, m.code),
         history: { practised: c.practised, days: c.days, thisMonth: c.this_month, recent: recent.rows },
+        // Came, cancelled and no-show, all and the last 30 days (Boonchu, 2 Dec 2026): numbers only, never a mark's detail.
+        classes: counts.get(m.id),
         notes,
         // What the student holds: a void pass (written off, or a used-up Rezerv pack, which lets no one in)
         // never shows, and one whose last day has gone says it ended. Live ones first.
@@ -3637,8 +3671,13 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       // A class the shala closed (CLOSED_DAYS) never costs the student the credit, whenever they cancel it.
       const refund = !ab && (hoursLeft >= CANCEL_CUTOFF_HOURS || (isAdmin(req) && b.added_late === true) || unmove
         || !!closedFor(b.slot_code, b.day));
-      await client.query(`UPDATE bkk_bookings SET status='cancelled', cancelled_at=now()${unmove
-        ? `, pass_id=NULL, cover='rezerv', moved_at=NULL` : ''} WHERE id=$1`, [b.id]);
+      // Not the student's own cancel, so their count leaves it out: a class the shala closed, or a name staff
+      // added to a class that was over and took off again (the wrong person picked).
+      const shut = closedFor(b.slot_code, b.day);
+      const why = shut ? `closed day: ${shut}` : isAdmin(req) && b.added_late === true ? 'added by staff by mistake' : null;
+      await client.query(`UPDATE bkk_bookings SET status='cancelled', cancelled_at=now(),
+        cancel_reason=coalesce($2, cancel_reason)${unmove
+        ? `, pass_id=NULL, cover='rezerv', moved_at=NULL` : ''} WHERE id=$1`, [b.id, why]);
       if (refund && b.pass_id) {
         await client.query(
           `UPDATE bkk_passes SET credits_used = GREATEST(0, credits_used - 1)
@@ -6198,9 +6237,6 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         `SELECT m.*,
            (SELECT count(*)::int FROM bkk_bookings b
              WHERE b.member_id = m.id AND b.status='booked' AND b.start_at >= now()) AS booked,
-           (SELECT count(*)::int FROM bkk_bookings b WHERE b.member_id = m.id AND b.status='noshow'
-             AND b.class_date > (now() AT TIME ZONE 'Asia/Bangkok')::date - 30) AS noshows30,
-           (SELECT to_char(max(b.class_date),'YYYY-MM-DD') FROM bkk_bookings b WHERE b.member_id = m.id AND b.status='noshow') AS last_noshow,
            ${mode === 'off' ? '' : `${SIGNED('m.id')} AS consent_signed, ${GUARDIAN_DUE('m.id')} AS guardian_due,`}
            EXISTS (SELECT 1 FROM bkk_passes p WHERE ${usable}) AS has_pass,
            (SELECT to_char(min(p.valid_from),'YYYY-MM-DD') FROM bkk_passes p WHERE ${usable}
@@ -6226,6 +6262,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
          WHERE b.member_id = ANY($1::int[]) AND (b.status='open' OR coalesce(b.paid_at, b.cancelled_at) > now() - interval '14 days'
            OR (SELECT count(*) FROM bkk_orders x WHERE x.bill_id=b.id AND x.status='paid') > 1)
          ORDER BY (b.status='open') DESC, b.created_at DESC, b.id DESC`, [ids]).then(x => x.rows), surcharge()]) : [[], 0];
+      const counts = await classCounts(ids);
       const [passes, folded] = ids.length ? await Promise.all([q(
         `SELECT p.*, pr.name_en, pr.name_th FROM bkk_passes p JOIN bkk_products pr ON pr.id=p.product_id
          WHERE p.member_id = ANY($1::int[]) ORDER BY p.id DESC`, [ids]), q(
@@ -6233,7 +6270,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
          FROM bkk_members WHERE merged_into = ANY($1::int[]) ORDER BY merged_at`, [ids])]).then(rs => rs.map(x => x.rows)) : [[], []];
       res.json({
         members: r.rows.map(({ merge_log, consent_signed, guardian_due, ...m }) => ({
-          ...m, ...(mode === 'off' ? {} : { consent: { signed: consent_signed, guardianDue: guardian_due } }),
+          ...m, counts: counts.get(m.id), ...(mode === 'off' ? {} : { consent: { signed: consent_signed, guardianDue: guardian_due } }),
           passes: passes.filter(p => p.member_id === m.id),
           folded: folded.filter(f => f.merged_into === m.id).map(({ merged_into, ...f }) => f),
           bills: bills.filter(x => x.member_id === m.id).map(x => ({ ...billView(x, pct), ...(x.checking ? { checking: true } : {}) })),
@@ -7289,6 +7326,8 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
           lastVisit: came.length ? came[0].date : null,
           // Online classes are never no-shows (nobody checks in at home; membershipOut counts them as came).
           noShows: visits.rows.filter(v => v.status === 'noshow' || (v.status === 'booked' && !v.checked_in_at && v.date < today && !v.is_online)).length,
+          // The three counts, as the student sees them in My account and the Students card.
+          counts: (await classCounts([m.id])).get(m.id),
           // The marks (bkk_noshows, and Rezerv's own) of the last 30 days, for the line staff act on.
           noShowsLast30: visits.rows.filter(v => v.status === 'noshow' && v.date > daysAgo(30)).length,
           lastNoShow: (visits.rows.find(v => v.status === 'noshow') || {}).date || null,

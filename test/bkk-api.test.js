@@ -11047,7 +11047,16 @@ const ok = (name, cond, extra = '') => {
       ok('Admin Today lists the no-show of today with its status', !!(td.body.bookings || []).find(b => b.id === B.miss && b.status === 'noshow'), td.raw.slice(0, 200));
       const found = (await getN('/api/bkk/admin/members?q=' + encodeURIComponent('NS miss'), ADMIN)).body.members || [];
       const fm = found.find(m => m.code === mem.miss.code) || {};
-      ok('the Students card has the no-shows of the last 30 days and the last one', fm.noshows30 === 1 && fm.last_noshow === D, JSON.stringify(fm).slice(0, 200));
+      const cz = fm.counts || {};
+      ok('the Students card has the three counts: came, cancelled, no-show, all and the last 30 days', cz.noShows && cz.noShows.all === 1
+         && cz.noShows.d30 === 1 && cz.came.all === 0 && cz.cancelled.all === 0, JSON.stringify(fm.counts));
+      const meMiss = await getN(`/api/bkk/me/${mem.miss.code}`);
+      ok('...and the student sees the same numbers in My account, never a mark\'s detail', meMiss.status === 200
+         && JSON.stringify(meMiss.body.classes) === JSON.stringify(fm.counts) && !/marked_?at|marked_?via|undone/i.test(meMiss.raw),
+         JSON.stringify(meMiss.body.classes));
+      const meCame = (await getN(`/api/bkk/me/${mem.came.code}`)).body.classes || {};
+      ok('...came counts a checked-in class, all and in the last 30 days', meCame.came && meCame.came.all === 1 && meCame.came.d30 === 1
+         && meCame.noShows.all === 0, JSON.stringify(meCame));
       const h = (await getN(`/api/bkk/admin/members/${mem.miss.code}/history`, ADMIN)).body;
       const hv = (h.visits || []).find(v => v.id === B.miss) || {};
       ok('History: the visit is a no-show with when it was recorded, and the summary counts it', hv.status === 'noshow' && !!hv.noShow
@@ -11079,6 +11088,11 @@ const ok = (name, cond, extra = '') => {
       ok('the 09:00 class is swept once over', (await st(B.shut)).status === 'noshow' && (await st(keep)).status === 'noshow');
       const cls = await postN('/api/bkk/admin/classes/cancel', { slotId: sShut, date: D, reason: 'did not run' }, ADMIN);
       const [shut, kept] = [await st(B.shut), await st(keep)];
+      const cntOf = async code => ((await getN(`/api/bkk/admin/members/${code}/history`, ADMIN)).body.summary || {}).counts || {};
+      const [cBack, cShut] = [await cntOf(mem.back.code), await cntOf(mem.shut.code)];
+      ok('History counts: an excused no-show is a cancel; a class the shala closed is no cancel of theirs, nor a no-show',
+         cBack.cancelled && cBack.cancelled.all === 1 && cBack.noShows.all === 0 && cShut.cancelled.all === 0 && cShut.noShows.all === 0,
+         JSON.stringify([cBack, cShut]));
       ok('Close this class releases seats already marked no-show and closes their marks (closed, not excused)', cls.status === 200
          && shut.status === 'cancelled' && kept.status === 'cancelled' && shut.undone_via === 'closed' && kept.undone_via === 'closed',
          JSON.stringify([cls.body, shut, kept]));
@@ -11089,6 +11103,34 @@ const ok = (name, cond, extra = '') => {
       const s3 = await nsApi.noShowSweep();
       ok('a seat more than 2 days old is left alone (a later pause or slot change never marks it)', s3.ran === true
          && (await st(late)).status === 'booked' && (await st(late)).marks === 0, JSON.stringify(s3));
+
+      // The counts' edges (2 Dec 2026): what is not the student's own cancel or no-show, and the 30 days.
+      const meCounts = async code => (await getN(`/api/bkk/me/${code}`)).body.classes || {};
+      const closedSlot = (await one(`SELECT id FROM bkk_class_slots WHERE code LIKE 'my530%' AND weekday=3 AND active ORDER BY id LIMIT 1`)).id;
+      const shutSeat = closedSlot && closedFor('my530', '2026-12-30') ? await bk(closedSlot, '2026-12-30', mem.old, { start: '05:30' }) : null;
+      const shutCx = shutSeat ? await postN(`/api/bkk/bookings/${shutSeat}/cancel`, { memberCode: mem.old.code }) : { status: 0 };
+      const shutRow = shutSeat ? await one('SELECT cancel_reason FROM bkk_bookings WHERE id=$1', [shutSeat]) : {};
+      ok('a student who cancels a seat on a day the shala closed: the credit back, and no cancel of theirs on the count',
+         !shutSeat || (shutCx.status === 200 && /^closed day:/.test(shutRow.cancel_reason || '') && (await meCounts(mem.old.code)).cancelled.all === 0),
+         JSON.stringify([shutCx.body, shutRow]));
+      if (shutSeat) await pool.query('DELETE FROM bkk_bookings WHERE id=$1', [shutSeat]);
+      const mLate = await one(`INSERT INTO bkk_members (code,name,email) VALUES ('BTESTNSLATEADD','NS late add','ns.lateadd@example.com') RETURNING id, code`);
+      const wrong = (await one(`INSERT INTO bkk_bookings (slot_id,class_date,start_at,member_id,status,booked_at,checked_in_at,cover,source)
+        VALUES ($1,$2,$3,$4,'booked',$5,$3,'rezerv','staff') RETURNING id`, [sIn, D, new Date(AT(D, '06:00')), mLate.id, new Date(AT(D, '09:00'))])).id;
+      const wrongCx = await postN(`/api/bkk/bookings/${wrong}/cancel`, {}, ADMIN);
+      ok('a name staff added after the class and took off again is no cancel of that student\'s', wrongCx.status === 200
+         && (await one('SELECT cancel_reason FROM bkk_bookings WHERE id=$1', [wrong])).cancel_reason === 'added by staff by mistake'
+         && (await meCounts(mLate.code)).cancelled.all === 0, wrongCx.raw);
+      // mem.keep: Rezerv's own no-show is not counted; a cancel 40 days back counts in All only, one made on D in both.
+      await pool.query(`INSERT INTO bkk_bookings (slot_id,class_date,start_at,member_id,status,booked_at,cover,source) VALUES
+        ($1,$2,$3,$4,'noshow',$3,'rezerv','rezerv')`, [sIn, plus(D, -1), new Date(AT(plus(D, -1), '06:00')), mem.keep.id]);
+      await pool.query(`INSERT INTO bkk_bookings (slot_id,class_date,start_at,member_id,status,booked_at,cancelled_at,cover,source) VALUES
+        ($1,$2,$3,$4,'cancelled',$3,$3,'rezerv','student'), ($1,$5,$6,$4,'cancelled',$7,$7,'rezerv','student')`,
+        [sIn, plus(D, -40), new Date(AT(plus(D, -40), '05:00')), mem.keep.id, plus(D, 5), new Date(AT(plus(D, 5), '06:00')), new Date(AT(D, '05:00'))]);
+      const kc = await meCounts(mem.keep.code);
+      ok('counts: Rezerv\'s own no-show is left out; a cancel counts in the last 30 days by the day it was made', kc.noShows && kc.noShows.all === 0
+         && kc.cancelled.all === 2 && kc.cancelled.d30 === 1, JSON.stringify(kc));
+      await pool.query('DELETE FROM bkk_bookings WHERE member_id=$1', [mLate.id]);
     } finally {
       const ids = (await pool.query(`SELECT id FROM bkk_bookings WHERE slot_id = ANY($1::int[])`, [[sIn, sOn, sOff, sShut]])).rows.map(r => r.id);
       await pool.query('DELETE FROM bkk_noshows WHERE booking_id = ANY($1::int[])', [ids]);
