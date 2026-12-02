@@ -915,6 +915,8 @@ function mountIdcn(app, opts = {}) {
       const course = await courseFor(req, res); if (!course) return;
       const s = await studentFrom(req, res, course, req.params.slug); if (!s) return;
       const b = req.body || {};
+      // staff withdrew this place: signing never brings it (or the course files) back
+      if (s.status === 'withdrawn') return res.status(403).json({ error: 'this place was withdrawn: ask AYBKK' });
       const already = (await q('SELECT 1 FROM idc_consents WHERE student_id=$1', [s.id])).rows[0];
       if (already) return res.status(409).json({ error: 'already signed' });
       // the page says which wording it showed; a page loaded before the terms
@@ -947,7 +949,7 @@ function mountIdcn(app, opts = {}) {
          b.mediaPublic === true,
          String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim(),
          qt && qt.installments ? JSON.stringify(qt.installments) : null]);
-      await q(`UPDATE idc_students SET status='confirmed' WHERE id=$1`, [s.id]);
+      await q(`UPDATE idc_students SET status='confirmed' WHERE id=$1 AND status != 'withdrawn'`, [s.id]);
       res.json({ success: true, status: 'confirmed' });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
