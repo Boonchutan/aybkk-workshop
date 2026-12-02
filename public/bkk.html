@@ -2874,7 +2874,8 @@
     { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' });
 
   // A sign-in link lands on /book?me=1: open the student's profile straight away.
-  let current = new URLSearchParams(location.search).has('me') ? 'me' : 'schedule';
+  // ?me opens My account; a link ending #packages (a Reel's, 2 Dec 2026) opens the Packages tab.
+  let current = new URLSearchParams(location.search).has('me') ? 'me' : location.hash === '#packages' ? 'packages' : 'schedule';
   window.tab = t => {
     if (t !== current) OPEN = null;
     current = t;
