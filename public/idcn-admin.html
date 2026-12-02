@@ -277,15 +277,27 @@
     return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()]} ${d.getUTCDate()} `
       + `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]} `
       + `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+  const DUE = [];
+  // a deadline typed wrong: move it for everyone of that send
+  window.moveDue = async i => {
+    const v = prompt('New deadline, Bangkok time (YYYY-MM-DD HH:MM):', '');
+    if (!v) return;
+    const dueAt = v.trim().replace(' ', 'T');
+    const r = await api(`/api/idcn/admin/${COURSE}/due/move`, { method: 'POST', body: JSON.stringify({ ids: DUE[i], dueAt }) }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    if (r && r.ok) load(); else alert(j.error || 'That did not go through. Try again.');
+  };
   function renderDue(list) {
+    DUE.length = 0;
     $('#dueCard').hidden = !(list && list.length);
     if (!list || !list.length) return;
     $('#dueList').innerHTML = list.map(a => `<div class="stu">
       <b>${esc(a.title || a.body.slice(0, 80))}</b>
-      <div class="muted">Deadline ${bkkWhen(a.due_at)} · on time ${a.counts.onTime} · late ${a.counts.late} · not yet ${a.counts.notYet}</div>
+      <div class="muted">Deadline ${bkkWhen(a.due_at)} · on time ${a.counts.onTime} · late ${a.counts.late} · not yet ${a.counts.notYet}
+        <button class="btn gray sm" onclick="moveDue(${DUE.push(a.students.map(t => t.noteId)) - 1})">Change deadline</button></div>
       ${a.students.map(t => `<div style="padding:3px 0">${esc(t.name_zh || '')} ${esc(t.name_en)} ·
         ${t.sentAt ? `${bkkWhen(t.sentAt)} <span class="pill ${t.onTime ? 'arr' : 'before'}">${t.onTime ? 'on time' : 'late'}</span>${t.handIns > 1 ? ` <span class="muted">${t.handIns} hand-ins</span>` : ''}`
-          : '<span class="pill before">not yet</span>'}
+          : `<span class="pill before">not yet</span>${t.signed ? '' : ' <span class="muted">not signed: cannot see it until they confirm</span>'}`}
         <a href="/${COURSE}/${encodeURIComponent(t.slug)}" target="_blank" rel="noopener">open</a></div>`).join('')}
     </div>`).join('');
   }
@@ -572,7 +584,11 @@
     if (!body && !again) return alert('Message required.');
     const file = $('#bFile').files[0];
     if (again && !file) return alert('Choose the file again.');
-    if (!again && !confirm('Send this to EVERY student in the course?')) return;
+    const kind = $('#bKind').value, due = $('#bDue').value;
+    if (!again && kind === 'note' && due) return alert('A deadline is for an assignment: set Type to Assignment, or clear the deadline.');
+    if (!again && !confirm(kind !== 'assignment' ? 'Send this to EVERY student in the course?'
+      : due ? `Send this assignment to EVERY student, deadline ${bkkWhen(due + ':59+07:00')} Bangkok time?`
+      : 'Send this assignment to EVERY student with NO deadline? (Cancel to set one.)')) return;
     if (!fileOk(file)) return;
     $('#bMsg').textContent = file ? 'Uploading… keep the page open.' : 'Sending…';
     const r = again ? await fileAgain(again, file) : await sendNoteForm({ all: 'true', kind: $('#bKind').value,

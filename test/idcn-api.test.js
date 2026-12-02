@@ -1275,6 +1275,21 @@ const B_THB = 100; // satang per baht
        && g1D.counts.onTime === 1 && g1D.counts.late === 0 && g1D.counts.notYet === saQ.body.sentTo - 1 && g0.counts.late === 1, JSON.stringify(g1D));
   ok('...and the send to one student is its own line', duQ.assignments.some(x => x.body === 'Test exact deadline' && x.students.length === 1));
   ok('...a hand-in whose video did not arrive is "not yet"', herQ(duQ.assignments.find(x => x.title === 'Test Assignment #F')).sentAt === null);
+  const openIdsQ = new Set((await pool.query(`SELECT id FROM idc_students s WHERE course_code='idcn3'
+    AND (terms_arranged OR EXISTS (SELECT 1 FROM idc_consents c WHERE c.student_id = s.id))`)).rows.map(r => r.id));
+  ok('...each student says whether they can see it yet (signed or terms agreed directly)',
+     g1D.students.every(t => t.signed === openIdsQ.has(t.id)) && herQ(g1D).signed === true, JSON.stringify(g1D.students.map(t => [t.slug, t.signed])));
+  const idsQ = g1D.students.map(t => t.noteId), MOVE = '/api/idcn/admin/idcn3/due/move';
+  ok('moving a deadline needs the admin key, and a real date and time',
+     (await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: idsQ, dueAt: duePastQ }) })).status === 401
+       && (await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: idsQ, dueAt: 'tomorrow' }) }, A)).status === 400
+       && (await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: [], dueAt: duePastQ }) }, A)).status === 400);
+  const mvQ = await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: idsQ, dueAt: duePastQ }) }, A);
+  const g1mQ = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body.assignments.find(x => x.title === 'Test Assignment #1');
+  ok('...staff move it for the whole send at once, and hand-ins already in are judged again',
+     mvQ.status === 200 && mvQ.body.moved === idsQ.length && herQ(g1mQ).onTime === false
+       && Date.parse(g1mQ.due_at) === Date.parse(duePastQ + ':59.999+07:00'), JSON.stringify(mvQ.body));
+  await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: idsQ, dueAt: dueSoonQ }) }, A);
   const wasOneQ = (await pool.query(`SELECT status FROM idc_students WHERE slug='test-new-one'`)).rows[0].status;
   await pool.query(`UPDATE idc_students SET status='withdrawn' WHERE slug='test-new-one'`);
   const du2Q = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body;

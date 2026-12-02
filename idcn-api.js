@@ -2010,7 +2010,8 @@ function mountIdcn(app, opts = {}) {
     try {
       const course = await courseFor(req, res); if (!course) return;
       const rows = (await q(
-        `SELECT a.id, a.title, a.body, a.due_at, s.id AS sid, s.name_en, s.name_zh, s.slug, h.first_at, coalesce(h.n, 0)::int AS n
+        `SELECT a.id, a.title, a.body, a.due_at, s.id AS sid, s.name_en, s.name_zh, s.slug, h.first_at, coalesce(h.n, 0)::int AS n,
+                (s.terms_arranged OR EXISTS (SELECT 1 FROM idc_consents c WHERE c.student_id = s.id)) AS open
          FROM idc_notes a JOIN idc_students s ON s.id = a.student_id
          LEFT JOIN (SELECT for_note, min(created_at) AS first_at, count(*) AS n FROM idc_notes
                     WHERE kind='submission' AND for_note IS NOT NULL AND media_url IS NOT NULL AND media_state IS NULL
@@ -2023,11 +2024,29 @@ function mountIdcn(app, opts = {}) {
         if (!sends.has(k)) sends.set(k, { title: r.title, body: r.body.slice(0, 300), due_at: r.due_at, students: [] });
         const sent = r.first_at ? new Date(r.first_at) : null;
         sends.get(k).students.push({ id: r.sid, name_en: r.name_en, name_zh: r.name_zh, slug: r.slug, noteId: r.id,
-          sentAt: sent, onTime: sent ? sent <= new Date(r.due_at) : null, handIns: r.n });
+          sentAt: sent, onTime: sent ? sent <= new Date(r.due_at) : null, handIns: r.n, signed: r.open === true });
       }
       res.json({ assignments: [...sends.values()].map(x => ({ ...x, counts: {
         onTime: x.students.filter(t => t.onTime === true).length, late: x.students.filter(t => t.onTime === false).length,
         notYet: x.students.filter(t => !t.sentAt).length } })) });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
+
+  // A deadline typed wrong: staff move it for every student of that send at once (the ids
+  // come from /due). Hand-ins already in are judged again against the new deadline.
+  app.post('/api/idcn/admin/:course/due/move', async (req, res) => {
+    if (!needAdmin(req, res)) return;
+    try {
+      const course = await courseFor(req, res); if (!course) return;
+      const b = req.body || {};
+      const dueAt = dueField(b.dueAt);
+      if (!dueAt) return res.status(400).json({ error: 'dueAt is a date and time: YYYY-MM-DDTHH:MM (Bangkok)' });
+      const ids = Array.isArray(b.ids) ? [...new Set(b.ids.map(idParam))] : [];
+      if (!ids.length || ids.some(x => !x) || ids.length > 500) return res.status(400).json({ error: 'ids: the assignments of one send' });
+      const r = await q(`UPDATE idc_notes n SET due_at=$3 FROM idc_students s
+        WHERE n.id = ANY($1::int[]) AND s.id = n.student_id AND s.course_code=$2
+          AND n.kind='assignment' AND n.session_no IS NULL AND n.day_no IS NULL AND n.due_at IS NOT NULL`, [ids, course.code, dueAt]);
+      res.json({ success: true, moved: r.rowCount, dueAt: dueAt.toISOString() });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
 
