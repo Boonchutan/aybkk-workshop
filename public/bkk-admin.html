@@ -538,6 +538,24 @@
       giveTitle: 'Give a pass',
       giveHelp: 'Only for a free pass (a gift) or a student moving over from Rezerv. No money is recorded and no receipt is sent. If the student pays, use Sell a package.',
       giveBtn: 'Give a pass',
+      askPayBtn: 'Ask to pay', billsL: 'To pay',
+      billItemQ: 'What is the payment for? (for example: Mat rental, AYBKK tee)',
+      billAmountQ: 'Price in baht, before VAT, as on the price list:', billAmountBad: 'Type whole baht, for example 200.',
+      billConfirm: (name, b) => `Ask ${name} to pay for ${b.item}:\n`
+        + (b.online ? `฿${b.price.toLocaleString()} + online fee ฿${b.fee.toLocaleString()} + VAT ฿${b.vat.toLocaleString()} = ฿${b.total.toLocaleString()}\n\nFrom 2,000 baht the student pays online, from My account.`
+          : `฿${b.price.toLocaleString()} + VAT ฿${b.vat.toLocaleString()} = ฿${b.total.toLocaleString()}\n\nUnder 2,000 baht the student pays at the desk. Tap "Paid at the desk" when they pay.`),
+      billDone: name => `Done. ${name} sees it in My account. Send the sign-in link if they need to open it.`,
+      billOpenL: 'To pay', billPaidL: 'Paid', billCancelledL: 'Cancelled',
+      billAtDesk: 'pay at the desk', billOnlineL: 'pays online, in My account', billCheckingL: 'a payment is being checked',
+      billDeskBtn: 'Paid at the desk', billCancelBtn: 'Cancel',
+      billDeskConfirm: (name, item, total, how) => `${name} paid ${total} for ${item}, ${how}?`,
+      billCancelQ: 'Cancel this? The student will not see it any more.', billCancelWhy: 'Why? (you can leave this empty)',
+      billDeskDone: (total, how, ref) => `Recorded: ${total}, ${how}, ref ${ref}. A receipt goes to their email.`,
+      billDeskNoMail: (total, how, ref) => `Recorded: ${total}, ${how}, ref ${ref}. No email on this profile, so no receipt was sent.`,
+      billTwice: n => `Paid ${n} times: refund the ref shown here in PaySolutions, then tap Undo payment.`,
+      billUndoBtn: 'Undo payment', billUndoQ: (item, total) => `Undo the payment of ${total} for ${item}?\nOnly if the money was not received, or was given back. The bill is owed again.`,
+      billUndoWhy: 'Why? (for example: tapped by mistake, refunded)',
+      billLost: 'No answer from the server. Try again? Nothing is made twice.',
       twoLetters: 'Type at least two letters.', nobody: 'Nobody matches that.',
       noEmail: 'no email', upcoming: n => `${n} upcoming`,
       unlimited: 'unlimited', left: n => `${n} left`, until: d => ` · until ${d}`, notStarted: ' · not started',
@@ -569,6 +587,7 @@
       fee: 'fee', vat: 'VAT', activate: 'Activate', noOrders: 'no orders yet',
       ordersHelp: 'Each time a student taps Buy, a new line shows here, even if they never pay. A line that was not paid moves into Unpaid tries at the bottom when it is more than one day old, when the student tried again, or when they paid for the same thing. Check payment asks PaySolutions if the money came: if it did, the pass turns on. Activate turns the pass on by hand: press it only when you can see the money in PaySolutions. Every activation here is saved as manual.',
       qActivate: 'Activate this pass?\nOnly do this once you have seen the money arrive in PaySolutions.',
+      qActivateBill: 'Mark this bill paid?\nOnly do this once you have seen the money arrive in PaySolutions.', chkPaidBill: 'Paid: the bill is settled',
       activatedNoClass: e => `Activated. Could not book the class: ${e}. Book them by hand.`,
       bkTitle: 'Booking calendar',
       bkUntil: 'Students can book classes up to',
@@ -654,6 +673,24 @@
       giveTitle: 'ให้แพ็กเกจ',
       giveHelp: 'ใช้เฉพาะแพ็กเกจฟรี (ของขวัญ) หรือนักเรียนที่ย้ายมาจาก Rezerv ระบบจะไม่บันทึกยอดเงินและไม่ส่งใบเสร็จ ถ้านักเรียนจ่ายเงิน ให้ใช้ "ขายแพ็กเกจ"',
       giveBtn: 'ให้แพ็กเกจ',
+      askPayBtn: 'แจ้งให้ชำระ', billsL: 'รายการที่ต้องชำระ',
+      billItemQ: 'ชำระค่าอะไร? (เช่น ค่าเช่าเสื่อ, เสื้อ AYBKK)',
+      billAmountQ: 'ราคาเป็นบาท ก่อน VAT (เหมือนในรายการราคา):', billAmountBad: 'พิมพ์จำนวนบาทเต็ม เช่น 200',
+      billConfirm: (name, b) => `แจ้งให้ ${name} ชำระ ${b.item}:\n`
+        + (b.online ? `฿${b.price.toLocaleString()} + ค่าธรรมเนียมออนไลน์ ฿${b.fee.toLocaleString()} + VAT ฿${b.vat.toLocaleString()} = ฿${b.total.toLocaleString()}\n\nตั้งแต่ 2,000 บาท นักเรียนชำระออนไลน์ใน My account`
+          : `฿${b.price.toLocaleString()} + VAT ฿${b.vat.toLocaleString()} = ฿${b.total.toLocaleString()}\n\nต่ำกว่า 2,000 บาท นักเรียนชำระที่เคาน์เตอร์ เมื่อชำระแล้วให้กด "ชำระที่เคาน์เตอร์แล้ว"`),
+      billDone: name => `เรียบร้อย ${name} จะเห็นรายการนี้ใน My account ส่งลิงก์เข้าโปรไฟล์ให้ถ้าต้องการ`,
+      billOpenL: 'รอชำระ', billPaidL: 'ชำระแล้ว', billCancelledL: 'ยกเลิกแล้ว',
+      billAtDesk: 'ชำระที่เคาน์เตอร์', billOnlineL: 'ชำระออนไลน์ใน My account', billCheckingL: 'กำลังตรวจสอบการชำระ',
+      billDeskBtn: 'ชำระที่เคาน์เตอร์แล้ว', billCancelBtn: 'ยกเลิก',
+      billDeskConfirm: (name, item, total, how) => `${name} ชำระ ${item} ${total} (${how}) ใช่ไหม?`,
+      billCancelQ: 'ยกเลิกรายการนี้ไหม? นักเรียนจะไม่เห็นรายการนี้อีก', billCancelWhy: 'เหตุผล (เว้นว่างได้)',
+      billDeskDone: (total, how, ref) => `บันทึกแล้ว ${total} ${how} เลขอ้างอิง ${ref} ระบบส่งใบเสร็จทางอีเมล`,
+      billDeskNoMail: (total, how, ref) => `บันทึกแล้ว ${total} ${how} เลขอ้างอิง ${ref} โปรไฟล์นี้ไม่มีอีเมล จึงไม่ได้ส่งใบเสร็จ`,
+      billTwice: n => `ชำระซ้ำ ${n} ครั้ง: คืนเงินเลขอ้างอิงที่แสดงตรงนี้ใน PaySolutions แล้วกดยกเลิกการชำระ`,
+      billUndoBtn: 'ยกเลิกการชำระ', billUndoQ: (item, total) => `ยกเลิกการชำระ ${item} ${total}?\nทำเฉพาะเมื่อไม่ได้รับเงิน หรือคืนเงินแล้ว รายการจะกลับเป็นรอชำระ`,
+      billUndoWhy: 'เหตุผล (เช่น กดผิด, คืนเงินแล้ว)',
+      billLost: 'เซิร์ฟเวอร์ไม่ตอบ ลองอีกครั้งไหม? ระบบไม่สร้างซ้ำ',
       twoLetters: 'พิมพ์อย่างน้อยสองตัวอักษร', nobody: 'ไม่พบนักเรียน',
       noEmail: 'ไม่มีอีเมล', upcoming: n => `จองไว้ ${n} คลาส`,
       unlimited: 'ไม่จำกัด', left: n => `เหลือ ${n} ครั้ง`, until: d => ` · ถึง ${d}`, notStarted: ' · ยังไม่เริ่ม',
@@ -685,6 +722,7 @@
       fee: 'ค่าธรรมเนียม', vat: 'VAT', activate: 'เปิดใช้', noOrders: 'ยังไม่มีรายการ',
       ordersHelp: 'ทุกครั้งที่นักเรียนกดซื้อ จะมีรายการใหม่ที่นี่ แม้ยังไม่จ่าย รายการที่ไม่ได้จ่ายจะย้ายไปอยู่ใน "กดซื้อแต่ไม่ได้จ่าย" ด้านล่าง เมื่อเกิน 1 วัน เมื่อนักเรียนกดซื้อใหม่ หรือเมื่อนักเรียนจ่ายแพ็กเกจเดียวกันแล้ว ปุ่มตรวจการชำระจะถาม PaySolutions ถ้าเงินเข้าแล้ว แพ็กเกจจะเปิดเอง ปุ่มเปิดใช้คือเปิดแพ็กเกจด้วยมือ กดเมื่อเห็นเงินเข้าใน PaySolutions แล้วเท่านั้น ทุกครั้งที่เปิดใช้จากหน้านี้จะบันทึกว่าทำด้วยมือ',
       qActivate: 'เปิดใช้แพ็กเกจนี้?\nทำเมื่อเห็นเงินเข้าใน PaySolutions แล้วเท่านั้น',
+      qActivateBill: 'บันทึกว่ารายการนี้ชำระแล้ว?\nทำเมื่อเห็นเงินเข้าใน PaySolutions แล้วเท่านั้น', chkPaidBill: 'ชำระแล้ว: รายการนี้ชำระครบแล้ว',
       activatedNoClass: e => `เปิดใช้แล้ว แต่จองคลาสให้ไม่ได้ (${e}) กรุณาจองให้นักเรียนเอง`,
       bkTitle: 'ปฏิทินการจอง',
       bkUntil: 'นักเรียนจองคลาสได้ถึง',
@@ -1859,7 +1897,9 @@
         <button class="btn gray" onclick="passAct(${p.id},'extend')">${T('extend')}</button>
         <button class="btn red" onclick="passAct(${p.id},'void')">${T('void')}</button>
       </div>`).join('') || `<p class="muted">${T('noPass')}</p>`}
+      ${billLines(m)}
       <p style="margin-top:8px"><button class="btn" onclick="bookFor('${esc(m.code)}')">${T('bookBtn')}</button>
+        <button class="btn pink" onclick="askPay('${esc(m.code)}')">${T('askPayBtn')}</button>
         <button class="btn pink" onclick="signinLink('${esc(m.code)}')">${T('linkBtn')}</button>
         <button class="btn pink" onclick="showQr('${esc(m.code)}', this)">${T('qrBtn')}</button>
         <button class="btn gray" onclick="changeName('${esc(m.code)}')">${T('nameBtn')}</button>
@@ -1879,6 +1919,63 @@
 
   let FOUND = {};
   const noteWhen = iso => `${day(iso)} ${time(iso)}`;
+  // Bills (2 Dec 2026): what staff asked this student to pay. Under 2,000 baht paid at the desk, from it online.
+  const thbTxt = n => '฿' + Number(n || 0).toLocaleString();
+  const billLines = m => !(m.bills || []).length ? '' : `<div style="margin-top:10px"><b>${esc(T('billsL'))}</b>${m.bills.map(b => {
+    const pill = b.status === 'paid' ? `<span class="pill paid">${esc(T('billPaidL'))}</span>`
+      : b.status === 'cancelled' ? `<span class="pill">${esc(T('billCancelledL'))}</span>` : `<span class="pill pending">${esc(T('billOpenL'))}</span>`;
+    const what = b.status === 'paid' && b.paid ? `${thbTxt(b.paid.amount)} · ${esc(W(b.paid.method))} · ref ${esc(b.paid.refno)}`
+      : `${thbTxt(b.total)}${b.status === 'open' ? ` · ${esc(T(b.online ? 'billOnlineL' : 'billAtDesk'))}${b.checking ? ` · ${esc(T('billCheckingL'))}` : ''}` : ''}`;
+    const twice = b.paidTimes > 1 ? `<br><b style="color:var(--red,#b3261e)">⚠ ${esc(T('billTwice', b.paidTimes))}</b>` : '';
+    const undo = b.status === 'paid' && b.paid && b.paid.orderId ? ` <button class="btn sm gray" onclick="billUndo(${Number(b.paid.orderId)},'${esc(m.code)}',${Number(b.id)})">${esc(T('billUndoBtn'))}</button>` : '';
+    return `<div style="margin-top:6px">${pill} ${esc(b.item)} — ${what}${undo}${twice}${b.status !== 'open' ? '' : `<br>
+      ${b.online ? '' : `<button class="btn" onclick="billDesk(${Number(b.id)},'${esc(m.code)}')">${esc(T('billDeskBtn'))}</button>`}
+      <button class="btn gray" onclick="billCancel(${Number(b.id)})">${esc(T('billCancelBtn'))}</button>`}</div>`;
+  }).join('')}</div>`;
+  // A reply that never comes: ask to send the same request again (the server makes nothing twice).
+  async function billSend(url, body) {
+    for (;;) {
+      let r = null;
+      try { r = await apiWait(url, { method: 'POST', body: JSON.stringify(body) }, SALE_WAIT); } catch (_) {}
+      if (r && r.status < 500) return shout(r);
+      if (!confirm(T('billLost'))) return null;
+    }
+  }
+  window.askPay = async code => {
+    const m = FOUND[code]; if (!m) return;
+    const item = ask(T('billItemQ')); if (!item) return;
+    const raw = ask(T('billAmountQ')); if (raw === null) return;
+    const amount = Number(raw.replace(/[\s,฿]/g, ''));
+    if (!Number.isInteger(amount) || amount < 1) return alert(T('billAmountBad'));
+    const url = `/api/bkk/admin/members/${encodeURIComponent(code)}/bills`;
+    const pv = await shout(await api(url, { method: 'POST', body: JSON.stringify({ item, amount, preview: true }) }));
+    if (!pv || !confirm(T('billConfirm', m.name, pv.bill))) return;
+    const j = await billSend(url, { item, amount, requestId: newId() });
+    if (j) { alert(T('billDone', m.name)); findStudents(); }
+  };
+  window.billDesk = async (id, code) => {
+    const m = FOUND[code], b = m && (m.bills || []).find(x => x.id === id); if (!b) return;
+    const k = ask(T('qPaidHow'), '1'); if (!k) return;
+    const method = { 1: 'cash', 2: 'transfer', 3: 'card' }[k];
+    if (!method) return alert(T('pick123'));
+    if (!confirm(T('billDeskConfirm', m.name, b.item, thbTxt(b.total), W(method)))) return;
+    const j = await billSend(`/api/bkk/admin/bills/${id}/desk`, { method });
+    if (j) { if (j.order) alert(T(m.email ? 'billDeskDone' : 'billDeskNoMail', thbTxt(j.order.amount), W(j.order.method), j.order.refno)); findStudents(); }
+  };
+  // Paid at the desk by mistake, or the money went back: the payment is voided and the bill is owed again.
+  window.billUndo = async (orderId, code, id) => {
+    const m = FOUND[code], b = m && (m.bills || []).find(x => x.id === id); if (!b || !b.paid) return;
+    if (!confirm(T('billUndoQ', b.item, thbTxt(b.paid.amount)))) return;
+    const reason = ask(T('billUndoWhy'), ''); if (!reason) return;
+    const j = await billSend(`/api/bkk/admin/orders/${orderId}/void`, { reason });
+    if (j) findStudents();
+  };
+  window.billCancel = async id => {
+    if (!confirm(T('billCancelQ'))) return;
+    const reason = ask(T('billCancelWhy'), ''); if (reason === null) return;
+    const j = await billSend(`/api/bkk/admin/bills/${id}/cancel`, { reason });
+    if (j) findStudents();
+  };
   // The desk's note: saved with the time the box last saw, so a colleague's save meanwhile is never lost.
   window.saveNote = async (code, btn) => {
     const ta = document.getElementById('dn_' + code), st = document.getElementById('dns_' + code);
@@ -3076,7 +3173,7 @@
     const st = r && r.ok ? j.status : null, note = String(j.note || '');
     const over = j.kind === 'tee' && j.tee && j.tee.status === 'oversold';
     const c = CHK[o.id] = !st ? { text: T('chkErr'), raw: j.error || (r ? `http ${r.status}` : '') }
-      : st === 'paid' ? { text: T(over ? 'tpForcedOver' : j.kind === 'tee' ? 'tpChkPaid' : 'chkPaid'), kind: over ? 'warn' : 'ok' }
+      : st === 'paid' ? { text: T(over ? 'tpForcedOver' : j.kind === 'tee' ? 'tpChkPaid' : j.kind === 'bill' ? 'chkPaidBill' : 'chkPaid'), kind: over ? 'warn' : 'ok' }
       : st === 'mismatch' ? { text: T('chkMismatch'), kind: 'warn' }
       : st === 'unknown' ? { text: T('chkUnknown') }
       : note === 'gateway not configured' ? { text: T('chkNoGw') }
@@ -3124,8 +3221,8 @@
   // A try whose package the student already paid for: the server names that payment, and staff say yes once more.
   const whenPaid = at => at ? `${dayShort(bkkYmd(Date.parse(at)))} ${time(at)}` : '';
   window.force = async (id) => {
-    const tee = (ORD.find(x => x.id === id) || {}).kind === 'tee';
-    if (!confirm(T(tee ? 'tpQActivate' : 'qActivate'))) return;
+    const kind = (ORD.find(x => x.id === id) || {}).kind, tee = kind === 'tee';
+    if (!confirm(T(tee ? 'tpQActivate' : kind === 'bill' ? 'qActivateBill' : 'qActivate'))) return;
     let r = await api(`/api/bkk/admin/orders/${id}/force-activate`, { method: 'POST', body: '{}' });
     let j = await r.json().catch(() => ({}));
     if (r.status === 409 && j.paidAlready) {

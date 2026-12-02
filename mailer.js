@@ -138,6 +138,43 @@ const TEMPLATES = {
     }),
   },
 
+  // A bill paid (2 Dec 2026): something staff asked this student to pay, paid at the desk
+  // (via: cash, transfer, card) or online. No pass comes with it. link signs in once.
+  billReceipt: {
+    en: ({ name, item, amount, base, fee, vat, refno, via, link }) => {
+      const how = { cash: 'Cash at the shala', transfer: 'Bank transfer at the shala', card: 'Card at the shala' }[via] || 'Online';
+      return {
+        subject: `AYBKK receipt: ${item}`,
+        text: [
+          `Hello ${name},`, '',
+          `Thank you. We received your payment for ${item}.`,
+          `Paid ${baht(amount)} (${baht(base)}${fee ? ` + ${baht(fee)} online transaction fee` : ''} + ${baht(vat)} VAT 7%).`,
+          `Paid by: ${how}. Reference ${refno}.`, '',
+          `Your account: ${link}`,
+          'That link signs you in once.', '',
+          'See you in the shala.',
+        ].join('\n'),
+        html: shell(`
+          <p>Hello ${esc(name)},</p>
+          <p>Thank you. We received your payment for <b>${esc(item)}</b>.</p>
+          <table style="width:100%;font-size:14px;margin:16px 0">
+            <tr><td style="color:#6b5d70">For</td><td align="right">${esc(item)}</td></tr>
+            <tr><td style="color:#6b5d70">Price</td><td align="right">${baht(base)}</td></tr>
+            ${fee ? `<tr><td style="color:#6b5d70">Online transaction fee</td><td align="right">${baht(fee)}</td></tr>` : ''}
+            <tr><td style="color:#6b5d70">VAT 7%</td><td align="right">${baht(vat)}</td></tr>
+            <tr><td style="padding-top:8px"><b>Paid</b></td>
+                <td align="right" style="padding-top:8px"><b>${baht(amount)}</b></td></tr>
+            <tr><td style="color:#6b5d70">Paid by</td><td align="right">${esc(how)}</td></tr>
+            <tr><td style="color:#6b5d70">Reference</td><td align="right">${esc(refno)}</td></tr>
+          </table>
+          <p style="text-align:center;margin:22px 0">
+            <a href="${esc(link)}" style="background:#5c2160;color:#fdf7fa;text-decoration:none;
+               padding:12px 26px;border-radius:8px;display:inline-block;font-weight:600">My account</a></p>
+          <p style="font-size:13px;color:#6b5d70">That button signs you in once, on any phone.</p>`),
+      };
+    },
+  },
+
   // A copy of the student agreement, as signed. text: that version's agreement in this
   // language (bkk-api.js CONSENT_TEXT), so the words are the ones that were on screen, in their
   // groups. other: ticked at checkout by someone with this profile's email ('checkout-email').
