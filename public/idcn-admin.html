@@ -156,6 +156,7 @@
           <option value="assignment">Assignment 作业</option>
           <option value="note">Note 留言</option></select></div>
         <div><label>Title (optional)</label><input id="bTitle" placeholder="Week 1 homework"></div>
+        <div><label>Deadline, Bangkok time (optional) 截止</label><input id="bDue" type="datetime-local"></div>
       </div>
       <label>Message 内容</label><textarea id="bBody" rows="3"></textarea>
       <label>Video / photo (optional — e.g. your drill demo)</label>
@@ -222,6 +223,11 @@
     </section>
 
     <section data-pane="students">
+    <div class="card" id="dueCard" hidden>
+      <b class="h">Hand-ins with a deadline 作业提交</b>
+      <p class="muted" style="margin:0 0 4px">Times in Bangkok. The first hand-in decides on time or late. Boonchu's Telegram hears of each one.</p>
+      <div id="dueList"></div>
+    </div>
     <div class="card">
       <b class="h">Students 学员</b> <span class="muted" id="count"></span>
       <div class="muted" style="margin-top:4px">Cohort page, one link for everyone:
@@ -266,11 +272,30 @@
       .map(l => `${l.title_en} | ${l.title_zh} | ${l.url}`).join('\n');
   }
 
+  // "Thu 3 Dec 21:14", Bangkok time
+  const bkkWhen = ts => { const d = new Date(Date.parse(ts) + 7 * 3600e3);
+    return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()]} ${d.getUTCDate()} `
+      + `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]} `
+      + `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+  function renderDue(list) {
+    $('#dueCard').hidden = !(list && list.length);
+    if (!list || !list.length) return;
+    $('#dueList').innerHTML = list.map(a => `<div class="stu">
+      <b>${esc(a.title || a.body.slice(0, 80))}</b>
+      <div class="muted">Deadline ${bkkWhen(a.due_at)} · on time ${a.counts.onTime} · late ${a.counts.late} · not yet ${a.counts.notYet}</div>
+      ${a.students.map(t => `<div style="padding:3px 0">${esc(t.name_zh || '')} ${esc(t.name_en)} ·
+        ${t.sentAt ? `${bkkWhen(t.sentAt)} <span class="pill ${t.onTime ? 'arr' : 'before'}">${t.onTime ? 'on time' : 'late'}</span>${t.handIns > 1 ? ` <span class="muted">${t.handIns} hand-ins</span>` : ''}`
+          : '<span class="pill before">not yet</span>'}
+        <a href="/${COURSE}/${encodeURIComponent(t.slug)}" target="_blank" rel="noopener">open</a></div>`).join('')}
+    </div>`).join('');
+  }
   async function load() {
-    const [sr, dr] = await Promise.all([
+    const [sr, dr, du] = await Promise.all([
       api(`/api/idcn/admin/${COURSE}/students`).then(r => r.json()),
       api(`/api/idcn/admin/${COURSE}/days`).then(r => r.ok ? r.json() : null).catch(() => null),
+      api(`/api/idcn/admin/${COURSE}/due`).then(r => r.ok ? r.json() : null).catch(() => null),
     ]);
+    renderDue(du && du.assignments);
     if (dr && Array.isArray(dr.days)) CAL = { days: dr.days, sessions: dr.sessions || [], slots: dr.slots || {} };
     DAY_STALE = true;
     renderCalNow(); fillDaySel();
@@ -497,6 +522,7 @@
           <option value="assignment">Assignment 作业</option>
           <option value="note">Note 留言</option></select></div>
         <div><label>Title (optional)</label><input id="nt${id}"></div>
+        <div><label>Deadline, Bangkok time (optional)</label><input id="nd${id}" type="datetime-local"></div>
       </div>
       <label>Message 内容</label><textarea id="nb${id}" rows="3"></textarea>
       <label>Video / photo (optional)</label><input id="nf${id}" type="file" accept="video/*,image/*">
@@ -533,7 +559,7 @@
     if (again && !file) return alert('Choose the file again.');
     $('#nm' + id).textContent = file ? 'Uploading… keep the page open.' : 'Sending…';
     const r = again ? await fileAgain(again, file) : await sendNoteForm({ studentId: id, kind: $('#nk' + id).value,
-      title: $('#nt' + id).value.trim(), body, file });
+      title: $('#nt' + id).value.trim(), body, file, dueAt: $('#nk' + id).value === 'assignment' ? $('#nd' + id).value : '' });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.mediaFailed) { NOTE_AGAIN[id] = j.retryId; $('#nm' + id).textContent = SAVED_NO_FILE + (photoWhy(j) ? ' ' + photoWhy(j) : ''); return; }
     if (r.ok) { delete NOTE_AGAIN[id]; $('#proofRow' + id).innerHTML = ''; load(); }
@@ -550,7 +576,7 @@
     if (!fileOk(file)) return;
     $('#bMsg').textContent = file ? 'Uploading… keep the page open.' : 'Sending…';
     const r = again ? await fileAgain(again, file) : await sendNoteForm({ all: 'true', kind: $('#bKind').value,
-      title: $('#bTitle').value.trim(), body, file });
+      title: $('#bTitle').value.trim(), body, file, dueAt: $('#bKind').value === 'assignment' ? $('#bDue').value : '' });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.mediaFailed) {
       NOTE_AGAIN.all = j.retryId;
@@ -559,7 +585,7 @@
       return;
     }
     $('#bMsg').textContent = !r.ok ? (j.error || 'failed') : again ? 'The file is on every note of that send ✓' : `Sent to ${j.sentTo} students ✓`;
-    if (r.ok) { delete NOTE_AGAIN.all; $('#bBody').value = ''; $('#bTitle').value = ''; $('#bFile').value = ''; }
+    if (r.ok) { delete NOTE_AGAIN.all; $('#bBody').value = ''; $('#bTitle').value = ''; $('#bFile').value = ''; $('#bDue').value = ''; load(); }
   };
 
   // a note shown in Day by day whose file did not upload

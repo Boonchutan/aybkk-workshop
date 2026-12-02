@@ -202,8 +202,13 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   else bkk's email sign-in); My account shows an IDCN card. Admin: bulk add (code or email, never a second account),
   "Link AYBKK account", a 7-day login link per student (bkk's `staffSigninLink`), the calendar pasted as Boonchu's table
   (`idc_days`, `idc_sessions` from "#N"/"SN" in a slot), assignments per session and one teacher comment per student per
-  day; hand-ins are per session only (the old daily video box is gone, Boonchu, 25 Nov 2026; earlier videos still
-  list under Assignments & notes). `start_date` is per student (alumni start 2027-01-24, session #13); Mon 11 Jan 2027 is arrival (morning practice only), Tue 12 Jan the first session, Tue 9 Feb the last day (`COURSE_DAYS`, Boonchu, 27 Nov 2026), shown beside the signed terms, whose date line stays "11 Jan to 9 Feb"; `terms_arranged` opens the course
+  day; hand-ins are per session (the old daily video box is gone, Boonchu, 25 Nov 2026; earlier videos still
+  list under Assignments & notes), or answer one of the student's own assignments outside the calendar (`for_note`, a form
+  under each such assignment). An assignment may carry a deadline (`due_at`, Admin's "Deadline, Bangkok time", through the
+  end of that minute; Boonchu, 2 Dec 2026): the student page shows a red banner on top and a red box on it (Bangkok and China
+  time, time left) until it is handed in, then "on time" or "late"; a late one is still taken. Every hand-in pings Boonchu's
+  Telegram (bkk's `notify`: name, what, Bangkok time, on time or late), and Admin, Students lists "Hand-ins with a deadline"
+  (`/api/idcn/admin/<course>/due`: the first hand-in decides; withdrawn students left out). `start_date` is per student (alumni start 2027-01-24, session #13); Mon 11 Jan 2027 is arrival (morning practice only), Tue 12 Jan the first session, Tue 9 Feb the last day (`COURSE_DAYS`, Boonchu, 27 Nov 2026), shown beside the signed terms, whose date line stays "11 Jan to 9 Feb"; `terms_arranged` opens the course
   without the sign flow. The staff note (`cohort_note`) never reaches the student. The roster, calendar text and links
   are entered in Admin, never in git.
 - **Course files and old workshop photos off Cloudinary (25 Nov 2026, `lib/media-store.js`):** with the same four
