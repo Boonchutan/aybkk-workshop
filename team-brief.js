@@ -437,7 +437,7 @@ function mountTeam(app, opts = {}) {
     const [slots, ovs, held] = await Promise.all([
       q(`SELECT * FROM bkk_class_slots WHERE active AND ${SLOT_ON_SQL()} ORDER BY start_time, is_online, id`, [wd, date]),
       q('SELECT slot_id, cancelled, note FROM bkk_class_overrides WHERE class_date=$1::date', [date]),
-      q(`SELECT DISTINCT slot_id FROM bkk_bookings WHERE class_date=$1::date AND status='booked'`, [date]),
+      q(`SELECT DISTINCT slot_id FROM bkk_bookings WHERE class_date=$1::date AND status IN ('booked','noshow')`, [date]),
     ]);
     // A class off the timetable by Boonchu's word (CLOSED_DAYS) is off while nobody holds a seat in it;
     // with seats booked before it stays listed with its names, flagged (shut), until staff close it in Admin.
@@ -661,11 +661,11 @@ function mountTeam(app, opts = {}) {
       all(`SELECT m.name, ${CARRIES_ON} AS renewed FROM bkk_passes p JOIN bkk_members m ON m.id=p.member_id
            WHERE p.status='active' AND (p.kind='unlimited' OR p.credits_total > 1)
              AND (p.valid_until=$1::date OR (p.kind='credits' AND p.credits_used >= p.credits_total
-               AND EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.pass_id=p.id AND b.status='booked' AND b.class_date=$1::date)
+               AND EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.pass_id=p.id AND b.status IN ('booked','noshow') AND b.class_date=$1::date)
                AND NOT EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.pass_id=p.id AND b.status='booked' AND b.class_date>$1::date)))
            ORDER BY lower(m.name)`, [date]),
       all(`SELECT b.slot_id, b.checked_in_at, m.name FROM bkk_bookings b JOIN bkk_members m ON m.id=b.member_id
-           WHERE b.class_date=$1::date AND b.status='booked' AND b.slot_id IS NOT NULL ORDER BY lower(m.name)`, [date]),
+           WHERE b.class_date=$1::date AND b.status IN ('booked','noshow') AND b.slot_id IS NOT NULL ORDER BY lower(m.name)`, [date]),
       one(`SELECT count(*) FILTER (WHERE booked_at >= $1 AND booked_at < $2)::int AS made,
              count(*) FILTER (WHERE cancelled_at >= $1 AND cancelled_at < $2)::int AS off,
              count(*) FILTER (WHERE cancelled_at >= $1 AND cancelled_at < $2 AND cancel_reason LIKE 'class cancelled:%')::int AS by_shala

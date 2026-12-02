@@ -572,6 +572,12 @@ const fakeDriver = { session: () => ({
      && ent.includes('12-week checks (1): Anna B.') && ent.includes('Practice journal entries: 2 (Anna B.)')
      && ent.includes('Start page: 3 views · 1 tapped Book · 1 finished') && ent.includes('LINE chats: 2 people (1 new) · hot: 1')
      && ent.trim().endsWith('Today: ฿20,317 in · 3 checked in · 2 booked for tomorrow'), ent);
+  // No-shows (2 Dec 2026): once the sweep marks Tom's seat a no-show after the class, he is still the one not checked in.
+  await pool.query(`UPDATE bkk_bookings SET status='noshow' WHERE member_id=$1 AND class_date=$2 AND status='booked' AND checked_in_at IS NULL`, [tom, D]);
+  const ens = (await get(`/api/bkk/admin/team/preview?kind=evening&date=${D}`)).body.text || '';
+  ok('...a seat the sweep marked a no-show stays in the day summary, by name', ens.includes('05:30 Mysore (1st batch): เช็กอิน 2/3 · ยังไม่เช็กอิน: Tom H.'),
+     (ens.match(/05:30 Mysore \(1st batch\): เช็กอิน.*/) || [])[0]);
+  await pool.query(`UPDATE bkk_bookings SET status='booked' WHERE member_id=$1 AND class_date=$2 AND status='noshow'`, [tom, D]);
   // The door tablet's key used from another internet today (17 Nov 2026): one line under the classes.
   ok('no door tablet line on a day nobody used its key from elsewhere', !/แท็บเล็ตหน้าประตู|door tablet/i.test(et + ent));
   const dev = (await pool.query(`INSERT INTO bkk_door_devices (name, key_hash, paired_ip, last_ip, last_seen_at, other_ip_at)

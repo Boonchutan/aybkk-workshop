@@ -324,7 +324,7 @@
       <button class="row ${b.checked_in_at ? 'in' : ''}" data-code="${esc(b.code)}">
         ${face(b)}<span class="nm">${esc(b.name)}${b.consent === false ? '<i class="agdot" role="img" aria-label="Agreement not signed" title="Agreement not signed"></i>' : ''}<span class="cd">${esc(b.code)}${tags(b).map(([t, c]) =>
           `<i class="tag ${c}">${esc(t)}</i>`).join('')}</span></span>
-        <span class="st">${b.checked_in_at ? '✓ in ' + time(b.checked_in_at) : 'tap to check in'}</span>
+        <span class="st">${b.checked_in_at ? '✓ in ' + time(b.checked_in_at) : b.status === 'noshow' ? 'no-show · tap to check in' : 'tap to check in'}</span>
       </button>`).join('')
       : `<p class="empty">${g.list.length ? 'No one matches that.' : 'No one on the list yet.'}</p>`;
     $('#list').querySelectorAll('.row').forEach(el => el.onclick = () => checkin(el.dataset.code));
