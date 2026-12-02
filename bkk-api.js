@@ -1946,9 +1946,9 @@ function mountBkk(app, opts = {}) {
   function stuckPing(o, verdict, now) {
     (async () => {
       const later = (await q(`SELECT x.refno, to_char(coalesce(x.verified_at, x.created_at) AT TIME ZONE 'Asia/Bangkok', 'DD Mon HH24:MI') AS at
-        FROM bkk_orders x WHERE x.member_id=$1 AND x.product_id=$2 AND x.id<>$3 AND x.status='paid' AND x.amount_thb > 0
+        FROM bkk_orders x WHERE x.member_id=$1 AND (x.product_id=$2 OR x.bill_id=$5) AND x.id<>$3 AND x.status='paid' AND x.amount_thb > 0
           AND x.source IS DISTINCT FROM 'rezerv' AND x.created_at >= $4 ORDER BY x.created_at LIMIT 1`,
-        [o.member_id, o.product_id, o.id, o.created_at])).rows[0];
+        [o.member_id, o.product_id, o.id, o.created_at, o.bill_id || null])).rows[0];
       await alertOnce(o, 'status', `⚠ Not paid after ${Math.floor((now - new Date(o.created_at).getTime()) / 60000)} min. `
         + `PaySolutions says: status ${gwText(verdict.status) || 'none'} (${gwText(verdict.statusName) || 'no name'})`,
         later ? `They paid ref ${later.refno} (${later.at}). If PaySolutions shows money for this one too, refund one.`
@@ -2721,6 +2721,9 @@ function mountBkk(app, opts = {}) {
         .filter(Boolean).map(e => String(e).toLowerCase());
       const since = { orders: await client.query(`UPDATE bkk_orders SET member_id=$1 WHERE member_id=$2
         AND (mail_to = ANY($3::text[]) OR (source='rezerv' AND via_member = ANY($4::int[]))) RETURNING id`, [F, K, mails, fam]).then(ids) };
+      // A bill that goes back takes its money with it: a payment made for it while the merge stood is on the kept profile.
+      since.orders.push(...await client.query(`UPDATE bkk_orders SET member_id=$1 WHERE member_id=$2 AND kind='bill'
+        AND bill_id = ANY($3::int[]) RETURNING id`, [F, K, L.rows.bkk_bills || []]).then(ids));
       since.passes = await client.query(`UPDATE bkk_passes SET member_id=$1 WHERE member_id=$2
         AND (order_id = ANY($3::int[]) OR (source='rezerv' AND via_member = ANY($4::int[]))) RETURNING id`,
         [F, K, [...(L.rows.bkk_orders || []), ...since.orders], fam]).then(ids);
@@ -3918,7 +3921,10 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       // Activate on a try whose package the student already paid for (another
       // order, either system, the same class for a drop-in) makes a second pass
       // from nothing: asked first, and the paid ref goes in the note (15 Nov 2026).
-      const paid = (await q(
+      // A bill: any other payment of the same bill, at any time.
+      const paid = (o.kind === 'bill' ? await q(
+        `SELECT x.refno, ${payAt('x')} AS at, x.method FROM bkk_orders x
+         WHERE x.bill_id=$1 AND x.id<>$2 AND x.status='paid' ORDER BY x.id LIMIT 1`, [o.bill_id, o.id]) : await q(
         `SELECT x.refno, ${payAt('x')} AS at, x.method FROM bkk_orders x JOIN bkk_orders o ON o.id=$1
          WHERE x.member_id=o.member_id AND x.id<>o.id AND x.status='paid' AND x.amount_thb > 0
            AND (x.product_id=o.product_id OR ${pkgOf('x')} = ${pkgOf('o')})
@@ -4188,6 +4194,8 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
     // A bill whose payment is voided: still paid if it was paid twice (by the other payment), else owed
     // again, or cancelled again if it was cancelled before the money came.
     if (o.kind === 'bill') {
+      // The bill first, so a payment being turned on meanwhile has committed before the other one is looked for.
+      await db.query('SELECT 1 FROM bkk_bills WHERE id=$1 FOR UPDATE', [o.bill_id]);
       const other = (await db.query(`SELECT id, verified_at FROM bkk_orders WHERE bill_id=$1 AND id<>$2 AND status='paid'
         ORDER BY id LIMIT 1`, [o.bill_id, o.id])).rows[0];
       if (other) await db.query(`UPDATE bkk_bills SET order_id=$2, paid_at=$3 WHERE order_id=$1 AND status='paid'`,
@@ -4215,11 +4223,13 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
   // What staff and the student see of a bill. pct: the online fee now. A paid one says what was paid.
   const billView = (b, pct) => ({ id: b.id, item: b.item, price: b.base_thb, ...billSum(b.base_thb, pct),
     online: billOnline(b.base_thb), status: b.status, createdAt: b.created_at, paidAt: b.paid_at, cancelledAt: b.cancelled_at,
-    ...(b.paid_refno ? { paid: { refno: String(b.paid_refno), amount: b.paid_amount, method: b.paid_method } } : {}) });
+    ...(b.paid_refno ? { paid: { refno: String(b.paid_refno), amount: b.paid_amount, method: b.paid_method } } : {}),
+    ...(b.paid_n > 1 ? { paidTimes: b.paid_n } : {}) });
   const billsOf = (memberId, openOnly, db = pool) => db.query(
     `SELECT b.*, o.refno AS paid_refno, o.amount_thb AS paid_amount, o.method AS paid_method,
        EXISTS (SELECT 1 FROM bkk_orders x WHERE x.bill_id=b.id AND x.status='pending' AND x.method='online'
-         AND x.created_at > now() - interval '20 minutes') AS checking
+         AND x.created_at > now() - interval '20 minutes') AS checking,
+       (SELECT count(*)::int FROM bkk_orders x WHERE x.bill_id=b.id AND x.status='paid') AS paid_n
      FROM bkk_bills b LEFT JOIN bkk_orders o ON o.id=b.order_id
      WHERE b.member_id=$1 ${openOnly ? `AND b.status='open'` : ''}
      ORDER BY (b.status='open') DESC, b.created_at DESC, b.id DESC LIMIT 30`, [memberId]).then(r => r.rows);
@@ -4384,7 +4394,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         order: { refno: String(o.refno), amount: o.amount_thb, item: bill.item },
         pay: cfg ? buildPayForm(cfg, o, pr, m) : null,
         payLink: cfg ? null : paysnLink(o, pr),
-        payUnavailable: (cfg || paysnLink(o, pr)) ? undefined : 'Online payment is not working right now. Please pay at the shala desk.',
+        payUnavailable: (cfg || paysnLink(o, pr)) ? undefined : 'Online payment is not working right now. Please try again later, or message the shala.',
       });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
@@ -6063,9 +6073,11 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const [bills, pct] = ids.length ? await Promise.all([q(
         `SELECT b.*, o.refno AS paid_refno, o.amount_thb AS paid_amount, o.method AS paid_method,
            EXISTS (SELECT 1 FROM bkk_orders x WHERE x.bill_id=b.id AND x.status='pending' AND x.method='online'
-             AND x.created_at > now() - interval '20 minutes') AS checking
+             AND x.created_at > now() - interval '20 minutes') AS checking,
+           (SELECT count(*)::int FROM bkk_orders x WHERE x.bill_id=b.id AND x.status='paid') AS paid_n
          FROM bkk_bills b LEFT JOIN bkk_orders o ON o.id=b.order_id
-         WHERE b.member_id = ANY($1::int[]) AND (b.status='open' OR coalesce(b.paid_at, b.cancelled_at) > now() - interval '14 days')
+         WHERE b.member_id = ANY($1::int[]) AND (b.status='open' OR coalesce(b.paid_at, b.cancelled_at) > now() - interval '14 days'
+           OR (SELECT count(*) FROM bkk_orders x WHERE x.bill_id=b.id AND x.status='paid') > 1)
          ORDER BY (b.status='open') DESC, b.created_at DESC, b.id DESC`, [ids]).then(x => x.rows), surcharge()]) : [[], 0];
       const [passes, folded] = ids.length ? await Promise.all([q(
         `SELECT p.*, pr.name_en, pr.name_th FROM bkk_passes p JOIN bkk_products pr ON pr.id=p.product_id

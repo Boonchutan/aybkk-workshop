@@ -527,7 +527,7 @@ function mountTeam(app, opts = {}) {
          WHERE o.status='pending' AND o.source IS NULL AND o.method='online' AND o.kind='pass'
            AND o.created_at >= ($1::date - 3)::timestamp AT TIME ZONE 'Asia/Bangkok'
            AND o.created_at < ($1::date + 1)::timestamp AT TIME ZONE 'Asia/Bangkok'
-           AND NOT EXISTS (SELECT 1 FROM bkk_orders x WHERE x.member_id=o.member_id AND x.status='paid' AND x.created_at > o.created_at)
+           AND NOT EXISTS (SELECT 1 FROM bkk_orders x WHERE x.member_id=o.member_id AND x.kind='pass' AND x.status='paid' AND x.created_at > o.created_at)
          ORDER BY o.created_at, o.id`, [date]),
     ]);
     const where = new Map(classes.map(c => [c.id, c.online ? `${c.time} (Zoom)` : c.time]));
@@ -641,9 +641,10 @@ function mountTeam(app, opts = {}) {
     const tomorrow = addDays(date, 1);
     const one = async (sql, args = W) => (await q(sql, args)).rows[0];
     const all = async (sql, args = W) => (await q(sql, args)).rows;
-    // A tee pre-order's lapsed hold is no one to chase: unpaid lists are package orders only.
+    // A tee pre-order's lapsed hold is no one to chase: unpaid lists are package orders only, and only a package
+    // paid since settles one (a mat paid at the desk does not, bills 2 Dec 2026).
     const unpaidStill = `o.status='pending' AND o.source IS NULL AND o.kind='pass' AND o.created_at >= $1 AND o.created_at < $2
-      AND NOT EXISTS (SELECT 1 FROM bkk_orders x WHERE x.member_id=o.member_id AND x.status='paid' AND x.created_at > o.created_at)`;
+      AND NOT EXISTS (SELECT 1 FROM bkk_orders x WHERE x.member_id=o.member_id AND x.kind='pass' AND x.status='paid' AND x.created_at > o.created_at)`;
     const [paid, pending, mismatch, joined, started, ended, seats, made, today, next, nextSeats,
       photos, tagged, notes, checks, tokens, letter, start, journal] = await Promise.all([
       all(`SELECT o.method, o.amount_thb, o.vat_thb, o.product_id, coalesce(pr.name_en, o.item_name) AS item_en

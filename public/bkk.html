@@ -1870,29 +1870,29 @@
     billOnlineSum: (p, f, v) => `${p} + ${f} online fee + VAT ${v}`,
     billDesk: 'Please pay at the shala desk: cash, bank transfer or card.', billPay: x => `Pay ${x} online`,
     billChecking: 'We are checking a payment for this. It can take a few minutes. If you stopped before paying, you can pay again.',
-    billPaid: 'Payment received 🙏 Thank you. A receipt is on its way to your email.',
-    billGone: 'This payment is no longer needed.', billErr: 'Could not open the payment page. Please try again, or pay at the shala desk.',
+    billPaid: 'Payment received 🙏 Thank you.',
+    billGone: 'This payment is no longer needed.', billErr: 'Could not open the payment page. Please try again in a few minutes, or message the shala.',
     billRef: r => `Reference #${r}`, billLinkNote: 'Keep this reference. The shala confirms the payment by hand, usually the same day.' });
   Object.assign(STR.th, { billH: 'รายการที่ต้องชำระ', billDeskSum: (p, v) => `${p} + VAT ${v}`,
     billOnlineSum: (p, f, v) => `${p} + ค่าธรรมเนียมออนไลน์ ${f} + VAT ${v}`,
     billDesk: 'กรุณาชำระที่เคาน์เตอร์ชาลา: เงินสด โอนเงิน หรือบัตร', billPay: x => `ชำระออนไลน์ ${x}`,
     billChecking: 'กำลังตรวจสอบการชำระเงินรายการนี้ อาจใช้เวลาสักครู่ ถ้ายังไม่ได้ชำระ กดชำระใหม่ได้',
-    billPaid: 'ได้รับการชำระเงินแล้ว 🙏 ขอบคุณ ใบเสร็จจะส่งไปทางอีเมล',
-    billGone: 'รายการนี้ไม่ต้องชำระแล้ว', billErr: 'เปิดหน้าชำระเงินไม่ได้ กรุณาลองใหม่ หรือชำระที่เคาน์เตอร์ชาลา',
+    billPaid: 'ได้รับการชำระเงินแล้ว 🙏 ขอบคุณ',
+    billGone: 'รายการนี้ไม่ต้องชำระแล้ว', billErr: 'เปิดหน้าชำระเงินไม่ได้ กรุณาลองใหม่อีกครั้งในอีกสักครู่ หรือติดต่อชาลา',
     billRef: r => `เลขอ้างอิง #${r}`, billLinkNote: 'กรุณาเก็บเลขอ้างอิงนี้ไว้ ชาลาจะยืนยันการชำระเงินให้ ปกติภายในวันเดียวกัน' });
   Object.assign(STR.zh, { billH: '待付款', billDeskSum: (p, v) => `${p} + 增值税 ${v}`,
     billOnlineSum: (p, f, v) => `${p} + 在线手续费 ${f} + 增值税 ${v}`,
     billDesk: '请在道场前台付款：现金、银行转账或刷卡。', billPay: x => `在线支付 ${x}`,
     billChecking: '我们正在确认这笔付款，可能需要几分钟。如果你还没有付款，可以再付一次。',
-    billPaid: '已收到付款 🙏 谢谢！收据会发到你的邮箱。',
-    billGone: '这笔款项已不需要支付。', billErr: '无法打开付款页面。请再试一次，或在道场前台付款。',
+    billPaid: '已收到付款 🙏 谢谢！',
+    billGone: '这笔款项已不需要支付。', billErr: '无法打开付款页面。请过几分钟再试，或联系道场。',
     billRef: r => `参考编号 #${r}`, billLinkNote: '请保留这个参考编号。道场会人工确认付款，通常在当天。' });
   Object.assign(STR.ru, { billH: 'К оплате', billDeskSum: (p, v) => `${p} + НДС ${v}`,
     billOnlineSum: (p, f, v) => `${p} + онлайн-комиссия ${f} + НДС ${v}`,
     billDesk: 'Пожалуйста, оплатите на стойке в шале: наличными, переводом или картой.', billPay: x => `Оплатить онлайн ${x}`,
     billChecking: 'Мы проверяем оплату. Это может занять несколько минут. Если вы не завершили оплату, можно оплатить снова.',
-    billPaid: 'Оплата получена 🙏 Спасибо! Чек придёт на ваш email.',
-    billGone: 'Эту сумму больше не нужно оплачивать.', billErr: 'Не удалось открыть страницу оплаты. Попробуйте ещё раз или оплатите на стойке в шале.',
+    billPaid: 'Оплата получена 🙏 Спасибо!',
+    billGone: 'Эту сумму больше не нужно оплачивать.', billErr: 'Не удалось открыть страницу оплаты. Попробуйте через несколько минут или напишите в шалу.',
     billRef: r => `Номер #${r}`, billLinkNote: 'Сохраните этот номер. Шала подтвердит оплату вручную, обычно в тот же день.' });
   // My account's section 2: upcoming events (Boonchu, 25 Nov 2026: no promo, sale, discount or price anywhere).
   Object.assign(STR.en, { seeEvents: 'Upcoming events',
@@ -5433,6 +5433,7 @@
       try {
         const j = await fetch('/api/bkk/pay/check/' + encodeURIComponent(m)).then(r => r.json());
         if (j.kind === 'tee') { drawAfter(''); return teeReturn(m, j); }
+        if (j.kind === 'bill') { drawAfter(''); return billReturn(m, j, n + 1); }
         if (j.status === 'paid') {
           const signed = !!myCode();
           onPaid(j);
@@ -5453,7 +5454,11 @@
         const j = await fetch('/api/bkk/pay/check/' + encodeURIComponent(m)).then(r => r.json());
         history.replaceState({}, '', location.pathname);
         if (j.kind === 'tee') teeReturn(m, j);
-        else if (j.kind === 'bill') { current = 'me'; billReturn(m, j, 0); }
+        else if (j.kind === 'bill') {
+          // Settled, or paid within WAIT_MIN: My account says so. An older unfinished try leaves the timetable alone.
+          const p = pendingInfo();
+          if (j.status === 'paid' || j.status === 'mismatch' || (p.refno === m && Date.now() - p.at < WAIT_MIN * 60e3)) { current = 'me'; billReturn(m, j, 0); }
+        }
         else if (j.status === 'paid') { current = 'me'; onPaid(j); }
         else if (j.status === 'mismatch') {
           localStorage.removeItem('aybkk_pending');
@@ -5470,6 +5475,11 @@
   // more times. It jumps to the box only the first time back; later visits within WAIT_MIN show it in place.
   function waitBox(m) {
     const pend = pendingInfo();
+    // A bill's first check did not get through: its own checks, never the package box ("your pass is on").
+    if (pend.refno === m && pend.kind === 'bill') {
+      if (Date.now() - pend.at < WAIT_MIN * 60e3) { current = 'me'; billReturn(m, { status: 'pending' }, 0); }
+      return;
+    }
     if (pend.refno !== m || pend.kind === 'tee' || !(Date.now() - pend.at < WAIT_MIN * 60e3)) return;
     if (!pend.closed) drawAfter('wait', pend.existing ? pend.email : '');
     if (!pend.seen && !pend.closed) {

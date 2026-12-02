@@ -572,6 +572,16 @@ const fakeDriver = { session: () => ({
      && ent.includes('12-week checks (1): Anna B.') && ent.includes('Practice journal entries: 2 (Anna B.)')
      && ent.includes('Start page: 3 views · 1 tapped Book · 1 finished') && ent.includes('LINE chats: 2 people (1 new) · hot: 1')
      && ent.trim().endsWith('Today: ฿20,317 in · 3 checked in · 2 booked for tomorrow'), ent);
+  // A mat Kim paid for at the desk after her online order (a bill, 2 Dec 2026): it shows in the day's money, and it
+  // does not settle the package order, which stays in both unpaid lists.
+  await pool.query(`INSERT INTO bkk_orders (refno,kind,member_id,base_thb,fee_thb,vat_thb,amount_thb,status,method,created_at,verified_at,item_name)
+    VALUES (990000000078,'bill',$1,200,0,14,214,'paid','cash','2026-11-09T22:00:00+07:00','2026-11-09T22:00:00+07:00','Mat rental')`, [kim]);
+  const mBill = (await get(`/api/bkk/admin/team/preview?kind=morning&date=${D}`)).body.text || '';
+  const eBill = (await get(`/api/bkk/admin/team/preview?kind=evening&date=${D}&lang=en`)).body.text || '';
+  ok('a bill paid since does not settle an unpaid package order: still in the morning list and the evening pending count; the bill is in the money',
+     mBill.includes('• Kim L. สั่ง 3 months unlimited ฿26,412') && eBill.includes('Still pending: 2 orders ฿52,824')
+     && eBill.includes('Mat rental ×1 ฿214') && eBill.includes('At the desk: cash 2 ฿1,819'), mBill + '\n---\n' + eBill);
+  await pool.query('DELETE FROM bkk_orders WHERE refno=990000000078');
   // The door tablet's key used from another internet today (17 Nov 2026): one line under the classes.
   ok('no door tablet line on a day nobody used its key from elsewhere', !/แท็บเล็ตหน้าประตู|door tablet/i.test(et + ent));
   const dev = (await pool.query(`INSERT INTO bkk_door_devices (name, key_hash, paired_ip, last_ip, last_seen_at, other_ip_at)

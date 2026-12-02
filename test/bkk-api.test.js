@@ -11085,12 +11085,19 @@ const ok = (name, cond, extra = '') => {
       const payPaid = await post(`/api/bkk/me/${ana.code}/bills/${tee.body.bill.id}/pay`, {});
       ok('Pay on a paid bill says it is paid', payPaid.status === 200 && payPaid.body.status === 'paid', JSON.stringify(payPaid.body));
 
-      const fa = await post(`/api/bkk/admin/orders/${p1row.id}/force-activate`, {}, ADMIN);
+      const fa0 = await post(`/api/bkk/admin/orders/${p1row.id}/force-activate`, {}, ADMIN);
+      ok('Activate by hand on another try of a paid bill asks first, naming the payment that paid it',
+        fa0.status === 409 && fa0.body.paidAlready && fa0.body.paidAlready.refno === p3.body.order.refno
+        && (await one('SELECT status FROM bkk_orders WHERE id=$1', [p1row.id])).status === 'mismatch', JSON.stringify(fa0.body));
+      const fa = await post(`/api/bkk/admin/orders/${p1row.id}/force-activate`, { confirm: true }, ADMIN);
       const told = await until(() => tg.some(x => /paid again/.test(x)));
       const billNow = await billRow(tee.body.bill.id);
-      ok('a second payment for a paid bill is kept (it is money) and Telegram says to refund one; the bill keeps the first',
+      ok('...sent anyway, a second payment for a paid bill is kept (it is money) and Telegram says to refund one; the bill keeps the first',
         fa.status === 200 && told && (await one('SELECT status FROM bkk_orders WHERE id=$1', [p1row.id])).status === 'paid' && billNow.order_id === p3row.id
         && tg.some(x => /paid again/.test(x) && /Bill: AYBKK tee x2/.test(x) && /Bill Ana/.test(x)), JSON.stringify(tg));
+      const card2 = ((await J('/api/bkk/admin/members?q=BBILLTEST001', { headers: ADMIN })).body.members || [])[0] || {};
+      ok('...and the student card says it was paid twice', ((card2.bills || []).find(b => b.id === tee.body.bill.id) || {}).paidTimes === 2,
+        JSON.stringify(card2.bills));
       await post(`/api/bkk/admin/orders/${p3row.id}/void`, { reason: 'refunded, paid twice' }, ADMIN);
       const afterVoid = await billRow(tee.body.bill.id);
       ok('voiding one of two payments leaves the bill paid by the other', afterVoid.status === 'paid' && afterVoid.order_id === p1row.id, JSON.stringify(afterVoid));
@@ -11124,13 +11131,18 @@ const ok = (name, cond, extra = '') => {
 
       const carl = await one(`INSERT INTO bkk_members (code,name,email) VALUES ('BBILLTEST003','Bill Carl','bill.carl@example.com') RETURNING id, code`);
       const cb1 = await AB(url(carl.code), { item: 'Mat rental', amount: 200 });
+      const cb2 = await AB(url(carl.code), { item: 'Workshop', amount: 2500 });
       const mg = await post(`/api/bkk/admin/members/${ben.code}/merge`, { from: carl.code, sure: true }, ADMIN);
       const onBen = await meBills(ben.code), viaCarl = await meBills(carl.code);
+      const mdesk = await AB(`bills/${cb1.body.bill.id}/desk`, { method: 'cash' });
       const um = await post(`/api/bkk/admin/members/${carl.code}/unmerge`, {}, ADMIN);
       const backCarl = await meBills(carl.code), benAfter = await meBills(ben.code);
-      ok("a merge takes the folded profile's bills along, and its undo brings them back", mg.status === 200 && onBen.some(b => b.id === cb1.body.bill.id)
-        && viaCarl.some(b => b.id === cb1.body.bill.id) && um.status === 200 && backCarl.length === 1 && backCarl[0].id === cb1.body.bill.id
-        && !benAfter.some(b => b.id === cb1.body.bill.id), JSON.stringify([mg.body, um.body]));
+      const mrow = await one('SELECT member_id FROM bkk_orders WHERE refno=$1', [mdesk.body.order && mdesk.body.order.refno]);
+      ok("a merge takes the folded profile's bills along, and its undo brings them back with what was paid for them meanwhile",
+        mg.status === 200 && [cb1, cb2].every(x => onBen.some(b => b.id === x.body.bill.id) && viaCarl.some(b => b.id === x.body.bill.id))
+        && mdesk.status === 200 && um.status === 200 && backCarl.length === 1 && backCarl[0].id === cb2.body.bill.id
+        && (await billRow(cb1.body.bill.id)).member_id === carl.id && mrow.member_id === carl.id
+        && !benAfter.some(b => b.id === cb2.body.bill.id), JSON.stringify([mg.body, um.body, mrow]));
     } finally {
       clock = clockWas;
       for (const [k, v] of Object.entries(envWas)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
