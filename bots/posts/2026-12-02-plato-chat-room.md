@@ -3,8 +3,8 @@ Status: slide text only, waiting for Boonchu's OK. Photos: "Best 20 mysore Dec 2
 Stakes: practise alone and the bad mornings win, the habit fades. Why care: the right room makes the hard thing feel normal, so you keep coming back.
 Research: bots/research/2026-12-02-room-with-the-best/ (85 checked of 91).
 
-## Set A: The Room
-1. ROOM (060 wide room): Who you practise next to changes how you practise. 9 true stories from science and history. Swipe →
+## Set A: The Shala
+1. SHALA (060 wide room; Boonchu 2 Dec: change ROOM to a word for the close place of learning): Who you practise next to changes how you practise. 9 true stories from science and history. Swipe →
 2. FASTER (002): In 1898 a scientist checked bike racing records. Records set racing real rivals were about 5 seconds a mile faster than records against the clock. [Norman Triplett · American Journal of Psychology · 1898]
 3. SEEN (175): Same at work. In a big supermarket study, cashiers worked a little faster when a fast co-worker joined the shift and could see them. [Mas & Moretti · American Economic Review · 2009]
 4. LONGER (084): Same in exercise. In a plank study, people paired with a stronger partner on screen held about a third longer than people alone. [Irwin, Feltz & Kerr · J Med Internet Res · 2013]
