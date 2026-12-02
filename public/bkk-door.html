@@ -324,7 +324,7 @@
       <button class="row ${b.checked_in_at ? 'in' : ''}" data-code="${esc(b.code)}">
         ${face(b)}<span class="nm">${esc(b.name)}${b.consent === false ? '<i class="agdot" role="img" aria-label="Agreement not signed" title="Agreement not signed"></i>' : ''}<span class="cd">${esc(b.code)}${tags(b).map(([t, c]) =>
           `<i class="tag ${c}">${esc(t)}</i>`).join('')}</span></span>
-        <span class="st">${b.checked_in_at ? '✓ in ' + time(b.checked_in_at) : 'tap to check in'}</span>
+        <span class="st">${b.checked_in_at ? '✓ in ' + time(b.checked_in_at) : b.status === 'noshow' ? 'no-show · tap to check in' : 'tap to check in'}</span>
       </button>`).join('')
       : `<p class="empty">${g.list.length ? 'No one matches that.' : 'No one on the list yet.'}</p>`;
     $('#list').querySelectorAll('.row').forEach(el => el.onclick = () => checkin(el.dataset.code));
@@ -470,6 +470,20 @@
     // Paint it green immediately — the teacher is not going to wait for the network.
     if (b) { b.checked_in_at = new Date().toISOString(); renderList(); renderClasses(); }
     try {
+      // A no-show (the class is over, so the time window would miss it, or find their next class instead):
+      // that seat itself, by its booking. It comes back as came, at the class start.
+      if (b && b.status === 'noshow' && b.id) {
+        const r = await api(`/api/bkk/admin/bookings/${encodeURIComponent(b.id)}/checkin`, { method: 'POST', body: '{"via":"door"}' });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.success) {
+          b.status = 'booked';
+          if (d.booking && d.booking.checkedInAt) { b.checked_in_at = d.booking.checkedInAt; renderList(); renderClasses(); }
+          toast('✓ ' + b.name); return;
+        }
+        b.checked_in_at = null; renderList(); renderClasses();
+        toast(b.name + ': ' + (d.error || 'could not check in'), true);
+        return;
+      }
       const r = await api('/api/bkk/checkin', {
         method: 'POST', body: JSON.stringify({ memberCode: code }) });
       const d = await r.json();

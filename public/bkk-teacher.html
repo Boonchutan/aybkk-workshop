@@ -35,6 +35,8 @@
     border:none;border-top:1px solid var(--line);padding:13px 0;font:inherit;color:var(--ink);cursor:pointer}
   .row .nm{flex:1}.row .nm b{font-family:inherit;font-weight:600;font-size:15.5px}
   .in{color:#187a43;font-weight:600;font-size:12.5px}
+  /* A no-show (booked, never checked in, class over): Check in still turns it into came. */
+  .ns{color:#a33;font-weight:600;font-size:12.5px}
   /* The student's face, or their initials, so a teacher knows who is who (20 Nov 2026). */
   .av{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;overflow:hidden;
     background:var(--blush);color:var(--plum);font-family:'Work Sans',sans-serif;font-weight:700;font-size:15px;letter-spacing:.02em}
@@ -68,6 +70,7 @@
   .say{font-size:13.5px;margin:8px 0 0;min-height:1.2em}
   .say.bad{color:#b3261e}.say.good{color:#187a43}
   @media (prefers-color-scheme:dark){.flag.agr{background:#4f1a14;color:#ffb4a8}}
+  @media (prefers-color-scheme:dark){.ns{color:#ff8f86}}
   @media (prefers-color-scheme:dark){.flag.chk{background:#4a3a12;color:#ffd98a}.flag.rz{background:#16324f;color:#9fcbff}
     .flag.two{background:#4f1d17;color:#ffb4a8}.in{color:#3ddc97}
     .say.bad{color:#ff8f8f}.say.good{color:#3ddc97}}
@@ -169,7 +172,8 @@
       return `<div class="seat" data-b="${Number(s.bookingId)}">
         <div class="top"><button class="row" onclick="open_('${esc(s.ref)}')">${face(s.name, s.photo)}<span class="nm"><b>${esc(s.name)}</b>${tags}<br>
           <span class="muted">${s.notes ? `${s.notes} note${s.notes > 1 ? 's' : ''}` : 'no notes yet'}</span></span></button>
-          ${s.checked_in_at ? `<span class="in">✓ in ${time(s.checked_in_at)}${who}</span>` : `<span class="muted">not yet${s.checkinVia === 'teacher' ? ' (undone)' : ''}</span>`}</div>
+          ${s.checked_in_at ? `<span class="in">✓ in ${time(s.checked_in_at)}${who}</span>` : s.noShow ? '<span class="ns">no-show</span>'
+            : `<span class="muted">not yet${s.checkinVia === 'teacher' ? ' (undone)' : ''}</span>`}</div>
         ${fix ? `<div class="acts">${s.checked_in_at
           ? `<button class="btn ghost" onclick="fixSeat(${Number(s.bookingId)}, true)">Undo check-in</button>`
           : `<button class="btn" onclick="fixSeat(${Number(s.bookingId)}, false)">Check in</button>`}
@@ -288,7 +292,7 @@
       <div class="box"><b>Practice history</b>
         ${(d.recent || []).length ? (d.recent || []).map(b => `<div class="note">
             ${dateOnly(b.class_date)} · ${esc(b.title)}
-            ${b.checked_in_at ? '<span class="in"> ✓ practised</span>' : '<span class="muted"> · booked</span>'}
+            ${b.checked_in_at ? '<span class="in"> ✓ practised</span>' : b.status === 'noshow' ? '<span class="ns"> · no-show</span>' : '<span class="muted"> · booked</span>'}
           </div>`).join('') : '<p class="muted">Nothing yet.</p>'}
       </div>
 

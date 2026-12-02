@@ -146,6 +146,22 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   signed in, they close it, or 2 days pass. A signed-in buyer gets the popup as before (now in 4 languages); a booked class keeps
   its popup. Inside LINE, Instagram, Facebook or WeChat the buy dialog says to open the page in Safari or Chrome before paying
   (LINE gets a button: `?openExternalBrowser=1`), because the bank often hands the student back to the phone's browser.
+- **No-shows (Boonchu, 2 Dec 2026):** `noShowSweep` in `bkk-api.js` (every 10 min, 3 min after start, advisory lock;
+  BKK_TIMERS=off in tests, which call it) turns a seat still `booked` and never checked in into status `noshow` 15 minutes
+  after its class ends, with one row in `bkk_noshows` (keyed by booking, `marked_at`/`marked_via`, `undone_at`/`undone_via`/
+  `undone_by`): the negative mark, staff only (never /me, the door tablet, emails; a student who taps Cancel on one reads
+  "that class is over"). It starts on `noshow_from` in `bkk_settings` (JSON, the day it went live) and each run looks back
+  2 days only, so a later pause or slot change never marks an old seat. Never swept: online classes, CLOSED_DAYS, cancelled
+  classes, moon days, Rezerv seats (`source` rezerv), seats moved onto a pass, a pass paused that day. Any check-in after it
+  (Admin In, /teach, /door, a late add, a Rezerv import saying attended) turns it back to `booked`; a staff cancel ("Excuse"
+  in the class view), Close this class or a merge cancels it. The trigger `bkk_noshow_undone` closes the mark on every such
+  path (`undone_via`: the check-in's `checkin_via`, or `cancelled`, `closed`, `merged`); an unmerge brings a no-show back with
+  its mark. Students cannot cancel an unchecked seat on a class that is over (except a CLOSED_DAYS one). Admin: the Students
+  card and History say "No-shows: N in the last 30 days", each History row says when it was recorded or how it was undone,
+  the calendar shows "✗N" (a swept seat still counts as booked and full), Admin Today, /teach and /door list today's no-shows
+  with Check in (/door by the booking itself). Rolling back to code from before this: first run
+  `UPDATE bkk_bookings SET status='booked' WHERE status='noshow' AND source IS DISTINCT FROM 'rezerv'` (the trigger closes
+  the marks), since older code only knows Rezerv no-shows; the table and trigger can stay.
 - **Passes on the student page and the desk note (24 Nov 2026):** `GET /api/bkk/me/:code` never lists a void pass,
   and marks one whose last day has gone `ended` (a running freeze has moved its end out already); My account shows live passes, with
   ended ones folded under "Past passes". The desk note is `bkk_members.desk_note` (+ `desk_note_at`), one box on the

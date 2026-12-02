@@ -50,7 +50,8 @@
   #gate .lang button{color:var(--soft);border-color:var(--line)}
   #gate .lang button.on{background:var(--plum);color:var(--on-dark);border-color:var(--plum)}
   .attended,.active{background:#e6f6ec;color:#187a43}.upcoming{background:#fff3d6;color:#8a6a12}
-  .noshow{background:#fdeaea;color:#a33}.cancelled,.void,.past{background:#eeeaf0;color:#5d5463}
+  .noshow{background:#fdeaea;color:#a33}
+  .nsl{color:#a33;font-weight:600}.cancelled,.void,.past{background:#eeeaf0;color:#5d5463}
   .refund,.frozen{background:#e3eefa;color:#2a5d8f}
   .btn[disabled]{opacity:.45;cursor:not-allowed}
   .btn.sm{padding:7px 11px;font-size:13px}
@@ -122,6 +123,7 @@
   .cal .cc{display:flex;flex-wrap:wrap;column-gap:4px;font-size:11px;line-height:1.25;font-variant-numeric:tabular-nums}
   .cal .cc b{font-weight:800;color:#FBF5F9;border-radius:3px}
   .cal .cc i{font-style:normal;font-weight:700;color:#C9AFCB}
+  .cal .cc i.ns{color:#FF9C94}
   .cal .full .cc b{background:#FF6FAE;color:#3E1442;padding:0 3px}
   .cal .off{opacity:.55}
   .cal .off .ct,.cal .off .cn,.cal .off .cc b{text-decoration:line-through}
@@ -349,6 +351,7 @@
   .qrlive{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .qrbtns{display:flex;gap:8px;margin-top:14px}
   .qrbtns .btn{flex:1 1 0;min-height:44px}
+  @media (prefers-color-scheme:dark){.nsl{color:#ff8f86}}
   @media (prefers-color-scheme:dark){.rr .in,.drow .in,td .in,.hit em.ok{color:#3ddc97}.now .no{color:#ff8f86}.now{border-left-color:#3ddc97}
     .onote.warn{color:#f2c94c}}
   @media (min-width:560px){
@@ -994,8 +997,9 @@
     noTime: 'Time not known', rCame: 'Came',
     rosterH: 'On the list', rosterNone: 'Nobody booked yet.', matPill: 'mat', tMats: 'Mats to rent',
     rIn: x => `In ${x}`, rNotYet: 'Not yet', rNoShow: 'No-show', covPass: 'aybkk.net pass', covDrop: 'Drop-in',
-    btnIn: 'Check in', btnUndo: 'Undo', btnCancelBk: 'Cancel booking',
+    btnIn: 'Check in', btnUndo: 'Undo', btnCancelBk: 'Cancel booking', btnExcuse: 'Excuse',
     qCancelBk: (n, title, when) => `Cancel ${n}'s booking?\n${title}, ${when}`,
+    qExcuse: (n, title, when) => `Excuse ${n}'s no-show?\n${title}, ${when}\nThe seat is cancelled and the no-show mark is closed. The class stays used.`,
     bkCancelled: (n, back, h, rezerv) => rezerv ? `${n}'s booking is cancelled.`
       : back ? `${n}'s booking is cancelled. The credit is back on their pass.`
       : `${n}'s booking is cancelled. It was too close to the class${h ? ` (less than ${h} hours)` : ''}, so the credit is used.`,
@@ -1037,8 +1041,9 @@
     noTime: 'ไม่ทราบเวลา', rCame: 'มาเรียน',
     rosterH: 'รายชื่อ', rosterNone: 'ยังไม่มีคนจอง', matPill: 'เสื่อ', tMats: 'เช่าเสื่อ',
     rIn: x => `เช็คอิน ${x}`, rNotYet: 'ยังไม่มา', rNoShow: 'จองแล้วไม่มา', covPass: 'แพ็กเกจ aybkk.net', covDrop: 'Drop-in',
-    btnIn: 'เช็คอิน', btnUndo: 'ยกเลิกเช็คอิน', btnCancelBk: 'ยกเลิกการจอง',
+    btnIn: 'เช็คอิน', btnUndo: 'ยกเลิกเช็คอิน', btnCancelBk: 'ยกเลิกการจอง', btnExcuse: 'ยกเว้นการขาด',
     qCancelBk: (n, title, when) => `ยกเลิกการจองของ ${n}?\n${title} ${when}`,
+    qExcuse: (n, title, when) => `ยกเว้นการขาดของ ${n}?\n${title} ${when}\nที่นั่งจะถูกยกเลิก และไม่นับว่าขาด แต่คลาสนี้ยังนับว่าใช้แล้ว`,
     bkCancelled: (n, back, h, rezerv) => rezerv ? `ยกเลิกการจองของ ${n} แล้ว`
       : back ? `ยกเลิกการจองของ ${n} แล้ว คืนครั้งเข้าแพ็กเกจแล้ว`
       : `ยกเลิกการจองของ ${n} แล้ว ยกเลิกช้าเกินไป${h ? ` (น้อยกว่า ${h} ชั่วโมงก่อนคลาส)` : ''} จึงไม่คืนครั้ง`,
@@ -1389,6 +1394,27 @@
       mornings: 'เช้าต่อสัปดาห์', years: 'ปีที่ฝึกอัษฎางค์' },
     lwRuleV: { yes: 'ใช่' }, lwOrMore: n => `${n} ขึ้นไป`, lwRuleEnd: ' การสอนและวิดีโอไม่นับในเกณฑ์นี้',
     lwOlder: 'สัปดาห์ที่มี * นับตรงเกณฑ์ด้วยเกณฑ์ก่อนหน้า',
+  });
+  // No-shows (Boonchu, 2 Dec 2026): marked by the server after each class, staff only.
+  Object.assign(STR.en, {
+    ns30: (n, d) => `No-shows: ${n} in the last 30 days · last ${d}`,
+    nsAt: (d, t) => `no-show recorded ${d} ${t}`,
+    nsUndone: (via, by) => `was a no-show, then ${via}${by ? ` (${by})` : ''}`,
+    nsVia: { tablet: 'checked in on the door tablet', teacher: 'checked in on /teach', door: 'checked in on the door page',
+      admin: 'checked in in Admin', rezerv: 'Rezerv says they came', staff: 'checked in by staff', cancelled: 'excused (seat cancelled)',
+      closed: 'the class was closed', merged: 'a double seat, merged' },
+    nsExcused: n => `${n}'s no-show is excused. The class stays used.`,
+    calNs: n => `✗${n}`, calNsT: n => `${n} no-show${n === 1 ? '' : 's'}`,
+  });
+  Object.assign(STR.th, {
+    ns30: (n, d) => `จองแล้วไม่มา ${n} ครั้งใน 30 วันที่ผ่านมา · ครั้งล่าสุด ${d}`,
+    nsAt: (d, t) => `บันทึกว่าไม่มา ${d} ${t}`,
+    nsUndone: (via, by) => `เคยบันทึกว่าไม่มา แล้ว ${via}${by ? ` (${by})` : ''}`,
+    nsVia: { tablet: 'เช็คอินที่แท็บเล็ตหน้าประตู', teacher: 'เช็คอินใน /teach', door: 'เช็คอินที่หน้าประตู',
+      admin: 'เช็คอินในแอดมิน', rezerv: 'ใน Rezerv บอกว่ามา', staff: 'ทีมงานเช็คอินให้', cancelled: 'ยกเว้นการขาด (ยกเลิกที่นั่ง)',
+      closed: 'คลาสถูกปิด', merged: 'ที่นั่งซ้ำ รวมโปรไฟล์แล้ว' },
+    nsExcused: n => `ยกเว้นการขาดของ ${n} แล้ว คลาสนี้ยังนับว่าใช้แล้ว`,
+    calNs: n => `✗${n}`, calNsT: n => `จองแล้วไม่มา ${n} คน`,
   });
   // The student agreement (20 Nov 2026): the profile line, the lists, the switch.
   Object.assign(STR.en, {
@@ -1858,7 +1884,8 @@
       <span class="muted">${esc(m.email || T('noEmail'))}${m.phone ? ' · ' + esc(m.phone) : ''}
         · ${T('upcoming', m.booked)}${m.source === 'rezerv' ? ' · Rezerv' + (m.rezerv_id ? ' ' + esc(m.rezerv_id) : '') : ''}${
           (m.former_names || []).length ? ' · ' + esc(T('wasL')) + ' ' + m.former_names.map((n, i) => `${esc(n)} <button class="btn sm gray"
-            title="${esc(T('forgetBtn'))}" aria-label="${esc(T('forgetBtn'))}" onclick="forgetName('${esc(m.code)}',${i})">×</button>`).join(', ') : ''}</span>
+            title="${esc(T('forgetBtn'))}" aria-label="${esc(T('forgetBtn'))}" onclick="forgetName('${esc(m.code)}',${i})">×</button>`).join(', ') : ''}</span>${
+        m.noshows30 > 0 ? `<br><span class="nsl">${esc(T('ns30', m.noshows30, ymdLong(m.last_noshow, true)))}</span>` : ''}
       ${(m.passes || []).map(p => `<div style="margin-top:8px">
         <span class="pill ${p.status === 'active' ? 'paid' : 'pending'}">${esc(W(p.status))}</span>
         ${esc(pkgName(p))} —
@@ -2318,8 +2345,11 @@
   const kindCls = k => KIND_SHORT[k] ? k : 'other';
   const plainTitle = c => cls(String(c.title || '').replace(/^\[Online\]\s*/i, ''));
   const shortName = c => KIND_SHORT[c.kind] || plainTitle(c);
-  const isFull = c => c.capacity != null && c.booked >= c.capacity;
-  const countTxt = c => c.capacity != null ? `${c.booked}/${c.capacity}` : String(c.booked);
+  const isFull = c => c.capacity != null && seatsOf(c) >= c.capacity;
+  // A seat the server marked a no-show after its class was still a seat taken: booked counts it, as before the sweep.
+  const seatsOf = c => c.booked + (c.swept || 0);
+  const countTxt = c => c.capacity != null ? `${seatsOf(c)}/${c.capacity}` : String(seatsOf(c));
+  const nsTag = (c, today) => shows(c, today) && c.noShows ? `<i class="ns" title="${esc(T('calNsT', c.noShows))}">${esc(T('calNs', c.noShows))}</i>` : '';
   const shows = (c, today) => c.date <= today && !c.cancelled;      // checked-in counts: today and past only
 
   const calView0 = store.get('aybkk_admin_calview');
@@ -2383,7 +2413,7 @@
     return `<span class="ch moon ${k === 'new' ? 'new' : 'full'}" title="${w}"><b>${w}</b>&nbsp;</span>`; };
   const olTag = c => c.isOnline ? `<b class="ol">${esc(T('lgOnline'))}</b>` : '';
   const lineTitle = (c, today) => [noTime(c) ? T('noTime') : hm(c.startAt), plainTitle(c), c.isOnline ? T('lgOnline') : '', c.teachers,
-    T('nBooked', c.booked, c.capacity), shows(c, today) ? T('nIn', c.checkedIn) : '',
+    T('nBooked', seatsOf(c), c.capacity), shows(c, today) ? T('nIn', c.checkedIn) : '', shows(c, today) && c.noShows ? T('calNsT', c.noShows) : '',
     c.cancelled ? T('closedNote', c.note) : c.offTimetable ? T('closedNote', c.offTimetable) : ''].filter(Boolean).join(' · ');
   const kindLegend = () => ['mysore', 'led_primary', 'led_inter'].map(k =>
     `<span class="cl ${k}"><em class="cn">${KIND_LONG[k]}</em></span>`).join('');
@@ -2397,7 +2427,7 @@
       return `<button class="cl ${kindCls(c.kind)}${isFull(c) ? ' full' : ''}${c.cancelled ? ' off' : ''}"
         onclick="calOpen(event,${i})" title="${esc(lineTitle(c, today))}"><span class="ct">${calHm(c)}</span><em
         class="cn">${esc(shortName(c))}</em>${olTag(c)}<span class="cc"><b>${esc(countTxt(c))}</b>${shows(c, today)
-          ? `<i>✓${esc(c.checkedIn)}</i>` : ''}</span></button>`; };
+          ? `<i>✓${esc(c.checkedIn)}</i>` : ''}${nsTag(c, today)}</span></button>`; };
     let cells = T('wdShort').map(w => `<div class="wd">${esc(w)}</div>`).join('');
     for (let i = 0; i < dowOf(d.from); i++) cells += '<span></span>';
     for (let iso = d.from, n = 1; iso <= d.to; iso = addDays(iso, 1), n++) {
@@ -2430,8 +2460,8 @@
     const block = (c, i) => `<button class="wb ${kindCls(c.kind)}${isFull(c) ? ' full' : ''}${c.cancelled ? ' off' : ''}"
         onclick="calOpen(event,${i})"><span class="ct">${calHm(c)}</span><em class="cn">${esc(plainTitle(c))}</em>${olTag(c)}
         ${c.teachers ? `<span class="tc">${esc(c.teachers)}</span>` : ''}
-        <span class="cc"><b>${esc(T('nBooked', c.booked, c.capacity))}</b></span>
-        ${shows(c, today) ? `<span class="ci">${esc(T('nIn', c.checkedIn))}</span>` : ''}
+        <span class="cc"><b>${esc(T('nBooked', seatsOf(c), c.capacity))}</b></span>
+        ${shows(c, today) ? `<span class="ci">${esc(T('nIn', c.checkedIn))}${c.noShows ? ` · ${esc(T('calNsT', c.noShows))}` : ''}</span>` : ''}
         ${c.cancelled ? `<span class="tc">${esc(T('closedNote', c.note))}</span>` : c.offTimetable ? `<span class="tc">${esc(T('closedNote', c.offTimetable))}</span>` : ''}</button>`;
     const cols = [0, 1, 2, 3, 4, 5, 6].map(k => {
       const iso = addDays(a, k), moon = d.moonDays[iso];
@@ -2455,7 +2485,8 @@
           <span class="muted">${esc([noTime(c) ? T('noTime') : '', c.teachers, c.durationMin ? T('nMin', c.durationMin) : '',
             c.cancelled ? T('closedNote', c.note) : c.offTimetable ? T('closedNote', c.offTimetable) : ''].filter(Boolean).join(' · '))}</span></span>
         <span class="cnt"><b>${esc(countTxt(c))}</b><span class="muted">${esc(T('lgBookedWord'))}</span>${shows(c, today)
-          ? `<span class="in">${esc(T('nIn', c.checkedIn))}</span>` : ''}</span>
+          ? `<span class="in">${esc(T('nIn', c.checkedIn))}</span>` : ''}${shows(c, today) && c.noShows
+          ? `<span class="nsl">${esc(T('calNsT', c.noShows))}</span>` : ''}</span>
         <span class="go" aria-hidden="true">›</span></button>`).join('');
     return `<div class="box"><div class="dayhead">
         <button class="dnav" onclick="calNav(-1)" aria-label="${esc(T('prev'))}">‹</button>
@@ -2530,7 +2561,7 @@
     const today = bkkYmd(), canIn = c.date <= today;
     const end = c.endAt || (c.durationMin ? new Date(Date.parse(c.startAt) + c.durationMin * 60000).toISOString() : null);
     const moon = CAL.data && CAL.data.moonDays && CAL.data.moonDays[c.date];
-    const left = c.capacity != null ? c.capacity - c.booked : null;
+    const left = c.capacity != null ? c.capacity - seatsOf(c) : null;
     const head = `<div class="box hhead"><p style="margin:0">${calBackBtn()}${c.canAdd
         ? ` <button class="btn pink sm" onclick="addJump()">${T('addJump')}</button>` : ''}</p>
       <h2>${esc(plainTitle(c))}${c.isOnline ? ` <span class="pill onl">${esc(T('lgOnline'))}</span>` : ''}</h2>
@@ -2541,7 +2572,7 @@
       ${moon ? `<p class="warnline">${esc(T('moonShut'))}</p>` : ''}
       ${c.slotId == null ? `<p class="muted">${esc(T('slotless'))}</p>` : c.ended ? `<p class="muted">${esc(T('ended'))}</p>` : ''}
       <div class="tiles">
-        ${tile(T('tBooked'), c.capacity != null ? `${c.booked} / ${c.capacity}` : String(c.booked), c.noShows ? T('nNoShows', c.noShows) : '')}
+        ${tile(T('tBooked'), c.capacity != null ? `${seatsOf(c)} / ${c.capacity}` : String(seatsOf(c)), c.noShows ? T('nNoShows', c.noShows) : '')}
         ${tile(T('tIn'), String(c.checkedIn))}
         ${c.mats ? tile(T('tMats'), String(c.mats)) : ''}
         ${left != null ? `<div class="tile${left <= 0 ? ' hot' : ''}"><span>${esc(T('tLeft'))}</span><b>${esc(left > 0 ? String(left)
@@ -2563,6 +2594,7 @@
         !fixed && canIn && !b.checkedInAt ? `<button class="btn sm" onclick="cvCheck(${id},false)">${T('btnIn')}</button>` : '',
         !fixed && b.checkedInAt ? `<button class="btn gray sm" onclick="cvCheck(${id},true)">${T('btnUndo')}</button>` : '',
         !fixed && b.status === 'booked' && !b.checkedInAt ? `<button class="btn red sm" onclick="cvCancel(${id})">${T('btnCancelBk')}</button>` : '',
+        !fixed && b.status === 'noshow' ? `<button class="btn gray sm" onclick="cvCancel(${id},true)">${T('btnExcuse')}</button>` : '',
         histBtn(b.code)].filter(Boolean).join('');
       return `<div class="rr${b.status === 'noshow' ? ' miss' : ''}">${face(b)}
         <div class="rm">${whoBtn(b.code, b.name, 'who-r-' + id)}${b.needMat && b.status === 'booked'
@@ -2616,9 +2648,9 @@
     if (!r) { alert(T('addNoNet')); return; }
     if (await shout(r)) { CV.flash = null; loadClass(); }
   };
-  window.cvCancel = async id => {
+  window.cvCancel = async (id, excuse) => {
     const c = CV.data && CV.data.class, b = c && CV.data.roster.find(x => Number(x.bookingId) === id);
-    if (!b || !confirm(T('qCancelBk', b.name, plainTitle(c), `${ymdLong(c.date, true)} ${time(c.startAt)}`))) return;
+    if (!b || !confirm(T(excuse ? 'qExcuse' : 'qCancelBk', b.name, plainTitle(c), `${ymdLong(c.date, true)} ${time(c.startAt)}`))) return;
     const r = await api(`/api/bkk/bookings/${id}/cancel`, { method: 'POST', body: '{}' }).catch(() => null);
     if (!r) { alert(T('addNoNet')); return; }
     const j = await shout(r);
@@ -2626,6 +2658,7 @@
     // The server's rule decides the credit, and says its number of hours.
     const hrs = j.cutoffHours ?? (String(j.message || '').match(/(\d+)\s*h/) || [])[1];
     const rezerv = b.cover === 'rezerv' && !b.passName;
+    if (excuse && !j.creditReturned) { CV.flash = { kind: 'ok', fresh: true, text: T('nsExcused', b.name) }; loadClass(); return; }
     CV.flash = { kind: j.creditReturned || rezerv ? 'ok' : 'warn', fresh: true,
       text: T('bkCancelled', b.name, !!j.creditReturned, hrs, rezerv || !!j.carried) + (j.carried ? ' ' + T('ontoCarried', j.carried.classes, ymdLong(j.carried.on)) : '') };
     loadClass();
@@ -2923,7 +2956,8 @@
           <td class="nm">${whoBtn(b.code, b.name, `who-t-${g.slotId}-${b.code}`)}${b.need_mat ? ` <span class="pill mat">${esc(T('matPill'))}</span>` : ''}${
             b.consent === false ? `<br><span class="agno">${esc(T('agNot'))}</span>` : ''}</td>
           <td class="muted">${esc(b.code)}</td>
-          <td>${b.checked_in_at ? `<span class="in">${T('checkedIn')}</span>` : `<span class="muted">${T('notYet')}</span>`}</td>
+          <td>${b.checked_in_at ? `<span class="in">${T('checkedIn')}</span>` : b.status === 'noshow'
+            ? `<span class="pill noshow">${esc(T('rNoShow'))}</span>` : `<span class="muted">${T('notYet')}</span>`}</td>
         </tr>`).join('')}</table>` : `<p class="muted">${T('rosterNone')}</p>`}</div>`;
     }).join('');
     $('#view').innerHTML = prog + moneyBox
@@ -4041,8 +4075,10 @@
     // The coming days need no year, so when and class fit side by side on a phone.
     const row = v => `<span>${esc([ymdLong(v.date, true, true), v.time].filter(Boolean).join(' · '))}</span><span>${esc(cls(v.class || ''))}${
       v.onNow ? ` <span class="pill upcoming">${esc(T('nowOn'))}</span>` : ''}${v.cover === 'rezerv' ? ' <span class="muted">Rezerv</span>' : ''}</span>`;
+    const s = h.summary || {};
     return `<div class="now${none ? ' none' : ''}"><h3>${esc(T('nowH'))}</h3>${list.map(pass).join('')}
       ${none ? `<p class="no">${esc(T('nowNone'))}</p><p class="muted">${esc(T('nowNoneHint'))}</p>` : ''}
+      ${s.noShowsLast30 > 0 ? `<p class="nsl">${esc(T('ns30', s.noShowsLast30, ymdLong(s.lastNoShow, true)))}</p>` : ''}
       <h3>${esc(T('nowNextH'))}</h3>${next.length ? `<div class="nbs">${next.map(row).join('')}</div>`
         : `<p class="muted">${esc(T('nowNoBook'))}</p>`}
       ${h.nextBookingsMore ? `<p class="muted">${esc(T('nowMoreBook', h.nextBookingsMore))}</p>` : ''}</div>`;
@@ -4106,6 +4142,9 @@
         <td>${esc(cls(v.class || ''))}</td>
         <td><span class="pill ${st}">${esc(W(st === 'upcoming' ? 'booked' : st))}</span>
           ${st === 'attended' && v.checkedInAt && v.source !== 'rezerv' ? `<br><span class="muted">${esc(T('inAt', time(v.checkedInAt)))}</span>` : ''}
+          ${v.noShow ? `<br><span class="muted">${esc(v.noShow.undoneAt
+            ? T('nsUndone', (T('nsVia') || {})[v.noShow.via] || v.noShow.via || '', v.noShow.by)
+            : T('nsAt', ymdLong(bkkYmd(Date.parse(v.noShow.at)), true), time(v.noShow.at)))}</span>` : ''}
           ${v.cancelReason ? `<br><span class="muted">${esc(v.cancelReason)}</span>` : ''}</td>
         <td class="muted">${esc([W(v.source || 'aybkk'), v.cover === 'rezerv' && v.source !== 'rezerv' ? 'Rezerv' : '',
           v.moved ? T('ontoMoved') : ''].filter(Boolean).join(' · '))}${

@@ -990,6 +990,47 @@ function mountBkk(app, opts = {}) {
     // checked_in_at: an undo on /teach leaves 'teacher' here and no time.
     await q(`ALTER TABLE bkk_bookings ADD COLUMN IF NOT EXISTS checkin_via TEXT`);
     await q(`ALTER TABLE bkk_bookings ADD COLUMN IF NOT EXISTS checkin_by TEXT`);
+    // No-shows (Boonchu, 2 Dec 2026). After a class is over, a seat nobody checked in becomes status 'noshow'
+    // (noShowSweep) and gets one row here: the negative mark on the student's record, staff only. Keyed by the
+    // seat, with no member_id, so a merge moves it with the booking. Whatever turns the seat back (a late check-in
+    // on /teach, Admin, the door or a late add, a staff Excuse, Close this class, a merge, a Rezerv import), the
+    // trigger closes the mark (undone_*), so a student who came never keeps one. A seat swept again (a check-in
+    // undone after the class) reopens its one row. Two servers starting at once (a deploy, the tests) take turns,
+    // and a failure here is logged without stopping the rest of the boot (the payment watch, the timers).
+    try {
+      const c = await pool.connect();
+      try {
+        await c.query('BEGIN');
+        await c.query(`SELECT pg_advisory_xact_lock(hashtext('bkk_noshow_schema'))`);
+        await c.query(`CREATE TABLE IF NOT EXISTS bkk_noshows (
+          booking_id INTEGER PRIMARY KEY REFERENCES bkk_bookings(id),
+          marked_at TIMESTAMPTZ NOT NULL DEFAULT now(), marked_via TEXT NOT NULL DEFAULT 'sweep',
+          undone_at TIMESTAMPTZ, undone_via TEXT, undone_by TEXT)`);
+        // undone_via: how the seat came back. A cancel says why: Close this class ('closed'), a merge ('merged'),
+        // else a staff Excuse ('cancelled'); a check-in says where (checkin_via: admin, teacher, door, tablet, rezerv).
+        await c.query(`CREATE OR REPLACE FUNCTION bkk_noshow_undone() RETURNS trigger LANGUAGE plpgsql AS $f$
+          BEGIN
+            UPDATE bkk_noshows SET undone_at = now(),
+              undone_via = CASE WHEN NEW.status = 'cancelled' THEN
+                  CASE WHEN coalesce(NEW.cancel_reason, '') LIKE 'class cancelled:%' THEN 'closed'
+                       WHEN coalesce(NEW.cancel_reason, '') LIKE 'merged:%' THEN 'merged' ELSE 'cancelled' END
+                ELSE coalesce(NEW.checkin_via, 'staff') END,
+              undone_by = CASE WHEN NEW.status = 'cancelled' THEN NULL ELSE NEW.checkin_by END
+            WHERE booking_id = NEW.id AND undone_at IS NULL;
+            RETURN NULL;
+          END $f$`);
+        await c.query(`DO $$ BEGIN
+          IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'bkk_noshow_undone') THEN
+            CREATE TRIGGER bkk_noshow_undone AFTER UPDATE OF status ON bkk_bookings FOR EACH ROW
+              WHEN (OLD.status = 'noshow' AND NEW.status <> 'noshow') EXECUTE PROCEDURE bkk_noshow_undone();
+          END IF;
+        END $$`);
+        await c.query('COMMIT');
+      } catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; } finally { c.release(); }
+    } catch (e) { console.error('✗ bkk: no-show table or trigger:', e.message); }
+    // The sweep starts on the day this went live: older seats were never swept (before the door tablet,
+    // check-ins were not always taken), so their students get no mark.
+    await q(`INSERT INTO bkk_settings (key,value) VALUES ('noshow_from', $1) ON CONFLICT (key) DO NOTHING`, [JSON.stringify(bkkToday())]);
     // The door tablet (17 Nov 2026). One device key at a time, stored only as a
     // hash; the plain key goes to the tablet once. other_ip_at: when it was last
     // used from an address other than the one it was paired from.
@@ -1300,10 +1341,11 @@ function mountBkk(app, opts = {}) {
   // A visit they came to: a live seat that was checked in (the door, or the
   // class start for one moved over from Rezerv). Written for bkk_bookings b.
   const ATTENDED = `b.status='booked' AND b.checked_in_at IS NOT NULL`;
-  // A no-show: Rezerv said so, or a seat here never checked in by the end of
-  // its day (aybkk.net itself never writes 'noshow').
+  // A no-show: status 'noshow' (Rezerv said so, or noShowSweep wrote it after the class), or a seat here never
+  // checked in by the end of its day (seats from before the sweep began, or not swept: online, closed).
   const NOSHOW = `(b.status='noshow' OR (b.status='booked' AND b.checked_in_at IS NULL
-    AND b.class_date < (now() AT TIME ZONE 'Asia/Bangkok')::date))`;
+    AND b.class_date < (now() AT TIME ZONE 'Asia/Bangkok')::date
+    AND NOT EXISTS (SELECT 1 FROM bkk_class_slots os WHERE os.id=b.slot_id AND os.is_online)))`;
   // A Rezerv class with no time on file is stored at 00:00 with no slot; no
   // class starts at midnight, so that time is shown as unknown.
   const VISIT_TIME = `CASE WHEN b.slot_id IS NULL AND to_char(b.start_at AT TIME ZONE 'Asia/Bangkok','HH24:MI') = '00:00'
@@ -2012,7 +2054,7 @@ function mountBkk(app, opts = {}) {
     const b = (await q(
       `SELECT s.title, b.start_at FROM bkk_orders o
        JOIN bkk_bookings b ON b.slot_id=o.slot_id AND b.class_date=o.class_date
-         AND b.member_id=o.member_id AND b.status='booked'
+         AND b.member_id=o.member_id AND b.status IN ('booked','noshow')
        JOIN bkk_class_slots s ON s.id=b.slot_id
        WHERE o.id=$1 LIMIT 1`, [o.id])).rows[0];
     if (b) return { booking: { title: b.title, startAt: b.start_at } };
@@ -2620,12 +2662,12 @@ function mountBkk(app, opts = {}) {
       // the kept profile's. The other is cancelled, and a class it took off a
       // pass goes back.
       const both = (await client.query(
-        `SELECT f.id AS f, k.id AS k, f.checked_in_at IS NOT NULL AS f_in, k.checked_in_at IS NOT NULL AS k_in,
+        `SELECT f.id AS f, k.id AS k, f.status AS f_st, k.status AS k_st, f.checked_in_at IS NOT NULL AS f_in, k.checked_in_at IS NOT NULL AS k_in,
            f.source = 'rezerv' AS f_rz, k.source = 'rezerv' AS k_rz, f.pass_id AS f_pass, k.pass_id AS k_pass,
            f.moved_at IS NOT NULL AS f_mv, k.moved_at IS NOT NULL AS k_mv
          FROM bkk_bookings f JOIN bkk_bookings k ON k.member_id=$1 AND k.slot_id=f.slot_id
-           AND k.class_date=f.class_date AND k.status='booked'
-         WHERE f.member_id=$2 AND f.status='booked'`, [K, F])).rows;
+           AND k.class_date=f.class_date AND k.status IN ('booked','noshow')
+         WHERE f.member_id=$2 AND f.status IN ('booked','noshow')`, [K, F])).rows;
       for (const s of both) {
         // A Rezerv class staff took from a pass counts as made here: it is the paid one.
         const dropK = (s.f_in && !s.k_in) || (s.f_in === s.k_in && (s.f_mv !== s.k_mv ? s.f_mv : s.k_rz && !s.f_rz));
@@ -2637,7 +2679,7 @@ function mountBkk(app, opts = {}) {
         const kept0 = mv && await moveAbsorbed(client, drop);
         const back = pass && !kept0 ? (await client.query(`UPDATE bkk_passes SET credits_used = credits_used - 1
           WHERE id=$1 AND kind <> 'unlimited' AND credits_used > 0 RETURNING id`, [pass])).rows.length > 0 : false;
-        log.seats.push({ id: drop, pass: back ? pass : null });
+        log.seats.push({ id: drop, pass: back ? pass : null, ...((dropK ? s.k_st : s.f_st) === 'noshow' ? { status: 'noshow' } : {}) });
       }
       const moveAll = t => client.query(`UPDATE ${t} SET member_id=$1 WHERE member_id=$2 RETURNING id`, [K, F]).then(ids);
       log.rows.bkk_orders = await moveAll('bkk_orders');
@@ -2732,13 +2774,13 @@ function mountBkk(app, opts = {}) {
       since.consents = await client.query(`UPDATE bkk_consents SET member_id=$1 WHERE member_id=$2 AND order_id = ANY($3::int[])
         RETURNING id`, [F, K, [...(L.rows.bkk_orders || []), ...since.orders]]).then(ids);
       since.visits = await client.query(`UPDATE bkk_bookings b SET member_id=$1 WHERE b.member_id=$2 AND b.source='rezerv'
-        AND b.via_member = ANY($3::int[]) AND NOT (b.status='booked' AND EXISTS (SELECT 1 FROM bkk_bookings o WHERE o.member_id=$1
-          AND o.slot_id=b.slot_id AND o.class_date=b.class_date AND o.status='booked')) RETURNING b.id`, [F, K, fam]).then(ids);
+        AND b.via_member = ANY($3::int[]) AND NOT (b.status IN ('booked','noshow') AND EXISTS (SELECT 1 FROM bkk_bookings o WHERE o.member_id=$1
+          AND o.slot_id=b.slot_id AND o.class_date=b.class_date AND o.status IN ('booked','noshow'))) RETURNING b.id`, [F, K, fam]).then(ids);
       // A class goes with the pass that paid for it, unless that student already holds a seat in it,
       // or it is the kept student's own Rezerv-covered class staff took from it (it stays with them; below).
       since.bookings = await client.query(`UPDATE bkk_bookings b SET member_id=$1 WHERE b.member_id=$2 AND b.pass_id = ANY($3::int[])
-        AND NOT (b.status='booked' AND EXISTS (SELECT 1 FROM bkk_bookings o WHERE o.member_id=$1 AND o.slot_id=b.slot_id
-          AND o.class_date=b.class_date AND o.status='booked'))
+        AND NOT (b.status IN ('booked','noshow') AND EXISTS (SELECT 1 FROM bkk_bookings o WHERE o.member_id=$1 AND o.slot_id=b.slot_id
+          AND o.class_date=b.class_date AND o.status IN ('booked','noshow')))
         AND NOT (b.moved_at IS NOT NULL AND NOT (b.id = ANY($4::int[]))
           AND (b.via_member IS NULL OR NOT b.via_member = ANY($5::int[]))) RETURNING b.id`,
         [F, K, [...(L.rows.bkk_passes || []), ...since.passes], L.rows.bkk_bookings || [], fam]).then(ids);
@@ -2812,7 +2854,7 @@ function mountBkk(app, opts = {}) {
             b.moved_at IS NOT NULL AND (SELECT p.member_id FROM bkk_passes p WHERE p.id=b.pass_id) IS DISTINCT FROM b.member_id AS apart
           FROM bkk_bookings b WHERE b.id=$1 AND b.status='cancelled' AND b.cancel_reason LIKE 'merged:%'
             AND NOT EXISTS (SELECT 1 FROM bkk_bookings o WHERE o.member_id=b.member_id AND o.slot_id=b.slot_id
-              AND o.class_date=b.class_date AND o.status='booked')`, [s.id])).rows[0];
+              AND o.class_date=b.class_date AND o.status IN ('booked','noshow'))`, [s.id])).rows[0];
         let can = !!seat;
         // A class still to come takes the seat only if it still runs and has room, as any booking.
         if (can && seat.ahead && seat.slot_id) {
@@ -2825,8 +2867,10 @@ function mountBkk(app, opts = {}) {
         if (can && s.pass && !seat.apart) can = (await client.query(`UPDATE bkk_passes SET credits_used = credits_used + 1
           WHERE id=$1 AND (kind='unlimited' OR credits_used < credits_total) RETURNING id`, [s.pass])).rows.length > 0;
         if (!can) { seatsNotBack++; continue; }
-        await client.query(`UPDATE bkk_bookings SET status='booked', cancelled_at=NULL, cancel_reason=NULL${seat.apart
-          ? `, pass_id=NULL, cover='rezerv', moved_at=NULL` : ''} WHERE id=$1`, [s.id]);
+        await client.query(`UPDATE bkk_bookings SET status=$2, cancelled_at=NULL, cancel_reason=NULL${seat.apart
+          ? `, pass_id=NULL, cover='rezerv', moved_at=NULL` : ''} WHERE id=$1`, [s.id, s.status === 'noshow' ? 'noshow' : 'booked']);
+        if (s.status === 'noshow') await client.query(`UPDATE bkk_noshows SET undone_at=NULL, undone_via=NULL, undone_by=NULL
+          WHERE booking_id=$1`, [s.id]);
       }
       const back = MERGE_FIELDS.filter(k => k in (L.fields || {}));
       const keepNow = (await client.query('SELECT * FROM bkk_members WHERE id=$1', [K])).rows[0];
@@ -3227,7 +3271,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         `SELECT b.*, to_char(b.class_date,'YYYY-MM-DD') AS "classDate", s.title, s.start_time, s.is_online,
            b.start_at >= now() AS ahead FROM bkk_bookings b
          JOIN bkk_class_slots s ON s.id=b.slot_id
-         WHERE b.member_id=$1 AND b.status='booked'
+         WHERE b.member_id=$1 AND b.status IN ('booked','noshow')
            AND (b.start_at >= now() OR b.class_date = (now() AT TIME ZONE 'Asia/Bangkok')::date)
          ORDER BY b.start_at`, [m.id])).rows;
       const bookings = seats.filter(b => b.ahead).map(({ ahead, ...b }) => b);
@@ -3400,6 +3444,8 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       if (on) {
         out.booking = checkIn ? (await db.query(
           `UPDATE bkk_bookings SET status='booked',
+             checkin_via = CASE WHEN checked_in_at IS NULL THEN 'admin' ELSE checkin_via END,
+             checkin_by = CASE WHEN checked_in_at IS NULL THEN NULL ELSE checkin_by END,
              checked_in_at = COALESCE(checked_in_at, ${over ? 'start_at' : 'now()'}) WHERE id=$1 RETURNING *`,
           [on.id])).rows[0] : on;
         out.already = true;
@@ -3469,7 +3515,8 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       if (pass.daily_cap) {
         const today = (await db.query(
           `SELECT count(*)::int AS n FROM bkk_bookings
-           WHERE member_id=$1 AND class_date=$2 AND status='booked'`, [member.id, date])).rows[0].n;
+           WHERE member_id=$1 AND class_date=$2
+             AND (status='booked' OR (status='noshow' AND source IS DISTINCT FROM 'rezerv'))`, [member.id, date])).rows[0].n;
         if (today >= pass.daily_cap)
           throw new Error(`limit is ${pass.daily_cap} classes per day`);
       }
@@ -3541,6 +3588,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const staff = isAdmin(req);
       const who = staff ? null : await memberByCode(mcode);
       if (!b || (!staff && (!who || b.mcode !== who.code))) return res.status(404).json({ error: 'booking not found' });
+      if (!staff && b.status === 'noshow') return res.status(409).json({ error: 'that class has already started' });
       if (b.status !== 'booked') return res.status(409).json({ error: 'already ' + b.status });
       if (b.is_online !== false && needMat) return res.status(409).json({ error: 'an online class needs no mat from the shala' });
       if (!staff && new Date(b.start_at) <= bkkNow()) return res.status(409).json({ error: 'that class has already started' });
@@ -3556,9 +3604,10 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       await client.query('BEGIN');
       const b = (await client.query(
         `SELECT b.*, m.code AS mcode, s.code AS slot_code, to_char(b.class_date,'YYYY-MM-DD') AS day,
-           b.booked_at > b.start_at + make_interval(mins => coalesce(s.duration_min, 120)) AS added_late
+           b.booked_at > b.start_at + make_interval(mins => coalesce(s.duration_min, 120)) AS added_late,
+           b.start_at + make_interval(mins => coalesce(s.duration_min, 120)) <= $2::timestamptz AS ended
          FROM bkk_bookings b JOIN bkk_members m ON m.id=b.member_id LEFT JOIN bkk_class_slots s ON s.id=b.slot_id
-         WHERE b.id=$1 FOR UPDATE OF b, m`, [req.params.id])).rows[0];
+         WHERE b.id=$1 FOR UPDATE OF b, m`, [req.params.id, bkkNow()])).rows[0];
       if (!b) throw new Error('booking not found');
       // The member code is REQUIRED. It used to be optional, which meant omitting
       // it skipped the ownership check entirely and let anyone cancel any booking
@@ -3566,8 +3615,14 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const who = isAdmin(req) ? null : await memberByCode(mcode, client);
       if (!isAdmin(req) && (!who || b.mcode !== who.code)) throw new Error('not your booking');
       if (b.slot_id == null) throw new Error(REZERV_READONLY);
-      if (b.status !== 'booked') throw new Error('already ' + b.status);
+      // Staff may excuse a no-show (the student told the shala): cancelling it closes its mark (the trigger).
+      // A student never reads the mark: to them a swept seat is a class that is over.
+      if (!isAdmin(req) && b.status === 'noshow') throw new Error('that class is over');
+      if (b.status !== 'booked' && !(isAdmin(req) && b.status === 'noshow')) throw new Error('already ' + b.status);
       if (b.moved_at && !isAdmin(req)) throw new Error('staff took this class from your pass: ask the shala');
+      // A seat never checked in, on a class that is over, is not cancelled by the student (a missed class would
+      // slip past its no-show), except on a class the shala closed, whose credit always comes back.
+      if (!isAdmin(req) && b.ended && !b.checked_in_at && !closedFor(b.slot_code, b.day)) throw new Error('that class is over');
 
       const hoursLeft = (new Date(b.start_at) - bkkNow()) / 3600000;
       // Staff taking off someone they put on a class after it was over (the
@@ -3612,14 +3667,20 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       if (!m) return res.status(404).json({ ok: false, reason: 'unknown member' });
       const b = (await q(
         `SELECT b.*, s.title FROM bkk_bookings b JOIN bkk_class_slots s ON s.id=b.slot_id
-         WHERE b.member_id=$1 AND b.status='booked'
+         WHERE b.member_id=$1 AND b.status IN ('booked','noshow')
            AND b.start_at BETWEEN now() - ($2 || ' minutes')::interval
                               AND now() + ($2 || ' minutes')::interval
-         ORDER BY abs(extract(epoch FROM (b.start_at - now()))) LIMIT 1`, [m.id, win])).rows[0];
+         ORDER BY b.status='booked' DESC, abs(extract(epoch FROM (b.start_at - now()))) LIMIT 1`, [m.id, win])).rows[0];
       if (!b) return res.json({ ok: false, name: m.name, reason: 'no booking for this time' });
-      await q(`UPDATE bkk_bookings SET checked_in_at = COALESCE(checked_in_at, now()),
-        checkin_via = CASE WHEN checked_in_at IS NULL THEN 'door' ELSE checkin_via END,
-        checkin_by = CASE WHEN checked_in_at IS NULL THEN NULL ELSE checkin_by END WHERE id=$1`, [b.id]);
+      // A seat already marked a no-show (scanned after its class) comes back as came, at the class start.
+      const upd = await q(`UPDATE bkk_bookings b SET status='booked', checked_in_at = COALESCE(b.checked_in_at,
+          CASE WHEN now() > b.start_at + make_interval(mins => coalesce(s.duration_min, 120)) THEN b.start_at ELSE now() END),
+        checkin_via = CASE WHEN b.checked_in_at IS NULL THEN 'door' ELSE b.checkin_via END,
+        checkin_by = CASE WHEN b.checked_in_at IS NULL THEN NULL ELSE b.checkin_by END
+        FROM bkk_class_slots s WHERE b.id=$1 AND s.id=b.slot_id AND b.status IN ('booked','noshow')`, [b.id])
+        .catch(e => { if (/duplicate key/.test(e.message)) return { rowCount: 0 }; throw e; })
+        .then(r => r.rowCount);
+      if (!upd) return res.json({ ok: false, name: m.name, reason: 'that booking was cancelled' });
       res.json({ ok: true, name: m.name, className: b.title, startAt: b.start_at });
     } catch (e) { res.status(500).json({ ok: false, reason: e.message }); }
   });
@@ -4094,6 +4155,84 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
     return { sent: !!r.ok, date, text, error: r.ok ? undefined : r.error };
   }
 
+  // ── No-shows (Boonchu, 2 Dec 2026) ──────────────────────────────────────────
+  // NOSHOW_GRACE_MIN after a class ends (a teacher can still tap in someone they forgot), every seat still
+  // booked and never checked in becomes 'noshow', with its mark in bkk_noshows. Each run looks back
+  // NOSHOW_LOOKBACK_DAYS (never before noshow_from), so a server stop, or a check-in undone after the class, is
+  // caught on the next run, while an older seat is never judged again by what changed since (a later pause
+  // overwrites the dates of the one before: a seat skipped for a pause must stay skipped).
+  // Left alone: online classes (nobody checks in at home), a class closed (CLOSED_DAYS), cancelled or on a moon
+  // day (it did not run: staff press Close this class), a slot not on that day or no longer on the timetable,
+  // seats moved over from Rezerv (Rezerv's own file says who came) or moved onto a pass, and a seat whose pass
+  // was paused that day. A check-in racing the sweep wins: the seat is changed only while still unchecked,
+  // under the class's own lock (takeSeat's).
+  const NOSHOW_GRACE_MIN = 15, NOSHOW_LOOKBACK_DAYS = 2;
+  const NOSHOW_LOCK = `hashtext('bkk_noshow_sweep')`;
+  async function noShowSweep({ now = bkkNow().getTime() } = {}) {
+    const lock = await pool.connect();
+    let held = false, broken = false;
+    const dropped = e => { broken = true; console.error('[bkk noshow] sweep lock connection lost:', e.message); };
+    lock.on('error', dropped);
+    try {
+      try { held = (await lock.query(`SELECT pg_try_advisory_lock(${NOSHOW_LOCK}) AS ok`)).rows[0].ok; }
+      catch (e) { broken = true; throw e; }
+      if (!held) return { ran: false, reason: 'busy', marked: 0 };
+      const from = await getSetting('noshow_from', null);
+      if (!realYmd(from)) return { ran: false, reason: 'no start day', marked: 0 };
+      const rows = (await q(
+        `SELECT b.id, b.slot_id, to_char(b.class_date,'YYYY-MM-DD') AS d, s.code, s.weekday, s.only_date, s.active
+         FROM bkk_bookings b JOIN bkk_class_slots s ON s.id=b.slot_id
+         LEFT JOIN bkk_class_overrides ov ON ov.slot_id=b.slot_id AND ov.class_date=b.class_date
+         LEFT JOIN bkk_passes p ON p.id=b.pass_id
+         WHERE b.status='booked' AND b.checked_in_at IS NULL
+           AND b.class_date >= greatest($1::date, ($2::timestamptz AT TIME ZONE 'Asia/Bangkok')::date - $4::int)
+           AND s.is_online IS NOT TRUE AND b.source IS DISTINCT FROM 'rezerv' AND b.moved_at IS NULL
+           AND b.start_at + make_interval(mins => coalesce(s.duration_min, 120) + $3) <= $2::timestamptz
+           AND NOT coalesce(ov.cancelled, false)
+           AND NOT coalesce(p.frozen_from <= b.class_date AND (p.frozen_until IS NULL OR b.class_date < p.frozen_until), false)
+           AND NOT coalesce(p.status = 'frozen' AND p.frozen_from IS NULL, false)
+         ORDER BY b.class_date, b.slot_id, b.id`, [from, new Date(now), NOSHOW_GRACE_MIN, NOSHOW_LOOKBACK_DAYS])).rows;
+      const groups = new Map();
+      for (const r of rows) {
+        if (!r.active || !slotOn(r, r.d) || moonDaysBetween(r.d, r.d).size || closedFor(r.code, r.d)) continue;
+        const k = `${r.slot_id}|${r.d}`;
+        if (!groups.has(k)) groups.set(k, { slotId: r.slot_id, d: r.d, ids: [] });
+        groups.get(k).ids.push(r.id);
+      }
+      let marked = 0, classes = 0;
+      for (const g of groups.values()) {
+        if (broken) break;
+        const client = await pool.connect();
+        try {
+          await client.query('BEGIN');
+          await client.query('SELECT pg_advisory_xact_lock($1::int, $2::int)', [g.slotId, Number(g.d.replace(/-/g, ''))]);
+          const done = (await client.query(
+            `UPDATE bkk_bookings SET status='noshow' WHERE id = ANY($1::int[]) AND status='booked' AND checked_in_at IS NULL
+             RETURNING id`, [g.ids])).rows.map(x => x.id);
+          if (done.length) await client.query(
+            `INSERT INTO bkk_noshows (booking_id, marked_at, marked_via) SELECT unnest($1::int[]), $2, 'sweep'
+             ON CONFLICT (booking_id) DO UPDATE SET marked_at=EXCLUDED.marked_at, marked_via=EXCLUDED.marked_via,
+               undone_at=NULL, undone_via=NULL, undone_by=NULL`, [done, new Date(now)]);
+          await client.query('COMMIT');
+          marked += done.length; if (done.length) classes++;
+        } catch (e) {
+          await client.query('ROLLBACK').catch(() => {});
+          console.error('[bkk noshow] class', g.slotId, g.d, 'failed:', e.message);
+        } finally { client.release(); }
+      }
+      return { ran: true, from, marked, classes };
+    } finally {
+      if (held && !broken) await lock.query(`SELECT pg_advisory_unlock(${NOSHOW_LOCK})`).catch(() => { broken = true; });
+      lock.removeListener('error', dropped);
+      lock.release(broken);
+    }
+  }
+  function startNoShowWatch() {
+    const run = () => noShowSweep().catch(e => console.error('[bkk noshow] sweep failed:', e.message));
+    setTimeout(run, 3 * 60000).unref();
+    setInterval(run, 10 * 60000).unref();
+  }
+
   // server.js runs both on a clock; a test turns them off (timers: false, or
   // BKK_TIMERS=off) and calls paySweep and moneyTick itself.
   function startPayWatch() {
@@ -4551,7 +4690,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
     const ids = [...new Set(pairs.flatMap(p => [p.rid, p.aid]))];
     const use = ids.length ? (await db.query(`SELECT p.id, p.source, p.kind, p.credits_total, p.credits_used,
         to_char(p.valid_from,'YYYY-MM-DD') AS valid_from, to_char(p.valid_until,'YYYY-MM-DD') AS valid_until,
-        count(b.id) FILTER (WHERE b.status='booked' AND (b.checked_in_at IS NOT NULL OR b.class_date < $2::date))::int AS used,
+        count(b.id) FILTER (WHERE b.status='noshow' OR (b.status='booked' AND (b.checked_in_at IS NOT NULL OR b.class_date < $2::date)))::int AS used,
         count(b.id) FILTER (WHERE b.status='booked' AND b.checked_in_at IS NULL AND b.class_date >= $2::date)::int AS ahead
       FROM bkk_passes p LEFT JOIN bkk_bookings b ON b.pass_id=p.id WHERE p.id = ANY($1) GROUP BY p.id`, [ids, today])).rows : [];
     const pass = id => { const p = use.find(x => x.id === id);
@@ -4851,12 +4990,12 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const on = await consentMode() !== 'off';
       const r = await q(
         `SELECT s.title, b.class_date, b.start_at, m.name, m.code, m.photo_id, b.checked_in_at,${on ? ` ${SIGNED('m.id')} AS consent,` : ''}
-           b.slot_id, b.cover, b.source, b.need_mat, pr.name_en AS pass_name,
+           b.id, b.status, b.slot_id, b.cover, b.source, b.need_mat, pr.name_en AS pass_name,
            coalesce(pr.kind = 'credits' AND pr.credits = 1, false) AS dropin
          FROM bkk_bookings b JOIN bkk_class_slots s ON s.id=b.slot_id
          JOIN bkk_members m ON m.id=b.member_id
          LEFT JOIN bkk_passes p ON p.id=b.pass_id LEFT JOIN bkk_products pr ON pr.id=p.product_id
-         WHERE b.status='booked' AND b.class_date = $1::date
+         WHERE b.status IN ('booked','noshow') AND b.class_date = $1::date
          ORDER BY b.start_at, m.name`, [today]);
       const money = (await q(
         `SELECT method, count(*)::int AS n, sum(amount_thb)::int AS total FROM bkk_orders
@@ -4881,7 +5020,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
           return { slotId: s.id, date: today, title: s.title, startAt: startAtISO(today, s.start_time),
             durationMin: s.duration_min, isOnline: s.is_online, capacity: (ov && ov.capacity != null) ? ov.capacity : s.capacity,
             booked: list.length, checkedIn: list.filter(b => b.checked_in_at).length,
-            mats: list.filter(b => b.need_mat).length };
+            noShows: list.filter(b => b.status === 'noshow').length, mats: list.filter(b => b.need_mat).length };
         }).filter(Boolean);
       }
       res.json({ bookings: r.rows.map(({ photo_id, ...b }) => ({ ...b, photo: faceSmall(photo_id, b.code) })), money, classes });
@@ -6054,6 +6193,9 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         `SELECT m.*,
            (SELECT count(*)::int FROM bkk_bookings b
              WHERE b.member_id = m.id AND b.status='booked' AND b.start_at >= now()) AS booked,
+           (SELECT count(*)::int FROM bkk_bookings b WHERE b.member_id = m.id AND b.status='noshow'
+             AND b.class_date > (now() AT TIME ZONE 'Asia/Bangkok')::date - 30) AS noshows30,
+           (SELECT to_char(max(b.class_date),'YYYY-MM-DD') FROM bkk_bookings b WHERE b.member_id = m.id AND b.status='noshow') AS last_noshow,
            ${mode === 'off' ? '' : `${SIGNED('m.id')} AS consent_signed, ${GUARDIAN_DUE('m.id')} AS guardian_due,`}
            EXISTS (SELECT 1 FROM bkk_passes p WHERE ${usable}) AS has_pass,
            (SELECT to_char(min(p.valid_from),'YYYY-MM-DD') FROM bkk_passes p WHERE ${usable}
@@ -6598,15 +6740,22 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const came = (await db.query(`SELECT 1 FROM bkk_bookings WHERE slot_id=$1 AND class_date=$2 AND member_id=$3
           AND status='booked' AND checked_in_at IS NOT NULL AND source IS DISTINCT FROM 'rezerv'`, [slot.id, when.date, m.id])).rows[0];
       if (came) { warn(why('cameDoor', t.status)); return { result: 'matched' }; }
+      // Our own seat, already marked a no-show after its class: Rezerv saying the same is that one no-show.
+      if (t.status === 'noshow' && (await db.query(`SELECT 1 FROM bkk_bookings WHERE slot_id=$1 AND class_date=$2 AND member_id=$3
+          AND status='noshow' AND source IS DISTINCT FROM 'rezerv'`, [slot.id, when.date, m.id])).rows[0]) return { result: 'matched' };
     }
     if (slot && t.status === 'booked') {
       // On the list here already (the door, or booked on aybkk.net): one visit, not two.
+      // A seat here marked a no-show after its class, which Rezerv says they came to: came (the trigger closes the mark).
       const seat = (await db.query(
-        `SELECT id, checked_in_at FROM bkk_bookings WHERE slot_id=$1 AND class_date=$2 AND member_id=$3 AND status='booked'`,
+        `SELECT id, status, checked_in_at FROM bkk_bookings WHERE slot_id=$1 AND class_date=$2 AND member_id=$3
+           AND status IN ('booked','noshow') ORDER BY status='booked' DESC LIMIT 1`,
         [slot.id, when.date, m.id])).rows[0];
       if (seat) {
         if (!t.checkedIn || seat.checked_in_at) return { result: 'matched' };
-        await db.query('UPDATE bkk_bookings SET checked_in_at=$2 WHERE id=$1', [seat.id, t.checkedIn]);
+        await db.query(`UPDATE bkk_bookings SET status='booked', checked_in_at=$2,
+            checkin_via = CASE WHEN status='noshow' THEN 'rezerv' ELSE checkin_via END,
+            checkin_by = CASE WHEN status='noshow' THEN NULL ELSE checkin_by END WHERE id=$1`, [seat.id, t.checkedIn]);
         return { result: 'updated' };
       }
       if (future) {
@@ -7091,8 +7240,9 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const [visits, pays, passes, notes, photos, checks, active] = await Promise.all([
         q(`SELECT b.id, to_char(b.class_date,'YYYY-MM-DD') AS date, ${VISIT_TIME} AS time,
              coalesce(s.title, b.class_title) AS class, b.status, b.checked_in_at, b.cancelled_at, b.cancel_reason,
-             b.cover, b.source, b.slot_id, b.start_at, b.pass_id, b.moved_at, s.is_online, s.duration_min
-           FROM bkk_bookings b LEFT JOIN bkk_class_slots s ON s.id=b.slot_id
+             b.cover, b.source, b.slot_id, b.start_at, b.pass_id, b.moved_at, s.is_online, s.duration_min,
+             n.marked_at AS ns_at, n.undone_at AS ns_undone_at, n.undone_via AS ns_via, n.undone_by AS ns_by
+           FROM bkk_bookings b LEFT JOIN bkk_class_slots s ON s.id=b.slot_id LEFT JOIN bkk_noshows n ON n.booking_id=b.id
            WHERE b.member_id=$1 ORDER BY b.class_date DESC, b.start_at DESC, b.id DESC`, [m.id]),
         q(`SELECT o.id, to_char(${PAY_AT} AT TIME ZONE 'Asia/Bangkok','YYYY-MM-DD') AS date,
              to_char(${PAY_AT} AT TIME ZONE 'Asia/Bangkok','HH24:MI') AS time, coalesce(pr.name_en, o.item_name) AS item,
@@ -7132,7 +7282,11 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
           visitsLast90: came.filter(v => v.date > daysAgo(90)).length,
           firstVisit: came.length ? came[came.length - 1].date : null,
           lastVisit: came.length ? came[0].date : null,
-          noShows: visits.rows.filter(v => v.status === 'noshow' || (v.status === 'booked' && !v.checked_in_at && v.date < today)).length,
+          // Online classes are never no-shows (nobody checks in at home; membershipOut counts them as came).
+          noShows: visits.rows.filter(v => v.status === 'noshow' || (v.status === 'booked' && !v.checked_in_at && v.date < today && !v.is_online)).length,
+          // The marks (bkk_noshows, and Rezerv's own) of the last 30 days, for the line staff act on.
+          noShowsLast30: visits.rows.filter(v => v.status === 'noshow' && v.date > daysAgo(30)).length,
+          lastNoShow: (visits.rows.find(v => v.status === 'noshow') || {}).date || null,
           cancellations: visits.rows.filter(v => v.status === 'cancelled').length,
           totalPaid: money.reduce((s, o) => s + o.amount_thb, 0),
           // A ฿0 line (a Rezerv bonus or a pass entered for check-in) is not a payment.
@@ -7149,6 +7303,8 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         visits: visits.rows.map(v => ({ id: v.id, date: v.date, time: v.time, class: v.class, status: visitStatusOut(v),
           checkedInAt: v.checked_in_at, cancelledAt: v.cancelled_at, cancelReason: v.cancel_reason,
           cover: v.cover, source: v.source, upcoming: upcoming(v), passId: v.pass_id,
+          // Recorded by the sweep after the class; undone when they were checked in later or excused.
+          ...(v.ns_at ? { noShow: { at: v.ns_at, undoneAt: v.ns_undone_at, via: v.ns_via, by: v.ns_by } } : {}),
           moved: !!v.moved_at && !!v.pass_id && (v.status === 'booked'
             || (v.status === 'cancelled' && !/^merged:/.test(v.cancel_reason || ''))) })),
         payments: pays.rows.map(o => ({ id: o.id, date: o.date, time: o.time, item: o.item, amount: o.amount_thb,
@@ -7192,9 +7348,12 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const manual = `o.status='paid' AND o.gateway_note LIKE 'MANUAL ACTIVATION%'`;
       // A group of ฿0 lines only (no payment, no money) is no line in a table.
       const noZero = `(count(*) FILTER (WHERE o.amount_thb <> 0) > 0)`;
+      // Booked: every seat taken, so a seat the sweep marked a no-show still counts as booked, as it did
+      // before the sweep. Rezerv's own no-shows stay out of it, as they always have.
+      const SEAT = `(b.status='booked' OR (b.status='noshow' AND b.source IS DISTINCT FROM 'rezerv'))`;
       const [v, first, vDay, vClass, vSource, mTot, mDay, mMethod, mItem, mSource, sold, expiring, notSeen] = await Promise.all([
         all(`SELECT count(*) FILTER (WHERE ${ATTENDED})::int AS total,
-               count(*) FILTER (WHERE b.status='booked')::int AS booked,
+               count(*) FILTER (WHERE ${SEAT})::int AS booked,
                count(*) FILTER (WHERE ${NOSHOW})::int AS no_shows,
                count(*) FILTER (WHERE b.status='cancelled')::int AS cancelled,
                count(DISTINCT b.member_id) FILTER (WHERE ${ATTENDED})::int AS students
@@ -7203,7 +7362,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
                WHERE ${ATTENDED} GROUP BY b.member_id) f WHERE f.first BETWEEN $1::date AND $2::date`),
         all(`SELECT to_char(b.class_date,'YYYY-MM-DD') AS date, count(*) FILTER (WHERE b.checked_in_at IS NOT NULL)::int AS attended,
                count(*)::int AS booked
-             FROM bkk_bookings b WHERE b.status='booked' AND ${inRange} GROUP BY b.class_date ORDER BY b.class_date`),
+             FROM bkk_bookings b WHERE ${SEAT} AND ${inRange} GROUP BY b.class_date ORDER BY b.class_date`),
         all(`SELECT coalesce(s.title, b.class_title, 'Class') AS title, ${VISIT_TIME} AS time,
                count(*) FILTER (WHERE b.checked_in_at IS NOT NULL)::int AS attended,
                count(DISTINCT b.class_date) FILTER (WHERE b.checked_in_at IS NOT NULL)::int AS classes
@@ -7520,7 +7679,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         const VT = VISIT_TIME.replace(/\bb\./g, 'o.');
         const same = (await client.query(`SELECT ${VT} AS t, coalesce(s.title, o.class_title) AS c
           FROM bkk_bookings o LEFT JOIN bkk_class_slots s ON s.id=o.slot_id
-          WHERE o.member_id=$1 AND o.class_date=$2::date AND o.id<>$3 AND o.status='booked' AND o.pass_id IS NOT NULL
+          WHERE o.member_id=$1 AND o.class_date=$2::date AND o.id<>$3 AND o.status IN ('booked','noshow') AND o.pass_id IS NOT NULL
           ORDER BY o.start_at`, [b.member_id, b.d, b.id])).rows.find(o => !o.t || !b.t || o.t === b.t);
         const paid = (await client.query(
           `(SELECT 'rezerv' AS why, coalesce(pr.name_en, 'Rezerv package') AS name, to_char(r.valid_from,'YYYY-MM-DD') AS f,
@@ -7693,9 +7852,9 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         q(`SELECT n.*, t.name AS teacher_name FROM bkk_notes n
            LEFT JOIN bkk_teachers t ON t.id=n.teacher_id
            WHERE n.member_id=$1 ORDER BY n.created_at DESC LIMIT 50`, [m.id]),
-        q(`SELECT b.class_date, b.checked_in_at, s.title FROM bkk_bookings b
+        q(`SELECT b.class_date, b.checked_in_at, b.status, s.title FROM bkk_bookings b
            JOIN bkk_class_slots s ON s.id=b.slot_id
-           WHERE b.member_id=$1 AND b.status='booked'
+           WHERE b.member_id=$1 AND b.status IN ('booked','noshow')
            ORDER BY b.start_at DESC LIMIT 20`, [m.id]),
       ]);
       // Opened from today's list (a ref): the member code stays off the answer.
@@ -7745,7 +7904,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const today = bkkToday();
       const [r, sec, classes] = await Promise.all([q(
         `SELECT b.id AS booking_id, b.member_id, m.name, m.code, m.photo_id, s.title, s.id AS slot_id, s.is_online, b.start_at, b.checked_in_at,
-           b.cover, b.checkin_via, b.checkin_by,
+           b.cover, b.checkin_via, b.checkin_by, b.status = 'noshow' AS no_show,
            coalesce(b.source = 'teacher' AND (b.booked_at AT TIME ZONE 'Asia/Bangkok')::date = $1::date, false) AS added,
            (b.cover IS DISTINCT FROM 'rezerv' AND NOT EXISTS (SELECT 1 FROM bkk_passes p
               WHERE p.member_id = b.member_id AND ${PASS_LIVE_ON('$1::date')})) AS check_pass,
@@ -7760,7 +7919,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
                   (now() AT TIME ZONE 'Asia/Bangkok')::date - max(p.class_date) AS days
            FROM bkk_photo_members pm JOIN bkk_photos p ON p.id=pm.photo_id
            WHERE pm.member_id=m.id AND pm.role='main') lm ON true
-         WHERE b.status='booked' AND b.class_date = $1::date
+         WHERE b.status IN ('booked','noshow') AND b.class_date = $1::date
          ORDER BY b.start_at, m.name, b.id`, [today]), serverSecret(), classesToday(today)]);
       // alsoAt: the member's other seats today, so a wrong class booked by
       // mistake (a second class used) shows on both rows.
@@ -7770,9 +7929,9 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const cOn = await consentMode() !== 'off';
       res.json({
         date: today, classes,
-        students: r.rows.map(({ member_id, booking_id, slot_id, is_online, checkin_via, checkin_by, check_pass, code, photo_id, signed, under20, ...s }) => ({
+        students: r.rows.map(({ member_id, booking_id, slot_id, is_online, checkin_via, checkin_by, check_pass, code, photo_id, signed, under20, no_show, ...s }) => ({
           ...s, ...(cOn ? { signed: signed === true, under20: under20 === true } : {}), photo: faceSmall(photo_id, code), ref: memberRef(sec, member_id), bookingId: booking_id, slotId: slot_id, isOnline: is_online,
-          checkinVia: checkin_via, checkinBy: checkin_by, rezerv: s.cover === 'rezerv', checkPass: check_pass,
+          checkinVia: checkin_via, checkinBy: checkin_by, noShow: no_show === true, rezerv: s.cover === 'rezerv', checkPass: check_pass,
           alsoAt: times.get(member_id).filter(x => x[0] !== booking_id).map(x => x[1]) })),
       });
     } catch (e) { res.status(500).json({ error: e.message }); }
@@ -7784,7 +7943,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
     if (moonDaysBetween(today, today).size) return [];
     const wd = new Date(`${today}T12:00:00${TZ_OFFSET}`).getUTCDay();
     const rows = (await db.query(
-      `SELECT s.*, EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.slot_id=s.id AND b.class_date=$2::date AND b.status='booked') AS seats
+      `SELECT s.*, EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.slot_id=s.id AND b.class_date=$2::date AND b.status IN ('booked','noshow')) AS seats
          FROM bkk_class_slots s WHERE s.active AND ${SLOT_ON_SQL('s.')}
          AND NOT EXISTS (SELECT 1 FROM bkk_class_overrides o
          WHERE o.slot_id=s.id AND o.class_date=$2::date AND o.cancelled) ORDER BY s.start_time, s.id`, [wd, today])).rows
@@ -7818,22 +7977,27 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const b = await teachSeat(pool, req.params.id);
       if (!b) return res.status(404).json({ error: 'booking not found' });
       if (!teachable(b)) return res.status(409).json({ error: TEACH_ONLY_TODAY });
-      if (b.status !== 'booked') return res.status(409).json({ error: 'that booking was cancelled' });
+      if (b.status === 'noshow' && undo) return res.status(409).json({ error: 'that booking is not checked in' });
+      if (b.status !== 'booked' && b.status !== 'noshow') return res.status(409).json({ error: 'that booking was cancelled' });
       const nowIso = bkkNow().toISOString();
       const r = (await q(undo
         ? `UPDATE bkk_bookings SET checked_in_at=NULL, checkin_via='teacher', checkin_by=$2
            WHERE id=$1 AND status='booked' RETURNING id, checked_in_at, checkin_via, checkin_by, false AS already`
-        : `UPDATE bkk_bookings b SET
+        : `UPDATE bkk_bookings b SET status='booked',
              checked_in_at = COALESCE(b.checked_in_at, CASE WHEN $3::timestamptz > b.start_at + make_interval(mins => $4::int)
                THEN b.start_at ELSE $3::timestamptz END),
              checkin_via = CASE WHEN b.checked_in_at IS NULL THEN 'teacher' ELSE b.checkin_via END,
              checkin_by = CASE WHEN b.checked_in_at IS NULL THEN $2 ELSE b.checkin_by END
-           FROM bkk_bookings o WHERE b.id=$1 AND o.id=b.id AND b.status='booked'
+           FROM bkk_bookings o WHERE b.id=$1 AND o.id=b.id AND b.status IN ('booked','noshow')
            RETURNING b.id, b.checked_in_at, b.checkin_via, b.checkin_by, o.checked_in_at IS NOT NULL AS already`,
         undo ? [b.id, t.name] : [b.id, t.name, nowIso, b.duration_min || 120])).rows[0];
       if (!r) return res.status(409).json({ error: 'that booking was cancelled' });
       res.json({ success: true, already: r.already, booking: { id: r.id, checkedInAt: r.checked_in_at, via: r.checkin_via, by: r.checkin_by } });
-    } catch (e) { res.status(500).json({ error: e.message }); }
+    } catch (e) {
+      // A no-show whose student is on the same class again: the other seat is the one to check in.
+      if (/duplicate key/.test(e.message)) return res.status(409).json({ error: 'already on the list' });
+      res.status(500).json({ error: e.message });
+    }
   });
 
   // Add someone who came and has a pass: booked by the staff rules (over the
@@ -7857,10 +8021,11 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const { slot } = await classCheck(client, Number(slotId), today, { staff: true, endedMsg: CLASS_ENDED });
       if (slot.is_online) throw Object.assign(new Error(TEACH_ONLY_TODAY), { status: 409 });
       await client.query('SELECT pg_advisory_xact_lock($1::int, $2::int)', [slot.id, Number(today.replace(/-/g, ''))]);
-      const on = (await client.query(`SELECT id FROM bkk_bookings WHERE slot_id=$1 AND class_date=$2 AND member_id=$3 AND status='booked'`,
+      const on = (await client.query(`SELECT id FROM bkk_bookings WHERE slot_id=$1 AND class_date=$2 AND member_id=$3
+          AND status IN ('booked','noshow') ORDER BY status='booked' DESC LIMIT 1`,
         [slot.id, today, member.id])).rows[0];
       if (on) {
-        const r = (await client.query(`UPDATE bkk_bookings b SET checked_in_at = COALESCE(b.checked_in_at, $3::timestamptz),
+        const r = (await client.query(`UPDATE bkk_bookings b SET status='booked', checked_in_at = COALESCE(b.checked_in_at, $3::timestamptz),
             checkin_via = CASE WHEN b.checked_in_at IS NULL THEN 'teacher' ELSE b.checkin_via END,
             checkin_by = CASE WHEN b.checked_in_at IS NULL THEN $2 ELSE b.checkin_by END
           WHERE b.id=$1 RETURNING b.id, b.checked_in_at`, [on.id, t.name, bkkNow().toISOString()])).rows[0];
@@ -7868,7 +8033,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         return res.json({ success: true, already: true, name: member.name, booking: { id: r.id, checkedInAt: r.checked_in_at } });
       }
       const also = (await client.query(`SELECT to_char(b.start_at AT TIME ZONE 'Asia/Bangkok','HH24:MI') AS t FROM bkk_bookings b
-        WHERE b.member_id=$1 AND b.class_date=$2::date AND b.status='booked' ORDER BY b.start_at`, [member.id, today])).rows.map(x => x.t);
+        WHERE b.member_id=$1 AND b.class_date=$2::date AND b.status IN ('booked','noshow') ORDER BY b.start_at`, [member.id, today])).rows.map(x => x.t);
       const usable = `p.member_id=$1 AND p.status='active' AND (p.kind='unlimited' OR p.credits_used < p.credits_total)`;
       const pass = (await client.query(
         `SELECT p.* FROM bkk_passes p WHERE ${usable} AND ${PASS_LIVE_ON('$2::date')}
@@ -7908,7 +8073,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const b = await teachSeat(client, req.params.id, true);
       if (!b) throw Object.assign(new Error('booking not found'), { status: 404 });
       if (!teachable(b)) throw Object.assign(new Error(TEACH_ONLY_TODAY), { status: 409 });
-      if (b.status !== 'booked') throw Object.assign(new Error('already ' + b.status), { status: 409 });
+      if (b.status !== 'booked' && b.status !== 'noshow') throw Object.assign(new Error('already ' + b.status), { status: 409 });
       if (b.source !== 'teacher' || ymd(new Date(b.booked_at)) !== bkkToday())
         throw Object.assign(new Error('only a name added on /teach today can be taken off here'), { status: 409 });
       if (b.pass_id) await client.query('SELECT 1 FROM bkk_passes WHERE id=$1 FOR UPDATE', [b.pass_id]);
@@ -9275,7 +9440,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const hit = (await client.query(
         `UPDATE bkk_bookings SET status='cancelled', cancelled_at=now(),
            cancel_reason=$3
-         WHERE slot_id=$1 AND class_date=$2 AND status='booked'
+         WHERE slot_id=$1 AND class_date=$2 AND status IN ('booked','noshow')
          RETURNING id, member_id, pass_id, moved_at`,
         [slotId, date, `class cancelled: ${reason || 'no reason given'}`])).rows;
 
@@ -9345,7 +9510,8 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
   // (day, title, start time). key is what the page sends back for one class.
   const CAL_TIME = `to_char(b.start_at AT TIME ZONE 'Asia/Bangkok','HH24:MI')`;
   function calClass({ slot, date, ov, n = {}, time, title }) {
-    const counts = { booked: n.booked || 0, checkedIn: n.checkedIn || 0, noShows: n.noShows || 0 };
+    // swept: seats here marked a no-show after their class (not Rezerv's): still seats that were taken.
+    const counts = { booked: n.booked || 0, checkedIn: n.checkedIn || 0, noShows: n.noShows || 0, swept: n.swept || 0 };
     if (!slot) {
       // The import stores a Rezerv visit with no time at 00:00 (VISIT_TIME):
       // the key keeps it, so the class still opens by time=00:00.
@@ -9380,7 +9546,8 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
              CASE WHEN b.slot_id IS NULL THEN ${CAL_TIME} END AS time,
              count(*) FILTER (WHERE b.status='booked')::int AS booked,
              count(*) FILTER (WHERE b.status='booked' AND b.checked_in_at IS NOT NULL)::int AS checked_in,
-             count(*) FILTER (WHERE b.status='noshow')::int AS no_shows
+             count(*) FILTER (WHERE b.status='noshow')::int AS no_shows,
+             count(*) FILTER (WHERE b.status='noshow' AND b.source IS DISTINCT FROM 'rezerv')::int AS swept
            FROM bkk_bookings b
            WHERE b.class_date BETWEEN $1::date AND $2::date AND b.status IN ('booked','noshow')
            GROUP BY 1, 2, 3, 4`, [from, to]),
@@ -9395,7 +9562,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         for (const s of slots.rows) if (s.active && slotOn(s, date)) found.set(`${s.id}:${date}`, { slot: s, date });
       }
       for (const row of counts.rows) {
-        const n = { booked: row.booked, checkedIn: row.checked_in, noShows: row.no_shows };
+        const n = { booked: row.booked, checkedIn: row.checked_in, noShows: row.no_shows, swept: row.swept };
         if (row.slot_id == null) { out.push(calClass({ date: row.date, time: row.time, title: row.title, n })); continue; }
         if (!slotById.has(row.slot_id)) continue;
         found.set(`${row.slot_id}:${row.date}`, { slot: slotById.get(row.slot_id), date: row.date, n });
@@ -9443,7 +9610,8 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const c = calClass({ slot, date, ov, time, title, n: {
         booked: live.filter(b => b.status === 'booked').length,
         checkedIn: live.filter(b => b.status === 'booked' && b.checked_in_at).length,
-        noShows: live.filter(b => b.status === 'noshow').length } });
+        noShows: live.filter(b => b.status === 'noshow').length,
+        swept: live.filter(b => b.status === 'noshow' && b.source !== 'rezerv').length } });
       const startMs = Date.parse(c.startAt), now = bkkNow().getTime();
       const dur = slot ? (slot.duration_min || 120) : null;
       const cOn = await consentMode() !== 'off';
@@ -9478,6 +9646,8 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
     if (adminOnly(req, res)) return;
     if (!/^\d{1,9}$/.test(req.params.id)) return res.status(404).json({ error: 'booking not found' });
     const undo = (req.body || {}).undo === true;
+    // The staff /door page checks a no-show in through here too, and says so (History names where).
+    const via = (req.body || {}).via === 'door' ? 'door' : 'admin';
     try {
       const b = (await q(`SELECT id, slot_id, status, to_char(class_date,'YYYY-MM-DD') AS date FROM bkk_bookings WHERE id=$1`,
         [Number(req.params.id)])).rows[0];
@@ -9491,13 +9661,13 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
            WHERE id=$1 AND status IN ('booked','noshow') RETURNING id, status, checked_in_at`
         : `UPDATE bkk_bookings b SET status='booked',
              checked_in_at=COALESCE(b.checked_in_at, CASE WHEN b.class_date < $2::date
-               OR now() > b.start_at + make_interval(mins => s.duration_min) THEN b.start_at ELSE now() END),
-             checkin_via = CASE WHEN b.checked_in_at IS NULL THEN 'admin' ELSE b.checkin_via END,
+               OR now() > b.start_at + make_interval(mins => coalesce(s.duration_min, 120)) THEN b.start_at ELSE now() END),
+             checkin_via = CASE WHEN b.checked_in_at IS NULL THEN $3 ELSE b.checkin_via END,
              checkin_by = CASE WHEN b.checked_in_at IS NULL THEN NULL ELSE b.checkin_by END
            FROM bkk_class_slots s
            WHERE b.id=$1 AND s.id=b.slot_id AND b.status IN ('booked','noshow')
            RETURNING b.id, b.status, b.checked_in_at`,
-        undo ? [b.id] : [b.id, today])).rows[0];
+        undo ? [b.id] : [b.id, today, via])).rows[0];
       if (!r) return res.status(409).json({ error: 'that booking was cancelled' });
       res.json({ success: true, booking: { id: r.id, status: r.status, checkedInAt: r.checked_in_at } });
     } catch (e) {
@@ -9830,12 +10000,12 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
   return booted
     .then(() => {
       console.log('✓ bkk-api mounted (/api/bkk/*)'); letterPurge(); sweepFaces();
-      if (timers) { startPayWatch(); teePurgeTick(); setInterval(teePurgeTick, 24 * 3600 * 1000).unref(); }
+      if (timers) { startPayWatch(); startNoShowWatch(); teePurgeTick(); setInterval(teePurgeTick, 24 * 3600 * 1000).unref(); }
       sweepPhotos();
       return Promise.all([moveStopAtBoot(), switchPrices().catch(e => console.error('✗ bkk: price switch failed:', e.message))]);
     })
     .catch(e => { console.error('✗ bkk-api schema init failed:', e.message); bootStopDone(); })
-    .then(() => ({ paySweep, moneyTick, moneyLine, resendAlerts, teePurge, findOrCreateMember, staffSigninLink, photoMove: moveStep, photoSweep: sweepPhotos, faceSweep: sweepFaces }));
+    .then(() => ({ paySweep, noShowSweep, moneyTick, moneyLine, resendAlerts, teePurge, findOrCreateMember, staffSigninLink, photoMove: moveStep, photoSweep: sweepPhotos, faceSweep: sweepFaces }));
 }
 
 // PaySolutions posts application/x-www-form-urlencoded; make sure that body is

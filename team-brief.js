@@ -437,7 +437,7 @@ function mountTeam(app, opts = {}) {
     const [slots, ovs, held] = await Promise.all([
       q(`SELECT * FROM bkk_class_slots WHERE active AND ${SLOT_ON_SQL()} ORDER BY start_time, is_online, id`, [wd, date]),
       q('SELECT slot_id, cancelled, note FROM bkk_class_overrides WHERE class_date=$1::date', [date]),
-      q(`SELECT DISTINCT slot_id FROM bkk_bookings WHERE class_date=$1::date AND status='booked'`, [date]),
+      q(`SELECT DISTINCT slot_id FROM bkk_bookings WHERE class_date=$1::date AND status IN ('booked','noshow')`, [date]),
     ]);
     // A class off the timetable by Boonchu's word (CLOSED_DAYS) is off while nobody holds a seat in it;
     // with seats booked before it stays listed with its names, flagged (shut), until staff close it in Admin.
@@ -485,14 +485,14 @@ function mountTeam(app, opts = {}) {
              AND coalesce(p.note,'') NOT LIKE $2)) AS dropin
          FROM bkk_bookings b JOIN bkk_members m ON m.id=b.member_id LEFT JOIN bkk_passes p ON p.id=b.pass_id
          LEFT JOIN bkk_products pr ON pr.id=p.product_id
-         WHERE b.class_date=$1::date AND b.status='booked' AND b.slot_id IS NOT NULL ORDER BY lower(m.name), b.id`, [date, CREDIT_BACK]),
+         WHERE b.class_date=$1::date AND b.status IN ('booked','noshow') AND b.slot_id IS NOT NULL ORDER BY lower(m.name), b.id`, [date, CREDIT_BACK]),
       // New to the shala, booked today. fresh: the first class ever is today
       // (joined in the last 7 days, or no join date). Otherwise the first week:
       // came before, and joined or first came in the last 7 days.
       q(`SELECT m.id AS member_id, fv.first IS NULL AS fresh FROM bkk_members m
          JOIN LATERAL (SELECT min(x.class_date) AS first FROM bkk_bookings x WHERE x.member_id=m.id AND x.status='booked'
            AND x.checked_in_at IS NOT NULL AND x.class_date < $1::date) fv ON true
-         WHERE EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.member_id=m.id AND b.class_date=$1::date AND b.status='booked')
+         WHERE EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.member_id=m.id AND b.class_date=$1::date AND b.status IN ('booked','noshow'))
            AND NOT ${FROM_REZERV}
            AND CASE WHEN fv.first IS NULL THEN m.joined_on IS NULL OR m.joined_on >= $1::date - 7
              ELSE m.joined_on >= $1::date - 7 OR fv.first >= $1::date - 7 END`, [date]),
@@ -506,7 +506,7 @@ function mountTeam(app, opts = {}) {
          WHERE fp.at >= ($1::date - 7)::timestamp AT TIME ZONE 'Asia/Bangkok'
            AND fp.at < ($1::date + 1)::timestamp AT TIME ZONE 'Asia/Bangkok' AND NOT ${FROM_REZERV}
            AND NOT EXISTS (SELECT 1 FROM bkk_bookings x WHERE x.member_id=m.id
-             AND ((x.status='booked' AND x.checked_in_at IS NOT NULL) OR (x.class_date=$1::date AND x.status='booked')))
+             AND ((x.status='booked' AND x.checked_in_at IS NOT NULL) OR (x.class_date=$1::date AND x.status IN ('booked','noshow'))))
          ORDER BY fp.at`, [date]),
       // Ends within 7 days, or 2 or fewer classes left, nothing after it, and came in the last 30 days.
       q(`SELECT * FROM (SELECT DISTINCT ON (p.member_id) m.name, p.kind, p.credits_total - p.credits_used AS left,
@@ -662,11 +662,11 @@ function mountTeam(app, opts = {}) {
       all(`SELECT m.name, ${CARRIES_ON} AS renewed FROM bkk_passes p JOIN bkk_members m ON m.id=p.member_id
            WHERE p.status='active' AND (p.kind='unlimited' OR p.credits_total > 1)
              AND (p.valid_until=$1::date OR (p.kind='credits' AND p.credits_used >= p.credits_total
-               AND EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.pass_id=p.id AND b.status='booked' AND b.class_date=$1::date)
+               AND EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.pass_id=p.id AND b.status IN ('booked','noshow') AND b.class_date=$1::date)
                AND NOT EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.pass_id=p.id AND b.status='booked' AND b.class_date>$1::date)))
            ORDER BY lower(m.name)`, [date]),
       all(`SELECT b.slot_id, b.checked_in_at, m.name FROM bkk_bookings b JOIN bkk_members m ON m.id=b.member_id
-           WHERE b.class_date=$1::date AND b.status='booked' AND b.slot_id IS NOT NULL ORDER BY lower(m.name)`, [date]),
+           WHERE b.class_date=$1::date AND b.status IN ('booked','noshow') AND b.slot_id IS NOT NULL ORDER BY lower(m.name)`, [date]),
       one(`SELECT count(*) FILTER (WHERE booked_at >= $1 AND booked_at < $2)::int AS made,
              count(*) FILTER (WHERE cancelled_at >= $1 AND cancelled_at < $2)::int AS off,
              count(*) FILTER (WHERE cancelled_at >= $1 AND cancelled_at < $2 AND cancel_reason LIKE 'class cancelled:%')::int AS by_shala
