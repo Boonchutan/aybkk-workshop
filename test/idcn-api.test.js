@@ -1170,6 +1170,9 @@ const B_THB = 100; // satang per baht
   ok('withdrawn: she keeps the words of each assignment, never its video',
      !!wd && !!wd3 && [wd, wd3].every(n => n.media_url === null && n.media_type === null && !('media_failed' in n)), JSON.stringify([wd, wd3]));
   ok('...her own hand-in stays hers', pw.sessionsWork['3'].submissions.some(n => n.media_url === hand.media_url));
+  const resign = await J3('/api/idcn/idcn3/students/test-alum-a/consent', { method: 'POST', body: JSON.stringify({ policyVersion: 'x' }) }, alumA);
+  ok('...signing the terms does not bring her place back (403, still withdrawn)', resign.status === 403
+     && (await pool.query('SELECT status FROM idc_students WHERE id=$1', [AL])).rows[0].status === 'withdrawn', JSON.stringify(resign.body));
   const pa = await own(A);
   ok('...staff still see the videos on her page', NOTE_LINK.test(pa.notes.find(n => n.body === DEMO).media_url)
      && NOTE_LINK.test(pa.sessionsWork['3'].assignments.find(n => n.body === DEMO3).media_url));

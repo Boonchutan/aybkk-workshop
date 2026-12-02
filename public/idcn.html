@@ -605,20 +605,30 @@
          src="${esc(n.media_url)}"></video>`
     // the teaching team's video: watch here only (Boonchu, 2 Dec 2026); its link ends within two days
     : `<video controls playsinline preload="metadata" controlslist="nodownload noremoteplayback" disablepictureinpicture
-         oncontextmenu="return false" onerror="vidAgain(this)" style="width:100%;border-radius:8px;margin:6px 0 2px"
-         src="${esc(n.media_url)}"></video>
+         disableremoteplayback x-webkit-airplay="deny" oncontextmenu="return false" onerror="vidAgain(this)" data-note="${n.id}"
+         style="width:100%;border-radius:8px;margin:6px 0 2px" src="${esc(n.media_url)}"></video>
        <span class="muted" style="display:block;font-size:13px;margin:0 0 6px">${T2('仅供本课程学员观看，请勿下载、录制或分享。',
          'For course members only. Please do not download, record or share.')}</span>`)
     : `<img src="${esc(n.media_url)}" style="max-width:100%;border-radius:8px;margin:6px 0"
          onclick="lightbox('${esc(n.media_url)}')" alt="">`);
 
-  // a page left open past its video's link: fetch the page again (at most once a minute);
-  // a video that fails for any other reason is left as it is
-  window.vidAgain = v => {
+  // a page left open past its video's link: fresh links for the teaching team's videos, put in
+  // place without drawing the page again (an answer being typed or uploaded stays as it is);
+  // at most once a minute, and a video that fails for any other reason is left as it is
+  window.vidAgain = async v => {
     const m = /\/md\/(\d+)\./.exec(v.getAttribute('src') || '');
     if (!m || +m[1] * 1000 > Date.now() || Date.now() - (vidAgain.at || 0) < 60e3) return;
     vidAgain.at = Date.now();
-    load();
+    try {
+      const r = await api(`/api/idcn/${COURSE}/students/${SLUG}`);
+      if (!r.ok) return;
+      const fresh = await r.json();
+      const all = [...(fresh.notes || []), ...Object.values(fresh.sessionsWork || {}).flatMap(w => w.assignments || [])];
+      document.querySelectorAll('video[data-note]').forEach(el => {
+        const n = all.find(x => String(x.id) === el.dataset.note);
+        if (n && n.media_url && n.media_url !== el.getAttribute('src')) el.setAttribute('src', n.media_url);
+      });
+    } catch (_) {}
   };
 
   window.resend = id => {
