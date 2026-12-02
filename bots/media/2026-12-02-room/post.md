@@ -5,3 +5,10 @@ Known small words he accepted: ORCHIDS, LEAF, TEACH under 720 px (offered to enl
 Caption: caption_A.txt. Research: bots/research/2026-12-02-room-with-the-best/. Draft history: bots/posts/2026-12-02-plato-chat-room.md.
 Postiz: IG cmx64oy8303bkrs07uo3ht4xi, FB cmx64oy8r03blrs07u81zdc7v (FB PUBLISHED at once, IG PUBLISHED by 20:02 Bangkok). Attachments vE5r8K2rCe roaye6ByLT WMQDBcljRP fYPDrQiOsr 8kplTbNGGr T7ZI1nMQey N63H566cHw sp8sCyri6O xuC4AzsxjS Nah2r1Fc87 (uploads.postiz.com, md5 checked). made_with_ai not set.
 SET B (NORMAL ... MYSORE) still in the placement workflow; slide 18 photo 101 shows the altar portraits big at the top: crop cannot remove them without cutting the teacher's head; needs Boonchu's call (new photo / cut / keep).
+
+## SET B (Boonchu "go set B" after seeing the 10-slide preview + caption, 2 Dec ~22:10 Bangkok)
+- Scheduled for 05:00 Bangkok 3 Dec (2026-12-02T22:00Z), IG cmx69iw9b06b7qe07qsjogc5k + FB cmx69iw9w06b8qe07qbda6ucz, both QUEUE. Check set for 05:12.
+- Slides B/B_11..B_20.jpg (commit ec12468f), specs in specs_B/. Uploads rzGi4o5lC6 BlwHwGqWEz 5tOpxwGF0o WNKk0nqJEc zpWzqm1ODE qn6sPVeI4S WogjkFNHRd XvvrAuu31h Ipkqxmg6GX Pl9yi8cAoE (md5 checked).
+- Only Boonchu's 10 set B photos (057 063 110 011 088 062 085 101 207 039); crops 057W (11), 062Z (16), 039Z (20) are re-crops of his own photos. 010 and 077 stay out (he removed them). Slide 18 altar portraits kept: Boonchu "keep as is".
+- Known weak spots he saw: small word on 12 MILE and 14 ONE; 14 text over blurred background people.
+- Lesson: a placement workflow left alone swaps photos to get clean spots (it used 010, 077 and set A photos). Lock the photo list in the prompt and reject any swap.
