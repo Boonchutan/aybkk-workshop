@@ -8184,6 +8184,8 @@ const ok = (name, cond, extra = '') => {
     const month1 = await post('/api/bkk/admin/passes', { name: 'Month Far', email: 'month.far@example.com', productCode: 'unlim1' }, ADMIN);
     const farBook = await postC('/api/bkk/bookings', { memberCode: month1.body.member.code, slotId: far1.slotId, date: far1.date });
     ok('...a 1-month pass still books a class 40 days off', far1 && farBook.status === 200, JSON.stringify(farBook.body));
+    // Its seat is on a fixed date that the door test's day (3 weeks out, a Tuesday) can land on.
+    await pool.query(`DELETE FROM bkk_bookings WHERE member_id=(SELECT id FROM bkk_members WHERE code=$1)`, [month1.body.member.code]);
 
     // The teacher-names reminder on real days, with nothing confirmed yet.
     await pool.query(`DELETE FROM bkk_settings WHERE key='teachers_shown_through'`);
@@ -10306,7 +10308,7 @@ const ok = (name, cond, extra = '') => {
       const col = await one(`SELECT column_default, is_nullable FROM information_schema.columns WHERE table_name='bkk_orders' AND column_name='kind'`);
       let badKind = null;
       try { await pool.query(`INSERT INTO bkk_orders (refno,base_thb,amount_thb,kind) VALUES (990800000009,1,1,'shirt')`); } catch (e) { badKind = e.message; }
-      ok("bkk_orders.kind: 'pass' by default, never empty, every order so far a pass, and only 'pass' or 'tee'", /'pass'/.test(col.column_default || '')
+      ok("bkk_orders.kind: 'pass' by default, never empty, every order so far a pass, and only 'pass', 'tee' or 'bill'", /'pass'/.test(col.column_default || '')
          && col.is_nullable === 'NO' && (await one(`SELECT count(*)::int AS n FROM bkk_orders WHERE kind <> 'pass'`)).n === 0
          && /check constraint/.test(badKind || ''), JSON.stringify([col, badKind]));
       const TEE_PINNED = { en: '32c23c3e2fb00fbfb255b77eb545929258dfbe41fe5d91605226621d9dc48312', zh: '9c13d47e785b8162820ae3962e50e3727d28fe0bd6d4c53e07d6c449380e90c1' };
@@ -10925,6 +10927,210 @@ const ok = (name, cond, extra = '') => {
       ok('a problem note keeps a handed order\'s contact details past its 30 days, but at most 60 days longer, and the note goes with them; a wrong amount nobody settled the same',
          x5a.email === 'noted.hand@example.com' && x5a.problem === 'swapped on the day' && x5b.email === null && x5b.problem === null && !!x5b.purged_at
          && wb.email === null && !!wb.purged_at, JSON.stringify([x5a.email, x5b.email, x5b.problem, wb.email]));
+    } finally {
+      clock = clockWas;
+      for (const [k, v] of Object.entries(envWas)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+      await pool.query('DELETE FROM bkk_settings WHERE key = ANY($1::text[])', [KEYS]);
+      for (const r of keysWas) await pool.query('INSERT INTO bkk_settings (key,value) VALUES ($1,$2)', [r.key, JSON.stringify(r.value)]);
+      stub.close(); tgStub.close();
+    }
+  }
+
+  console.log('\n— bills: Ask to pay, To pay in My account, paid at the desk or online (2 Dec 2026) —');
+  {
+    const http = require('http');
+    const one = async (sql, args = []) => (await pool.query(sql, args)).rows[0] || {};
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const until = async (cond, ms = 3000) => { const end = Date.now() + ms; while (!(await cond()) && Date.now() < end) await wait(20); return cond(); };
+    const mail = require('../mailer.js').outbox;
+    const clockWas = clock; clock = Date.now();
+    // PaySolutions on 127.0.0.1: an answer per 12-digit ref.
+    const answers = {};
+    const stub = http.createServer((req, res) => {
+      let body = ''; req.on('data', c => { body += c; });
+      req.on('end', () => {
+        let ref = null; try { ref = JSON.parse(body).refno; } catch (_) {}
+        res.setHeader('Content-Type', 'application/json');
+        res.end(answers[ref] == null ? '' : JSON.stringify(answers[ref]));
+      });
+    });
+    const tg = [];
+    const tgStub = http.createServer((req, res) => {
+      let body = ''; req.on('data', c => { body += c; });
+      req.on('end', () => { let j = {}; try { j = JSON.parse(body); } catch (_) {}
+        tg.push(String(j.text || '')); res.setHeader('Content-Type', 'application/json'); res.end('{"ok":true,"result":{}}'); });
+    });
+    await new Promise(r => stub.listen(0, '127.0.0.1', r));
+    await new Promise(r => tgStub.listen(0, '127.0.0.1', r));
+    const env = { PAYSO_MERCHANT_ID: '00012345', PAYSO_SECRET_KEY: 'test-only', PAYSO_API_KEY: 'test-only',
+      PAYSO_INQUIRY_BASE: `http://127.0.0.1:${stub.address().port}`, TELEGRAM_BOT_TOKEN: 'tg-test-token', BOONCHU_CHAT_ID: '4242',
+      TELEGRAM_API_BASE: `http://127.0.0.1:${tgStub.address().port}` };
+    const envWas = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
+    Object.assign(process.env, env);
+    const KEYS = ['ping_each_sale'];
+    const keysWas = (await pool.query('SELECT key, value FROM bkk_settings WHERE key = ANY($1::text[])', [KEYS])).rows;
+    const setKey = (k, v) => pool.query(`INSERT INTO bkk_settings (key,value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=$2`, [k, JSON.stringify(v)]);
+    await setKey('ping_each_sale', 'off');
+    const r12 = refno => String(refno).padStart(12, '0');
+    const paid = (refno, amount) => { answers[r12(refno)] = [{ ReferenceNo: r12(refno), Total: amount, Status: 'Y', StatusName: 'Paid' }]; };
+    const AB = (p, body) => post('/api/bkk/admin/' + p, body, ADMIN);
+    const url = c => `members/${c}/bills`;
+    const billRow = id => one('SELECT * FROM bkk_bills WHERE id=$1', [id]);
+    const meBills = async c => (await J('/api/bkk/me/' + c)).body.bills || [];
+    try {
+      const pct = (await J('/api/bkk/products')).body.surchargePct;
+      const ana = await one(`INSERT INTO bkk_members (code,name,email) VALUES ('BBILLTEST001','Bill Ana','bill.ana@example.com') RETURNING id, code`);
+      const ben = await one(`INSERT INTO bkk_members (code,name,email) VALUES ('BBILLTEST002','Bill Ben','bill.ben@example.com') RETURNING id, code`);
+
+      const noKey = await Promise.all([post(`/api/bkk/admin/members/${ana.code}/bills`, { item: 'Mat', amount: 200 }),
+        J(`/api/bkk/admin/members/${ana.code}/bills`), post('/api/bkk/admin/bills/1/desk', { method: 'cash' }), post('/api/bkk/admin/bills/1/cancel', {})]);
+      ok('every staff bill route needs the staff key', noKey.every(r => r.status === 401), noKey.map(r => r.status).join());
+      const bad = await Promise.all([AB(url(ana.code), { item: ' ', amount: 200 }), AB(url(ana.code), { item: 'Mat', amount: 0 }),
+        AB(url(ana.code), { item: 'Mat', amount: 199.5 }), AB(url(ana.code), { item: 'Mat', amount: 250001 }),
+        AB(url(ana.code), { item: 'x'.repeat(81), amount: 200 }), AB(url(ana.code), { item: 'Mat', amount: 200, requestId: 'no' }),
+        AB(url('BNOSUCHCODE01'), { item: 'Mat', amount: 200 })]);
+      ok('a bill needs what it is for (up to 80 characters) and whole baht from 1 to 250,000, for a student who exists',
+         bad.slice(0, 6).every(r => r.status === 400) && bad[6].status === 404, bad.map(r => r.status).join());
+      const n0 = (await one('SELECT count(*)::int AS n FROM bkk_bills')).n;
+      const pv = await AB(url(ana.code), { item: 'Mat rental', amount: 200, preview: true });
+      ok('a preview says what the student pays (200 + VAT 14 = 214 at the desk) and saves nothing', pv.status === 200 && pv.body.preview === true
+        && pv.body.bill.total === 214 && pv.body.bill.vat === 14 && pv.body.bill.fee === 0 && pv.body.bill.online === false
+        && (await one('SELECT count(*)::int AS n FROM bkk_bills')).n === n0, JSON.stringify(pv.body));
+
+      const zw = String.fromCharCode(0x200b);
+      const mat = await AB(url(ana.code), { item: `  Mat${zw} rental \n`, amount: 200, requestId: 'bill-req-0001' });
+      const again = await AB(url(ana.code), { item: 'Mat rental', amount: 200, requestId: 'bill-req-0001' });
+      const other = await AB(url(ben.code), { item: 'Mat rental', amount: 200, requestId: 'bill-req-0001' });
+      ok("Ask to pay makes one open bill, its words tidied; the same request again answers that bill, never one for another student",
+        mat.status === 200 && mat.body.bill.item === 'Mat rental' && mat.body.bill.status === 'open' && mat.body.bill.total === 214
+        && again.status === 200 && again.body.repeat === true && again.body.bill.id === mat.body.bill.id && other.status === 409
+        && (await one('SELECT count(*)::int AS n FROM bkk_bills')).n === n0 + 1, JSON.stringify([mat.body, again.body, other.body]));
+      const tee = await AB(url(ana.code), { item: 'AYBKK tee x2', amount: 2400 });
+      const fee = Math.round(2400 * pct / 100), vat = Math.round((2400 + fee) * 7 / 100), total = 2400 + fee + vat;
+      ok('from 2,000 baht a bill is paid online: price + online fee + VAT, as a package', tee.status === 200 && tee.body.bill.online === true
+        && tee.body.bill.fee === fee && fee > 0 && tee.body.bill.vat === vat && tee.body.bill.total === total, JSON.stringify(tee.body.bill));
+      const card = (await J('/api/bkk/admin/members?q=BBILLTEST001', { headers: ADMIN })).body;
+      const cb = ((card.members || [])[0] || {}).bills || [];
+      ok('the student card lists both open bills, and says from what amount a bill goes online',
+        cb.length === 2 && cb.every(b => b.status === 'open') && card.billOnlineFrom === 2000, JSON.stringify(card).slice(0, 400));
+
+      const me1 = await meBills(ana.code);
+      ok('My account shows both to pay: the mat at the desk, the tee online, and nothing staff-only', me1.length === 2
+        && me1.find(b => b.id === mat.body.bill.id).online === false && me1.find(b => b.id === tee.body.bill.id).online === true
+        && me1.find(b => b.id === tee.body.bill.id).total === total && !/request|cancel|member|created|status/i.test(JSON.stringify(me1)), JSON.stringify(me1));
+      ok("...and another student's My account shows none of them", (await meBills(ben.code)).length === 0);
+      const payDesk = await post(`/api/bkk/me/${ana.code}/bills/${mat.body.bill.id}/pay`, {});
+      const payOther = await post(`/api/bkk/me/${ben.code}/bills/${tee.body.bill.id}/pay`, {});
+      ok("a bill under 2,000 is not paid online, and no student can pay another student's bill",
+        payDesk.status === 409 && payDesk.body.desk === true && payOther.status === 404, JSON.stringify([payDesk.body, payOther.body]));
+      const deskOnline = await AB(`bills/${tee.body.bill.id}/desk`, { method: 'cash' });
+      const deskBad = await AB(`bills/${mat.body.bill.id}/desk`, { method: 'cheque' });
+      ok('Paid at the desk is for bills under 2,000, by cash, transfer or card', deskOnline.status === 409 && deskOnline.body.online === true
+        && deskBad.status === 400, JSON.stringify([deskOnline.body, deskBad.body]));
+
+      const mailN = mail.length;
+      const desk = await AB(`bills/${mat.body.bill.id}/desk`, { method: 'cash' });
+      const desk2 = await AB(`bills/${mat.body.bill.id}/desk`, { method: 'transfer' });
+      const dr = await one('SELECT * FROM bkk_orders WHERE refno=$1', [desk.body.order && desk.body.order.refno]);
+      ok('Paid at the desk records the money once: a bill order, cash, 214 (200 + VAT 14, no fee), paid, with its item and student; a second tap changes nothing',
+        desk.status === 200 && dr.kind === 'bill' && dr.method === 'cash' && dr.status === 'paid' && dr.base_thb === 200 && dr.fee_thb === 0
+        && dr.vat_thb === 14 && dr.amount_thb === 214 && dr.item_name === 'Mat rental' && dr.member_id === ana.id && dr.product_id === null
+        && !!dr.verified_at && desk2.status === 200 && desk2.body.already === true
+        && (await one('SELECT count(*)::int AS n FROM bkk_orders WHERE bill_id=$1', [mat.body.bill.id])).n === 1
+        && (await one('SELECT count(*)::int AS n FROM bkk_passes WHERE order_id=$1', [dr.id])).n === 0, JSON.stringify([desk.body, desk2.body]));
+      await until(() => mail.slice(mailN).some(m => m.to === 'bill.ana@example.com'));
+      const rc = mail.slice(mailN).find(m => m.to === 'bill.ana@example.com');
+      ok('...and emails a receipt for the mat, never a pass', !!rc && /Mat rental/.test(rc.subject) && rc.text.includes('Paid ฿214 (฿200 + ฿14 VAT 7%)')
+        && /Cash at the shala/.test(rc.text) && !/pass/i.test(rc.text) && /\/api\/bkk\/login\//.test(rc.text), rc && rc.text);
+      const ords = (await J('/api/bkk/admin/orders?limit=2000', { headers: ADMIN })).body.orders || [];
+      const inList = ords.find(o => String(o.refno) === String(desk.body.order.refno));
+      ok('Payments lists it by its item, with the student', !!inList && inList.item === 'Mat rental' && inList.member_code === ana.code, JSON.stringify(inList));
+      const me2 = await meBills(ana.code);
+      ok('a paid bill leaves My account', me2.length === 1 && me2[0].id === tee.body.bill.id, JSON.stringify(me2));
+      const cancelPaid = await AB(`bills/${mat.body.bill.id}/cancel`, {});
+      ok('a paid bill is not cancelled: its payment is voided in Payments', cancelPaid.status === 409 && cancelPaid.body.paid === true, JSON.stringify(cancelPaid.body));
+      const voided = await post(`/api/bkk/admin/orders/${dr.id}/void`, { reason: 'wrong student' }, ADMIN);
+      const reopened = await billRow(mat.body.bill.id);
+      ok('voiding its payment makes the bill owed again', voided.status === 200 && reopened.status === 'open' && reopened.order_id === null,
+        JSON.stringify([voided.body, reopened]));
+
+      const p1 = await post(`/api/bkk/me/${ana.code}/bills/${tee.body.bill.id}/pay`, {});
+      const p2 = await post(`/api/bkk/me/${ana.code}/bills/${tee.body.bill.id}/pay`, {});
+      const p1row = await one('SELECT * FROM bkk_orders WHERE refno=$1', [p1.body.order && p1.body.order.refno]);
+      ok('Pay hands over the PaySolutions form with the bill: its total, item and ref; a second tap uses the same payment',
+        p1.status === 200 && p1.body.pay && p1.body.pay.fields.total === total.toFixed(2) && /^AYBKK AYBKK tee x2 ref \d{12}$/.test(p1.body.pay.fields.productdetail)
+        && p1.body.pay.fields.customeremail === 'bill.ana@example.com' && p2.status === 200 && p2.body.order.refno === p1.body.order.refno
+        && p1row.kind === 'bill' && p1row.status === 'pending' && p1row.method === 'online' && p1row.fee_thb === fee && p1row.bill_id === tee.body.bill.id,
+        JSON.stringify([p1.body, p2.body]));
+      ok('...and My account says a payment is being checked', ((await meBills(ana.code)).find(b => b.id === tee.body.bill.id) || {}).checking === true);
+      paid(p1.body.order.refno, 100);
+      const mm = (await J('/api/bkk/pay/check/' + p1.body.order.refno)).body;
+      ok('a wrong amount is a mismatch, and the bill stays open', mm.status === 'mismatch' && mm.kind === 'bill'
+        && (await billRow(tee.body.bill.id)).status === 'open', JSON.stringify(mm));
+      const p3 = await post(`/api/bkk/me/${ana.code}/bills/${tee.body.bill.id}/pay`, {});
+      ok('...a new Pay makes a new payment', p3.status === 200 && p3.body.order.refno !== p1.body.order.refno, JSON.stringify(p3.body));
+      paid(p3.body.order.refno, total);
+      const mailN2 = mail.length;
+      await J(`/api/bkk/pay/postback?refno=${r12(p3.body.order.refno)}`);
+      const paidBill = await until(async () => (await billRow(tee.body.bill.id)).status === 'paid');
+      const chk = (await J('/api/bkk/pay/check/' + p3.body.order.refno)).body;
+      const p3row = await one('SELECT * FROM bkk_orders WHERE refno=$1', [p3.body.order.refno]);
+      ok('the postback turns the bill paid: its money row paid, no pass, and pay/check says it is a bill', paidBill && p3row.status === 'paid'
+        && chk.status === 'paid' && chk.kind === 'bill' && chk.already === true
+        && (await one('SELECT count(*)::int AS n FROM bkk_passes WHERE order_id=$1', [p3row.id])).n === 0, JSON.stringify([chk, p3row.status]));
+      await until(() => mail.slice(mailN2).some(m => m.to === 'bill.ana@example.com'));
+      const rc2 = mail.slice(mailN2).find(m => m.to === 'bill.ana@example.com');
+      ok('...with a receipt that shows the online fee', !!rc2 && rc2.text.includes(`฿${fee.toLocaleString('en-US')} online transaction fee`)
+        && /Paid by: Online/.test(rc2.text), rc2 && rc2.text);
+      const payPaid = await post(`/api/bkk/me/${ana.code}/bills/${tee.body.bill.id}/pay`, {});
+      ok('Pay on a paid bill says it is paid', payPaid.status === 200 && payPaid.body.status === 'paid', JSON.stringify(payPaid.body));
+
+      const fa = await post(`/api/bkk/admin/orders/${p1row.id}/force-activate`, {}, ADMIN);
+      const told = await until(() => tg.some(x => /paid again/.test(x)));
+      const billNow = await billRow(tee.body.bill.id);
+      ok('a second payment for a paid bill is kept (it is money) and Telegram says to refund one; the bill keeps the first',
+        fa.status === 200 && told && (await one('SELECT status FROM bkk_orders WHERE id=$1', [p1row.id])).status === 'paid' && billNow.order_id === p3row.id
+        && tg.some(x => /paid again/.test(x) && /Bill: AYBKK tee x2/.test(x) && /Bill Ana/.test(x)), JSON.stringify(tg));
+      await post(`/api/bkk/admin/orders/${p3row.id}/void`, { reason: 'refunded, paid twice' }, ADMIN);
+      const afterVoid = await billRow(tee.body.bill.id);
+      ok('voiding one of two payments leaves the bill paid by the other', afterVoid.status === 'paid' && afterVoid.order_id === p1row.id, JSON.stringify(afterVoid));
+
+      const later = await AB(url(ben.code), { item: 'Private lesson', amount: 3000 });
+      const lp = await post(`/api/bkk/me/${ben.code}/bills/${later.body.bill.id}/pay`, {});
+      const cx = await AB(`bills/${later.body.bill.id}/cancel`, { reason: 'changed plans' });
+      const payCx = await post(`/api/bkk/me/${ben.code}/bills/${later.body.bill.id}/pay`, {});
+      ok('a cancelled bill leaves My account and cannot be paid; a payment already started stays watched (never void)',
+        cx.status === 200 && cx.body.bill.status === 'cancelled' && (await meBills(ben.code)).length === 0 && payCx.status === 409 && payCx.body.cancelled === true
+        && (await one('SELECT status FROM bkk_orders WHERE refno=$1', [lp.body.order.refno])).status === 'pending', JSON.stringify([cx.body, payCx.body]));
+      paid(lp.body.order.refno, lp.body.order.amount);
+      await pool.query('UPDATE bkk_orders SET created_at=$2, checked_at=NULL WHERE refno=$1', [lp.body.order.refno, new Date(Date.now() - 6 * 60000)]);
+      const sw = await watch.paySweep({ now: Date.now(), manual: true });
+      ok('a payment that lands after the cancel is not lost: the watch turns it paid, the bill shows paid, and Telegram says so',
+        sw.ran === true && (await one('SELECT status FROM bkk_orders WHERE refno=$1', [lp.body.order.refno])).status === 'paid'
+        && (await billRow(later.body.bill.id)).status === 'paid' && await until(() => tg.some(x => /cancelled bill was paid/.test(x))), JSON.stringify(sw));
+      const lpRow = await one('SELECT id FROM bkk_orders WHERE refno=$1', [lp.body.order.refno]);
+      await post(`/api/bkk/admin/orders/${lpRow.id}/void`, { reason: 'refunded' }, ADMIN);
+      ok('...and voiding it after a refund leaves the bill cancelled, not owed', (await billRow(later.body.bill.id)).status === 'cancelled');
+      const cxMat = await AB(`bills/${mat.body.bill.id}/cancel`, {});
+      const cxMat2 = await AB(`bills/${mat.body.bill.id}/cancel`, {});
+      ok('cancelling an open bill twice is one cancel', cxMat.status === 200 && cxMat2.status === 200 && cxMat2.body.already === true);
+
+      await setKey('ping_each_sale', 'on');
+      const pb = await AB(url(ben.code), { item: 'Mat rental', amount: 200 });
+      const tgN = tg.length;
+      await AB(`bills/${pb.body.bill.id}/desk`, { method: 'card' });
+      ok('with a ping for each sale on, a bill paid at the desk pings its item and amount',
+        await until(() => tg.slice(tgN).some(x => /Bill: Mat rental · ฿214/.test(x) && /\(card\)/.test(x))), JSON.stringify(tg.slice(tgN)));
+
+      const carl = await one(`INSERT INTO bkk_members (code,name,email) VALUES ('BBILLTEST003','Bill Carl','bill.carl@example.com') RETURNING id, code`);
+      const cb1 = await AB(url(carl.code), { item: 'Mat rental', amount: 200 });
+      const mg = await post(`/api/bkk/admin/members/${ben.code}/merge`, { from: carl.code, sure: true }, ADMIN);
+      const onBen = await meBills(ben.code), viaCarl = await meBills(carl.code);
+      const um = await post(`/api/bkk/admin/members/${carl.code}/unmerge`, {}, ADMIN);
+      const backCarl = await meBills(carl.code), benAfter = await meBills(ben.code);
+      ok("a merge takes the folded profile's bills along, and its undo brings them back", mg.status === 200 && onBen.some(b => b.id === cb1.body.bill.id)
+        && viaCarl.some(b => b.id === cb1.body.bill.id) && um.status === 200 && backCarl.length === 1 && backCarl[0].id === cb1.body.bill.id
+        && !benAfter.some(b => b.id === cb1.body.bill.id), JSON.stringify([mg.body, um.body]));
     } finally {
       clock = clockWas;
       for (const [k, v] of Object.entries(envWas)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }

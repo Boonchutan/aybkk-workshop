@@ -1028,11 +1028,33 @@ function mountBkk(app, opts = {}) {
     // no member), so the postback, pay/check, the payment watch, Payments, VAT and the books keep
     // working; it never makes a pass, a booking, a consent row, a login token or a member.
     await q(`ALTER TABLE bkk_orders ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'pass'`);
+    // 'bill' (2 Dec 2026): money for something staff asked one student to pay (bkk_bills).
+    // A database made before it holds the check without 'bill': that one is put back wider.
     await q(`DO $$ BEGIN
+      IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'bkk_orders_kind_check'
+          AND pg_get_constraintdef(oid) NOT LIKE '%bill%') THEN
+        ALTER TABLE bkk_orders DROP CONSTRAINT bkk_orders_kind_check;
+      END IF;
       IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'bkk_orders_kind_check') THEN
-        ALTER TABLE bkk_orders ADD CONSTRAINT bkk_orders_kind_check CHECK (kind IN ('pass','tee'));
+        ALTER TABLE bkk_orders ADD CONSTRAINT bkk_orders_kind_check CHECK (kind IN ('pass','tee','bill'));
       END IF;
     EXCEPTION WHEN duplicate_object THEN NULL; END $$`);
+    // A bill (2 Dec 2026): staff ask one student to pay for something that is not a package
+    // (a mat, a tee). base_thb is the price before VAT, as on the price list. Under
+    // BILL_ONLINE_FROM it is paid at the desk (VAT added, no fee); from it, online through
+    // PaySolutions (fee and VAT added, as a package). Its money is a bkk_orders row of kind
+    // 'bill' (bill_id); it never makes a pass. request_id: the Admin tap's own id, so a
+    // second tap after a lost reply makes no second bill.
+    await q(`CREATE TABLE IF NOT EXISTS bkk_bills (
+      id SERIAL PRIMARY KEY, member_id INTEGER NOT NULL REFERENCES bkk_members(id),
+      item TEXT NOT NULL, base_thb INTEGER NOT NULL CHECK (base_thb > 0),
+      status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','paid','cancelled')),
+      order_id INTEGER REFERENCES bkk_orders(id), request_id TEXT UNIQUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(), paid_at TIMESTAMPTZ,
+      cancelled_at TIMESTAMPTZ, cancel_note TEXT)`);
+    await q(`CREATE INDEX IF NOT EXISTS bkk_bills_member ON bkk_bills (member_id, status)`);
+    await q(`ALTER TABLE bkk_orders ADD COLUMN IF NOT EXISTS bill_id INTEGER REFERENCES bkk_bills(id)`);
+    await q(`CREATE INDEX IF NOT EXISTS bkk_orders_bill ON bkk_orders (bill_id) WHERE bill_id IS NOT NULL`);
     // A drop: one 7-day pre-order. cap is all its tees together. Pickup points [{key, label}] are
     // typed in Admin and live only here (a label names a city and a team member).
     await q(`CREATE TABLE IF NOT EXISTS bkk_tee_drops (
@@ -1822,6 +1844,7 @@ function mountBkk(app, opts = {}) {
     const o = (await q('SELECT * FROM bkk_orders WHERE refno = $1', [refno])).rows[0];
     if (!o) return { status: 'unknown' };
     const r = await verifyOrder(o, refno, opts);
+    if (o.kind === 'bill') return { ...r, kind: 'bill' };
     if (o.kind !== 'tee') return { ...r, kind: 'pass' };
     const t = (await q(`SELECT t.status, t.hold_until, o.status AS money FROM bkk_tee_orders t JOIN bkk_orders o ON o.id=t.order_id
       WHERE t.order_id=$1`, [o.id])).rows[0];
@@ -1863,7 +1886,7 @@ function mountBkk(app, opts = {}) {
       if (!upd.rows.length) return alreadyPaid();
       console.warn(`[bkk pay] AMOUNT MISMATCH refno=${refno} gateway=${verdict.amount} expected=${o.amount_thb}`);
       alertSoon(o, 'mismatch', `⚠ Wrong amount: PaySolutions says ${verdict.amount == null ? 'no amount'
-        : '฿' + thb(Math.round(Number(verdict.amount)))}, the order is ฿${thb(o.amount_thb)}. ${o.kind === 'tee' ? 'Nothing was sold.' : 'No pass was made.'}`,
+        : '฿' + thb(Math.round(Number(verdict.amount)))}, the order is ฿${thb(o.amount_thb)}. ${o.kind === 'tee' ? 'Nothing was sold.' : o.kind === 'bill' ? 'The bill stays open.' : 'No pass was made.'}`,
         'Look in PaySolutions before you do anything.');
       return { status: 'mismatch' };
     }
@@ -1889,6 +1912,7 @@ function mountBkk(app, opts = {}) {
       FROM bkk_orders o LEFT JOIN bkk_members m ON m.id=o.member_id LEFT JOIN bkk_products pr ON pr.id=o.product_id
       WHERE o.id=$1`, [o.id])).rows[0] || {};
     if (r.kind === 'tee') return `Tee order · ${r.item_name || 'AYBKK tee pre-order'} ×${r.tees || 0} · ฿${thb(o.amount_thb)} · ref ${o.refno}`;
+    if (r.kind === 'bill') return `${pingName(r.name)} (${r.code || 'no member code'}) · Bill: ${r.item_name} · ฿${thb(o.amount_thb)} · ref ${o.refno}`;
     return `${pingName(r.name)} (${r.code || 'no member code'}) · ${r.name_en || 'no package'} · ฿${thb(o.amount_thb)} · ref ${o.refno}`;
   }
   // Claimed before it is sent, so a restart or a second server never sends it
@@ -2068,6 +2092,7 @@ function mountBkk(app, opts = {}) {
   // takeSeat found), or null when the order was already paid.
   async function activateOrder(order, verdict = {}, opts = {}) {
     if (order.kind === 'tee') return activateTee(order, verdict, opts);
+    if (order.kind === 'bill') return activateBill(order, verdict, opts);
     const pr = (await q('SELECT * FROM bkk_products WHERE id = $1', [order.product_id])).rows[0];
     const client = await pool.connect();
     let seat = null, cls = null;
@@ -2620,6 +2645,7 @@ function mountBkk(app, opts = {}) {
       log.rows.bkk_bookings = await moveAll('bkk_bookings');
       log.rows.bkk_notes = await moveAll('bkk_notes');
       log.rows.bkk_consents = await moveAll('bkk_consents');
+      log.rows.bkk_bills = await moveAll('bkk_bills');
       // One a day, one tag a photo: what the kept profile already has stays put.
       log.rows.bkk_checks = await client.query(`UPDATE bkk_checks SET member_id=$1 WHERE member_id=$2
         AND taken_on NOT IN (SELECT taken_on FROM bkk_checks WHERE member_id=$1) RETURNING id`, [K, F]).then(ids);
@@ -2681,7 +2707,7 @@ function mountBkk(app, opts = {}) {
       if ((await client.query('SELECT 1 FROM bkk_members WHERE merged_into=$1 AND id<>$2 AND merged_at > $3',
         [K, F, f.merged_at])).rows.length) return await stop(409, { error: 'another profile was merged into this one since: undo that one first' });
       const ids = r => r.rows.map(x => x.id);
-      for (const t of ['bkk_orders', 'bkk_passes', 'bkk_bookings', 'bkk_notes', 'bkk_checks', 'bkk_consents']) {
+      for (const t of ['bkk_orders', 'bkk_passes', 'bkk_bookings', 'bkk_notes', 'bkk_checks', 'bkk_consents', 'bkk_bills']) {
         await client.query(`UPDATE ${t} SET member_id=$1 WHERE member_id=$2 AND id = ANY($3::int[])`, [F, K, L.rows[t] || []]);
       }
       await client.query(`UPDATE bkk_photo_members SET member_id=$1 WHERE member_id=$2 AND photo_id = ANY($3::int[])`,
@@ -3226,6 +3252,9 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       // The agreement, once it is on: signed or not, and whether a guardian still has to come.
       const mode = await consentMode();
       const st = mode === 'off' ? null : await consentOf(pool, m);
+      // What staff asked this student to pay and is still open (bills, 2 Dec 2026).
+      const open = await billsOf(m.id, true);
+      const pct = open.length ? await surcharge() : 0;
       res.json({
         ...(st ? { consent: { mode, version: st.version, signed: st.signed, signedAt: st.signedAt, under20: st.under20,
           guardianSigned: st.guardianSigned } } : {}),
@@ -3242,6 +3271,9 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         })),
         renewals: Math.max(0, stays - 1),
         bookings, startedToday,
+        bills: open.map(x => { const v = billView(x, pct);
+          return { id: v.id, item: v.item, price: v.price, fee: v.fee, vat: v.vat, total: v.total, online: v.online,
+            ...(x.checking ? { checking: true } : {}) }; }),
       });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
@@ -4153,7 +4185,259 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       [o.id, said]);
     if (o.kind === 'tee') await db.query(`UPDATE bkk_tee_orders SET status='cancelled', cancelled_at=coalesce(cancelled_at, $2)
       WHERE order_id=$1 AND status <> 'cancelled'`, [o.id, new Date(now)]);
+    // A bill whose payment is voided: still paid if it was paid twice (by the other payment), else owed
+    // again, or cancelled again if it was cancelled before the money came.
+    if (o.kind === 'bill') {
+      const other = (await db.query(`SELECT id, verified_at FROM bkk_orders WHERE bill_id=$1 AND id<>$2 AND status='paid'
+        ORDER BY id LIMIT 1`, [o.bill_id, o.id])).rows[0];
+      if (other) await db.query(`UPDATE bkk_bills SET order_id=$2, paid_at=$3 WHERE order_id=$1 AND status='paid'`,
+        [o.id, other.id, other.verified_at]);
+      else await db.query(`UPDATE bkk_bills SET status=CASE WHEN cancelled_at IS NULL THEN 'open' ELSE 'cancelled' END,
+        paid_at=NULL, order_id=NULL WHERE order_id=$1 AND status='paid'`, [o.id]);
+    }
     return { gone, back };
+  }
+
+  // ── bills (2 Dec 2026) ────────────────────────────────────────────────────
+  // Staff ask one student to pay for something that is not a package (a mat, a tee):
+  // Admin, the student's card, "Ask to pay". The student sees it in My account. The
+  // amount typed is the price before VAT, as on the price list. Under BILL_ONLINE_FROM it
+  // is paid at the desk and staff tap "Paid at the desk" (VAT added, no fee, as a desk
+  // sale); from it, the student pays online (fee and VAT added, as a package). Its money
+  // is a bkk_orders row of kind 'bill', so Payments, the money line, VAT and the books
+  // count it. It never makes a pass. A payment never goes missing: one that arrives after
+  // a cancel turns the bill paid, and one for a bill already paid is kept and flagged.
+  const BILL_ONLINE_FROM = 2000;
+  const BILL_MAX_THB = 250000;          // with the fee and VAT, still under a payment link's 300,000
+  const BILL_ITEM_MAX = 80;
+  const billOnline = base => base >= BILL_ONLINE_FROM;
+  const billSum = (base, pct) => breakdown(base, billOnline(base) ? pct : 0);
+  // What staff and the student see of a bill. pct: the online fee now. A paid one says what was paid.
+  const billView = (b, pct) => ({ id: b.id, item: b.item, price: b.base_thb, ...billSum(b.base_thb, pct),
+    online: billOnline(b.base_thb), status: b.status, createdAt: b.created_at, paidAt: b.paid_at, cancelledAt: b.cancelled_at,
+    ...(b.paid_refno ? { paid: { refno: String(b.paid_refno), amount: b.paid_amount, method: b.paid_method } } : {}) });
+  const billsOf = (memberId, openOnly, db = pool) => db.query(
+    `SELECT b.*, o.refno AS paid_refno, o.amount_thb AS paid_amount, o.method AS paid_method,
+       EXISTS (SELECT 1 FROM bkk_orders x WHERE x.bill_id=b.id AND x.status='pending' AND x.method='online'
+         AND x.created_at > now() - interval '20 minutes') AS checking
+     FROM bkk_bills b LEFT JOIN bkk_orders o ON o.id=b.order_id
+     WHERE b.member_id=$1 ${openOnly ? `AND b.status='open'` : ''}
+     ORDER BY (b.status='open') DESC, b.created_at DESC, b.id DESC LIMIT 30`, [memberId]).then(r => r.rows);
+  // Control and invisible characters (direction marks, zero-width, line separators) become spaces.
+  const billItem = v => Array.from(String(v ?? ''), c => { const n = c.codePointAt(0);
+    return n < 0x20 || (n >= 0x7f && n <= 0x9f) || (n >= 0x200b && n <= 0x200f) || (n >= 0x2028 && n <= 0x202e)
+      || (n >= 0x2066 && n <= 0x2069) || n === 0xfeff ? ' ' : c; }).join('').replace(/\s+/g, ' ').trim();
+  // A money row for a bill. Online: pending until PaySolutions says paid. At the desk: paid now.
+  async function billOrder(db, bill, { fee, vat, total }, method) {
+    for (let attempt = 0; ; attempt++) {
+      await db.query('SAVEPOINT bo');
+      try {
+        const o = (await db.query(
+          `INSERT INTO bkk_orders (refno,kind,bill_id,member_id,item_name,base_thb,fee_thb,vat_thb,amount_thb,method,status,verified_at,gateway_note)
+           VALUES ($1,'bill',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
+          [newRefno(), bill.id, bill.member_id, bill.item, bill.base_thb, fee, vat, total, method,
+           method === 'online' ? 'pending' : 'paid', method === 'online' ? null : new Date(),
+           method === 'online' ? null : `${method} at the desk`])).rows[0];
+        await db.query('RELEASE SAVEPOINT bo');
+        return o;
+      } catch (e) {
+        await db.query('ROLLBACK TO SAVEPOINT bo');
+        if (!/duplicate key/.test(e.message) || attempt === 4) throw e;
+      }
+    }
+  }
+
+  app.post('/api/bkk/admin/members/:code/bills', async (req, res) => {
+    if (adminOnly(req, res)) return;
+    const b = req.body || {};
+    const item = billItem(b.item), base = Number(b.amount);
+    if (!item) return res.status(400).json({ error: 'Say what the payment is for.' });
+    if (item.length > BILL_ITEM_MAX) return res.status(400).json({ error: `What it is for: up to ${BILL_ITEM_MAX} characters.` });
+    if (!Number.isInteger(base) || base < 1 || base > BILL_MAX_THB)
+      return res.status(400).json({ error: `The amount is whole baht, 1 to ${BILL_MAX_THB.toLocaleString('en-US')}.` });
+    const rid = b.requestId == null || b.requestId === '' ? null : String(b.requestId);
+    if (rid && !/^[A-Za-z0-9_-]{8,64}$/.test(rid)) return res.status(400).json({ error: 'requestId: 8 to 64 letters, digits, - or _' });
+    try {
+      const m = await memberByCode(req.params.code);
+      if (!m) return res.status(404).json({ error: 'member not found' });
+      const pct = await surcharge();
+      // preview: what the student would pay, for the confirm box. Nothing is saved.
+      if (b.preview === true) return res.json({ preview: true, member: { code: m.code, name: m.name },
+        bill: billView({ item, base_thb: base, status: 'open' }, pct) });
+      const ins = await q(`INSERT INTO bkk_bills (member_id,item,base_thb,request_id) VALUES ($1,$2,$3,$4)
+        ON CONFLICT (request_id) DO NOTHING RETURNING *`, [m.id, item, base, rid]);
+      let bill = ins.rows[0], repeat = false;
+      if (!bill) {
+        bill = (await q('SELECT * FROM bkk_bills WHERE request_id=$1', [rid])).rows[0];
+        if (!bill || bill.member_id !== m.id || bill.item !== item || bill.base_thb !== base)
+          return res.status(409).json({ error: 'This request was used for another bill. Ask again.' });
+        repeat = true;
+      }
+      if (!repeat) console.log(`✓ bkk: bill ${bill.id} for ${m.code} (${item}, ฿${base})`);
+      res.json({ success: true, repeat, member: { code: m.code, name: m.name }, bill: billView(bill, pct) });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
+
+  app.get('/api/bkk/admin/members/:code/bills', async (req, res) => {
+    if (adminOnly(req, res)) return;
+    try {
+      const m = await memberByCode(req.params.code);
+      if (!m) return res.status(404).json({ error: 'member not found' });
+      const pct = await surcharge();
+      res.json({ code: m.code, onlineFrom: BILL_ONLINE_FROM, bills: (await billsOf(m.id, false)).map(x => billView(x, pct)) });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
+
+  const billId = v => /^\d{1,9}$/.test(String(v)) ? Number(v) : null;
+
+  // Paid at the desk: a bill under BILL_ONLINE_FROM, cash, transfer or the card machine. A second
+  // tap finds it paid and changes nothing.
+  app.post('/api/bkk/admin/bills/:id/desk', async (req, res) => {
+    if (adminOnly(req, res)) return;
+    const method = (req.body || {}).method, id = billId(req.params.id);
+    if (!DESK_METHODS.includes(method)) return res.status(400).json({ error: 'method must be cash, transfer or card' });
+    if (!id) return res.status(404).json({ error: 'bill not found' });
+    const client = await pool.connect();
+    let bill, o;
+    try {
+      await client.query('BEGIN');
+      bill = (await client.query('SELECT * FROM bkk_bills WHERE id=$1 FOR UPDATE', [id])).rows[0];
+      const stop = async (code, body) => { await client.query('ROLLBACK'); return res.status(code).json(body); };
+      if (!bill) return await stop(404, { error: 'bill not found' });
+      if (bill.status === 'paid') {
+        await client.query('ROLLBACK');
+        const pct = await surcharge();
+        const row = (await billsOf(bill.member_id, false)).find(x => x.id === id);
+        return res.json({ success: true, already: true, bill: billView(row || bill, pct) });
+      }
+      if (bill.status === 'cancelled') return await stop(409, { error: 'This bill was cancelled.' });
+      if (billOnline(bill.base_thb)) return await stop(409, { online: true,
+        error: `From ${BILL_ONLINE_FROM.toLocaleString('en-US')} baht a bill is paid online, from the student's My account.` });
+      o = await billOrder(client, bill, breakdown(bill.base_thb, 0), method);
+      bill = (await client.query(`UPDATE bkk_bills SET status='paid', paid_at=now(), order_id=$2 WHERE id=$1 RETURNING *`,
+        [id, o.id])).rows[0];
+      await client.query('COMMIT');
+    } catch (e) {
+      await client.query('ROLLBACK').catch(() => {});
+      return res.status(500).json({ error: e.message });
+    } finally { client.release(); }
+    billPaidAfter(o, bill, null, { desk: true });
+    res.json({ success: true, bill: billView({ ...bill, paid_refno: o.refno, paid_amount: o.amount_thb, paid_method: o.method }, 0),
+      order: { refno: String(o.refno), amount: o.amount_thb, vat: o.vat_thb, method: o.method } });
+  });
+
+  // Cancel a bill still open. A try to pay it online is asked about first: one paid just now
+  // makes the bill paid instead. A payment that lands later still counts (activateBill).
+  app.post('/api/bkk/admin/bills/:id/cancel', async (req, res) => {
+    if (adminOnly(req, res)) return;
+    const id = billId(req.params.id);
+    if (!id) return res.status(404).json({ error: 'bill not found' });
+    const why = billItem((req.body || {}).reason).slice(0, 200) || null;
+    try {
+      const tries = (await q(`SELECT refno FROM bkk_orders WHERE bill_id=$1 AND status IN ('pending','failed','mismatch')
+        AND method='online' AND source IS NULL ORDER BY id DESC LIMIT 3`, [id])).rows;
+      for (const t of tries) await verifyAndActivate(Number(t.refno)).catch(e => console.error('[bkk bill] check failed:', e.message));
+      const r = await q(`UPDATE bkk_bills SET status='cancelled', cancelled_at=now(), cancel_note=$2
+        WHERE id=$1 AND status='open' RETURNING *`, [id, why]);
+      const pct = await surcharge();
+      if (r.rows.length) return res.json({ success: true, bill: billView(r.rows[0], pct) });
+      const bill = (await q('SELECT * FROM bkk_bills WHERE id=$1', [id])).rows[0];
+      if (!bill) return res.status(404).json({ error: 'bill not found' });
+      if (bill.status === 'cancelled') return res.json({ success: true, already: true, bill: billView(bill, pct) });
+      res.status(409).json({ paid: true, error: 'This bill is paid. If the money went back, void its payment in Payments.' });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
+
+  // The student pays a bill online, from My account. A try already made for it is asked about
+  // first (at most once a minute) and used again for a day, as a tee order's link does, so two
+  // taps make one payment to watch, not two.
+  app.post('/api/bkk/me/:code/bills/:id/pay', async (req, res) => {
+    try {
+      const m = await memberByCode(req.params.code), id = billId(req.params.id);
+      if (!m || !id) return res.status(404).json({ error: 'not found' });
+      let bill = (await q('SELECT * FROM bkk_bills WHERE id=$1 AND member_id=$2', [id, m.id])).rows[0];
+      if (!bill) return res.status(404).json({ error: 'not found' });
+      if (bill.status === 'paid') return res.json({ status: 'paid' });
+      if (bill.status === 'cancelled') return res.status(409).json({ error: 'This bill was cancelled.', cancelled: true });
+      if (!billOnline(bill.base_thb)) return res.status(409).json({ error: 'Please pay this at the shala desk.', desk: true });
+      const cfg = paysoConfig(), now = nowMs();
+      let o = (await q(`SELECT * FROM bkk_orders WHERE bill_id=$1 AND status='pending' AND method='online' AND source IS NULL
+        ORDER BY id DESC LIMIT 1`, [id])).rows[0];
+      if (o && cfg && (!o.checked_at || now - new Date(o.checked_at).getTime() >= 60000)) {
+        if ((await verifyAndActivate(Number(o.refno))).status === 'paid') return res.json({ status: 'paid' });
+        bill = (await q('SELECT * FROM bkk_bills WHERE id=$1', [id])).rows[0];
+        if (bill.status !== 'open') return res.json({ status: bill.status });
+        o = (await q('SELECT * FROM bkk_orders WHERE id=$1', [o.id])).rows[0];
+      }
+      const sum = billSum(bill.base_thb, await surcharge());
+      if (o && (o.status !== 'pending' || o.amount_thb !== sum.total || now - new Date(o.created_at).getTime() > 24 * 3600000)) o = null;
+      if (!o) {
+        const client = await pool.connect();
+        try {
+          await client.query('BEGIN');
+          o = await billOrder(client, bill, sum, 'online');
+          await client.query('COMMIT');
+        } catch (e) { await client.query('ROLLBACK').catch(() => {}); throw e; } finally { client.release(); }
+      }
+      const pr = { name_en: bill.item };
+      res.json({
+        order: { refno: String(o.refno), amount: o.amount_thb, item: bill.item },
+        pay: cfg ? buildPayForm(cfg, o, pr, m) : null,
+        payLink: cfg ? null : paysnLink(o, pr),
+        payUnavailable: (cfg || paysnLink(o, pr)) ? undefined : 'Online payment is not working right now. Please pay at the shala desk.',
+      });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
+
+  // An online bill payment PaySolutions confirmed (or staff turned on by hand).
+  async function activateBill(order, verdict = {}, opts = {}) {
+    const client = await pool.connect();
+    let o, bill = null, odd = null;
+    try {
+      await client.query('BEGIN');
+      const upd = await client.query(
+        `UPDATE bkk_orders SET status='paid', verified_at=now(), gateway_ref=$2, gateway_note=$3
+         WHERE id=$1 AND status IN ('pending','failed','mismatch') RETURNING *`,
+        [order.id, verdict.raw ? JSON.stringify(verdict.raw).slice(0, 400) : null, verdict.note || null]);
+      if (!upd.rows.length) { await client.query('ROLLBACK'); return null; }
+      o = upd.rows[0];
+      bill = (await client.query('SELECT * FROM bkk_bills WHERE id=$1 FOR UPDATE', [o.bill_id])).rows[0] || null;
+      if (bill && bill.status === 'paid' && bill.order_id !== o.id) odd = 'twice';
+      else if (bill) {
+        if (bill.status === 'cancelled') odd = 'cancelled';
+        bill = (await client.query(`UPDATE bkk_bills SET status='paid', paid_at=now(), order_id=$2 WHERE id=$1 RETURNING *`,
+          [bill.id, o.id])).rows[0];
+      }
+      await client.query('COMMIT');
+    } catch (e) {
+      await client.query('ROLLBACK').catch(() => {}); throw e;
+    } finally { client.release(); }
+    billPaidAfter(o, bill, odd, opts);
+    return { booking: null, bookingError: null };
+  }
+
+  // After a bill's money is in: the log, the ping and the receipt. Never throws.
+  function billPaidAfter(o, bill, odd, opts = {}) {
+    console.log(`✓ bkk: bill ${o.bill_id} paid (${o.method}), order ${o.id}${odd ? `, ${odd === 'twice' ? 'PAID TWICE' : 'after a cancel'}` : ''}`);
+    (async () => {
+      if (odd === 'twice') await alertOnce(o, 'bill-twice', '⚠ This bill was already paid, and it was paid again online.',
+        'Both payments are in Payments. Refund one in PaySolutions, then void it in Payments.');
+      else if (odd === 'cancelled') await alertOnce(o, 'bill-cancelled', '⚠ A cancelled bill was paid online. It now shows as paid.',
+        'Keep it, or refund it in PaySolutions and void it in Payments.');
+      else if (!opts.byHand && await getSetting('ping_each_sale', 'off') === 'on')
+        await notify([`💳 AYBKK payment (${o.method || 'online'})`, `Bill: ${o.item_name} · ฿${o.amount_thb}`, `refno ${o.refno}`].join('\n'));
+    })().catch(e => console.error('[bkk bill] ping failed:', e.message));
+    emailBillReceipt(o).catch(e => console.error('[bkk bill] receipt failed:', e.message));
+  }
+  async function emailBillReceipt(o) {
+    const m = (await q('SELECT * FROM bkk_members WHERE id=$1', [o.member_id])).rows[0];
+    if (!m || !m.email) return;
+    const token = crypto.randomBytes(32).toString('hex');
+    await q(`INSERT INTO bkk_login_tokens (token,member_id,email,ip,expires_at)
+             VALUES ($1,$2,$3,'receipt', now() + interval '30 days')`, [token, m.id, m.email]);
+    const t = render('billReceipt', m.lang || 'en', { name: m.name, item: o.item_name, amount: o.amount_thb, base: o.base_thb,
+      fee: o.fee_thb, vat: o.vat_thb || 0, refno: o.refno, via: o.method, link: `${baseUrl()}/api/bkk/login/${token}` });
+    await sendMail({ to: m.email, subject: t.subject, html: t.html, text: t.text, tag: 'receipt' });
   }
 
   // ── one sale shown twice, already in the data (15 Nov 2026) ───────────────
@@ -5775,6 +6059,14 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
                 OR EXISTS (SELECT 1 FROM unnest(coalesce(f.former_names, '{}')) n WHERE lower(n) LIKE $1))))
          ORDER BY m.name LIMIT ${missing ? 200 : 25}`, on ? [like, on] : [like]);
       const ids = r.rows.map(m => m.id);
+      // Bills still open, and those settled in the last 14 days, so the desk sees what it just did.
+      const [bills, pct] = ids.length ? await Promise.all([q(
+        `SELECT b.*, o.refno AS paid_refno, o.amount_thb AS paid_amount, o.method AS paid_method,
+           EXISTS (SELECT 1 FROM bkk_orders x WHERE x.bill_id=b.id AND x.status='pending' AND x.method='online'
+             AND x.created_at > now() - interval '20 minutes') AS checking
+         FROM bkk_bills b LEFT JOIN bkk_orders o ON o.id=b.order_id
+         WHERE b.member_id = ANY($1::int[]) AND (b.status='open' OR coalesce(b.paid_at, b.cancelled_at) > now() - interval '14 days')
+         ORDER BY (b.status='open') DESC, b.created_at DESC, b.id DESC`, [ids]).then(x => x.rows), surcharge()]) : [[], 0];
       const [passes, folded] = ids.length ? await Promise.all([q(
         `SELECT p.*, pr.name_en, pr.name_th FROM bkk_passes p JOIN bkk_products pr ON pr.id=p.product_id
          WHERE p.member_id = ANY($1::int[]) ORDER BY p.id DESC`, [ids]), q(
@@ -5785,7 +6077,9 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
           ...m, ...(mode === 'off' ? {} : { consent: { signed: consent_signed, guardianDue: guardian_due } }),
           passes: passes.filter(p => p.member_id === m.id),
           folded: folded.filter(f => f.merged_into === m.id).map(({ merged_into, ...f }) => f),
+          bills: bills.filter(x => x.member_id === m.id).map(x => ({ ...billView(x, pct), ...(x.checking ? { checking: true } : {}) })),
         })),
+        billOnlineFrom: BILL_ONLINE_FROM,
       });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });

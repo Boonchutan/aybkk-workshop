@@ -535,6 +535,20 @@
       giveTitle: 'Give a pass',
       giveHelp: 'Only for a free pass (a gift) or a student moving over from Rezerv. No money is recorded and no receipt is sent. If the student pays, use Sell a package.',
       giveBtn: 'Give a pass',
+      askPayBtn: 'Ask to pay', billsL: 'To pay',
+      billItemQ: 'What is the payment for? (for example: Mat rental, AYBKK tee)',
+      billAmountQ: 'Price in baht, before VAT, as on the price list:', billAmountBad: 'Type whole baht, for example 200.',
+      billConfirm: (name, b) => `Ask ${name} to pay for ${b.item}:\n`
+        + (b.online ? `฿${b.price.toLocaleString()} + online fee ฿${b.fee.toLocaleString()} + VAT ฿${b.vat.toLocaleString()} = ฿${b.total.toLocaleString()}\n\nFrom 2,000 baht the student pays online, from My account.`
+          : `฿${b.price.toLocaleString()} + VAT ฿${b.vat.toLocaleString()} = ฿${b.total.toLocaleString()}\n\nUnder 2,000 baht the student pays at the desk. Tap "Paid at the desk" when they pay.`),
+      billDone: name => `Done. ${name} sees it in My account. Send the sign-in link if they need to open it.`,
+      billOpenL: 'To pay', billPaidL: 'Paid', billCancelledL: 'Cancelled',
+      billAtDesk: 'pay at the desk', billOnlineL: 'pays online, in My account', billCheckingL: 'a payment is being checked',
+      billDeskBtn: 'Paid at the desk', billCancelBtn: 'Cancel',
+      billDeskConfirm: (name, item, total, how) => `${name} paid ${total} for ${item}, ${how}?`,
+      billCancelQ: 'Cancel this? The student will not see it any more.', billCancelWhy: 'Why? (you can leave this empty)',
+      billDeskDone: (total, how, ref) => `Recorded: ${total}, ${how}, ref ${ref}. A receipt goes to their email.`,
+      billLost: 'No answer from the server. Try again? Nothing is made twice.',
       twoLetters: 'Type at least two letters.', nobody: 'Nobody matches that.',
       noEmail: 'no email', upcoming: n => `${n} upcoming`,
       unlimited: 'unlimited', left: n => `${n} left`, until: d => ` · until ${d}`, notStarted: ' · not started',
@@ -651,6 +665,20 @@
       giveTitle: 'ให้แพ็กเกจ',
       giveHelp: 'ใช้เฉพาะแพ็กเกจฟรี (ของขวัญ) หรือนักเรียนที่ย้ายมาจาก Rezerv ระบบจะไม่บันทึกยอดเงินและไม่ส่งใบเสร็จ ถ้านักเรียนจ่ายเงิน ให้ใช้ "ขายแพ็กเกจ"',
       giveBtn: 'ให้แพ็กเกจ',
+      askPayBtn: 'แจ้งให้ชำระ', billsL: 'รายการที่ต้องชำระ',
+      billItemQ: 'ชำระค่าอะไร? (เช่น ค่าเช่าเสื่อ, เสื้อ AYBKK)',
+      billAmountQ: 'ราคาเป็นบาท ก่อน VAT (เหมือนในรายการราคา):', billAmountBad: 'พิมพ์จำนวนบาทเต็ม เช่น 200',
+      billConfirm: (name, b) => `แจ้งให้ ${name} ชำระ ${b.item}:\n`
+        + (b.online ? `฿${b.price.toLocaleString()} + ค่าธรรมเนียมออนไลน์ ฿${b.fee.toLocaleString()} + VAT ฿${b.vat.toLocaleString()} = ฿${b.total.toLocaleString()}\n\nตั้งแต่ 2,000 บาท นักเรียนชำระออนไลน์ใน My account`
+          : `฿${b.price.toLocaleString()} + VAT ฿${b.vat.toLocaleString()} = ฿${b.total.toLocaleString()}\n\nต่ำกว่า 2,000 บาท นักเรียนชำระที่เคาน์เตอร์ เมื่อชำระแล้วให้กด "ชำระที่เคาน์เตอร์แล้ว"`),
+      billDone: name => `เรียบร้อย ${name} จะเห็นรายการนี้ใน My account ส่งลิงก์เข้าโปรไฟล์ให้ถ้าต้องการ`,
+      billOpenL: 'รอชำระ', billPaidL: 'ชำระแล้ว', billCancelledL: 'ยกเลิกแล้ว',
+      billAtDesk: 'ชำระที่เคาน์เตอร์', billOnlineL: 'ชำระออนไลน์ใน My account', billCheckingL: 'กำลังตรวจสอบการชำระ',
+      billDeskBtn: 'ชำระที่เคาน์เตอร์แล้ว', billCancelBtn: 'ยกเลิก',
+      billDeskConfirm: (name, item, total, how) => `${name} ชำระ ${item} ${total} (${how}) ใช่ไหม?`,
+      billCancelQ: 'ยกเลิกรายการนี้ไหม? นักเรียนจะไม่เห็นรายการนี้อีก', billCancelWhy: 'เหตุผล (เว้นว่างได้)',
+      billDeskDone: (total, how, ref) => `บันทึกแล้ว ${total} ${how} เลขอ้างอิง ${ref} ระบบส่งใบเสร็จทางอีเมล`,
+      billLost: 'เซิร์ฟเวอร์ไม่ตอบ ลองอีกครั้งไหม? ระบบไม่สร้างซ้ำ',
       twoLetters: 'พิมพ์อย่างน้อยสองตัวอักษร', nobody: 'ไม่พบนักเรียน',
       noEmail: 'ไม่มีอีเมล', upcoming: n => `จองไว้ ${n} คลาส`,
       unlimited: 'ไม่จำกัด', left: n => `เหลือ ${n} ครั้ง`, until: d => ` · ถึง ${d}`, notStarted: ' · ยังไม่เริ่ม',
@@ -1832,7 +1860,9 @@
         <button class="btn gray" onclick="passAct(${p.id},'extend')">${T('extend')}</button>
         <button class="btn red" onclick="passAct(${p.id},'void')">${T('void')}</button>
       </div>`).join('') || `<p class="muted">${T('noPass')}</p>`}
+      ${billLines(m)}
       <p style="margin-top:8px"><button class="btn" onclick="bookFor('${esc(m.code)}')">${T('bookBtn')}</button>
+        <button class="btn pink" onclick="askPay('${esc(m.code)}')">${T('askPayBtn')}</button>
         <button class="btn pink" onclick="signinLink('${esc(m.code)}')">${T('linkBtn')}</button>
         <button class="btn pink" onclick="showQr('${esc(m.code)}', this)">${T('qrBtn')}</button>
         <button class="btn gray" onclick="changeName('${esc(m.code)}')">${T('nameBtn')}</button>
@@ -1852,6 +1882,53 @@
 
   let FOUND = {};
   const noteWhen = iso => `${day(iso)} ${time(iso)}`;
+  // Bills (2 Dec 2026): what staff asked this student to pay. Under 2,000 baht paid at the desk, from it online.
+  const thbTxt = n => '฿' + Number(n || 0).toLocaleString();
+  const billLines = m => !(m.bills || []).length ? '' : `<div style="margin-top:10px"><b>${esc(T('billsL'))}</b>${m.bills.map(b => {
+    const pill = b.status === 'paid' ? `<span class="pill paid">${esc(T('billPaidL'))}</span>`
+      : b.status === 'cancelled' ? `<span class="pill">${esc(T('billCancelledL'))}</span>` : `<span class="pill pending">${esc(T('billOpenL'))}</span>`;
+    const what = b.status === 'paid' && b.paid ? `${thbTxt(b.paid.amount)} · ${esc(W(b.paid.method))} · ref ${esc(b.paid.refno)}`
+      : `${thbTxt(b.total)}${b.status === 'open' ? ` · ${esc(T(b.online ? 'billOnlineL' : 'billAtDesk'))}${b.checking ? ` · ${esc(T('billCheckingL'))}` : ''}` : ''}`;
+    return `<div style="margin-top:6px">${pill} ${esc(b.item)} — ${what}${b.status !== 'open' ? '' : `<br>
+      ${b.online ? '' : `<button class="btn" onclick="billDesk(${Number(b.id)},'${esc(m.code)}')">${esc(T('billDeskBtn'))}</button>`}
+      <button class="btn gray" onclick="billCancel(${Number(b.id)})">${esc(T('billCancelBtn'))}</button>`}</div>`;
+  }).join('')}</div>`;
+  // A reply that never comes: ask to send the same request again (the server makes nothing twice).
+  async function billSend(url, body) {
+    for (;;) {
+      let r = null;
+      try { r = await apiWait(url, { method: 'POST', body: JSON.stringify(body) }, SALE_WAIT); } catch (_) {}
+      if (r && r.status < 500) return shout(r);
+      if (!confirm(T('billLost'))) return null;
+    }
+  }
+  window.askPay = async code => {
+    const m = FOUND[code]; if (!m) return;
+    const item = ask(T('billItemQ')); if (!item) return;
+    const raw = ask(T('billAmountQ')); if (raw === null) return;
+    const amount = Number(raw.replace(/[\s,฿]/g, ''));
+    if (!Number.isInteger(amount) || amount < 1) return alert(T('billAmountBad'));
+    const url = `/api/bkk/admin/members/${encodeURIComponent(code)}/bills`;
+    const pv = await shout(await api(url, { method: 'POST', body: JSON.stringify({ item, amount, preview: true }) }));
+    if (!pv || !confirm(T('billConfirm', m.name, pv.bill))) return;
+    const j = await billSend(url, { item, amount, requestId: newId() });
+    if (j) { alert(T('billDone', m.name)); findStudents(); }
+  };
+  window.billDesk = async (id, code) => {
+    const m = FOUND[code], b = m && (m.bills || []).find(x => x.id === id); if (!b) return;
+    const k = ask(T('qPaidHow'), '1'); if (!k) return;
+    const method = { 1: 'cash', 2: 'transfer', 3: 'card' }[k];
+    if (!method) return alert(T('pick123'));
+    if (!confirm(T('billDeskConfirm', m.name, b.item, thbTxt(b.total), W(method)))) return;
+    const j = await billSend(`/api/bkk/admin/bills/${id}/desk`, { method });
+    if (j) { if (j.order) alert(T('billDeskDone', thbTxt(j.order.amount), W(j.order.method), j.order.refno)); findStudents(); }
+  };
+  window.billCancel = async id => {
+    if (!confirm(T('billCancelQ'))) return;
+    const reason = ask(T('billCancelWhy'), ''); if (reason === null) return;
+    const j = await billSend(`/api/bkk/admin/bills/${id}/cancel`, { reason });
+    if (j) findStudents();
+  };
   // The desk's note: saved with the time the box last saw, so a colleague's save meanwhile is never lost.
   window.saveNote = async (code, btn) => {
     const ta = document.getElementById('dn_' + code), st = document.getElementById('dns_' + code);
