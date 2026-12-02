@@ -4223,7 +4223,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
   // What staff and the student see of a bill. pct: the online fee now. A paid one says what was paid.
   const billView = (b, pct) => ({ id: b.id, item: b.item, price: b.base_thb, ...billSum(b.base_thb, pct),
     online: billOnline(b.base_thb), status: b.status, createdAt: b.created_at, paidAt: b.paid_at, cancelledAt: b.cancelled_at,
-    ...(b.paid_refno ? { paid: { refno: String(b.paid_refno), amount: b.paid_amount, method: b.paid_method } } : {}),
+    ...(b.paid_refno ? { paid: { orderId: b.order_id, refno: String(b.paid_refno), amount: b.paid_amount, method: b.paid_method } } : {}),
     ...(b.paid_n > 1 ? { paidTimes: b.paid_n } : {}) });
   const billsOf = (memberId, openOnly, db = pool) => db.query(
     `SELECT b.*, o.refno AS paid_refno, o.amount_thb AS paid_amount, o.method AS paid_method,
@@ -4354,7 +4354,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const bill = (await q('SELECT * FROM bkk_bills WHERE id=$1', [id])).rows[0];
       if (!bill) return res.status(404).json({ error: 'bill not found' });
       if (bill.status === 'cancelled') return res.json({ success: true, already: true, bill: billView(bill, pct) });
-      res.status(409).json({ paid: true, error: 'This bill is paid. If the money went back, void its payment in Payments.' });
+      res.status(409).json({ paid: true, error: 'This bill is paid. If the money was not received or went back, tap Undo payment on it first.' });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
 
@@ -4431,9 +4431,9 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
     console.log(`✓ bkk: bill ${o.bill_id} paid (${o.method}), order ${o.id}${odd ? `, ${odd === 'twice' ? 'PAID TWICE' : 'after a cancel'}` : ''}`);
     (async () => {
       if (odd === 'twice') await alertOnce(o, 'bill-twice', '⚠ This bill was already paid, and it was paid again online.',
-        'Both payments are in Payments. Refund one in PaySolutions, then void it in Payments.');
+        'Both payments are in Payments. Refund the one on the student card in PaySolutions, then tap Undo payment there.');
       else if (odd === 'cancelled') await alertOnce(o, 'bill-cancelled', '⚠ A cancelled bill was paid online. It now shows as paid.',
-        'Keep it, or refund it in PaySolutions and void it in Payments.');
+        'Keep it, or refund it in PaySolutions and tap Undo payment on the student card.');
       else if (!opts.byHand && await getSetting('ping_each_sale', 'off') === 'on')
         await notify([`💳 AYBKK payment (${o.method || 'online'})`, `Bill: ${o.item_name} · ฿${o.amount_thb}`, `refno ${o.refno}`].join('\n'));
     })().catch(e => console.error('[bkk bill] ping failed:', e.message));

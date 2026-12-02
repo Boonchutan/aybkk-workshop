@@ -157,8 +157,8 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   on the price before VAT) it is paid at the desk: "Paid at the desk" (cash, transfer, card) records a paid `bkk_orders` row
   of kind `'bill'` (VAT added, no fee, like a desk sale). From 2,000 the student pays online (`POST /api/bkk/me/:code/bills/:id/pay`,
   fee and VAT added as a package; a try is used again for a day and asked about first); `activateBill` never makes a pass,
-  and a payment after a cancel, or a second one, is kept (bill paid, Telegram says so). Void a bill's payment in Payments:
-  the bill is owed again (or stays paid by its other payment, or cancelled). Merges carry bills. Receipts are
+  and a payment after a cancel, or a second one, is kept (bill paid, Telegram says so). "Undo payment" on a paid bill
+  (Admin card) voids its payment (`/admin/orders/:id/void`): the bill is owed again (or stays paid by its other payment, or cancelled). Merges carry bills. Receipts are
   `billReceipt` (EN). ZH and RU texts on the card need a native check.
 - **Photo costs (Cloudinary free plan):** never change a `PHOTO_SIZES` or `FACE_SIZES` string in `bkk-api.js` (a new string re-bills every photo opened again). Download goes through the signed `/api/bkk/photo/<id>.<sig>/AYBKK-photo.jpg` (the stored JPEG, no copy made); staff `/photos` shows Drive thumbnails for Drive imports (the Drive id never reaches a student); `photos_daily_cap` (default 100, 0 = none, Admin, Settings) limits new photos a day while Cloudinary is 90% used or more.
 - **IDCN#3 teacher training (24 Nov 2026):** Machi's `idcn-api.js` app (`idc_*` tables, `/idcn3/<slug>`, admin

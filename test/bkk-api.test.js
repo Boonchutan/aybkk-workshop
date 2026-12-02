@@ -11045,6 +11045,10 @@ const ok = (name, cond, extra = '') => {
       const ords = (await J('/api/bkk/admin/orders?limit=2000', { headers: ADMIN })).body.orders || [];
       const inList = ords.find(o => String(o.refno) === String(desk.body.order.refno));
       ok('Payments lists it by its item, with the student', !!inList && inList.item === 'Mat rental' && inList.member_code === ana.code, JSON.stringify(inList));
+      const cardPaid = (((await J('/api/bkk/admin/members?q=BBILLTEST001', { headers: ADMIN })).body.members || [])[0] || {}).bills || [];
+      const shown = (cardPaid.find(b => b.id === mat.body.bill.id) || {}).paid || {};
+      ok('the student card shows it paid, with the payment its Undo button voids', shown.orderId === dr.id && shown.refno === String(dr.refno)
+        && shown.method === 'cash' && shown.amount === 214, JSON.stringify(cardPaid));
       const me2 = await meBills(ana.code);
       ok('a paid bill leaves My account', me2.length === 1 && me2[0].id === tee.body.bill.id, JSON.stringify(me2));
       const cancelPaid = await AB(`bills/${mat.body.bill.id}/cancel`, {});

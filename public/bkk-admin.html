@@ -549,7 +549,9 @@
       billCancelQ: 'Cancel this? The student will not see it any more.', billCancelWhy: 'Why? (you can leave this empty)',
       billDeskDone: (total, how, ref) => `Recorded: ${total}, ${how}, ref ${ref}. A receipt goes to their email.`,
       billDeskNoMail: (total, how, ref) => `Recorded: ${total}, ${how}, ref ${ref}. No email on this profile, so no receipt was sent.`,
-      billTwice: n => `Paid ${n} times: refund one in PaySolutions, then void it in Payments.`,
+      billTwice: n => `Paid ${n} times: refund the ref shown here in PaySolutions, then tap Undo payment.`,
+      billUndoBtn: 'Undo payment', billUndoQ: (item, total) => `Undo the payment of ${total} for ${item}?\nOnly if the money was not received, or was given back. The bill is owed again.`,
+      billUndoWhy: 'Why? (for example: tapped by mistake, refunded)',
       billLost: 'No answer from the server. Try again? Nothing is made twice.',
       twoLetters: 'Type at least two letters.', nobody: 'Nobody matches that.',
       noEmail: 'no email', upcoming: n => `${n} upcoming`,
@@ -682,7 +684,9 @@
       billCancelQ: 'ยกเลิกรายการนี้ไหม? นักเรียนจะไม่เห็นรายการนี้อีก', billCancelWhy: 'เหตุผล (เว้นว่างได้)',
       billDeskDone: (total, how, ref) => `บันทึกแล้ว ${total} ${how} เลขอ้างอิง ${ref} ระบบส่งใบเสร็จทางอีเมล`,
       billDeskNoMail: (total, how, ref) => `บันทึกแล้ว ${total} ${how} เลขอ้างอิง ${ref} โปรไฟล์นี้ไม่มีอีเมล จึงไม่ได้ส่งใบเสร็จ`,
-      billTwice: n => `ชำระซ้ำ ${n} ครั้ง: คืนเงินหนึ่งรายการใน PaySolutions แล้วยกเลิกรายการนั้นในหน้าการชำระเงิน`,
+      billTwice: n => `ชำระซ้ำ ${n} ครั้ง: คืนเงินเลขอ้างอิงที่แสดงตรงนี้ใน PaySolutions แล้วกดยกเลิกการชำระ`,
+      billUndoBtn: 'ยกเลิกการชำระ', billUndoQ: (item, total) => `ยกเลิกการชำระ ${item} ${total}?\nทำเฉพาะเมื่อไม่ได้รับเงิน หรือคืนเงินแล้ว รายการจะกลับเป็นรอชำระ`,
+      billUndoWhy: 'เหตุผล (เช่น กดผิด, คืนเงินแล้ว)',
       billLost: 'เซิร์ฟเวอร์ไม่ตอบ ลองอีกครั้งไหม? ระบบไม่สร้างซ้ำ',
       twoLetters: 'พิมพ์อย่างน้อยสองตัวอักษร', nobody: 'ไม่พบนักเรียน',
       noEmail: 'ไม่มีอีเมล', upcoming: n => `จองไว้ ${n} คลาส`,
@@ -1896,7 +1900,8 @@
     const what = b.status === 'paid' && b.paid ? `${thbTxt(b.paid.amount)} · ${esc(W(b.paid.method))} · ref ${esc(b.paid.refno)}`
       : `${thbTxt(b.total)}${b.status === 'open' ? ` · ${esc(T(b.online ? 'billOnlineL' : 'billAtDesk'))}${b.checking ? ` · ${esc(T('billCheckingL'))}` : ''}` : ''}`;
     const twice = b.paidTimes > 1 ? `<br><b style="color:var(--red,#b3261e)">⚠ ${esc(T('billTwice', b.paidTimes))}</b>` : '';
-    return `<div style="margin-top:6px">${pill} ${esc(b.item)} — ${what}${twice}${b.status !== 'open' ? '' : `<br>
+    const undo = b.status === 'paid' && b.paid && b.paid.orderId ? ` <button class="btn sm gray" onclick="billUndo(${Number(b.paid.orderId)},'${esc(m.code)}',${Number(b.id)})">${esc(T('billUndoBtn'))}</button>` : '';
+    return `<div style="margin-top:6px">${pill} ${esc(b.item)} — ${what}${undo}${twice}${b.status !== 'open' ? '' : `<br>
       ${b.online ? '' : `<button class="btn" onclick="billDesk(${Number(b.id)},'${esc(m.code)}')">${esc(T('billDeskBtn'))}</button>`}
       <button class="btn gray" onclick="billCancel(${Number(b.id)})">${esc(T('billCancelBtn'))}</button>`}</div>`;
   }).join('')}</div>`;
@@ -1929,6 +1934,14 @@
     if (!confirm(T('billDeskConfirm', m.name, b.item, thbTxt(b.total), W(method)))) return;
     const j = await billSend(`/api/bkk/admin/bills/${id}/desk`, { method });
     if (j) { if (j.order) alert(T(m.email ? 'billDeskDone' : 'billDeskNoMail', thbTxt(j.order.amount), W(j.order.method), j.order.refno)); findStudents(); }
+  };
+  // Paid at the desk by mistake, or the money went back: the payment is voided and the bill is owed again.
+  window.billUndo = async (orderId, code, id) => {
+    const m = FOUND[code], b = m && (m.bills || []).find(x => x.id === id); if (!b || !b.paid) return;
+    if (!confirm(T('billUndoQ', b.item, thbTxt(b.paid.amount)))) return;
+    const reason = ask(T('billUndoWhy'), ''); if (!reason) return;
+    const j = await billSend(`/api/bkk/admin/orders/${orderId}/void`, { reason });
+    if (j) findStudents();
   };
   window.billCancel = async id => {
     if (!confirm(T('billCancelQ'))) return;
