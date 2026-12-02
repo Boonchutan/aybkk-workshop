@@ -11047,7 +11047,16 @@ const ok = (name, cond, extra = '') => {
       ok('Admin Today lists the no-show of today with its status', !!(td.body.bookings || []).find(b => b.id === B.miss && b.status === 'noshow'), td.raw.slice(0, 200));
       const found = (await getN('/api/bkk/admin/members?q=' + encodeURIComponent('NS miss'), ADMIN)).body.members || [];
       const fm = found.find(m => m.code === mem.miss.code) || {};
-      ok('the Students card has the no-shows of the last 30 days and the last one', fm.noshows30 === 1 && fm.last_noshow === D, JSON.stringify(fm).slice(0, 200));
+      const cz = fm.counts || {};
+      ok('the Students card has the three counts: came, cancelled, no-show, all and the last 30 days', cz.noShows && cz.noShows.all === 1
+         && cz.noShows.d30 === 1 && cz.came.all === 0 && cz.cancelled.all === 0, JSON.stringify(fm.counts));
+      const meMiss = await getN(`/api/bkk/me/${mem.miss.code}`);
+      ok('...and the student sees the same numbers in My account, never a mark\'s detail', meMiss.status === 200
+         && JSON.stringify(meMiss.body.classes) === JSON.stringify(fm.counts) && !/marked_?at|marked_?via|undone/i.test(meMiss.raw),
+         JSON.stringify(meMiss.body.classes));
+      const meCame = (await getN(`/api/bkk/me/${mem.came.code}`)).body.classes || {};
+      ok('...came counts a checked-in class, all and in the last 30 days', meCame.came && meCame.came.all === 1 && meCame.came.d30 === 1
+         && meCame.noShows.all === 0, JSON.stringify(meCame));
       const h = (await getN(`/api/bkk/admin/members/${mem.miss.code}/history`, ADMIN)).body;
       const hv = (h.visits || []).find(v => v.id === B.miss) || {};
       ok('History: the visit is a no-show with when it was recorded, and the summary counts it', hv.status === 'noshow' && !!hv.noShow
@@ -11079,6 +11088,11 @@ const ok = (name, cond, extra = '') => {
       ok('the 09:00 class is swept once over', (await st(B.shut)).status === 'noshow' && (await st(keep)).status === 'noshow');
       const cls = await postN('/api/bkk/admin/classes/cancel', { slotId: sShut, date: D, reason: 'did not run' }, ADMIN);
       const [shut, kept] = [await st(B.shut), await st(keep)];
+      const cntOf = async code => ((await getN(`/api/bkk/admin/members/${code}/history`, ADMIN)).body.summary || {}).counts || {};
+      const [cBack, cShut] = [await cntOf(mem.back.code), await cntOf(mem.shut.code)];
+      ok('History counts: an excused no-show is a cancel; a class the shala closed is no cancel of theirs, nor a no-show',
+         cBack.cancelled && cBack.cancelled.all === 1 && cBack.noShows.all === 0 && cShut.cancelled.all === 0 && cShut.noShows.all === 0,
+         JSON.stringify([cBack, cShut]));
       ok('Close this class releases seats already marked no-show and closes their marks (closed, not excused)', cls.status === 200
          && shut.status === 'cancelled' && kept.status === 'cancelled' && shut.undone_via === 'closed' && kept.undone_via === 'closed',
          JSON.stringify([cls.body, shut, kept]));

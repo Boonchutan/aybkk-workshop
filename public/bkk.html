@@ -906,6 +906,13 @@
   .pkg.habit .hn{font-family:'Patrick Hand','Plex',cursive;font-size:54px;line-height:1;color:var(--plum);
     min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
   .pkg.habit b{font-size:17px}
+  /* My classes: came, cancelled, no-show (2 Dec 2026). */
+  .mycnt h3{margin:0 0 6px}
+  .mycnt table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .mycnt th,.mycnt td{padding:4px 18px 4px 0;text-align:left}
+  .mycnt tr:first-child th{font-weight:500;color:var(--soft);font-size:var(--fs-s)}
+  .mycnt td{font-weight:700;font-size:20px}
+  .mycnt .note{margin:10px 0 0}
   .pill{display:inline-block;font:600 var(--fs-s)/20px var(--f-text);background:var(--blush);color:var(--plum);padding:0 8px;margin-left:8px}
   /* My account, top: the photo card while there is none, then a small row with the face. The
      circle is the account button's own gold circle, so the student sees where the face will go. */
@@ -2247,6 +2254,16 @@
     teeMineH: '我的T恤订单', teeOpen: '查看', teeRefShort: r => `订单号 ${r}`,
     teeRetMail: '已收到付款 🙏 打开收据邮件里的链接即可查看你的T恤订单。',
   });
+  // My account's class counts (Boonchu, 2 Dec 2026): came, cancelled and no-show, all and the last 30 days,
+  // the numbers staff see too, shown as a reminder each time My account opens. ZH and RU need a native check.
+  Object.assign(STR.en, { clsH: 'My classes', clsAll: 'All', cls30: 'Last 30 days', clsCame: 'Came', clsCxl: 'Cancelled',
+    clsNs: 'No-show', clsNote: 'No-show: a class you booked and did not check in for. Came but forgot to check in? Tell your teacher and we fix it. Can\u2019t come? Cancel here first, so your seat goes to someone else.' });
+  Object.assign(STR.th, { clsH: 'คลาสของฉัน', clsAll: 'ทั้งหมด', cls30: '30 วันที่ผ่านมา', clsCame: 'มาเรียน', clsCxl: 'ยกเลิก',
+    clsNs: 'จองแล้วไม่มา', clsNote: 'จองแล้วไม่มา คือคลาสที่จองไว้แต่ไม่ได้เช็คอิน มาเรียนแล้วแต่ลืมเช็คอิน? บอกครูได้เลย เราจะแก้ให้ ถ้ามาไม่ได้ กดยกเลิกที่นี่ก่อน เพื่อให้คนอื่นได้ที่นั่ง' });
+  Object.assign(STR.zh, { clsH: '我的课程', clsAll: '全部', cls30: '最近30天', clsCame: '到课', clsCxl: '取消',
+    clsNs: '预约未到', clsNote: '预约未到：预约了课程却没有签到。来上课了但忘了签到？告诉老师，我们会帮你更正。来不了？请先在这里取消，把位置让给别人。' });
+  Object.assign(STR.ru, { clsH: 'Мои занятия', clsAll: 'Всего', cls30: 'За 30 дней', clsCame: 'Пришли', clsCxl: 'Отменили',
+    clsNs: 'Не пришли', clsNote: '«Не пришли»: занятие, на которое вы записались, но не отметились. Пришли, но забыли отметиться? Скажите учителю, и мы исправим. Не можете прийти? Сначала отмените запись здесь, чтобы место досталось другому.' });
   // My account keeps the habit proof: every class they came to, the ones moved over
   // from Rezerv included (28 Oct 2026).
   Object.assign(STR.en, {
@@ -3749,6 +3766,13 @@
       const habit = `<div class="pkg habit"><div class="hn">${Number(h.days) || 0}</div>
         <div><b>${esc(t('practisedL'))}</b>
           <div class="note">${esc(h.days ? t('practisedMonth', h.thisMonth || 0) : t('practisedZero'))}</div></div></div>`;
+      // Came, cancelled, no-show, all and the last 30 days: once there is anything to count.
+      const cc = d.classes;
+      const counts = !cc || !(cc.came.all + cc.cancelled.all + cc.noShows.all) ? '' : `<div class="pkg mycnt"><h3>${esc(t('clsH'))}</h3>
+        <table><tr><th></th><th>${esc(t('clsAll'))}</th><th>${esc(t('cls30'))}</th></tr>
+        ${[['clsCame', cc.came], ['clsCxl', cc.cancelled], ['clsNs', cc.noShows]].map(([k, v]) =>
+          `<tr><th>${esc(t(k))}</th><td>${Number(v.all) || 0}</td><td>${Number(v.d30) || 0}</td></tr>`).join('')}</table>
+        <p class="note">${esc(t('clsNote'))}</p></div>`;
       const came = (h.recent || []).map(v => `<div class="cls came">
         <div class="t">${esc(v.time || '✓')}</div>
         <div class="b"><div class="n">${esc(v.class ? clsName(v.class) : fmtDay(v.date + 'T12:00:00+07:00'))}</div>
@@ -3774,6 +3798,7 @@
         ${billCard(d.bills)}
         <div id="faceBox"></div>
         ${habit}
+        ${counts}
         ${CN_HOST ? '' : '<div id="revBox"></div>'}
         ${askEmail}
         ${(d.notes || []).length ? `<div class="day">${esc(t('fromTeachers'))}</div>${d.notes.map(n => `<div class="pkg">

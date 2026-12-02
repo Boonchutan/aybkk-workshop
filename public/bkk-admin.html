@@ -51,7 +51,12 @@
   #gate .lang button.on{background:var(--plum);color:var(--on-dark);border-color:var(--plum)}
   .attended,.active{background:#e6f6ec;color:#187a43}.upcoming{background:#fff3d6;color:#8a6a12}
   .noshow{background:#fdeaea;color:#a33}
-  .nsl{color:#a33;font-weight:600}.cancelled,.void,.past{background:#eeeaf0;color:#5d5463}
+  .nsl{color:#a33;font-weight:600}
+  .cnts{border-collapse:collapse;margin:8px 0 4px;font-size:14px}
+  .cnts th,.cnts td{padding:3px 12px 3px 0;text-align:left;font-variant-numeric:tabular-nums}
+  .cnts tr:first-child th{font-weight:500;color:var(--soft);font-size:12.5px}
+  .cnts td{font-weight:700}
+  .cnts tr.hot th,.cnts tr.hot td{color:#a33}.cancelled,.void,.past{background:#eeeaf0;color:#5d5463}
   .refund,.frozen{background:#e3eefa;color:#2a5d8f}
   .btn[disabled]{opacity:.45;cursor:not-allowed}
   .btn.sm{padding:7px 11px;font-size:13px}
@@ -351,7 +356,7 @@
   .qrlive{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .qrbtns{display:flex;gap:8px;margin-top:14px}
   .qrbtns .btn{flex:1 1 0;min-height:44px}
-  @media (prefers-color-scheme:dark){.nsl{color:#ff8f86}}
+  @media (prefers-color-scheme:dark){.nsl,.cnts tr.hot th,.cnts tr.hot td{color:#ff8f86}}
   @media (prefers-color-scheme:dark){.rr .in,.drow .in,td .in,.hit em.ok{color:#3ddc97}.now .no{color:#ff8f86}.now{border-left-color:#3ddc97}
     .onote.warn{color:#f2c94c}}
   @media (min-width:560px){
@@ -1405,6 +1410,8 @@
       closed: 'the class was closed', merged: 'a double seat, merged' },
     nsExcused: n => `${n}'s no-show is excused. The class stays used.`,
     calNs: n => `✗${n}`, calNsT: n => `${n} no-show${n === 1 ? '' : 's'}`,
+    cAll: 'All', c30: 'Last 30 days', cCame: 'Came', cCxl: 'Cancelled', cNs: 'No-show',
+    cMore: (first, n90, ph) => [first ? `first class ${first}` : '', `last 90 days: came ${n90}`, ph ? `${ph} photos` : ''].filter(Boolean).join(' · '),
   });
   Object.assign(STR.th, {
     ns30: (n, d) => `จองแล้วไม่มา ${n} ครั้งใน 30 วันที่ผ่านมา · ครั้งล่าสุด ${d}`,
@@ -1415,6 +1422,8 @@
       closed: 'คลาสถูกปิด', merged: 'ที่นั่งซ้ำ รวมโปรไฟล์แล้ว' },
     nsExcused: n => `ยกเว้นการขาดของ ${n} แล้ว คลาสนี้ยังนับว่าใช้แล้ว`,
     calNs: n => `✗${n}`, calNsT: n => `จองแล้วไม่มา ${n} คน`,
+    cAll: 'ทั้งหมด', c30: '30 วันที่ผ่านมา', cCame: 'มาเรียน', cCxl: 'ยกเลิก', cNs: 'จองแล้วไม่มา',
+    cMore: (first, n90, ph) => [first ? `ครั้งแรก ${first}` : '', `90 วันที่ผ่านมา มาเรียน ${n90}`, ph ? `รูป ${ph} รูป` : ''].filter(Boolean).join(' · '),
   });
   // The student agreement (20 Nov 2026): the profile line, the lists, the switch.
   Object.assign(STR.en, {
@@ -1874,6 +1883,11 @@
     const ms = d.members || [];
     paintFound(ms, `<p class="muted"><b>${esc(T('agMissing'))}</b> · ${ms.length} · ${esc(T('agMissingHelp'))}</p>`);
   };
+  // Came, cancelled, no-show: all and the last 30 days, the numbers the student also sees in My account.
+  const countsBox = c => !c ? '' : `<table class="cnts"><tr><th></th><th>${esc(T('cAll'))}</th><th>${esc(T('c30'))}</th></tr>
+    <tr><th>${esc(T('cCame'))}</th><td>${c.came.all}</td><td>${c.came.d30}</td></tr>
+    <tr><th>${esc(T('cCxl'))}</th><td>${c.cancelled.all}</td><td>${c.cancelled.d30}</td></tr>
+    <tr${c.noShows.d30 ? ' class="hot"' : ''}><th>${esc(T('cNs'))}</th><td>${c.noShows.all}</td><td>${c.noShows.d30}</td></tr></table>`;
   function paintFound(ms, head) {
     FOUND = Object.fromEntries(ms.map(m => [m.code, m]));
     if (!ms.length) { $('#results').innerHTML = head + `<p class="muted">${T('nobody')}</p>`; return; }
@@ -1885,7 +1899,7 @@
         · ${T('upcoming', m.booked)}${m.source === 'rezerv' ? ' · Rezerv' + (m.rezerv_id ? ' ' + esc(m.rezerv_id) : '') : ''}${
           (m.former_names || []).length ? ' · ' + esc(T('wasL')) + ' ' + m.former_names.map((n, i) => `${esc(n)} <button class="btn sm gray"
             title="${esc(T('forgetBtn'))}" aria-label="${esc(T('forgetBtn'))}" onclick="forgetName('${esc(m.code)}',${i})">×</button>`).join(', ') : ''}</span>${
-        m.noshows30 > 0 ? `<br><span class="nsl">${esc(T('ns30', m.noshows30, ymdLong(m.last_noshow, true)))}</span>` : ''}
+        countsBox(m.counts)}
       ${(m.passes || []).map(p => `<div style="margin-top:8px">
         <span class="pill ${p.status === 'active' ? 'paid' : 'pending'}">${esc(W(p.status))}</span>
         ${esc(pkgName(p))} —
@@ -4120,12 +4134,11 @@
       ${agreeLine(h)}
       ${nowBox(h)}
       <div class="muted">${about.filter(Boolean).map(esc).join(' · ')}</div>
+      ${countsBox(s.counts)}
+      <p class="muted" style="margin:6px 0 0">${esc(T('cMore', s.firstVisit ? ymdLong(s.firstVisit) : '', s.visitsLast90, h.photos))}</p>
       <div class="tiles">
-        ${tile(T('tCame'), s.visits.toLocaleString(), s.firstVisit ? T('tFirst', ymdLong(s.firstVisit)) : '')}
         ${tile(T('tLastVisit'), s.lastVisit ? ymdLong(s.lastVisit, true) : T('tNever'))}
-        ${tile(T('tLast30'), String(s.visitsLast30), T('tLast90', s.visitsLast90))}
         ${tile(T('tPaid'), baht(s.totalPaid), T('tPayN', s.payments))}
-        ${tile(T('tMissed'), `${s.noShows} · ${s.cancellations}`, T('tPhotos', h.photos))}
       </div>
       <p>${['visits', 'payments'].map(w => `<button class="btn gray sm" onclick="histCsv('${w}')">${T('csv_' + w)}</button>`).join(' ')}</p>
     </div>`;
