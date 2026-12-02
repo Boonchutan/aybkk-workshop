@@ -9074,8 +9074,10 @@ const ok = (name, cond, extra = '') => {
     const AT = (d, t) => Date.parse(`${d}T${t}+07:00`);
     const plus = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 86400000).toISOString().slice(0, 10);
     // A Tuesday three weeks or more ahead, not a moon day: Mysore 05:30 and 07:30 from the seed.
+    // Nor a day another test already booked (a class 40 days off can fall on it): the lists here are exact.
     let D = plus(new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), 21);
-    while (new Date(D + 'T12:00:00Z').getUTCDay() !== 2 || moonDaysBetween(D, D).size) D = plus(D, 1);
+    const takenD = async d => (await pool.query(`SELECT 1 FROM bkk_bookings WHERE class_date=$1::date AND status IN ('booked','noshow') LIMIT 1`, [d])).rows.length > 0;
+    while (new Date(D + 'T12:00:00Z').getUTCDay() !== 2 || moonDaysBetween(D, D).size || closedFor('my530', D) || await takenD(D)) D = plus(D, 1);
     const slotOf = async code => (await one('SELECT id FROM bkk_class_slots WHERE code=$1', [code])).id;
     const my530 = await slotOf('my530_2'), my730 = await slotOf('my730_2');
     // Only the two Mysore classes are on this Tuesday (other tests leave slots behind).
