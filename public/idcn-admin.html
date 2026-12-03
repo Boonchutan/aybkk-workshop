@@ -285,7 +285,8 @@
       : 'New deadline for everyone on this assignment, Bangkok time (YYYY-MM-DD HH:MM). Students with their own deadline keep theirs:', '');
     if (!v) return;
     const dueAt = v.trim().replace(' ', 'T');
-    const r = await api(`/api/idcn/admin/${COURSE}/due/move`, { method: 'POST', body: JSON.stringify({ ids: DUE[i], dueAt }) }).catch(() => null);
+    const r = await api(`/api/idcn/admin/${COURSE}/due/move`, { method: 'POST',
+      body: JSON.stringify({ ids: DUE[i], dueAt, ...(who ? { one: true } : {}) }) }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
     if (r && r.ok) load(); else alert(j.error || 'That did not go through. Try again.');
   };
