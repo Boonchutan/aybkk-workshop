@@ -2117,13 +2117,22 @@ function mountIdcn(app, opts = {}) {
       const text = String(b.text || '').trim();
       if (text.length > 4000) return res.status(400).json({ error: 'keep the comment under 4000 characters' });
       const clear = b.clear === true;
+      // watched: seen, and a comment already there (another teacher's, another tab's) stays as it is
+      const watched = !clear && b.watched === true;
       const by = clear ? null : String(b.by || '').trim().slice(0, 40) || 'teacher';
-      const r = id ? await q(`UPDATE idc_notes n SET reply=$3, reply_by=$4,
-          reply_at = CASE WHEN $3::text IS NULL THEN NULL ELSE now() END,
+      const row = id && (await q(`SELECT n.media_state FROM idc_notes n JOIN idc_students s ON s.id = n.student_id
+        WHERE n.id=$1 AND s.course_code=$2 AND n.kind='submission'`, [id, course.code])).rows[0];
+      if (!row) return res.status(404).json({ error: 'hand-in not found' });
+      // a file that has not arrived is not watched yet: the student is already asked to send it again
+      if (row.media_state === 'failed') return res.status(409).json({ error: 'the file of this hand-in has not arrived yet' });
+      const r = await q(`UPDATE idc_notes n SET
+          reply = CASE WHEN $6 THEN n.reply ELSE $3 END,
+          reply_by = CASE WHEN $6 AND n.reply IS NOT NULL THEN n.reply_by ELSE $4 END,
+          reply_at = CASE WHEN $6 THEN n.reply_at WHEN $3::text IS NULL THEN NULL ELSE now() END,
           seen_at = CASE WHEN $5 THEN NULL ELSE coalesce(n.seen_at, now()) END
         FROM idc_students s WHERE n.id=$1 AND s.id = n.student_id AND s.course_code=$2 AND n.kind='submission'
-        RETURNING ${NOTE_COLS.split(', ').map(c => 'n.' + c).join(', ')}`, [id, course.code, clear || !text ? null : text, by, clear]) : null;
-      if (!r || !r.rowCount) return res.status(404).json({ error: 'hand-in not found' });
+        RETURNING ${NOTE_COLS.split(', ').map(c => 'n.' + c).join(', ')}`, [id, course.code, clear || !text ? null : text, by, clear, watched]);
+      if (!r.rowCount) return res.status(404).json({ error: 'hand-in not found' });
       res.json({ success: true, note: noteOut(r.rows[0]) });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });

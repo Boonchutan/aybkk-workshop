@@ -1398,6 +1398,12 @@ const B_THB = 100; // satang per baht
   await PUTQ(handInQ.id, { text: 'Test: edited', by: 'Kru B' });
   const see2Q = (await PDQ()).notes.find(n => n.id === handInQ.id);
   ok('...saved again it is edited; the first watched time stays', see2Q.reply === 'Test: edited' && see2Q.seen_at === seeQ.seen_at);
+  await PUTQ(handInQ.id, { text: '', watched: true, by: 'Test other tab' });
+  const see3Q = (await PDQ()).notes.find(n => n.id === handInQ.id);
+  ok('"Watched" from an older tab keeps a comment already there, and who wrote it',
+     see3Q.reply === 'Test: edited' && see3Q.reply_by === 'Kru B' && see3Q.reply_at === see2Q.reply_at, JSON.stringify(see3Q));
+  ok('a hand-in whose video has not arrived cannot be marked watched (409)',
+     (await PUTQ(hfQ.body.note.id, { text: '', watched: true })).status === 409 && (await PUTQ(hfQ.body.note.id, { text: 'Test x' })).status === 409);
   const hw3Q = (await PDQ()).homework;
   ok('her homework card counts it as watched', hw3Q.items.find(i => i.key === 'a' + a1D.id).seen === true
      && hw3Q.seen === hw3Q.items.filter(i => i.seen).length && hw3Q.seen >= 1, JSON.stringify(hw3Q));

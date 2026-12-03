@@ -226,7 +226,8 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   The page's undated feed carries every assignment and every hand-in to one, and the newest 100 of the other notes.
   The teacher's word on a hand-in (Boonchu, 3 Dec 2026): `PUT /api/idcn/admin/<course>/submissions/<id>/reply` (admin key)
   saves a comment (`reply`, `reply_by`, `reply_at`; saved again it is edited) or, with no text, "watched" only; `seen_at`
-  keeps the first watched time; `clear` takes it back. Staff write it on the student's own page opened from Admin (the
+  keeps the first watched time; `watched: true` keeps a comment already there (an older tab); `clear` takes it back; a
+  hand-in whose file has not arrived is refused (409). A comment typed in one box survives another box's save. Staff write it on the student's own page opened from Admin (the
   profile says `staff`; the name is remembered in that browser); the student sees "Teacher's comment" or "Your teacher has
   watched this ✓" under the hand-in, and My homework counts how many were watched. Admin's hand-in list marks "watched ✓". `start_date` is per student (alumni start 2027-01-24, session #13); Mon 11 Jan 2027 is arrival (morning practice only), Tue 12 Jan the first session, Tue 9 Feb the last day (`COURSE_DAYS`, Boonchu, 27 Nov 2026), shown beside the signed terms, whose date line stays "11 Jan to 9 Feb"; `terms_arranged` opens the course
   without the sign flow. The staff note (`cohort_note`) never reaches the student. The roster, calendar text and links

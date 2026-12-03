@@ -455,10 +455,12 @@
   }
   const FOLD = new Map();    // day → open, as the student left it
   const DRAFT = {};          // session → an answer typed but not handed in yet
+  const RDRAFT = {};         // hand-in id → a teacher's comment typed but not saved yet
   const FLASH = {};          // session → the line shown once after a hand-in
   let SCROLLED = false;
   function keepDrafts() {
     document.querySelectorAll('textarea[data-sess]').forEach(t => { DRAFT[t.dataset.sess] = t.value; });
+    document.querySelectorAll('textarea[data-rp]').forEach(t => { RDRAFT[t.dataset.rp] = t.value; });
   }
   const WORK_BADGE = { assignment: ['作业', 'ASSIGNMENT', 'var(--pink)'], note: ['留言', 'NOTE', 'var(--soft)'],
     submission: ['已提交', 'HANDED IN', 'var(--good)'] };
@@ -476,8 +478,8 @@
         <span class="muted">${esc(bkkDay(n.reply_at || n.seen_at))}${n.reply_by ? ' · ' + esc(n.reply_by) : ''}</span></div>`
     : `<div class="okbox" style="margin-top:8px">${T2('老师已看过你的作业 ✓', 'Your teacher has watched this ✓')}</div>`;
   const staffName = () => { try { return localStorage.getItem('idcn_staff_name') || ''; } catch (_) { return ''; } };
-  const replyBox = n => `<div id="rv-${n.id}">${replyView(n)}</div>${!P.staff ? '' : `<div class="hand" style="margin-top:8px">
-      <textarea id="rp-${n.id}" maxlength="4000" placeholder="${esc(T2('写点评：做得好的地方，需要改进的地方…', 'Your comment: what is good, what to improve…'))}">${esc(n.reply || '')}</textarea>
+  const replyBox = n => `<div id="rv-${n.id}">${replyView(n)}</div>${!P.staff || n.media_failed ? '' : `<div class="hand" style="margin-top:8px">
+      <textarea id="rp-${n.id}" data-rp="${n.id}" maxlength="4000" placeholder="${esc(T2('写点评：做得好的地方，需要改进的地方…', 'Your comment: what is good, what to improve…'))}">${esc(n.id in RDRAFT ? RDRAFT[n.id] : (n.reply || ''))}</textarea>
       <input id="rpn-${n.id}" maxlength="40" placeholder="${esc(T2('你的名字', 'Your name'))}" value="${esc(staffName())}" style="margin-top:6px">
       <div class="hrow"><button type="button" class="btn pink" onclick="saveReply(${n.id})">${T2('保存点评', 'Save comment')}</button>
         ${n.seen_at ? `<button type="button" class="btn ghost" onclick="saveReply(${n.id}, true)">${T2('撤回', 'Take back')}</button>`
@@ -490,9 +492,13 @@
     msg.textContent = T2('保存中…', 'Saving…');
     try {
       const r = await api(`/api/idcn/admin/${COURSE}/submissions/${id}/reply`,
-        { method: 'PUT', body: JSON.stringify({ text, by, ...(clear ? { clear: true } : {}) }) });
+        { method: 'PUT', body: JSON.stringify({ text, by, ...(clear ? { clear: true } : {}), ...(watched ? { watched: true } : {}) }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { msg.textContent = j.error || T2('没有保存，请重试', 'Not saved. Try again.'); return; }
+      // this box shows what was saved; every other box keeps what was typed in it
+      const ta = $('#rp-' + id);
+      if (ta) ta.removeAttribute('data-rp');
+      delete RDRAFT[id];
       await load();
     } catch (_) { msg.textContent = T2('网络中断，请重试', 'Connection dropped. Try again.'); }
   };
@@ -808,6 +814,7 @@
         ${n.body ? `<span style="white-space:pre-wrap">${esc(n.body)}</span>` : ''}
         ${MEDIA(n)}
         <span class="muted">${esc(String(n.created_at).slice(0, 10))} · ${esc(n.created_by || 'AYBKK')}</span>
+        ${n.kind === 'submission' ? replyBox(n) : ''}
         ${n.kind !== 'assignment' ? '' : mine.map(handed).join('') + (P.student.status === 'withdrawn' ? '' : mine.some(arrived)
           ? `<details style="margin-top:8px"><summary class="muted">${T2('再交一个', 'Hand in another one')}</summary>${handForm('a' + n.id, true)}</details>`
           : handForm('a' + n.id, true))}
