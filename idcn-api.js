@@ -2054,8 +2054,9 @@ function mountIdcn(app, opts = {}) {
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
 
-  // Assignments with a deadline, each send as one: who handed in, when (the first hand-in
-  // decides), on time or late, and who has not yet. Withdrawn students are left out.
+  // Assignments with a deadline, one line per assignment (same title and words): who handed in, when (the
+  // first hand-in decides), on time or late against their own deadline, and who has not yet. The line's
+  // deadline is the one most students have; a student moved on her own says so. Withdrawn students are left out.
   app.get('/api/idcn/admin/:course/due', async (req, res) => {
     if (!needAdmin(req, res)) return;
     res.set('Cache-Control', 'private, no-store');
@@ -2069,23 +2070,29 @@ function mountIdcn(app, opts = {}) {
                     WHERE kind='submission' AND for_note IS NOT NULL AND media_url IS NOT NULL AND media_state IS NULL
                     GROUP BY for_note) h ON h.for_note = a.id
          WHERE s.course_code=$1 AND s.status != 'withdrawn' AND a.kind='assignment' AND a.due_at IS NOT NULL
-         ORDER BY a.due_at DESC, a.title NULLS FIRST, a.body, s.name_en, s.id`, [course.code])).rows;
+         ORDER BY a.title NULLS FIRST, a.body, s.name_en, s.id`, [course.code])).rows;
       const sends = new Map();
       for (const r of rows) {
-        const k = `${new Date(r.due_at).toISOString()}|${r.title || ''}|${r.body}`;
-        if (!sends.has(k)) sends.set(k, { title: r.title, body: r.body.slice(0, 300), due_at: r.due_at, students: [] });
+        const k = `${r.title || ''}|${r.body}`;
+        if (!sends.has(k)) sends.set(k, { title: r.title, body: r.body.slice(0, 300), students: [] });
         const sent = r.first_at ? new Date(r.first_at) : null;
         sends.get(k).students.push({ id: r.sid, name_en: r.name_en, name_zh: r.name_zh, slug: r.slug, noteId: r.id,
-          sentAt: sent, onTime: sent ? sent <= new Date(r.due_at) : null, handIns: r.n, signed: r.open === true });
+          due_at: r.due_at, sentAt: sent, onTime: sent ? sent <= new Date(r.due_at) : null, handIns: r.n, signed: r.open === true });
       }
-      res.json({ assignments: [...sends.values()].map(x => ({ ...x, counts: {
+      for (const x of sends.values()) {
+        const n = new Map();
+        for (const t of x.students) { const d = new Date(t.due_at).toISOString(); n.set(d, (n.get(d) || 0) + 1); }
+        x.due_at = [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
+        for (const t of x.students) t.ownDue = new Date(t.due_at).toISOString() !== x.due_at;
+      }
+      res.json({ assignments: [...sends.values()].sort((a, b) => b.due_at.localeCompare(a.due_at)).map(x => ({ ...x, counts: {
         onTime: x.students.filter(t => t.onTime === true).length, late: x.students.filter(t => t.onTime === false).length,
         notYet: x.students.filter(t => !t.sentAt).length } })) });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
 
-  // A deadline typed wrong: staff move it for every student of that send at once (the ids
-  // come from /due). Hand-ins already in are judged again against the new deadline.
+  // A deadline moved: for every student of an assignment at once, or for one student (the ids come
+  // from /due). Hand-ins already in are judged again against the new deadline.
   app.post('/api/idcn/admin/:course/due/move', async (req, res) => {
     if (!needAdmin(req, res)) return;
     try {

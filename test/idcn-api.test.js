@@ -1290,6 +1290,18 @@ const B_THB = 100; // satang per baht
      mvQ.status === 200 && mvQ.body.moved === idsQ.length && herQ(g1mQ).onTime === false
        && Date.parse(g1mQ.due_at) === Date.parse(duePastQ + ':59.999+07:00'), JSON.stringify(mvQ.body));
   await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: idsQ, dueAt: dueSoonQ }) }, A);
+  // one student, travelling: her deadline only; she stays on the same line, marked
+  const herNoteQ = herQ(g1D).noteId;
+  const oneQ = await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: [herNoteQ], dueAt: duePastQ }) }, A);
+  const listQ = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body.assignments.filter(x => x.title === 'Test Assignment #1');
+  const meQ = listQ[0] && herQ(listQ[0]);
+  ok('one student\u2019s deadline moves alone: the assignment stays one line, hers is marked and judged on her own deadline',
+     oneQ.status === 200 && oneQ.body.moved === 1 && listQ.length === 1 && meQ.ownDue === true && meQ.onTime === false
+       && Date.parse(meQ.due_at) === Date.parse(duePastQ + ':59.999+07:00')
+       && Date.parse(listQ[0].due_at) === Date.parse(dueSoonQ + ':59.999+07:00')
+       && listQ[0].students.filter(t => t.ownDue).length === 1, JSON.stringify(listQ));
+  ok('...her own page shows her deadline', Date.parse((await PDQ()).notes.find(n => n.id === herNoteQ).due_at) === Date.parse(duePastQ + ':59.999+07:00'));
+  await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: [herNoteQ], dueAt: dueSoonQ }) }, A);
   const wasOneQ = (await pool.query(`SELECT status FROM idc_students WHERE slug='test-new-one'`)).rows[0].status;
   await pool.query(`UPDATE idc_students SET status='withdrawn' WHERE slug='test-new-one'`);
   const du2Q = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body;

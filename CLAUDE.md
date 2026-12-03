@@ -213,7 +213,10 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   refused, it is dated when the request arrives (not when a slow upload ends), and it counts only once its file arrived. Every hand-in pings Boonchu's
   Telegram (bkk's `notify`: name, what, Bangkok time, on time or late), and Admin, Students lists "Hand-ins with a deadline"
   (`/api/idcn/admin/<course>/due`: the first hand-in decides; withdrawn students left out; "not signed" marks those who
-  cannot see it yet), with "Change deadline" for a whole send (`/due/move`); Send to ALL names the deadline before it goes. "My homework" (Boonchu, 3 Dec 2026): `homeworkOf` in `idcn-api.js` is the one rule
+  cannot see it yet), one line per assignment (same title and words) with the deadline most of its students have; "Change
+  deadline" moves it for them, and a student's own "deadline" button moves hers alone (travel, sickness; Boonchu, 3 Dec
+  2026), shown as "own deadline" and kept when the whole line moves (`/due/move` takes the ids); each student is judged on
+  her own deadline everywhere (page, dots, Telegram). Send to ALL names the deadline before it goes. "My homework" (Boonchu, 3 Dec 2026): `homeworkOf` in `idcn-api.js` is the one rule
   (each assignment outside the calendar, and each session with an assignment, is one item, but not a session on a day
   before the student's own start unless she answered it; an assignment is in once a
   hand-in to it has its file, a session once a hand-in there has words or a file; the first one decides on time): the
