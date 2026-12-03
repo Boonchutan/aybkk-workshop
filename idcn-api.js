@@ -591,6 +591,11 @@ function mountIdcn(app, opts = {}) {
     await q(`CREATE INDEX IF NOT EXISTS idc_notes_for ON idc_notes (for_note) WHERE for_note IS NOT NULL`);
     // a deadline staff moved for this one student (travel, sickness): kept when the whole line moves
     await q(`ALTER TABLE idc_notes ADD COLUMN IF NOT EXISTS due_own BOOLEAN NOT NULL DEFAULT false`);
+    // the teacher's word on one hand-in (Boonchu, 3 Dec 2026): watched (seen_at), with or without a comment
+    await q(`ALTER TABLE idc_notes ADD COLUMN IF NOT EXISTS reply TEXT`);
+    await q(`ALTER TABLE idc_notes ADD COLUMN IF NOT EXISTS reply_by TEXT`);
+    await q(`ALTER TABLE idc_notes ADD COLUMN IF NOT EXISTS reply_at TIMESTAMPTZ`);
+    await q(`ALTER TABLE idc_notes ADD COLUMN IF NOT EXISTS seen_at TIMESTAMPTZ`);
     await q(`ALTER TABLE idc_payments ADD COLUMN IF NOT EXISTS proof_src TEXT`);
     // the photo hub's own list: media is "r2:<key>" or a Cloudinary link (public_id
     // then names it, so its copy in R2 takes the same row); uploader is the student, null for staff
@@ -708,7 +713,7 @@ function mountIdcn(app, opts = {}) {
     };
   }
   const NOTE_FIELDS = ['id', 'kind', 'title', 'body', 'media_url', 'media_type', 'created_by', 'created_at',
-    'updated_at', 'session_no', 'day_no', 'media_state', 'due_at', 'for_note'];
+    'updated_at', 'session_no', 'day_no', 'media_state', 'due_at', 'for_note', 'reply', 'reply_by', 'reply_at', 'seen_at'];
   const NOTE_COLS = NOTE_FIELDS.join(', ');
   // a file in R2 goes out as a signed link; media_failed only when the file did not arrive
   const failedKey = (state, key) => state === 'failed' ? { [key]: true } : {};
@@ -719,12 +724,13 @@ function mountIdcn(app, opts = {}) {
   const why = e => ({ error: e.message, ...(e.kind ? { [e.kind]: true } : {}) });
   const failedWith = (e, again) => refused(e) ? { mediaFailed: true, mediaError: e.message, ...(e.kind ? { [e.kind]: true } : {}) } : again;
   // a deadline and the assignment a hand-in answers: keys only when set, so other notes keep their shape
-  const dueKeys = n => ({ ...(n.due_at ? { due_at: n.due_at } : {}), ...(n.for_note ? { for_note: n.for_note } : {}) });
+  const dueKeys = n => ({ ...(n.due_at ? { due_at: n.due_at } : {}), ...(n.for_note ? { for_note: n.for_note } : {}),
+    ...(n.seen_at ? { seen_at: n.seen_at, reply: n.reply || null, reply_by: n.reply_by || null, reply_at: n.reply_at || null } : {}) });
   const noteOut = n => ({ id: n.id, kind: n.kind, title: n.title, body: n.body, media_url: media.linkFor(n.media_url),
     media_type: n.media_type, created_by: n.created_by, created_at: n.created_at,
     updated_at: n.updated_at || null, session: n.session_no, day: n.day_no, ...dueKeys(n), ...failedKey(n.media_state, 'media_failed') });
-  const feedNote = ({ media_state, due_at, for_note, ...n }) => ({ ...n, media_url: media.linkFor(n.media_url),
-    ...dueKeys({ due_at, for_note }), ...failedKey(media_state, 'media_failed') });
+  const feedNote = ({ media_state, due_at, for_note, reply, reply_by, reply_at, seen_at, ...n }) => ({ ...n, media_url: media.linkFor(n.media_url),
+    ...dueKeys({ due_at, for_note, reply, reply_by, reply_at, seen_at }), ...failedKey(media_state, 'media_failed') });
   // a payment screenshot's link ends within two days
   const payOut = ({ proof_state, ...p }) => ({ ...p, proof_url: media.linkFor(p.proof_url, { days: 1 }), ...failedKey(proof_state, 'proof_failed') });
   // Homework, one rule for the student's page and Admin (Boonchu, 3 Dec 2026): each assignment outside
@@ -732,19 +738,21 @@ function mountIdcn(app, opts = {}) {
   // it has its file; a session once a hand-in there has words or a file. The first one decides on time.
   const SES_IN = `n.kind='submission' AND (coalesce(n.body, '') <> '' OR (n.media_url IS NOT NULL AND n.media_state IS NULL))`;
   async function homeworkOf(ids) {
-    const out = new Map(ids.map(id => [id, { items: [], total: 0, done: 0, late: 0, overdue: 0 }]));
+    const out = new Map(ids.map(id => [id, { items: [], total: 0, done: 0, late: 0, overdue: 0, seen: 0 }]));
     if (!ids.length) return out;
     const [asg, ses] = await Promise.all([
       q(`SELECT a.student_id AS sid, a.id, a.title, a.body, a.due_at,
            (SELECT min(h.created_at) FROM idc_notes h WHERE h.for_note = a.id AND h.kind='submission'
-              AND h.media_url IS NOT NULL AND h.media_state IS NULL) AS done_at
+              AND h.media_url IS NOT NULL AND h.media_state IS NULL) AS done_at,
+           EXISTS (SELECT 1 FROM idc_notes h WHERE h.for_note = a.id AND h.kind='submission' AND h.seen_at IS NOT NULL) AS seen
          FROM idc_notes a
          WHERE a.student_id = ANY($1::int[]) AND a.kind='assignment' AND a.session_no IS NULL AND a.day_no IS NULL
          ORDER BY coalesce(a.due_at, a.created_at), a.id`, [ids]),
       // a session on a day before the student's own start (an alum) is not hers, unless she answered it
       q(`SELECT n.student_id AS sid, n.session_no AS no,
            min(n.title) FILTER (WHERE n.kind='assignment') AS title,
-           min(n.created_at) FILTER (WHERE ${SES_IN}) AS done_at
+           min(n.created_at) FILTER (WHERE ${SES_IN}) AS done_at,
+           bool_or(n.kind='submission' AND n.seen_at IS NOT NULL) AS seen
          FROM idc_notes n
          JOIN idc_students st ON st.id = n.student_id
          LEFT JOIN idc_sessions se ON se.course_code = st.course_code AND se.session_no = n.session_no
@@ -758,14 +766,15 @@ function mountIdcn(app, opts = {}) {
     const now = Date.now();
     for (const r of asg.rows) out.get(r.sid).items.push({ key: 'a' + r.id, id: r.id, title: r.title || oneLine(r.body, 60),
       due_at: r.due_at || null, done_at: r.done_at || null,
-      on_time: r.done_at ? !r.due_at || new Date(r.done_at) <= new Date(r.due_at) : null });
+      on_time: r.done_at ? !r.due_at || new Date(r.done_at) <= new Date(r.due_at) : null, seen: r.seen === true });
     for (const r of ses.rows) out.get(r.sid).items.push({ key: 's' + r.no, session: r.no, title: r.title || null,
-      due_at: null, done_at: r.done_at || null, on_time: r.done_at ? true : null });
+      due_at: null, done_at: r.done_at || null, on_time: r.done_at ? true : null, seen: r.seen === true });
     for (const h of out.values()) {
       h.total = h.items.length;
       h.done = h.items.filter(i => i.done_at).length;
       h.late = h.items.filter(i => i.on_time === false).length;
       h.overdue = h.items.filter(i => !i.done_at && i.due_at && new Date(i.due_at).getTime() < now).length;
+      h.seen = h.items.filter(i => i.seen).length;
     }
     return out;
   }
@@ -868,7 +877,8 @@ function mountIdcn(app, opts = {}) {
       [course.code])).rows[0];
     // the undated feed; work for a session and the day's comment come in their own keys
     const notes = (await q(
-      `SELECT id, kind, title, body, created_by, media_url, media_type, created_at, media_state, due_at, for_note
+      `SELECT id, kind, title, body, created_by, media_url, media_type, created_at, media_state, due_at, for_note,
+              reply, reply_by, reply_at, seen_at
        FROM idc_notes WHERE student_id=$1 AND session_no IS NULL AND day_no IS NULL
          AND (kind='assignment' OR for_note IS NOT NULL OR id IN (SELECT id FROM idc_notes
            WHERE student_id=$1 AND session_no IS NULL AND day_no IS NULL AND kind <> 'assignment' AND for_note IS NULL
@@ -884,6 +894,7 @@ function mountIdcn(app, opts = {}) {
     if (s.member_id != null || s.start_date || s.cohort_note || s.terms_arranged)
       more.cohort = { label: courseLabel(course.code), startDate: ymd(s.start_date),
         ...(view.admin ? { note: s.cohort_note || null } : {}), termsArranged: !!s.terms_arranged };
+    if (view.admin) more.staff = true;
     if (mayLearn(s, !!consent, view.admin)) {
       const cal = await calendarOf(course.code);
       if (cal.days.length) { more.days = cal.days; more.slots = cal.slots; }
@@ -1272,7 +1283,7 @@ function mountIdcn(app, opts = {}) {
         const m = r.member_id != null ? members.get(r.member_id) : null;
         const h = hw.get(r.id);
         return { ...r, paid_satang: Number(r.paid_satang), terms_version: version, quote: qt,
-          homework: { total: h.total, done: h.done, late: h.late, overdue: h.overdue },
+          homework: { total: h.total, done: h.done, late: h.late, overdue: h.overdue, seen: h.seen },
           // the live AYBKK profile (merges followed); null when not linked or gone
           member_code: m ? m.code : null, member_name: m ? m.name : null,
           // an option set under older terms for someone who never signed
@@ -2068,7 +2079,8 @@ function mountIdcn(app, opts = {}) {
       const rows = (await q(
         `SELECT a.id, a.title, a.body, a.due_at, a.due_own, s.id AS sid, s.name_en, s.name_zh, s.slug, h.first_at, coalesce(h.n, 0)::int AS n,
                 row_number() OVER (PARTITION BY a.student_id, a.title, a.body ORDER BY a.created_at, a.id) AS occ,
-                (s.terms_arranged OR EXISTS (SELECT 1 FROM idc_consents c WHERE c.student_id = s.id)) AS open
+                (s.terms_arranged OR EXISTS (SELECT 1 FROM idc_consents c WHERE c.student_id = s.id)) AS open,
+                EXISTS (SELECT 1 FROM idc_notes w WHERE w.for_note = a.id AND w.kind='submission' AND w.seen_at IS NOT NULL) AS seen
          FROM idc_notes a JOIN idc_students s ON s.id = a.student_id
          LEFT JOIN (SELECT for_note, min(created_at) AS first_at, count(*) AS n FROM idc_notes
                     WHERE kind='submission' AND for_note IS NOT NULL AND media_url IS NOT NULL AND media_state IS NULL
@@ -2082,7 +2094,7 @@ function mountIdcn(app, opts = {}) {
         const sent = r.first_at ? new Date(r.first_at) : null;
         sends.get(k).students.push({ id: r.sid, name_en: r.name_en, name_zh: r.name_zh, slug: r.slug, noteId: r.id,
           due_at: r.due_at, ownDue: r.due_own === true, sentAt: sent, onTime: sent ? sent <= new Date(r.due_at) : null,
-          handIns: r.n, signed: r.open === true });
+          handIns: r.n, signed: r.open === true, seen: r.seen === true });
       }
       for (const x of sends.values()) {
         const n = new Map(), line = x.students.some(t => !t.ownDue) ? x.students.filter(t => !t.ownDue) : x.students;
@@ -2091,7 +2103,37 @@ function mountIdcn(app, opts = {}) {
       }
       res.json({ assignments: [...sends.values()].sort((a, b) => b.due_at.localeCompare(a.due_at)).map(x => ({ ...x, counts: {
         onTime: x.students.filter(t => t.onTime === true).length, late: x.students.filter(t => t.onTime === false).length,
-        notYet: x.students.filter(t => !t.sentAt).length } })) });
+        notYet: x.students.filter(t => !t.sentAt).length, seen: x.students.filter(t => t.seen).length } })) });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
+
+  // The teacher's word on one hand-in: a comment (saved again it is edited), or watched with nothing
+  // to add (empty text), or taken back (clear). The student sees it under the hand-in.
+  app.put('/api/idcn/admin/:course/submissions/:id/reply', async (req, res) => {
+    if (!needAdmin(req, res)) return;
+    try {
+      const course = await courseFor(req, res); if (!course) return;
+      const id = idParam(req.params.id), b = req.body || {};
+      const text = String(b.text || '').trim();
+      if (text.length > 4000) return res.status(400).json({ error: 'keep the comment under 4000 characters' });
+      const clear = b.clear === true;
+      // watched: seen, and a comment already there (another teacher's, another tab's) stays as it is
+      const watched = !clear && b.watched === true;
+      const by = clear ? null : String(b.by || '').trim().slice(0, 40) || 'teacher';
+      const row = id && (await q(`SELECT n.media_state FROM idc_notes n JOIN idc_students s ON s.id = n.student_id
+        WHERE n.id=$1 AND s.course_code=$2 AND n.kind='submission'`, [id, course.code])).rows[0];
+      if (!row) return res.status(404).json({ error: 'hand-in not found' });
+      // a file that has not arrived is not watched yet: the student is already asked to send it again
+      if (row.media_state === 'failed') return res.status(409).json({ error: 'the file of this hand-in has not arrived yet' });
+      const r = await q(`UPDATE idc_notes n SET
+          reply = CASE WHEN $6 THEN n.reply ELSE $3 END,
+          reply_by = CASE WHEN $6 AND n.reply IS NOT NULL THEN n.reply_by ELSE $4 END,
+          reply_at = CASE WHEN $6 THEN n.reply_at WHEN $3::text IS NULL THEN NULL ELSE now() END,
+          seen_at = CASE WHEN $5 THEN NULL ELSE coalesce(n.seen_at, now()) END
+        FROM idc_students s WHERE n.id=$1 AND s.id = n.student_id AND s.course_code=$2 AND n.kind='submission'
+        RETURNING ${NOTE_COLS.split(', ').map(c => 'n.' + c).join(', ')}`, [id, course.code, clear || !text ? null : text, by, clear, watched]);
+      if (!r.rowCount) return res.status(404).json({ error: 'hand-in not found' });
+      res.json({ success: true, note: noteOut(r.rows[0]) });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
 

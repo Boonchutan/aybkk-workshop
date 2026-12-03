@@ -225,7 +225,8 @@
     <section data-pane="students">
     <div class="card" id="dueCard" hidden>
       <b class="h">Hand-ins with a deadline 作业提交</b>
-      <p class="muted" style="margin:0 0 4px">Times in Bangkok. The first hand-in decides on time or late. Boonchu's Telegram hears of each one.</p>
+      <p class="muted" style="margin:0 0 4px">Times in Bangkok. The first hand-in decides on time or late. Boonchu's Telegram hears of each one.
+        Tap open to watch a hand-in: the comment box and "Watched ✓" are under it.</p>
       <div id="dueList"></div>
     </div>
     <div class="card">
@@ -296,11 +297,12 @@
     if (!list || !list.length) return;
     $('#dueList').innerHTML = list.map(a => `<div class="stu">
       <b>${esc(a.title || a.body.slice(0, 80))}</b>
-      <div class="muted">Deadline ${bkkWhen(a.due_at)} · on time ${a.counts.onTime} · late ${a.counts.late} · not yet ${a.counts.notYet}
+      <div class="muted">Deadline ${bkkWhen(a.due_at)} · on time ${a.counts.onTime} · late ${a.counts.late} · not yet ${a.counts.notYet} · watched ${a.counts.seen || 0}
         <button class="btn gray sm" onclick="moveDue(${DUE.push(a.students.filter(t => !t.ownDue).map(t => t.noteId)) - 1})">Change deadline</button></div>
       ${a.students.map(t => `<div style="padding:3px 0">${esc(t.name_zh || '')} ${esc(t.name_en)} ·
         ${t.sentAt ? `${bkkWhen(t.sentAt)} <span class="pill ${t.onTime ? 'arr' : 'before'}">${t.onTime ? 'on time' : 'late'}</span>${t.handIns > 1 ? ` <span class="muted">${t.handIns} hand-ins</span>` : ''}`
           : `<span class="pill before">not yet</span>${t.signed ? '' : ' <span class="muted">not signed: cannot see it until they confirm</span>'}`}
+        ${t.seen ? '<span class="pill arr">watched ✓</span>' : ''}
         ${t.ownDue ? `<span class="pill note">own deadline ${bkkWhen(t.due_at)}</span>` : ''}
         <a href="/${COURSE}/${encodeURIComponent(t.slug)}" target="_blank" rel="noopener">open</a>
         <button class="btn gray sm" onclick="moveDue(${DUE.push([t.noteId]) - 1}, '${esc(String(t.name_en).replace(/[\\']/g, ''))}')">deadline</button></div>`).join('')}
@@ -340,7 +342,7 @@
         · ${s.signed_at ? '✓ signed ' + String(s.signed_at).slice(0, 10) + ' as “' + esc(s.signed_name) + '”' : 'NOT signed'}
         · ${s.proofs} proof${s.proofs === 1 ? '' : 's'}
         · ${s.submissions || 0} video submission${s.submissions === 1 ? '' : 's'}
-        ${s.homework && s.homework.total ? `· homework ${s.homework.done}/${s.homework.total}${s.homework.late ? ` (${s.homework.late} late)` : ''}${s.homework.overdue && s.status !== 'withdrawn' ? ` · <b style="color:#c62828">${s.homework.overdue} past deadline</b>` : ''}` : ''}
+        ${s.homework && s.homework.total ? `· homework ${s.homework.done}/${s.homework.total}${s.homework.late ? ` (${s.homework.late} late)` : ''}${s.homework.seen ? ` · watched ${s.homework.seen}` : ''}${s.homework.overdue && s.status !== 'withdrawn' ? ` · <b style="color:#c62828">${s.homework.overdue} past deadline</b>` : ''}` : ''}
         · ${s.session_submissions || 0} session hand-in${s.session_submissions === 1 ? '' : 's'}
         · ${s.comments || 0} daily comment${s.comments === 1 ? '' : 's'}</div>
       ${s.health_note ? `<div class="muted">健康: ${esc(s.health_note)}</div>` : ''}
