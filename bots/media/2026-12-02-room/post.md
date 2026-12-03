@@ -23,3 +23,4 @@ SET B (NORMAL ... MYSORE) still in the placement workflow; slide 18 photo 101 sh
 - 20: proposed a shorter text (MYSORE big on the wall): "What you see every morning becomes your normal. Come practise with us."
   Full-text version kept as specs_B2/S1_20_vN.json. Waiting for his choice and "go".
 - Files: B2/B_11..B_20.jpg, specs_B2/ (lay.py now takes sz, lead, rowx, sclip, text, b2).
+- POSTED 3 Dec 2026 21:18 Bangkok (Boonchu: "A / ig+FB / now" after seeing the v2 sheet and caption). Slide 20 = option A (short text). IG cmx7n3y7406kwmf07ocrccvr0 + FB cmx7n3y7w06kxmf07rbzbecs7, both PUBLISHED. Uploads DHiG9kpq8A do9gtJtXg2 OLlz32KpIb ROH9kqAFdX 7JYMHTOCSz 3HM3J31YNm HKcmlpaZiX TLOhrkbusL 3eVRbggHEn 2aqhnpPNCK (md5 checked against commit 08484344). FB took it this time.
