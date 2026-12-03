@@ -208,7 +208,7 @@ Original: Evamevaṁ kho, soṇa, accāraddhavīriyaṁ uddhaccāya saṁvattati
 Original: Всякое семя знает свое время. (Next to it in Dal: «Не тряси яблока, покуда зелено: созреет, само упадет», "Don't shake the apple while it is green: when it ripens, it will fall by itself.")
 
 - Kind: paraphrase
-- Source: В. И. Даль, Пословицы русского народа, section «ПОМОЩЬ, КСТАТИ»; 1989 edition, т. 2 (Москва: Художественная литература), p. 132 (the section begins on p. 128)
+- Source: В. И. Даль, Пословицы русского народа, section «ПОМОЩЬ - КСТАТИ»; 1989 edition, т. 2 (Москва: Художественная литература), p. 132 (the section begins on p. 128)
 - Evidence: https://archive.org/details/2-.-..-2.-.-.-.-.-.-.-.-.-.-.-1989
 - Plain meaning: Every seed sprouts when it is ready, not when you shout at it.
 - Shala link: Each student gets the next pose when their body is ready, so nobody needs to rush to keep up with the next mat.
