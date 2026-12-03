@@ -725,6 +725,42 @@ function mountIdcn(app, opts = {}) {
     ...dueKeys({ due_at, for_note }), ...failedKey(media_state, 'media_failed') });
   // a payment screenshot's link ends within two days
   const payOut = ({ proof_state, ...p }) => ({ ...p, proof_url: media.linkFor(p.proof_url, { days: 1 }), ...failedKey(proof_state, 'proof_failed') });
+  // Homework, one rule for the student's page and Admin (Boonchu, 3 Dec 2026): each assignment outside
+  // the calendar, and each session with an assignment, is one item. An assignment is in once a hand-in to
+  // it has its file; a session once a hand-in there has words or a file. The first one decides on time.
+  async function homeworkOf(ids) {
+    const out = new Map(ids.map(id => [id, { items: [], total: 0, done: 0, late: 0, overdue: 0 }]));
+    if (!ids.length) return out;
+    const [asg, ses] = await Promise.all([
+      q(`SELECT a.student_id AS sid, a.id, a.title, a.body, a.due_at,
+           (SELECT min(h.created_at) FROM idc_notes h WHERE h.for_note = a.id AND h.kind='submission'
+              AND h.media_url IS NOT NULL AND h.media_state IS NULL) AS done_at
+         FROM idc_notes a
+         WHERE a.student_id = ANY($1::int[]) AND a.kind='assignment' AND a.session_no IS NULL AND a.day_no IS NULL
+         ORDER BY coalesce(a.due_at, a.created_at), a.id`, [ids]),
+      q(`SELECT n.student_id AS sid, n.session_no AS no,
+           min(n.title) FILTER (WHERE n.kind='assignment') AS title,
+           min(n.created_at) FILTER (WHERE n.kind='submission' AND (coalesce(n.body, '') <> ''
+             OR (n.media_url IS NOT NULL AND n.media_state IS NULL))) AS done_at
+         FROM idc_notes n
+         WHERE n.student_id = ANY($1::int[]) AND n.session_no IS NOT NULL AND n.kind IN ('assignment', 'submission')
+         GROUP BY n.student_id, n.session_no HAVING bool_or(n.kind='assignment')
+         ORDER BY n.session_no`, [ids]),
+    ]);
+    const now = Date.now();
+    for (const r of asg.rows) out.get(r.sid).items.push({ key: 'a' + r.id, id: r.id, title: r.title || oneLine(r.body, 60),
+      due_at: r.due_at || null, done_at: r.done_at || null,
+      on_time: r.done_at ? !r.due_at || new Date(r.done_at) <= new Date(r.due_at) : null });
+    for (const r of ses.rows) out.get(r.sid).items.push({ key: 's' + r.no, session: r.no, title: r.title || null,
+      due_at: null, done_at: r.done_at || null, on_time: r.done_at ? true : null });
+    for (const h of out.values()) {
+      h.total = h.items.length;
+      h.done = h.items.filter(i => i.done_at).length;
+      h.late = h.items.filter(i => i.on_time === false).length;
+      h.overdue = h.items.filter(i => !i.done_at && i.due_at && new Date(i.due_at).getTime() < now).length;
+    }
+    return out;
+  }
   // a withdrawn student keeps the words, never the teaching team's files (Boonchu, 2 Dec 2026)
   const noFile = n => {
     if (n.kind === 'submission') return n;
@@ -844,6 +880,10 @@ function mountIdcn(app, opts = {}) {
         `SELECT ${NOTE_COLS} FROM idc_notes
          WHERE student_id=$1 AND (session_no IS NOT NULL OR day_no IS NOT NULL) ORDER BY id`, [s.id])).rows;
       const w = workOf(dated);
+      if (!gone) {
+        const hw = (await homeworkOf([s.id])).get(s.id);
+        if (hw.total) more.homework = hw;
+      }
       if (gone) {
         for (const x of Object.values(w.sessionsWork)) x.assignments = x.assignments.map(noFile);
         for (const d of Object.keys(w.comments)) w.comments[d] = noFile(w.comments[d]);
@@ -1212,13 +1252,16 @@ function mountIdcn(app, opts = {}) {
          LEFT JOIN idc_consents c ON c.student_id=s.id
          WHERE s.course_code=$1 ORDER BY s.name_en`, [course.code])).rows;
       const members = await liveMembers(rows.map(r => r.member_id).filter(x => x != null));
+      const hw = await homeworkOf(rows.map(r => r.id));
       res.json({ policyVersion: currentVersion(course), students: rows.map(({ proofs_missing: missing, ...r }) => {
         const version = r.policy_version || currentVersion(course);
         const terms = termsFor(course, version);
         const qt = studentQuote(terms, r);
         r.signed_plan = planOf(r.signed_plan);
         const m = r.member_id != null ? members.get(r.member_id) : null;
+        const h = hw.get(r.id);
         return { ...r, paid_satang: Number(r.paid_satang), terms_version: version, quote: qt,
+          homework: { total: h.total, done: h.done, late: h.late, overdue: h.overdue },
           // the live AYBKK profile (merges followed); null when not linked or gone
           member_code: m ? m.code : null, member_name: m ? m.name : null,
           // an option set under older terms for someone who never signed

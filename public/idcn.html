@@ -39,6 +39,14 @@
   .dueTop{display:block;width:100%;text-align:left;border:0;cursor:pointer;font:inherit;
     background:#c62828;color:#fff;border-radius:10px;padding:14px 16px;margin:0 0 10px;line-height:1.45}
   .dueTop b{display:block;font-size:17px}
+  /* my homework: one dot per assignment, a check once it is in (Boonchu, 3 Dec 2026) */
+  .hwrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+  .hwd{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:#fff;color:#fff;
+    font:700 16px/1 inherit;cursor:pointer;padding:0}
+  .hwd.ok{background:var(--good);border-color:var(--good)}
+  .hwd.late{background:#c77700;border-color:#c77700}
+  .hwd.over{background:#fdecea;border-color:#c62828}
+  .hwkey{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 3px 0 8px;vertical-align:0}
   .hsteps{margin:6px 0 10px;padding-left:20px;font-size:14px}
   .hsteps li{margin:3px 0}
   .opt{border:1.5px solid var(--line);border-radius:10px;padding:13px;margin-top:8px;cursor:pointer}
@@ -286,6 +294,7 @@
       ${whenText(a.due_at)}<br><span data-due="${Date.parse(a.due_at)}">${leftText(Date.parse(a.due_at))}</span>
       · ${open ? T2('点这里提交 ↓', 'Tap here to hand it in ↓')
         : T2('请先在下面确认你的名额，作业就会出现在这个页面。', 'Confirm your spot below first: then the assignment opens on this page.')}</button>`).join('');
+    if (open) html += renderHomework();
 
     html += `<div class="card"><b class="h">${T('课程安排', 'Course schedule')}</b>
       ${c.sessions.map((x, i) => `<div style="padding:6px 0">
@@ -701,6 +710,36 @@
   const arrived = n => !!n.media_url && !n.media_failed;
   const pendingDue = () => (P.notes || []).filter(n => n.kind === 'assignment' && n.due_at && !answersTo(n.id).some(arrived))
     .sort((a, b) => Date.parse(a.due_at) - Date.parse(b.due_at));
+  function renderHomework() {
+    const h = P.homework;
+    if (!h || !h.total || P.student.status === 'withdrawn') return '';
+    const dot = it => {
+      const over = !it.done_at && it.due_at && Date.parse(it.due_at) < Date.now();
+      const cls = it.done_at ? (it.on_time === false ? 'late' : 'ok') : over ? 'over' : 'todo';
+      const name = it.title || (it.session ? T2('第' + it.session + '课', 'Session #' + it.session) : T2('作业', 'Assignment'));
+      const state = cls === 'ok' ? T2('已交 ✓', 'handed in ✓') : cls === 'late' ? T2('已交（迟交）', 'handed in late')
+        : cls === 'over' ? T2('已过截止时间，还没交', 'deadline passed, not in yet') : T2('还没交', 'not in yet');
+      return `<button type="button" class="hwd ${cls}" onclick="toHw('${it.key}')" title="${esc(name + ' · ' + state)}"
+        aria-label="${esc(name + ' · ' + state)}">${it.done_at ? '✓' : ''}</button>`;
+    };
+    return `<div class="card"><b class="h">${T('我的作业', 'My homework')} · ${h.done} / ${h.total} ${T2('已交', 'handed in')}</b>
+      <div class="hwrow">${h.items.map(dot).join('')}</div>
+      <p class="muted" style="margin:4px 0 0">${T2('每交一份作业，这里就会亮起一个 ✓。我们都收到了。',
+        'Each assignment you hand in lights up here with a ✓. It means we have it.')}</p>
+      <p class="muted" style="margin:4px 0 0"><span class="hwkey" style="background:var(--good);margin-left:0"></span>${T2('按时', 'on time')}
+        <span class="hwkey" style="background:#c77700"></span>${T2('迟交', 'late')}
+        <span class="hwkey" style="border:2px solid var(--line)"></span>${T2('还没交', 'not yet')}
+        <span class="hwkey" style="background:#fdecea;border:2px solid #c62828"></span>${T2('已过截止', 'past deadline')}</p></div>`;
+  }
+  // a dot opens its assignment, or the session's day card
+  window.toHw = key => {
+    if (key[0] === 'a') return toAsg(key.slice(1));
+    const e = document.getElementById('sess-' + key.slice(1));
+    if (!e) return;
+    const d = e.closest('details');
+    if (d) d.open = true;
+    e.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   window.toAsg = id => { const e = document.getElementById('asg-' + id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   function dueBox(a, answers) {
     if (!a.due_at) return '';

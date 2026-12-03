@@ -1303,6 +1303,25 @@ const B_THB = 100; // satang per baht
   const hsQ = await JDQ(SUBSQ, { method: 'POST', body: JSON.stringify({ slug: 'test-alum-a', sessionNo: 3, body: 'Test session answer' }) }, alumA);
   await sleep(50);
   ok('a session hand-in pings too, with its session', hsQ.status === 200 && / · Session #3 · .* Bangkok$/.test(pingsQ[pingsQ.length - 1]), JSON.stringify(pingsQ.slice(-1)));
+
+  console.log('\n[my homework: one dot per assignment, the same count for the student and for staff]');
+  const hwQ = (await PDQ()).homework;
+  const itemQ = key => hwQ.items.find(i => i.key === key);
+  ok('her page lists each assignment outside the calendar and each session with an assignment',
+     !!hwQ && !!itemQ('a' + a1D.id) && !!itemQ('a' + a0D.id) && !!itemQ('a' + afQ.id) && !!itemQ('s3'), JSON.stringify(hwQ));
+  ok('...in on time, in late, not in yet (her video did not arrive), and a session answered',
+     !!itemQ('a' + a1D.id).done_at && itemQ('a' + a1D.id).on_time === true
+       && itemQ('a' + a0D.id).on_time === false && itemQ('a' + afQ.id).done_at === null && itemQ('a' + afQ.id).on_time === null
+       && !!itemQ('s3').done_at, JSON.stringify(hwQ.items));
+  ok('...the count adds up', hwQ.total === hwQ.items.length && hwQ.done === hwQ.items.filter(i => i.done_at).length
+     && hwQ.late === hwQ.items.filter(i => i.on_time === false).length && hwQ.overdue === 0, JSON.stringify(hwQ));
+  const rowQ = (await JDQ('/api/idcn/admin/idcn3/students', {}, A)).body.students.find(x => x.slug === 'test-alum-a');
+  ok('staff see the same count on her card', JSON.stringify(rowQ.homework)
+     === JSON.stringify({ total: hwQ.total, done: hwQ.done, late: hwQ.late, overdue: hwQ.overdue }), JSON.stringify(rowQ.homework));
+  await pool.query(`UPDATE idc_students SET status='withdrawn' WHERE id=$1`, [AL]);
+  ok('a withdrawn student gets no homework dots; staff still see her record',
+     !('homework' in (await PDQ())) && (await JDQ('/api/idcn/idcn3/students/test-alum-a', {}, A)).body.homework.total === hwQ.total);
+  await pool.query('UPDATE idc_students SET status=$2 WHERE id=$1', [AL, was]);
   srvDQ.close();
 
   console.log('\n[the copy of the course files still on Cloudinary]');
