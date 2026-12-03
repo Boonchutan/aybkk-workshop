@@ -13,3 +13,13 @@ SET B (NORMAL ... MYSORE) still in the placement workflow; slide 18 photo 101 sh
 - Known weak spots he saw: small word on 12 MILE and 14 ONE; 14 text over blurred background people.
 - Lesson: a placement workflow left alone swaps photos to get clean spots (it used 010, 077 and set A photos). Lock the photo list in the prompt and reject any swap.
 - 05:12 Bangkok 3 Dec check: IG cmx69iw9b06b7qe07qsjogc5k PUBLISHED. FB cmx69iw9w06b8qe07qbda6ucz ERROR "Invalid file" (all 10 uploads still served fine as image/jpeg, same kind as set A which FB took). Not reposted: waiting for Boonchu's "go fb". He deletes the failed FB post in the Postiz app.
+
+## Set B v2 (3 Dec 2026, after Boonchu deleted v1 for bad crops)
+- Crops: full-width slices with white bars, approved by Boonchu ("crops ok").
+- Text: strict checker failed all 7 new slides (long text, crowded wide crops). Fixed by hand:
+  11 text 40 px on clean floor; 12 right-aligned so it wraps around the background man's head;
+  16 last line ("In 2024...") moved down next to SEED; 18 light text, left-aligned on the plain door, off the jamb.
+  15 and 17 as placed (15 dark text on the faint glass drawings, as in v1 he saw).
+- 20: proposed a shorter text (MYSORE big on the wall): "What you see every morning becomes your normal. Come practise with us."
+  Full-text version kept as specs_B2/S1_20_vN.json. Waiting for his choice and "go".
+- Files: B2/B_11..B_20.jpg, specs_B2/ (lay.py now takes sz, lead, rowx, sclip, text, b2).
