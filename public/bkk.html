@@ -1441,7 +1441,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
   const baht = n => '฿' + Number(n).toLocaleString('en-US');
   let MOON = {}, CLASSES = [], PRODUCTS = [], SURCHARGE = 0, VAT = 0, LOADED = false;
-  // The birthday code (5 Dec 2026): { product, pct, from, until, startFrom }, never the code itself, sent from a day
+  // The birthday code (6 Dec 2026): { product, pct, from, until, startFrom }, never the code itself, sent from a day
   // before. promoOn() is it only between from and until, by the page's clock (set by the server's).
   let PROMO = null, PROMO_DRAWN = null;
   const promoOn = () => PROMO && clock() >= Date.parse(PROMO.from) && clock() < Date.parse(PROMO.until) ? PROMO : null;
@@ -1878,30 +1878,30 @@
     apLate: 'Пока не подтверждено. Если вы оплатили, абонемент активируется сам, и мы пришлём письмо. Откройте эту страницу позже.',
     apSent: 'Новая ссылка отправлена на этот email. Она работает один раз и действует 30 минут. Прежде чем просить снова, проверьте «Спам».',
     apMax: 'На этот email больше нельзя отправить ссылку в этот час. Проверьте «Спам» или напишите в шалу.' });
-  // The birthday code (5 Dec 2026, Boonchu's 53rd): a line on its package and a code box in its buy dialog.
+  // The birthday code (6 Dec 2026, Boonchu's 53rd): a line on its package and a code box in its buy dialog.
   // ZH and RU NEED A NATIVE CHECK.
-  Object.assign(STR.en, { bdayLine: pct => `🎂 Today only, 5 December: ${pct}% off with the birthday code.`,
+  Object.assign(STR.en, { bdayLine: pct => `🎂 Today only, 6 December: ${pct}% off with the birthday code.`,
     codeL: 'Birthday code', codeApply: 'Apply', codeOk: (pct, x) => `${pct}% off: you pay ${x}.`,
     codeStart: d => `Your month starts on ${d}, or if you hold a pass now, at your first class after it ends.`,
-    codeErr_wrong: 'That code does not work.', codeErr_closed: 'This code works on 5 December only.',
+    codeErr_wrong: 'That code does not work.', codeErr_closed: 'This code works on 6 December only.',
     codeErr_product: 'This code is for 1 month unlimited only.', codeErr_used: 'This code was already used with this email: one per person.',
     codeErr_retry: 'Could not check the code just now. Please try again.' });
-  Object.assign(STR.th, { bdayLine: pct => `🎂 วันนี้วันเดียว 5 ธันวาคม: ลด ${pct}% ด้วยโค้ดวันเกิด`,
+  Object.assign(STR.th, { bdayLine: pct => `🎂 วันนี้วันเดียว 6 ธันวาคม: ลด ${pct}% ด้วยโค้ดวันเกิด`,
     codeL: 'โค้ดวันเกิด', codeApply: 'ใช้โค้ด', codeOk: (pct, x) => `ลด ${pct}%: ชำระ ${x}`,
     codeStart: d => `แพ็กเกจเริ่ม ${d} หรือถ้ามีแพ็กเกจอยู่ตอนนี้ จะเริ่มในคลาสแรกหลังแพ็กเกจปัจจุบันหมด`,
-    codeErr_wrong: 'โค้ดนี้ใช้ไม่ได้', codeErr_closed: 'โค้ดนี้ใช้ได้เฉพาะวันที่ 5 ธันวาคม',
+    codeErr_wrong: 'โค้ดนี้ใช้ไม่ได้', codeErr_closed: 'โค้ดนี้ใช้ได้เฉพาะวันที่ 6 ธันวาคม',
     codeErr_product: 'โค้ดนี้ใช้กับแพ็กเกจ 1 เดือน ไม่จำกัด เท่านั้น', codeErr_used: 'อีเมลนี้ใช้โค้ดนี้ไปแล้ว ใช้ได้คนละครั้ง',
     codeErr_retry: 'ตรวจโค้ดไม่สำเร็จ กรุณาลองอีกครั้ง' });
-  Object.assign(STR.zh, { bdayLine: pct => `🎂 仅限今天（12月5日）：使用生日优惠码立减 ${pct}%`,
+  Object.assign(STR.zh, { bdayLine: pct => `🎂 仅限今天（12月6日）：使用生日优惠码立减 ${pct}%`,
     codeL: '生日优惠码', codeApply: '使用', codeOk: (pct, x) => `立减 ${pct}%：需付 ${x}`,
     codeStart: d => `从 ${d} 开始；如果你现在有课程卡，则在它到期后的第一节课开始。`,
-    codeErr_wrong: '这个优惠码无效。', codeErr_closed: '这个优惠码仅限 12 月 5 日使用。',
+    codeErr_wrong: '这个优惠码无效。', codeErr_closed: '这个优惠码仅限 12 月 6 日使用。',
     codeErr_product: '这个优惠码仅适用于 1 个月无限次。', codeErr_used: '这个邮箱已经用过这个优惠码：每人限用一次。',
     codeErr_retry: '暂时无法验证优惠码，请再试一次。' });
-  Object.assign(STR.ru, { bdayLine: pct => `🎂 Только сегодня, 5 декабря: скидка ${pct}% по коду дня рождения`,
+  Object.assign(STR.ru, { bdayLine: pct => `🎂 Только сегодня, 6 декабря: скидка ${pct}% по коду дня рождения`,
     codeL: 'Код дня рождения', codeApply: 'Применить', codeOk: (pct, x) => `Скидка ${pct}%: к оплате ${x}`,
     codeStart: d => `Абонемент начнётся ${d}, а если у вас уже есть абонемент, то с первого занятия после его окончания.`,
-    codeErr_wrong: 'Этот код не подходит.', codeErr_closed: 'Этот код действует только 5 декабря.',
+    codeErr_wrong: 'Этот код не подходит.', codeErr_closed: 'Этот код действует только 6 декабря.',
     codeErr_product: 'Этот код только для абонемента на 1 месяц.', codeErr_used: 'Этот код уже использован с этим email: один раз на человека.',
     codeErr_retry: 'Не удалось проверить код. Попробуйте ещё раз.' });
   // My account's "To pay" card (2 Dec 2026): what the shala asked this student to pay. Under 2,000 baht at the
