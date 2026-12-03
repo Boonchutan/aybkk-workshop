@@ -8,3 +8,5 @@
 - Plato daily run paused (expected). Carne posted today (0 new leads, 2 open).
 - Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
 - Inbox 07:08: 7 threads need a reply, 6 hot.
+
+13:08 check-in: Google Ads keep or cut still waiting (due 19:00 today). Course prices Sun 6 Dec (3 days). Fix: birthday code day is Sun 6 Dec (moved by Boonchu), not Sat 5 Dec. Plato no post today (paused). Inbox 13:08: 3 need a reply, 2 hot.
