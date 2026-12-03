@@ -1,6 +1,6 @@
 # Machiavelli notebook
 
-Inbox last read: 2026-12-02T12:11:11.817Z
+Inbox last read: 2026-12-03T00:11:04.146Z
 
 ## Standing orders from Boonchu
 - 2026-11-08 BRAND COLOURS CHANGED (Boonchu picked "L1 Grande Galerie", the Louvre palette, for aybkk.net; PR on branch claude/louvre-palette, Neo): Louvre red #7E262E (hero band, headings), oxblood #5F1C23 (deep sections), honey parquet #D6A35C (buttons, offer bars; same hue as the new maple floor), limestone #F4EDE2 (page), soft brass #84621F (prices, gilt), pyramid steel blue #2F507F (links only). The old aubergine #3E1442 + mustard #F2C94C + pink is retired on the website. Posters, carousels, the timetable poster and the review QR card still use aubergine and gold: move them to the Louvre palette only after Boonchu says go for each piece. Small text rule from the same day: nothing under 15 px on the site; keep the grid.
@@ -330,3 +330,4 @@ Inbox last read: 2026-12-02T12:11:11.817Z
 - 2026-12-02 07:08: brief. Google Ads kill rule + verification verdict due today (led): keep or cut by 19:00, default nothing changes, ask again Thu 3 Dec 07:08. Course prices by 19:00 Sun 6 Dec (4 days, default B = sales Tue 5 Jan, start Tue 12 Jan). Mysore trip 19 Dec (17 days): visas (due 1 Dec) not confirmed, flights/hotel/shala cover asked. Plato paused (expected), Carne posted (0 new, 2 open). No @Machi requests. No wins this week. Inbox 07:08: 0 new, 0 hot. Board rebuilt; posts before 3 Oct deleted.
 - 2026-12-02 13:08: check-in. Google Ads keep or cut repeated, due 19:00 (2nd today, last; at 19:08 only apply default). Course prices Sun 6 Dec (4 days). No reminders due since 07:08. Inbox 13:08: 1 new, 1 hot (LINE, discount ask on a 12-month renewal).
 - 2026-12-02 19:08: check-in. Google Ads keep or cut: no answer by 19:00, default applied (nothing changes, ask again Thu 3 Dec 07:08). Course prices not repeated (2 nudges today; due 19:00 Sun 6 Dec, 4 days, default B). No reminders due since 13:08. No win today; next step: confirm the 23 Nov and 16 Nov slips in the bank app. Inbox 19:08: 0 new, 0 hot.
+- 2026-12-03 07:08: brief. Led with money: birthday code (Sat 5 Dec, 2 days) price asks waiting on LINE. Google Ads keep or cut asked again, by 19:00, default nothing changes, ask again Mon 7 Dec 07:08. Course prices Sun 6 Dec (3 days, default B). Mysore trip 19 Dec (16 days) reminder sent. Plato paused (expected), Carne posted (0 new, 2 open). No @Machi requests. No wins this week. Inbox 07:08: 7 threads need a reply, 6 hot. Board rebuilt; posts before 4 Oct deleted.
