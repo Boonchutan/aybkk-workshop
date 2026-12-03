@@ -279,11 +279,14 @@
       + `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
   const DUE = [];
   // a deadline typed wrong: move it for everyone of that send
-  window.moveDue = async i => {
-    const v = prompt('New deadline, Bangkok time (YYYY-MM-DD HH:MM):', '');
+  // who: one student's name when only her deadline moves
+  window.moveDue = async (i, who) => {
+    const v = prompt(who ? `New deadline for ${who} only, Bangkok time (YYYY-MM-DD HH:MM):`
+      : 'New deadline for everyone on this assignment, Bangkok time (YYYY-MM-DD HH:MM). Students with their own deadline keep theirs:', '');
     if (!v) return;
     const dueAt = v.trim().replace(' ', 'T');
-    const r = await api(`/api/idcn/admin/${COURSE}/due/move`, { method: 'POST', body: JSON.stringify({ ids: DUE[i], dueAt }) }).catch(() => null);
+    const r = await api(`/api/idcn/admin/${COURSE}/due/move`, { method: 'POST',
+      body: JSON.stringify({ ids: DUE[i], dueAt, ...(who ? { one: true } : {}) }) }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
     if (r && r.ok) load(); else alert(j.error || 'That did not go through. Try again.');
   };
@@ -294,11 +297,13 @@
     $('#dueList').innerHTML = list.map(a => `<div class="stu">
       <b>${esc(a.title || a.body.slice(0, 80))}</b>
       <div class="muted">Deadline ${bkkWhen(a.due_at)} · on time ${a.counts.onTime} · late ${a.counts.late} · not yet ${a.counts.notYet}
-        <button class="btn gray sm" onclick="moveDue(${DUE.push(a.students.map(t => t.noteId)) - 1})">Change deadline</button></div>
+        <button class="btn gray sm" onclick="moveDue(${DUE.push(a.students.filter(t => !t.ownDue).map(t => t.noteId)) - 1})">Change deadline</button></div>
       ${a.students.map(t => `<div style="padding:3px 0">${esc(t.name_zh || '')} ${esc(t.name_en)} ·
         ${t.sentAt ? `${bkkWhen(t.sentAt)} <span class="pill ${t.onTime ? 'arr' : 'before'}">${t.onTime ? 'on time' : 'late'}</span>${t.handIns > 1 ? ` <span class="muted">${t.handIns} hand-ins</span>` : ''}`
           : `<span class="pill before">not yet</span>${t.signed ? '' : ' <span class="muted">not signed: cannot see it until they confirm</span>'}`}
-        <a href="/${COURSE}/${encodeURIComponent(t.slug)}" target="_blank" rel="noopener">open</a></div>`).join('')}
+        ${t.ownDue ? `<span class="pill note">own deadline ${bkkWhen(t.due_at)}</span>` : ''}
+        <a href="/${COURSE}/${encodeURIComponent(t.slug)}" target="_blank" rel="noopener">open</a>
+        <button class="btn gray sm" onclick="moveDue(${DUE.push([t.noteId]) - 1}, '${esc(String(t.name_en).replace(/[\\']/g, ''))}')">deadline</button></div>`).join('')}
     </div>`).join('');
   }
   async function load() {

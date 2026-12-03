@@ -1290,6 +1290,37 @@ const B_THB = 100; // satang per baht
      mvQ.status === 200 && mvQ.body.moved === idsQ.length && herQ(g1mQ).onTime === false
        && Date.parse(g1mQ.due_at) === Date.parse(duePastQ + ':59.999+07:00'), JSON.stringify(mvQ.body));
   await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: idsQ, dueAt: dueSoonQ }) }, A);
+  // one student, travelling: her deadline only; she stays on the same line, marked
+  const herNoteQ = herQ(g1D).noteId;
+  ok('one: a single student only (400 for two)', (await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: idsQ.slice(0, 2), dueAt: duePastQ, one: true }) }, A)).status === 400);
+  const oneQ = await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: [herNoteQ], dueAt: duePastQ, one: true }) }, A);
+  const listQ = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body.assignments.filter(x => x.title === 'Test Assignment #1');
+  const meQ = listQ[0] && herQ(listQ[0]);
+  ok('one student\u2019s deadline moves alone: the assignment stays one line, hers is marked and judged on her own deadline',
+     oneQ.status === 200 && oneQ.body.moved === 1 && listQ.length === 1 && meQ.ownDue === true && meQ.onTime === false
+       && Date.parse(meQ.due_at) === Date.parse(duePastQ + ':59.999+07:00')
+       && Date.parse(listQ[0].due_at) === Date.parse(dueSoonQ + ':59.999+07:00')
+       && listQ[0].students.filter(t => t.ownDue).length === 1, JSON.stringify(listQ));
+  ok('...her own page shows her deadline', Date.parse((await PDQ()).notes.find(n => n.id === herNoteQ).due_at) === Date.parse(duePastQ + ':59.999+07:00'));
+  // the others move as a line (the page sends only those without their own deadline): hers is kept
+  const restQ = listQ[0].students.filter(t => !t.ownDue).map(t => t.noteId), laterQ = bkkLocalQ(Date.now() + 2 * 86400e3);
+  await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: restQ, dueAt: laterQ }) }, A);
+  const list2Q = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body.assignments.filter(x => x.title === 'Test Assignment #1');
+  ok('...the line moves later: her own deadline stays, and she is still the one marked',
+     list2Q.length === 1 && herQ(list2Q[0]).ownDue === true && Date.parse(herQ(list2Q[0]).due_at) === Date.parse(duePastQ + ':59.999+07:00')
+       && Date.parse(list2Q[0].due_at) === Date.parse(laterQ + ':59.999+07:00') && list2Q[0].students.filter(t => t.ownDue).length === 1,
+     JSON.stringify(list2Q));
+  await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: [...restQ, herNoteQ], dueAt: dueSoonQ }) }, A);
+  ok('...moving her with the line puts her back on it', !herQ((await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body.assignments
+     .find(x => x.title === 'Test Assignment #1')).ownDue);
+  // the same words sent twice (a weekly task) are two lines, each student once
+  await multi(BDQ, NOTESD, { all: 'true', kind: 'assignment', title: 'Test Weekly', body: 'Test film your practice', dueAt: dueSoonQ }, null, A);
+  await multi(BDQ, NOTESD, { all: 'true', kind: 'assignment', title: 'Test Weekly', body: 'Test film your practice', dueAt: laterQ }, null, A);
+  const wkQ = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body.assignments.filter(x => x.title === 'Test Weekly');
+  ok('the same task sent twice is two lines, each student once, none marked',
+     wkQ.length === 2 && wkQ.every(x => new Set(x.students.map(t => t.id)).size === x.students.length && !x.students.some(t => t.ownDue))
+       && wkQ.map(x => Date.parse(x.due_at)).sort().join() === [dueSoonQ, laterQ].map(d => Date.parse(d + ':59.999+07:00')).sort().join(),
+     JSON.stringify(wkQ.map(x => [x.due_at, x.students.length])));
   const wasOneQ = (await pool.query(`SELECT status FROM idc_students WHERE slug='test-new-one'`)).rows[0].status;
   await pool.query(`UPDATE idc_students SET status='withdrawn' WHERE slug='test-new-one'`);
   const du2Q = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body;

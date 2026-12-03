@@ -589,6 +589,8 @@ function mountIdcn(app, opts = {}) {
     await q(`ALTER TABLE idc_notes ADD COLUMN IF NOT EXISTS due_at TIMESTAMPTZ`);
     await q(`ALTER TABLE idc_notes ADD COLUMN IF NOT EXISTS for_note INTEGER REFERENCES idc_notes(id) ON DELETE SET NULL`);
     await q(`CREATE INDEX IF NOT EXISTS idc_notes_for ON idc_notes (for_note) WHERE for_note IS NOT NULL`);
+    // a deadline staff moved for this one student (travel, sickness): kept when the whole line moves
+    await q(`ALTER TABLE idc_notes ADD COLUMN IF NOT EXISTS due_own BOOLEAN NOT NULL DEFAULT false`);
     await q(`ALTER TABLE idc_payments ADD COLUMN IF NOT EXISTS proof_src TEXT`);
     // the photo hub's own list: media is "r2:<key>" or a Cloudinary link (public_id
     // then names it, so its copy in R2 takes the same row); uploader is the student, null for staff
@@ -2054,38 +2056,47 @@ function mountIdcn(app, opts = {}) {
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
 
-  // Assignments with a deadline, each send as one: who handed in, when (the first hand-in
-  // decides), on time or late, and who has not yet. Withdrawn students are left out.
+  // Assignments with a deadline, one line per assignment: the same title and words, and a student's second copy
+  // of them (a task sent again) is a line of its own. Who handed in, when (the first hand-in decides), on time or
+  // late against their own deadline, and who has not yet. A student staff moved on her own (due_own) says so; the
+  // line's deadline is the one most of the others have. Withdrawn students are left out.
   app.get('/api/idcn/admin/:course/due', async (req, res) => {
     if (!needAdmin(req, res)) return;
     res.set('Cache-Control', 'private, no-store');
     try {
       const course = await courseFor(req, res); if (!course) return;
       const rows = (await q(
-        `SELECT a.id, a.title, a.body, a.due_at, s.id AS sid, s.name_en, s.name_zh, s.slug, h.first_at, coalesce(h.n, 0)::int AS n,
+        `SELECT a.id, a.title, a.body, a.due_at, a.due_own, s.id AS sid, s.name_en, s.name_zh, s.slug, h.first_at, coalesce(h.n, 0)::int AS n,
+                row_number() OVER (PARTITION BY a.student_id, a.title, a.body ORDER BY a.created_at, a.id) AS occ,
                 (s.terms_arranged OR EXISTS (SELECT 1 FROM idc_consents c WHERE c.student_id = s.id)) AS open
          FROM idc_notes a JOIN idc_students s ON s.id = a.student_id
          LEFT JOIN (SELECT for_note, min(created_at) AS first_at, count(*) AS n FROM idc_notes
                     WHERE kind='submission' AND for_note IS NOT NULL AND media_url IS NOT NULL AND media_state IS NULL
                     GROUP BY for_note) h ON h.for_note = a.id
          WHERE s.course_code=$1 AND s.status != 'withdrawn' AND a.kind='assignment' AND a.due_at IS NOT NULL
-         ORDER BY a.due_at DESC, a.title NULLS FIRST, a.body, s.name_en, s.id`, [course.code])).rows;
+         ORDER BY a.title NULLS FIRST, a.body, s.name_en, s.id, a.created_at, a.id`, [course.code])).rows;
       const sends = new Map();
       for (const r of rows) {
-        const k = `${new Date(r.due_at).toISOString()}|${r.title || ''}|${r.body}`;
-        if (!sends.has(k)) sends.set(k, { title: r.title, body: r.body.slice(0, 300), due_at: r.due_at, students: [] });
+        const k = `${r.title || ''}|${r.body}|${r.occ}`;
+        if (!sends.has(k)) sends.set(k, { title: r.title, body: r.body.slice(0, 300), students: [] });
         const sent = r.first_at ? new Date(r.first_at) : null;
         sends.get(k).students.push({ id: r.sid, name_en: r.name_en, name_zh: r.name_zh, slug: r.slug, noteId: r.id,
-          sentAt: sent, onTime: sent ? sent <= new Date(r.due_at) : null, handIns: r.n, signed: r.open === true });
+          due_at: r.due_at, ownDue: r.due_own === true, sentAt: sent, onTime: sent ? sent <= new Date(r.due_at) : null,
+          handIns: r.n, signed: r.open === true });
       }
-      res.json({ assignments: [...sends.values()].map(x => ({ ...x, counts: {
+      for (const x of sends.values()) {
+        const n = new Map(), line = x.students.some(t => !t.ownDue) ? x.students.filter(t => !t.ownDue) : x.students;
+        for (const t of line) { const d = new Date(t.due_at).toISOString(); n.set(d, (n.get(d) || 0) + 1); }
+        x.due_at = [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
+      }
+      res.json({ assignments: [...sends.values()].sort((a, b) => b.due_at.localeCompare(a.due_at)).map(x => ({ ...x, counts: {
         onTime: x.students.filter(t => t.onTime === true).length, late: x.students.filter(t => t.onTime === false).length,
         notYet: x.students.filter(t => !t.sentAt).length } })) });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
 
-  // A deadline typed wrong: staff move it for every student of that send at once (the ids
-  // come from /due). Hand-ins already in are judged again against the new deadline.
+  // A deadline moved: for every student of an assignment at once, or for one student (the ids come
+  // from /due). Hand-ins already in are judged again against the new deadline.
   app.post('/api/idcn/admin/:course/due/move', async (req, res) => {
     if (!needAdmin(req, res)) return;
     try {
@@ -2095,9 +2106,12 @@ function mountIdcn(app, opts = {}) {
       if (!dueAt) return res.status(400).json({ error: 'dueAt is a date and time: YYYY-MM-DDTHH:MM (Bangkok)' });
       const ids = Array.isArray(b.ids) ? [...new Set(b.ids.map(idParam))] : [];
       if (!ids.length || ids.some(x => !x) || ids.length > 500) return res.status(400).json({ error: 'ids: the assignments of one send' });
-      const r = await q(`UPDATE idc_notes n SET due_at=$3 FROM idc_students s
+      // one: this student alone (her own deadline from now on); otherwise the line, back on the line's deadline
+      const one = b.one === true;
+      if (one && ids.length !== 1) return res.status(400).json({ error: 'one: a single assignment id' });
+      const r = await q(`UPDATE idc_notes n SET due_at=$3, due_own=$4 FROM idc_students s
         WHERE n.id = ANY($1::int[]) AND s.id = n.student_id AND s.course_code=$2
-          AND n.kind='assignment' AND n.session_no IS NULL AND n.day_no IS NULL AND n.due_at IS NOT NULL`, [ids, course.code, dueAt]);
+          AND n.kind='assignment' AND n.session_no IS NULL AND n.day_no IS NULL AND n.due_at IS NOT NULL`, [ids, course.code, dueAt, one]);
       res.json({ success: true, moved: r.rowCount, dueAt: dueAt.toISOString() });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
