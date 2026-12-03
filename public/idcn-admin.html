@@ -335,6 +335,7 @@
         · ${s.signed_at ? '✓ signed ' + String(s.signed_at).slice(0, 10) + ' as “' + esc(s.signed_name) + '”' : 'NOT signed'}
         · ${s.proofs} proof${s.proofs === 1 ? '' : 's'}
         · ${s.submissions || 0} video submission${s.submissions === 1 ? '' : 's'}
+        ${s.homework && s.homework.total ? `· homework ${s.homework.done}/${s.homework.total}${s.homework.late ? ` (${s.homework.late} late)` : ''}${s.homework.overdue && s.status !== 'withdrawn' ? ` · <b style="color:#c62828">${s.homework.overdue} past deadline</b>` : ''}` : ''}
         · ${s.session_submissions || 0} session hand-in${s.session_submissions === 1 ? '' : 's'}
         · ${s.comments || 0} daily comment${s.comments === 1 ? '' : 's'}</div>
       ${s.health_note ? `<div class="muted">健康: ${esc(s.health_note)}</div>` : ''}
