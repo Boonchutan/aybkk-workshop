@@ -1348,7 +1348,7 @@ const B_THB = 100; // satang per baht
      && hwQ.late === hwQ.items.filter(i => i.on_time === false).length && hwQ.overdue === 0, JSON.stringify(hwQ));
   const rowQ = (await JDQ('/api/idcn/admin/idcn3/students', {}, A)).body.students.find(x => x.slug === 'test-alum-a');
   ok('staff see the same count on her card', JSON.stringify(rowQ.homework)
-     === JSON.stringify({ total: hwQ.total, done: hwQ.done, late: hwQ.late, overdue: hwQ.overdue }), JSON.stringify(rowQ.homework));
+     === JSON.stringify({ total: hwQ.total, done: hwQ.done, late: hwQ.late, overdue: hwQ.overdue, seen: hwQ.seen }), JSON.stringify(rowQ.homework));
   // an alum starts later: a session on a day before her start is not hers (unless she answered it)
   const [sEarlyQ] = (await pool.query(`SELECT ss.session_no AS no, d.date FROM idc_sessions ss JOIN idc_days d
     ON d.course_code = ss.course_code AND d.day_no = ss.day_no WHERE ss.course_code='idcn3' AND d.date IS NOT NULL
@@ -1381,6 +1381,36 @@ const B_THB = 100; // satang per baht
   ok('a withdrawn student gets no homework dots; staff still see her record',
      !('homework' in (await PDQ())) && (await JDQ('/api/idcn/idcn3/students/test-alum-a', {}, A)).body.homework.total === totalNowQ);
   await pool.query('UPDATE idc_students SET status=$2 WHERE id=$1', [AL, was]);
+  console.log('\n[the teacher\u2019s word on a hand-in: a comment, or watched]');
+  const handInQ = (await PDQ()).notes.find(n => n.for_note === a1D.id && n.media_url);
+  const REPLY = id => `/api/idcn/admin/idcn3/submissions/${id}/reply`;
+  const PUTQ = (id, body, h = A) => JDQ(REPLY(id), { method: 'PUT', body: JSON.stringify(body) }, h);
+  ok('a comment needs the admin key (the student cannot write one)', (await PUTQ(handInQ.id, { text: 'Test x' }, alumA)).status === 401);
+  ok('...goes only on a hand-in (404 on an assignment), under 4000 characters (400)',
+     (await PUTQ(a1D.id, { text: 'Test x' })).status === 404 && (await PUTQ(handInQ.id, { text: 'x'.repeat(4001) })).status === 400);
+  ok('a hand-in with no word from the teacher keeps its shape', !!handInQ && !('seen_at' in handInQ) && !('reply' in handInQ));
+  const rpQ = await PUTQ(handInQ.id, { text: 'Test: good rhythm, open the chest more', by: 'Kru B' });
+  const seeQ = (await PDQ()).notes.find(n => n.id === handInQ.id);
+  ok('staff comment on her hand-in: she sees it, who wrote it, and that it was watched',
+     rpQ.status === 200 && seeQ.reply === 'Test: good rhythm, open the chest more' && seeQ.reply_by === 'Kru B' && !!seeQ.seen_at && !!seeQ.reply_at,
+     JSON.stringify(seeQ));
+  await sleep(20);
+  await PUTQ(handInQ.id, { text: 'Test: edited', by: 'Kru B' });
+  const see2Q = (await PDQ()).notes.find(n => n.id === handInQ.id);
+  ok('...saved again it is edited; the first watched time stays', see2Q.reply === 'Test: edited' && see2Q.seen_at === seeQ.seen_at);
+  const hw3Q = (await PDQ()).homework;
+  ok('her homework card counts it as watched', hw3Q.items.find(i => i.key === 'a' + a1D.id).seen === true
+     && hw3Q.seen === hw3Q.items.filter(i => i.seen).length && hw3Q.seen >= 1, JSON.stringify(hw3Q));
+  const dueWQ = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body.assignments.find(x => x.title === 'Test Assignment #1');
+  ok('staff\u2019s list marks her watched', herQ(dueWQ).seen === true && dueWQ.counts.seen >= 1);
+  const sesHandQ = (await PDQ()).sessionsWork['3'].submissions[0];
+  await PUTQ(sesHandQ.id, { text: '' });
+  const s3Q = (await PDQ()).sessionsWork['3'].submissions.find(n => n.id === sesHandQ.id);
+  ok('watched with nothing to add: seen, no comment (a session hand-in too)', !!s3Q.seen_at && s3Q.reply === null, JSON.stringify(s3Q));
+  await PUTQ(sesHandQ.id, { clear: true });
+  ok('...taken back: nothing shows', !('seen_at' in (await PDQ()).sessionsWork['3'].submissions.find(n => n.id === sesHandQ.id)));
+  ok('staff open her page as staff (the comment box); she does not',
+     (await JDQ('/api/idcn/idcn3/students/test-alum-a', {}, A)).body.staff === true && !('staff' in (await PDQ())));
   srvDQ.close();
 
   console.log('\n[the copy of the course files still on Cloudinary]');
