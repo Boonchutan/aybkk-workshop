@@ -1318,9 +1318,37 @@ const B_THB = 100; // satang per baht
   const rowQ = (await JDQ('/api/idcn/admin/idcn3/students', {}, A)).body.students.find(x => x.slug === 'test-alum-a');
   ok('staff see the same count on her card', JSON.stringify(rowQ.homework)
      === JSON.stringify({ total: hwQ.total, done: hwQ.done, late: hwQ.late, overdue: hwQ.overdue }), JSON.stringify(rowQ.homework));
+  // an alum starts later: a session on a day before her start is not hers (unless she answered it)
+  const [sEarlyQ] = (await pool.query(`SELECT ss.session_no AS no, d.date FROM idc_sessions ss JOIN idc_days d
+    ON d.course_code = ss.course_code AND d.day_no = ss.day_no WHERE ss.course_code='idcn3' AND d.date IS NOT NULL
+    AND ss.session_no NOT IN (3) ORDER BY d.date, ss.session_no LIMIT 1`)).rows;
+  const [sLateQ] = (await pool.query(`SELECT ss.session_no AS no, to_char(d.date, 'YYYY-MM-DD') AS date FROM idc_sessions ss
+    JOIN idc_days d ON d.course_code = ss.course_code AND d.day_no = ss.day_no WHERE ss.course_code='idcn3' AND d.date > $1
+    AND ss.session_no NOT IN (3) ORDER BY d.date, ss.session_no LIMIT 1`, [sEarlyQ.date])).rows;
+  const startWasQ = (await pool.query('SELECT start_date FROM idc_students WHERE id=$1', [AL])).rows[0].start_date;
+  await pool.query('UPDATE idc_students SET start_date=$2 WHERE id=$1', [AL, sLateQ.date]);
+  for (const sq of [sEarlyQ, sLateQ]) await multi(BDQ, NOTESD, { studentId: String(AL), kind: 'assignment', title: `Test drill s${sq.no}`, body: 'Test drill', sessionNo: String(sq.no) }, null, A);
+  await multi(BDQ, NOTESD, { studentId: String(AL), kind: 'assignment', title: 'Test Assignment #P', body: 'Test past', dueAt: duePastQ }, null, A);
+  const hw2Q = (await PDQ()).homework, it2Q = key => hw2Q.items.find(i => i.key === key);
+  ok('an alum: a session before her start is not hers; one from her start is, and not in yet',
+     !it2Q('s' + sEarlyQ.no) && !!it2Q('s' + sLateQ.no) && it2Q('s' + sLateQ.no).done_at === null, JSON.stringify(hw2Q.items.map(i => i.key)));
+  ok('...an assignment past its deadline with nothing in counts as past deadline', hw2Q.overdue === 1
+     && hw2Q.items.find(i => i.title === 'Test Assignment #P').done_at === null, JSON.stringify(hw2Q));
+  await JDQ(SUBSQ, { method: 'POST', body: JSON.stringify({ slug: 'test-alum-a', sessionNo: sLateQ.no, body: 'Test words for a session' }) }, alumA);
+  ok('...a written answer is enough for a session', !!(await PDQ()).homework.items.find(i => i.key === 's' + sLateQ.no).done_at);
+  await pool.query('UPDATE idc_students SET start_date=$2 WHERE id=$1', [AL, startWasQ]);
+  // weeks of daily notes: every assignment and its hand-ins stay on the page, the rest is the newest 100
+  await pool.query(`INSERT INTO idc_notes (student_id, kind, body) SELECT $1, 'note', 'Test filler ' || g FROM generate_series(1, 105) g`, [AL]);
+  const fullQ = await PDQ();
+  ok('with over 100 newer notes, every assignment and its hand-ins are still on her page',
+     fullQ.homework.items.filter(i => i.key[0] === 'a').every(i => fullQ.notes.some(n => n.id === i.id))
+       && fullQ.notes.some(n => n.for_note === a1D.id) && fullQ.notes.filter(n => /^Test filler/.test(n.body)).length === 100,
+     String(fullQ.notes.length));
+  await pool.query(`DELETE FROM idc_notes WHERE student_id=$1 AND body LIKE 'Test filler %'`, [AL]);
+  const totalNowQ = (await PDQ()).homework.total;
   await pool.query(`UPDATE idc_students SET status='withdrawn' WHERE id=$1`, [AL]);
   ok('a withdrawn student gets no homework dots; staff still see her record',
-     !('homework' in (await PDQ())) && (await JDQ('/api/idcn/idcn3/students/test-alum-a', {}, A)).body.homework.total === hwQ.total);
+     !('homework' in (await PDQ())) && (await JDQ('/api/idcn/idcn3/students/test-alum-a', {}, A)).body.homework.total === totalNowQ);
   await pool.query('UPDATE idc_students SET status=$2 WHERE id=$1', [AL, was]);
   srvDQ.close();
 

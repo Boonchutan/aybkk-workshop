@@ -214,10 +214,12 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   Telegram (bkk's `notify`: name, what, Bangkok time, on time or late), and Admin, Students lists "Hand-ins with a deadline"
   (`/api/idcn/admin/<course>/due`: the first hand-in decides; withdrawn students left out; "not signed" marks those who
   cannot see it yet), with "Change deadline" for a whole send (`/due/move`); Send to ALL names the deadline before it goes. "My homework" (Boonchu, 3 Dec 2026): `homeworkOf` in `idcn-api.js` is the one rule
-  (each assignment outside the calendar, and each session with an assignment, is one item; an assignment is in once a
+  (each assignment outside the calendar, and each session with an assignment, is one item, but not a session on a day
+  before the student's own start unless she answered it; an assignment is in once a
   hand-in to it has its file, a session once a hand-in there has words or a file; the first one decides on time): the
   student page shows a dot per item at the top (green on time, amber late, red past its deadline, grey not yet; tap opens
-  it; never for a withdrawn student) and Admin's student card says "homework N/M" with late and past-deadline counts. `start_date` is per student (alumni start 2027-01-24, session #13); Mon 11 Jan 2027 is arrival (morning practice only), Tue 12 Jan the first session, Tue 9 Feb the last day (`COURSE_DAYS`, Boonchu, 27 Nov 2026), shown beside the signed terms, whose date line stays "11 Jan to 9 Feb"; `terms_arranged` opens the course
+  it; never for a withdrawn student) and Admin's student card says "homework N/M" with late and past-deadline counts.
+  The page's undated feed carries every assignment and every hand-in to one, and the newest 100 of the other notes. `start_date` is per student (alumni start 2027-01-24, session #13); Mon 11 Jan 2027 is arrival (morning practice only), Tue 12 Jan the first session, Tue 9 Feb the last day (`COURSE_DAYS`, Boonchu, 27 Nov 2026), shown beside the signed terms, whose date line stays "11 Jan to 9 Feb"; `terms_arranged` opens the course
   without the sign flow. The staff note (`cohort_note`) never reaches the student. The roster, calendar text and links
   are entered in Admin, never in git.
 - **Course files and old workshop photos off Cloudinary (25 Nov 2026, `lib/media-store.js`):** with the same four

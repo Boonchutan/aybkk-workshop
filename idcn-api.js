@@ -728,6 +728,7 @@ function mountIdcn(app, opts = {}) {
   // Homework, one rule for the student's page and Admin (Boonchu, 3 Dec 2026): each assignment outside
   // the calendar, and each session with an assignment, is one item. An assignment is in once a hand-in to
   // it has its file; a session once a hand-in there has words or a file. The first one decides on time.
+  const SES_IN = `n.kind='submission' AND (coalesce(n.body, '') <> '' OR (n.media_url IS NOT NULL AND n.media_state IS NULL))`;
   async function homeworkOf(ids) {
     const out = new Map(ids.map(id => [id, { items: [], total: 0, done: 0, late: 0, overdue: 0 }]));
     if (!ids.length) return out;
@@ -738,13 +739,18 @@ function mountIdcn(app, opts = {}) {
          FROM idc_notes a
          WHERE a.student_id = ANY($1::int[]) AND a.kind='assignment' AND a.session_no IS NULL AND a.day_no IS NULL
          ORDER BY coalesce(a.due_at, a.created_at), a.id`, [ids]),
+      // a session on a day before the student's own start (an alum) is not hers, unless she answered it
       q(`SELECT n.student_id AS sid, n.session_no AS no,
            min(n.title) FILTER (WHERE n.kind='assignment') AS title,
-           min(n.created_at) FILTER (WHERE n.kind='submission' AND (coalesce(n.body, '') <> ''
-             OR (n.media_url IS NOT NULL AND n.media_state IS NULL))) AS done_at
+           min(n.created_at) FILTER (WHERE ${SES_IN}) AS done_at
          FROM idc_notes n
+         JOIN idc_students st ON st.id = n.student_id
+         LEFT JOIN idc_sessions se ON se.course_code = st.course_code AND se.session_no = n.session_no
+         LEFT JOIN idc_days dd ON dd.course_code = se.course_code AND dd.day_no = se.day_no
          WHERE n.student_id = ANY($1::int[]) AND n.session_no IS NOT NULL AND n.kind IN ('assignment', 'submission')
-         GROUP BY n.student_id, n.session_no HAVING bool_or(n.kind='assignment')
+         GROUP BY n.student_id, n.session_no
+         HAVING bool_or(n.kind='assignment') AND (NOT bool_or(st.start_date IS NOT NULL AND dd.date < st.start_date)
+           OR bool_or(${SES_IN}))
          ORDER BY n.session_no`, [ids]),
     ]);
     const now = Date.now();
@@ -862,7 +868,10 @@ function mountIdcn(app, opts = {}) {
     const notes = (await q(
       `SELECT id, kind, title, body, created_by, media_url, media_type, created_at, media_state, due_at, for_note
        FROM idc_notes WHERE student_id=$1 AND session_no IS NULL AND day_no IS NULL
-       ORDER BY id DESC LIMIT 100`, [s.id])).rows.map(feedNote);
+         AND (kind='assignment' OR for_note IS NOT NULL OR id IN (SELECT id FROM idc_notes
+           WHERE student_id=$1 AND session_no IS NULL AND day_no IS NULL AND kind <> 'assignment' AND for_note IS NULL
+           ORDER BY id DESC LIMIT 100))
+       ORDER BY id DESC`, [s.id])).rows.map(feedNote);
     const gone = s.status === 'withdrawn' && !view.admin;
     if (gone) notes.forEach((n, i) => { notes[i] = noFile(n); });
     const version = consent ? consent.policy_version : currentVersion(course);
