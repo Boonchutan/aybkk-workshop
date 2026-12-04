@@ -107,7 +107,7 @@ const TEMPLATES = {
         `Hello ${name},`, '',
         starts ? `Your ${product} runs from ${day(starts.from)} to ${day(starts.until)}.`
           : queued ? `Your ${product} starts the day after the pass you hold now ends. That pass starts at your first class.` : `Your ${product} is active.`,
-        ...(starts && starts.pack ? ['If you use up your class pack before then, it starts the day after your last class.'] : []),
+        ...(starts && starts.pack ? ['If you use up your class pack before then, it can start sooner, on the day after your last class.'] : []),
         ...(promo ? [`Birthday code ${promo.code}: ${promo.pct}% off. Thank you for celebrating with us.`] : []),
         ...(cls ? [cls.booked ? `You are booked into ${cls.name}, ${cls.when} (Bangkok time).`
           : `We could not book ${cls.name}, ${cls.when} (Bangkok time). Your ${product} is kept for another class, and the shala will contact you.`] : []),
@@ -125,7 +125,7 @@ const TEMPLATES = {
         <p>${starts ? `Your <b>${esc(product)}</b> runs from <b>${esc(day(starts.from))}</b> to <b>${esc(day(starts.until))}</b>.`
           : queued ? `Your <b>${esc(product)}</b> starts the day after the pass you hold now ends. That pass starts at your first class.`
           : `Your <b>${esc(product)}</b> is active.`}${starts && starts.pack
-          ? ' If you use up your class pack before then, it starts the day after your last class.' : ''}</p>
+          ? ' If you use up your class pack before then, it can start sooner, on the day after your last class.' : ''}</p>
         ${promo ? `<p>Birthday code <b>${esc(promo.code)}</b>: ${esc(promo.pct)}% off. Thank you for celebrating with us.</p>` : ''}
         ${cls ? (cls.booked ? `<p>You are booked into <b>${esc(cls.name)}</b>, ${esc(cls.when)} (Bangkok time).</p>`
           : `<p>We could not book <b>${esc(cls.name)}</b>, ${esc(cls.when)} (Bangkok time). Your ${esc(product)}

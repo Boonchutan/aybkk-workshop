@@ -1628,31 +1628,45 @@ function mountBkk(app, opts = {}) {
   async function promoPlan(db, memberId, base, beforeId, soldBy) {
     const r = (await db.query(`WITH held AS (
         SELECT p.*, CASE WHEN p.kind='unlimited' OR p.status='frozen' OR p.credits_used < p.credits_total THEN p.valid_until
-            ELSE (SELECT max(b.class_date) FROM bkk_bookings b WHERE b.pass_id=p.id AND b.status <> 'cancelled') END AS ends
+            ELSE (SELECT max(b.class_date) FROM bkk_bookings b WHERE b.pass_id=p.id AND b.status <> 'cancelled') END AS ends,
+          coalesce(p.kind <> 'unlimited' AND p.status='active' AND p.credits_used < p.credits_total, false) AS going
         FROM bkk_passes p
         WHERE p.member_id=$1 AND p.status IN ('active','frozen') AND NOT (p.kind='credits' AND p.credits_total=1)
           AND ($2::int IS NULL OR p.id < $2::int OR p.valid_from <= $3::date))
       SELECT to_char(max(ends), 'YYYY-MM-DD') AS last,
-        to_char(max(ends) FILTER (WHERE kind <> 'unlimited' AND status='active' AND credits_used < credits_total), 'YYYY-MM-DD') AS pack,
-        coalesce(bool_or(status='active' AND valid_from IS NULL AND valid_until IS NULL
-          AND (kind='unlimited' OR credits_used < credits_total)), false) AS waits
+        to_char(max(ends) FILTER (WHERE going), 'YYYY-MM-DD') AS pack,
+        to_char(max(ends) FILTER (WHERE NOT going), 'YYYY-MM-DD') AS other,
+        coalesce(bool_or(valid_from IS NULL AND valid_until IS NULL AND (kind='unlimited' OR credits_used < credits_total)), false) AS waits
       FROM held`, [memberId, beforeId, soldBy])).rows[0];
     const after = r.last ? addDaysYmd(r.last, 1) : '';
-    return { from: after > base ? after : base, waits: r.waits, pack: !!r.pack && r.pack === r.last && after > base };
+    return { from: after > base ? after : base, waits: r.waits,
+      pack: !!r.pack && r.pack === r.last && after > base && (!r.other || addDaysYmd(r.other, 1) <= base) };
   }
   const promoSoldBy = promo => ymd(new Date(Date.parse(promo.until) - 1));
+  // One member's birthday months are placed one change at a time: takeSeat takes this lock before it picks a pass.
+  const PROMO_LOCK = -53;
   // Every birthday month of a member not begun yet is put back on that rule, never on a day before tomorrow: run
   // after every seat taken, a freeze, unfreeze, extension or void, and every 10 minutes for whatever else moved a date.
   // A month that waited is dated once nothing it waits for is left. A dated one moves keeping its length (days staff
-  // added to it stay); a class booked on it that the move leaves outside goes onto the membership that now covers that
-  // day, and when none does the month stays where it is.
+  // added to it stay); a class booked on it that the move leaves outside goes onto the membership that covers that
+  // day, and when none does the month stays where it is and staff are told once (Telegram).
   async function realignPromo(db, memberId) {
+    if (db === pool) {
+      const c = await pool.connect();
+      try {
+        await c.query('BEGIN');
+        const n = await realignPromo(c, memberId);
+        await c.query('COMMIT');
+        return n;
+      } catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; } finally { c.release(); }
+    }
+    await db.query('SELECT pg_advisory_xact_lock($1::int, $2::int)', [PROMO_LOCK, memberId]);
     const today = ymd(new Date(nowMs())), tomorrow = addDaysYmd(today, 1);
-    const ps = (await db.query(`SELECT p.id, o.promo, p.start_fixed, to_char(p.valid_from, 'YYYY-MM-DD') AS f
+    const ps = (await db.query(`SELECT p.id, p.order_id, o.promo, p.start_fixed, to_char(p.valid_from, 'YYYY-MM-DD') AS f
       FROM bkk_passes p JOIN bkk_orders o ON o.id = p.order_id AND o.promo IS NOT NULL
       WHERE p.member_id=$1 AND p.status='active'
         AND ((p.start_fixed AND p.valid_from > $2::date) OR (NOT p.start_fixed AND p.valid_from IS NULL AND p.valid_until IS NULL))
-      ORDER BY p.id`, [memberId, today])).rows;
+      ORDER BY p.id FOR UPDATE OF p`, [memberId, today])).rows;
     let moved = 0;
     for (const p of ps) {
       const promo = PROMOS.find(x => x.code === p.promo);
@@ -1679,6 +1693,11 @@ function mountBkk(app, opts = {}) {
         UPDATE bkk_passes q SET valid_from = nw.f, valid_until = nw.u FROM nw, ok WHERE q.id = nw.id AND ok.go
         RETURNING (SELECT count(*) FROM rh) AS rehomed`, [p.id, from, p.f, memberId]);
       moved += u.rowCount;
+      if (!u.rowCount) {
+        const o = (await db.query('SELECT * FROM bkk_orders WHERE id=$1', [p.order_id])).rows[0];
+        if (o) alertSoon(o, 'promo-stuck', `⚠ A birthday month could not move from ${p.f} to ${from}: classes booked on it would fall outside it.`,
+          'Please check this student\'s passes and bookings.');
+      }
     }
     return moved;
   }
@@ -3654,6 +3673,8 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
 
     let pass = null;
     if (cover === 'pass') {
+      // After the class lock, before any pass: the same order realignPromo takes it in.
+      await db.query('SELECT pg_advisory_xact_lock($1::int, $2::int)', [PROMO_LOCK, member.id]);
       // A student books with a one-class credit (a drop-in) only up to 2 weeks
       // ahead, as one is sold (DROPIN_DAYS). Staff, the door and paid orders are not held to it.
       const dropCap = staff ? null : addDaysYmd(bkkToday(), DROPIN_DAYS - 1);
