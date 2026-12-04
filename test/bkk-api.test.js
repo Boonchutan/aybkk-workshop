@@ -11445,11 +11445,35 @@ const ok = (name, cond, extra = '') => {
       const a1 = await buy('bday.active@example.com');
       await turnOn(a1.body.order.id);
       const pa = await passOf(a1.body.order.id);
-      ok("an active member's month waits behind the live pass, undated, so it starts at the first class after it ends (a freeze or extension moves it along)",
-        act.status === 200 && pa.f === null && pa.u === null && pa.start_fixed === false, JSON.stringify([act.body, pa]));
+      ok("an active member's month starts the day after the membership ends, fixed, whether or not they come that day (Boonchu, 4 Dec 2026)",
+        act.status === 200 && pa.f === '2026-12-21' && pa.u === '2027-01-20' && pa.start_fixed === true, JSON.stringify([act.body, pa]));
       await until(() => mail.slice(mailA).some(m => m.to === 'bday.active@example.com' && m.tag === 'receipt'));
       const rcA = mail.slice(mailA).find(m => m.to === 'bday.active@example.com' && m.tag === 'receipt');
-      ok('...and the receipt says so', !!rcA && rcA.text.includes('starts after the pass you hold now'), rcA && rcA.text);
+      ok('...and the receipt gives those dates', !!rcA && rcA.text.includes('runs from Mon 21 Dec 2026 to Wed 20 Jan 2027'), rcA && rcA.text);
+      // A freeze of that membership later moves the month along; an early unfreeze brings it back.
+      const memA = await one(`SELECT id FROM bkk_passes WHERE member_id=(SELECT member_id FROM bkk_orders WHERE id=$1) AND order_id IS DISTINCT FROM $1`, [a1.body.order.id]);
+      const frA = await post(`/api/bkk/admin/passes/${memA.id}/freeze`, { days: 14, reason: 'travel' }, ADMIN);
+      const paF = await passOf(a1.body.order.id);
+      ok('...the member freezes 14 days: the month moves 14 days later with it', frA.status === 200
+        && paF.f === '2027-01-04' && paF.u === '2027-02-03' && paF.start_fixed === true, JSON.stringify(paF));
+      const ufA = await post(`/api/bkk/admin/passes/${memA.id}/unfreeze`, {}, ADMIN);
+      const paU = await passOf(a1.body.order.id);
+      ok('...unfrozen at once: the days come back, and the month is back on the day after the membership',
+        ufA.status === 200 && paU.f === '2026-12-21' && paU.u === '2027-01-20' && !('back_days' in ufA.body.pass), JSON.stringify([ufA.body, paU]));
+      // A 1-year member: the month starts the day after the year ends.
+      await post('/api/bkk/admin/passes', { name: 'Bday Year', email: 'bday.year@example.com', productCode: 'unlim1',
+        validFrom: '2026-11-21', validUntil: '2027-11-20', source: 'manual' }, ADMIN);
+      const y1 = await buy('bday.year@example.com');
+      await turnOn(y1.body.order.id);
+      const py = await passOf(y1.body.order.id);
+      ok('a 1-year member: the month starts the day after the year ends', py.f === '2027-11-21' && py.start_fixed === true, JSON.stringify(py));
+      // A class pack still going: the month waits behind it, starting at the first class after it is used up or ends.
+      await post('/api/bkk/admin/passes', { name: 'Bday Pack', email: 'bday.pack@example.com', productCode: 'pack8',
+        validFrom: '2026-12-01', validUntil: '2027-01-30', source: 'manual' }, ADMIN);
+      const k1 = await buy('bday.pack@example.com');
+      await turnOn(k1.body.order.id);
+      const pk = await passOf(k1.body.order.id);
+      ok('with a class pack still going, the month waits behind it, undated', pk.f === null && pk.u === null && pk.start_fixed === false, JSON.stringify(pk));
       // A frozen pass is never booked on: the month is dated the day after its (moved) end, fixed.
       const fz = await post('/api/bkk/admin/passes', { name: 'Bday Frozen', email: 'bday.frozen@example.com', productCode: 'unlim1',
         validFrom: '2026-11-15', validUntil: '2026-12-14', source: 'manual' }, ADMIN);
@@ -11474,8 +11498,8 @@ const ok = (name, cond, extra = '') => {
       const q1 = await buy('bday.wait@example.com');
       await turnOn(q1.body.order.id);
       const pq = await passOf(q1.body.order.id);
-      ok('with a pass not started yet, the month waits behind it: no dates, starting at a first class after', pq.f === null && pq.u === null
-        && pq.start_fixed === false, JSON.stringify(pq));
+      ok('with a membership bought but not started, the month starts on 7 Dec (the one not started waits behind it)',
+        pq.f === '2026-12-07' && pq.u === '2027-01-06' && pq.start_fixed === true, JSON.stringify(pq));
 
       // Two tries made before either was paid, both paid: both months are kept, and Boonchu is told.
       const d1 = await buy('bday.twice@example.com'), d2 = await buy('bday.twice@example.com');

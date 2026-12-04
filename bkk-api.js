@@ -497,8 +497,9 @@ const CLOSED_DAYS = [
 ];
 // Birthday code (Boonchu, 2 Dec 2026): 53% off 1 month unlimited, bought online on 6 Dec (Bangkok time; moved from
 // 5 Dec by Boonchu, 3 Dec 2026), one
-// per person (a profile that paid with the code once). A student holding an active pass that runs to startFrom
-// or later (or one not started) gets the month undated, waiting behind it; anyone else gets startFrom or the
+// per person (a profile that paid with the code once). A member whose membership runs past startFrom gets the month
+// from the day after it ends, fixed (Boonchu, 4 Dec 2026: a 1-year member, the day after the year); a class pack still
+// going: undated, waiting behind it; anyone else gets startFrom or the
 // payment day, whichever is later, fixed (a frozen pass held: the day after its end).
 // The campaign is public (Boonchu posts the code), so the word is no secret.
 const PROMOS = [{ code: 'BOONCHU53', product: 'unlim1', pct: 53, from: '2026-12-06T00:00:00+07:00',
@@ -2255,22 +2256,26 @@ function mountBkk(app, opts = {}) {
       }
       // A pass order with no package makes no broken pass: it fails here and stays as it was.
       if (!pr) throw new Error('order has no package');
-      // Bought with the birthday code. A student holding a pass that runs on to its start day (or one bought and
-      // not started): the month waits behind it, undated, like any renewal, so a freeze, an extension or a pack
-      // used up early moves it along. Anyone else: it starts on its day, or today if the payment came in later.
-      // A frozen pass is never booked on, so a month waiting behind it would start at the next booking: it is
-      // dated the day after the frozen pass's end instead. The day is the money clock's, as the code's window.
+      // Bought with the birthday code (Boonchu, 4 Dec 2026): a member whose membership (or a frozen pass) runs past
+      // the start day gets the month from the day after it ends, fixed, whether or not they come that day (a 1-year
+      // member: the day after the year); a later freeze of that membership moves it along (the freeze routes). A class
+      // pack still going: the month waits behind it, undated, and starts at the first class after the pack is used
+      // up or ends. Anyone else (a pass not started yet waits behind the month): its day, or today if the payment
+      // came in later. The day is the money clock's, as the code's window.
       const promo = order.promo && PROMOS.find(x => x.code === order.promo);
       if (promo) {
         const today = ymd(new Date(nowMs()));
-        const w = (await client.query(`SELECT bool_or(valid_until IS NULL OR valid_until >= $3::date) AS holds,
-            bool_or(status='frozen') AS frozen, to_char(max(valid_until),'YYYY-MM-DD') AS last FROM bkk_passes
+        const w = (await client.query(`SELECT
+            to_char(max(valid_until) FILTER (WHERE kind='unlimited' OR status='frozen'), 'YYYY-MM-DD') AS last,
+            bool_or(kind <> 'unlimited' AND status='active' AND (valid_until IS NULL OR valid_until >= $3::date)) AS pack
+          FROM bkk_passes
           WHERE member_id=$1 AND status IN ('active','frozen') AND NOT (kind='credits' AND credits_total=1)
             AND (kind='unlimited' OR credits_used < credits_total) AND (valid_until IS NULL OR valid_until >= $2::date)`,
           [order.member_id, today, promo.startFrom])).rows[0];
-        if (w.holds && !w.frozen) passQueued = true;
+        const after = w.last ? addDaysYmd(w.last, 1) : '';
+        if (w.pack && !(after > promo.startFrom)) passQueued = true;
         else {
-          const from = [promo.startFrom, today, w.frozen && w.last ? addDaysYmd(w.last, 1) : ''].sort().pop();
+          const from = [promo.startFrom, today, after].sort().pop();
           passDates = { from, until: addDaysYmd(from, pr.valid_days) };
         }
         promoTwice = (await client.query(`SELECT 1 FROM bkk_orders WHERE member_id=$1 AND promo=$2 AND status='paid' AND id<>$3 LIMIT 1`,
@@ -7646,6 +7651,16 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
 
   // Pause a pass — the injury case. The clock stops: the expiry moves out by the
   // frozen days, and the pass cannot book while it is paused.
+  // A month the birthday code dated after a member's pass (start_fixed) moves with that pass (Boonchu, 4 Dec 2026):
+  // a freeze pushes it later by the frozen days, an early unfreeze brings it back by the days handed back.
+  // delta is how far the pass's end just moved; the month is any fixed one starting after the old end.
+  async function shiftFixedAfter(pass, delta) {
+    if (!delta || !pass || !pass.valid_until) return 0;
+    const r = await q(`UPDATE bkk_passes SET valid_from = valid_from + $3::int, valid_until = valid_until + $3::int
+      WHERE member_id=$1 AND id<>$2 AND start_fixed AND status='active'
+        AND valid_from > (SELECT valid_until FROM bkk_passes WHERE id=$2) - $3::int`, [pass.member_id, pass.id, delta]);
+    return r.rowCount;
+  }
   app.post('/api/bkk/admin/passes/:id/freeze', async (req, res) => {
     if (adminOnly(req, res)) return;
     try {
@@ -7661,6 +7676,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
          WHERE id=$1 AND status='active' RETURNING *`,
         [req.params.id, days, `frozen ${days}d: ${reason || 'no reason given'}`]);
       if (!r.rows.length) return res.status(409).json({ error: 'pass not found, or not active' });
+      await shiftFixedAfter(r.rows[0], days);
       res.json({ success: true, pass: r.rows[0] });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
@@ -7671,14 +7687,19 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
     if (adminOnly(req, res)) return;
     try {
       const r = await q(
-        `UPDATE bkk_passes SET status='active',
+        `WITH o AS (SELECT id, frozen_until AS fu FROM bkk_passes WHERE id=$1 AND status='frozen')
+         UPDATE bkk_passes p SET status='active',
            valid_until = CASE
-             WHEN valid_until IS NULL OR frozen_until IS NULL THEN valid_until
-             ELSE valid_until - GREATEST(0,
-               frozen_until - (now() AT TIME ZONE 'Asia/Bangkok')::date) END,
+             WHEN p.valid_until IS NULL OR o.fu IS NULL THEN p.valid_until
+             ELSE p.valid_until - GREATEST(0, o.fu - (now() AT TIME ZONE 'Asia/Bangkok')::date) END,
            frozen_until = (now() AT TIME ZONE 'Asia/Bangkok')::date
-         WHERE id=$1 AND status='frozen' RETURNING *`, [req.params.id]);
+         FROM o WHERE p.id = o.id
+         RETURNING p.*, CASE WHEN p.valid_until IS NULL OR o.fu IS NULL THEN 0
+           ELSE GREATEST(0, o.fu - (now() AT TIME ZONE 'Asia/Bangkok')::date) END AS back_days`, [req.params.id]);
       if (!r.rows.length) return res.status(409).json({ error: 'pass not found, or not frozen' });
+      const { back_days: back, ...pass } = r.rows[0];
+      await shiftFixedAfter(pass, -back);
+      r.rows[0] = pass;
       res.json({ success: true, pass: r.rows[0] });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
