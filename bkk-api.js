@@ -1807,8 +1807,8 @@ function mountBkk(app, opts = {}) {
   // say how many practise in each class.
   const PUBLIC_SEATS_MAX = 4;
   // A class that has started stays listed until the end of its Bangkok day, with
-  // bookUntil (bookCloseAt) and, once they hold, started and closed. The days
-  // start today, so no earlier day's class is ever listed.
+  // bookUntil (bookCloseAt) and, once they hold, started and closed (Admin needs it; /book drops
+  // it when it ends). The days start today, so no earlier day's class is ever listed.
   app.get('/api/bkk/schedule', async (req, res) => {
     const staff = isAdmin(req);
     if (staff) res.set('Cache-Control', 'private, no-store');

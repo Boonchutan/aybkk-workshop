@@ -2992,16 +2992,36 @@
     }).catch(() => {}).finally(() => { REFETCH = null; tick(); });
     return REFETCH;
   }
-  // A tab still open after Bangkok midnight moves to the new day (the old one has left the list).
-  const rollDay = () => { if (selDate && selDate < bkkToday()) { selDate = bkkToday(); DIRTY = true; } };
-  // Besides the 30 second check, one timer for the next start or bookUntil, so a class grays on the minute.
+  // A class leaves the timetable when it ends (Boonchu, 4 Dec 2026: at 9 pm the morning's classes still showed),
+  // an online twin with the shala class it hangs under, so it never stands as a row of its own.
+  const clsEnd = c => Date.parse(c.startAt) + (Number(c.durationMin) || 120) * 60e3;
+  function dropEnded() {
+    const now = clock(), over = c => now >= clsEnd(c), gone = new Set();
+    for (const d of new Set(CLASSES.filter(over).map(c => c.date))) {
+      const day = CLASSES.filter(c => c.date === d), tw = twins(day);
+      for (const c of day.filter(over)) for (const x of [c, ...(tw.under.get(clsKey(c)) || [])]) gone.add(clsKey(x));
+    }
+    if (!gone.size) return false;
+    CLASSES = CLASSES.filter(c => !gone.has(clsKey(c)));
+    return true;
+  }
+  // The day list opens on the first day that still has a class. A tab still open after Bangkok midnight,
+  // or after today's last class, moves on to it.
+  const firstDay = () => { const today = bkkToday(); return (CLASSES.find(c => c.date >= today) || {}).date || today; };
+  const rollDay = () => {
+    const today = bkkToday();
+    if (selDate && (selDate < today || (selDate === today && !CLASSES.some(c => c.date === today)))) {
+      const d = firstDay();
+      if (d !== selDate) { selDate = d; DIRTY = true; }
+    }
+  };
+  // Besides the 30 second check, one timer for the next start, bookUntil or end, so a class grays or goes on the minute.
   let EDGE = null;
   function armEdge() {
     clearTimeout(EDGE);
     const now = clock();
     let next = Infinity;
-    for (const c of CLASSES) for (const iso of [c.startAt, c.bookUntil]) {
-      const ms = iso ? Date.parse(iso) : NaN;
+    for (const c of CLASSES) for (const ms of [Date.parse(c.startAt), c.bookUntil ? Date.parse(c.bookUntil) : NaN, clsEnd(c)]) {
       if (ms > now && ms < next) next = ms;
     }
     if (next < Infinity) EDGE = setTimeout(tick, Math.min(next - now + 50, 864e5));
@@ -3014,6 +3034,7 @@
       const c = o.value && CLASSES.find(x => clsKey(x) === o.value);
       if (c && isClosed(c)) o.disabled = true;
     }
+    if (dropEnded()) DIRTY = true;
     rollDay();
     if (DIRTY || phases() !== DRAWN) quietRedraw();
     // The birthday code starting or ending while the Packages tab is open (not mid-purchase): its line comes or goes.
@@ -3063,6 +3084,7 @@
     const to = isDay(s.to) ? s.to : null;
     NEAR_TO = to;
     CLASSES = (s.classes || []).concat(to ? FAR.filter(c => c.date > to) : []);
+    dropEnded();
     MOON = Object.assign({}, FAR_MOON, s.moonDays || {});
     LOAD_TO = FAR_TO && to && FAR_TO > to ? FAR_TO : to;
     setOpen(s.openUntil);
@@ -3445,7 +3467,7 @@
     if (!CLASSES.length) { $('#view').innerHTML = `<p class="note">${esc(t('noClasses'))}</p>`; return; }
     const has = new Set(CLASSES.map(c => c.date));
     const today = bkkToday();
-    if (!selDate) selDate = today;
+    if (!selDate) selDate = firstDay();
     const my = mine();
     const sw = `<div class="calsw" role="group" aria-label="${esc(t('calView'))}">${['month', 'week'].map(v =>
       `<button type="button" data-act="view" data-v="${v}" aria-pressed="${CALVIEW === v}">${esc(t(v === 'month' ? 'viewMonth' : 'viewWeek'))}</button>`).join('')}</div>`;
