@@ -1,0 +1,6 @@
+{"photo": "512P", "t": 0, "restamp": false,
+ "sz": 36, "lead": 46,
+ "fixed": {"ww": 400, "wx": "R", "wy": 24, "cw": 530, "c0": 60, "top": 16,
+           "roww": {"1": 530, "2": 530}},
+ "b2": {"at": "It grows", "c0": 60, "cw": 260, "top": 640, "roww": {"1": 245, "2": 245}, "ink": "light", "shadow": 1.3},
+ "ink_w": "light", "ink_s": "light", "sburn": 0.32, "sclip": [34, 1046], "wshadow": 1.5}
