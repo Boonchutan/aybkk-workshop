@@ -2958,7 +2958,7 @@
   // closed since the last draw is drawn again, and the schedule is fetched again every 15
   // minutes on screen, or on coming back to the tab after 5. A redraw never happens under a
   // student's fingers (a form, a box with focus) and keeps their scroll and open class.
-  let LOADED_AT = 0, LOAD_TRY = 0, REFETCH = null, DRAWN = '', DIRTY = false;
+  let LOADED_AT = 0, LOAD_TRY = 0, REFETCH = null, DRAWN = '', DIRTY = false, LISTED = false;
   const phases = () => CLASSES.map(c => isClosed(c) ? 2 : isStarted(c) ? 1 : 0).join('');
   const focusSel = el => {
     const d = el.dataset || {}, k = ['act', 'cls', 'day', 'id', 'slot', 'date', 'v', 'dir', 'mat', 'matbk'].filter(x => d[x] != null);
@@ -2992,12 +2992,18 @@
     }).catch(() => {}).finally(() => { REFETCH = null; tick(); });
     return REFETCH;
   }
-  // A tab still open after Bangkok midnight, or after today's last class, moves on to the first day that still has a class.
+  // A tab still open after Bangkok midnight, or after today's last class, moves on to the first day that still has a class,
+  // and the week or month on screen with it if it showed the day that went. A today the student picked while it was
+  // already empty (LISTED: the day list last drawn had classes) stays picked until midnight.
   const rollDay = () => {
     const today = bkkToday();
-    if (selDate && (selDate < today || (selDate === today && !CLASSES.some(c => c.date === today)))) {
+    if (selDate && (selDate < today || (selDate === today && LISTED && !CLASSES.some(c => c.date === today)))) {
       const d = firstDay();
-      if (d !== selDate) { selDate = d; DIRTY = true; }
+      if (d !== selDate) {
+        if (calWeek && selDate >= calWeek && selDate <= addDays(calWeek, 6)) calWeek = weekOf(d);
+        if (calMonth === selDate.slice(0, 7)) calMonth = d.slice(0, 7);
+        selDate = d; DIRTY = true;
+      }
     }
   };
   // Besides the 30 second check, one timer for the next start, bookUntil or end, so a class grays or goes on the minute.
@@ -3406,6 +3412,7 @@
     // viewer's local timezone a 05:30 class can fall on the previous calendar day.
     const dayLabel = fmtDay(selDate + 'T12:00:00+07:00');
     const dayClasses = CLASSES.filter(c => c.date === selDate), tw = twins(dayClasses);
+    LISTED = dayClasses.length > 0;
     let html = `<div class="day" id="dayList">${esc(dayLabel)}</div>`;
     if (!dayClasses.length) html += `<p class="note">${esc(t('noDay'))}</p>`;
     for (const c of dayClasses) {
@@ -3436,7 +3443,11 @@
   // Inside a class: the class itself, then this student's state, big and clear.
   function renderClass() {
     const c = CLASSES.find(x => clsKey(x) === OPEN);
-    if (!c) { OPEN = null; return renderSchedule(); }   // cancelled since, or a new day
+    // Cancelled since, ended, or a new day: back to the list, its Back entry taken off so the phone's Back still works.
+    if (!c) {
+      if (history.state && history.state.aybkkCls === OPEN) history.back();
+      OPEN = null; return renderSchedule();
+    }
     const b = mine().map.get(OPEN), full = c.seatsLeft < 1, shut = isClosed(c), begun = isStarted(c);
     const end = new Date(Date.parse(c.startAt) + (Number(c.durationMin) || 0) * 60e3).toISOString();
     const state = b ? `<div class="mystate yes"><div class="big">✓ ${esc(t('youBooked'))}</div>
