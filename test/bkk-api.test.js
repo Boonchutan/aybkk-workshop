@@ -321,6 +321,33 @@ const ok = (name, cond, extra = '') => {
     }
   }
 
+  console.log('\n- the booking page drops a class when it ends: run from the page itself (4 Dec 2026) -');
+  {
+    const fs = require('fs'), vm = require('vm'), path = require('path');
+    const page = fs.readFileSync(path.join(__dirname, '../public/bkk.html'), 'utf8');
+    const seg = page.slice(page.indexOf('  const bkkToday = () =>'), page.indexOf('  const MONTHS = ['));
+    const pageDays = page.match(/  const addDays = .*\n/)[0], keyLine = page.match(/  const clsKey = .*\n/)[0];
+    const tw0 = page.indexOf('  function twins(list) {'), twinsFn = page.slice(tw0, page.indexOf('\n  }\n', tw0) + 5);
+    let now = Date.parse('2026-12-12T10:44:00+07:00');
+    const ctx = { clock: () => now, t: k => k, esc: s => String(s), noteClock: x => x, getJSON: async () => ({}) };
+    vm.createContext(ctx);
+    vm.runInContext(`let CLASSES = [], MOON = {};\n${pageDays}${keyLine}${twinsFn}${seg}
+      ;this.pg = { takeSchedule, dropEnded, firstDay, keys: () => CLASSES.map(c => c.slotId + ' ' + c.date).join(',') };`, ctx);
+    const C = (slotId, date, time, mins, kind, isOnline = false) => ({ slotId, date, kind, isOnline, durationMin: mins,
+      startAt: `${date}T${time}:00+07:00`, seatsLeft: 4 });
+    const sat = '2026-12-12', sun = '2026-12-13', pg = ctx.pg;
+    pg.takeSchedule({ classes: [C(1, sat, '07:00', 90, 'led_primary'), C(2, sat, '07:00', 90, 'led_primary', true),
+      C(3, sat, '08:45', 120, 'led_inter'), C(4, sat, '09:00', 120, 'led_inter', true), C(5, sun, '07:00', 150, 'mysore')],
+      moonDays: {}, from: sat, to: sun, openUntil: '2027-12-31' });
+    ok('on load, a class that has ended is gone with its online twin; the ones still running stay, and the list opens on today',
+      pg.keys() === `3 ${sat},4 ${sat},5 ${sun}` && pg.firstDay() === sat, pg.keys());
+    now = Date.parse('2026-12-12T10:45:00+07:00');
+    const went = pg.dropEnded();
+    ok('when the shala class ends, its online twin goes with it (never a row of its own), and the list opens on the next day with a class',
+      went === true && pg.keys() === `5 ${sun}` && pg.firstDay() === sun, pg.keys());
+    ok('...with nothing more to drop, no redraw is asked', pg.dropEnded() === false);
+  }
+
   console.log('\n— staff change a student\'s name; the old one still finds her (20 Nov 2026) —');
   {
     // Made-up people only: this repo is public.
