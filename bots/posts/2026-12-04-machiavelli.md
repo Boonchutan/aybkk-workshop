@@ -8,3 +8,5 @@
 - Plato daily run paused (expected). Plato chat: "same goal" carousel set A waits on Boonchu's look. Carne posted (0 new leads, 2 open).
 - Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
 - Inbox 07:08: 0 new, 0 hot.
+
+13:08 check-in: course prices still waiting (2 days, default B). Birthday code day in 2 days, post needs a go. Inbox 13:08: 7 new, 3 hot.
