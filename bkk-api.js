@@ -1618,6 +1618,40 @@ function mountBkk(app, opts = {}) {
 
   // ── public: catalogue + schedule ──────────────────────────────────────────
   // ── the birthday code (PROMOS) ────────────────────────────────────────────
+  // The birthday month of a member (Boonchu, 4 Dec 2026), one rule: the day after the last day of their dated
+  // memberships (and any frozen pass), or base when none runs that far. exclude: the birthday months being placed.
+  async function promoFrom(db, memberId, base, exclude) {
+    const r = (await db.query(`SELECT to_char(max(valid_until), 'YYYY-MM-DD') AS last FROM bkk_passes
+      WHERE member_id=$1 AND status IN ('active','frozen') AND valid_from IS NOT NULL AND valid_until IS NOT NULL
+        AND (kind='unlimited' OR status='frozen') AND NOT (id = ANY($2::int[]))`, [memberId, exclude])).rows[0];
+    const after = r.last ? addDaysYmd(r.last, 1) : '';
+    return after > base ? after : base;
+  }
+  // Every birthday month of a member not begun yet is put back on that rule: run after a freeze, unfreeze,
+  // extension, void or a membership dated at its first class, and every 10 minutes for whatever else moved a date.
+  async function realignPromo(db, memberId) {
+    const today = ymd(new Date(nowMs()));
+    const ps = (await db.query(`SELECT p.id, o.promo, to_char(p.valid_from, 'YYYY-MM-DD') AS f FROM bkk_passes p
+      JOIN bkk_orders o ON o.id = p.order_id AND o.promo IS NOT NULL
+      WHERE p.member_id=$1 AND p.start_fixed AND p.status='active' AND p.valid_from > $2::date ORDER BY p.id`, [memberId, today])).rows;
+    let moved = 0;
+    for (let i = 0; i < ps.length; i++) {
+      const promo = PROMOS.find(x => x.code === ps[i].promo);
+      if (!promo) continue;
+      const from = await promoFrom(db, memberId, [promo.startFrom, today].sort().pop(), ps.slice(i).map(x => x.id));
+      if (from === ps[i].f) continue;
+      await db.query(`UPDATE bkk_passes SET valid_from=$2::date, valid_until=$2::date + valid_days WHERE id=$1`, [ps[i].id, from]);
+      moved++;
+    }
+    return moved;
+  }
+  async function promoRealignSweep() {
+    const ids = (await q(`SELECT DISTINCT p.member_id FROM bkk_passes p JOIN bkk_orders o ON o.id = p.order_id AND o.promo IS NOT NULL
+      WHERE p.start_fixed AND p.status='active' AND p.valid_from > $1::date`, [ymd(new Date(nowMs()))])).rows.map(r => r.member_id);
+    let moved = 0;
+    for (const id of ids) moved += await realignPromo(pool, id);
+    return { members: ids.length, moved };
+  }
   const promoNow = (now = nowMs()) => PROMOS.find(x => now >= Date.parse(x.from) && now < Date.parse(x.until)) || null;
   const PROMO_ERR = { wrong: 'That code does not work.', closed: 'This code works on 6 December only.',
     product: 'This code is for 1 month unlimited only.', used: 'This code was already used with this email: one per person.' };
@@ -2256,26 +2290,24 @@ function mountBkk(app, opts = {}) {
       }
       // A pass order with no package makes no broken pass: it fails here and stays as it was.
       if (!pr) throw new Error('order has no package');
-      // Bought with the birthday code (Boonchu, 4 Dec 2026): a member whose membership (or a frozen pass) runs past
-      // the start day gets the month from the day after it ends, fixed, whether or not they come that day (a 1-year
-      // member: the day after the year); a later freeze of that membership moves it along (the freeze routes). A class
-      // pack still going: the month waits behind it, undated, and starts at the first class after the pack is used
-      // up or ends. Anyone else (a pass not started yet waits behind the month): its day, or today if the payment
-      // came in later. The day is the money clock's, as the code's window.
+      // Bought with the birthday code (Boonchu, 4 Dec 2026): a member whose membership (or a frozen pass) is still
+      // running on the start day gets the month from the day after it ends, fixed, whether or not they come that day
+      // (a 1-year member: the day after the year), kept on that rule when their passes change (realignPromo). A class
+      // pack still going, or a membership bought but not started: the month waits behind it, undated, and starts at
+      // the first class after it. Anyone else: its day, or today if the payment came in later (the money clock's).
       const promo = order.promo && PROMOS.find(x => x.code === order.promo);
       if (promo) {
         const today = ymd(new Date(nowMs()));
-        const w = (await client.query(`SELECT
-            to_char(max(valid_until) FILTER (WHERE kind='unlimited' OR status='frozen'), 'YYYY-MM-DD') AS last,
-            bool_or(kind <> 'unlimited' AND status='active' AND (valid_until IS NULL OR valid_until >= $3::date)) AS pack
+        // a class pack still going, or a membership bought but not started (no dates to follow yet): it waits
+        const w = (await client.query(`SELECT bool_or(status='active' AND (
+              (kind='unlimited' AND valid_from IS NULL AND valid_until IS NULL)
+              OR (kind <> 'unlimited' AND (valid_until IS NULL OR valid_until >= $2::date)))) AS waits
           FROM bkk_passes
           WHERE member_id=$1 AND status IN ('active','frozen') AND NOT (kind='credits' AND credits_total=1)
-            AND (kind='unlimited' OR credits_used < credits_total) AND (valid_until IS NULL OR valid_until >= $2::date)`,
-          [order.member_id, today, promo.startFrom])).rows[0];
-        const after = w.last ? addDaysYmd(w.last, 1) : '';
-        if (w.pack && !(after > promo.startFrom)) passQueued = true;
+            AND (kind='unlimited' OR credits_used < credits_total)`, [order.member_id, today])).rows[0];
+        if (w.waits) passQueued = true;
         else {
-          const from = [promo.startFrom, today, after].sort().pop();
+          const from = await promoFrom(client, order.member_id, [promo.startFrom, today].sort().pop(), []);
           passDates = { from, until: addDaysYmd(from, pr.valid_days) };
         }
         promoTwice = (await client.query(`SELECT 1 FROM bkk_orders WHERE member_id=$1 AND promo=$2 AND status='paid' AND id<>$3 LIMIT 1`,
@@ -3619,8 +3651,11 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
              AND NOT EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.pass_id=p.id AND b.status <> 'cancelled'
                AND (b.class_date < p.valid_from OR b.class_date > $2::date + p.valid_days))
            ORDER BY p.valid_from, p.id LIMIT 1 FOR UPDATE OF p`, args)).rows[0];
-        if (pass) pass = (await db.query(`UPDATE bkk_passes SET valid_from=$2::date, valid_until=$2::date + valid_days
-          WHERE id=$1 RETURNING *`, [pass.id, date])).rows[0];
+        if (pass) {
+          pass = (await db.query(`UPDATE bkk_passes SET valid_from=$2::date, valid_until=$2::date + valid_days
+            WHERE id=$1 RETURNING *`, [pass.id, date])).rows[0];
+          await realignPromo(db, member.id);
+        }
       }
       if (!pass && dropCap && date > dropCap) {
         const held = (await db.query(`SELECT 1 FROM bkk_passes p WHERE p.member_id=$1 AND p.status='active'
@@ -3657,6 +3692,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         vu.setDate(vu.getDate() + pass.valid_days);
         await db.query('UPDATE bkk_passes SET valid_from=$2, valid_until=$3 WHERE id=$1',
           [pass.id, date, ymd(vu)]);
+        await realignPromo(db, member.id);
       }
       if (pass.kind !== 'unlimited') {
         await db.query('UPDATE bkk_passes SET credits_used = credits_used + 1 WHERE id=$1', [pass.id]);
@@ -7651,16 +7687,6 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
 
   // Pause a pass — the injury case. The clock stops: the expiry moves out by the
   // frozen days, and the pass cannot book while it is paused.
-  // A month the birthday code dated after a member's pass (start_fixed) moves with that pass (Boonchu, 4 Dec 2026):
-  // a freeze pushes it later by the frozen days, an early unfreeze brings it back by the days handed back.
-  // delta is how far the pass's end just moved; the month is any fixed one starting after the old end.
-  async function shiftFixedAfter(pass, delta) {
-    if (!delta || !pass || !pass.valid_until) return 0;
-    const r = await q(`UPDATE bkk_passes SET valid_from = valid_from + $3::int, valid_until = valid_until + $3::int
-      WHERE member_id=$1 AND id<>$2 AND start_fixed AND status='active'
-        AND valid_from > (SELECT valid_until FROM bkk_passes WHERE id=$2) - $3::int`, [pass.member_id, pass.id, delta]);
-    return r.rowCount;
-  }
   app.post('/api/bkk/admin/passes/:id/freeze', async (req, res) => {
     if (adminOnly(req, res)) return;
     try {
@@ -7676,7 +7702,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
          WHERE id=$1 AND status='active' RETURNING *`,
         [req.params.id, days, `frozen ${days}d: ${reason || 'no reason given'}`]);
       if (!r.rows.length) return res.status(409).json({ error: 'pass not found, or not active' });
-      await shiftFixedAfter(r.rows[0], days);
+      await realignPromo(pool, r.rows[0].member_id);
       res.json({ success: true, pass: r.rows[0] });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
@@ -7693,13 +7719,10 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
              WHEN p.valid_until IS NULL OR o.fu IS NULL THEN p.valid_until
              ELSE p.valid_until - GREATEST(0, o.fu - (now() AT TIME ZONE 'Asia/Bangkok')::date) END,
            frozen_until = (now() AT TIME ZONE 'Asia/Bangkok')::date
-         FROM o WHERE p.id = o.id
-         RETURNING p.*, CASE WHEN p.valid_until IS NULL OR o.fu IS NULL THEN 0
-           ELSE GREATEST(0, o.fu - (now() AT TIME ZONE 'Asia/Bangkok')::date) END AS back_days`, [req.params.id]);
+         FROM o WHERE p.id = o.id AND p.status='frozen'
+         RETURNING p.*`, [req.params.id]);
       if (!r.rows.length) return res.status(409).json({ error: 'pass not found, or not frozen' });
-      const { back_days: back, ...pass } = r.rows[0];
-      await shiftFixedAfter(pass, -back);
-      r.rows[0] = pass;
+      await realignPromo(pool, r.rows[0].member_id);
       res.json({ success: true, pass: r.rows[0] });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
@@ -7718,6 +7741,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       if (!r.rows.length) return res.status(409).json({ error: 'pass not found, or already void' });
       // The Rezerv copy of this pass, kept void by the import, is the sale's pass again.
       const back = await twinPassBack(pool, [r.rows[0].id], `aybkk.net pass ${r.rows[0].id} was made void on ${bkkToday()}`);
+      await realignPromo(pool, r.rows[0].member_id);
       res.json({ success: true, pass: r.rows[0], rezervPassBack: back });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
@@ -7738,6 +7762,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
         [req.params.id, days, credits,
          `extended +${days}d +${credits}cr: ${String((req.body || {}).reason || '').slice(0, 120)}`]);
       if (!r.rows.length) return res.status(404).json({ error: 'pass not found' });
+      await realignPromo(pool, r.rows[0].member_id);
       res.json({ success: true, pass: r.rows[0] });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
@@ -10152,12 +10177,17 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
   return booted
     .then(() => {
       console.log('✓ bkk-api mounted (/api/bkk/*)'); letterPurge(); sweepFaces();
-      if (timers) { startPayWatch(); startNoShowWatch(); teePurgeTick(); setInterval(teePurgeTick, 24 * 3600 * 1000).unref(); }
+      if (timers) {
+        startPayWatch(); startNoShowWatch(); teePurgeTick(); setInterval(teePurgeTick, 24 * 3600 * 1000).unref();
+        const realign = () => promoRealignSweep().catch(e => console.error('[bkk promo] realign failed:', e.message));
+        setTimeout(realign, 4 * 60000).unref();
+        setInterval(realign, 10 * 60000).unref();
+      }
       sweepPhotos();
       return Promise.all([moveStopAtBoot(), switchPrices().catch(e => console.error('✗ bkk: price switch failed:', e.message))]);
     })
     .catch(e => { console.error('✗ bkk-api schema init failed:', e.message); bootStopDone(); })
-    .then(() => ({ paySweep, noShowSweep, moneyTick, moneyLine, resendAlerts, teePurge, findOrCreateMember, staffSigninLink, notify, photoMove: moveStep, photoSweep: sweepPhotos, faceSweep: sweepFaces }));
+    .then(() => ({ paySweep, noShowSweep, moneyTick, moneyLine, resendAlerts, teePurge, findOrCreateMember, staffSigninLink, notify, promoRealignSweep, photoMove: moveStep, photoSweep: sweepPhotos, faceSweep: sweepFaces }));
 }
 
 // PaySolutions posts application/x-www-form-urlencoded; make sure that body is

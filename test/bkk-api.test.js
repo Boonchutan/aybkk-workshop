@@ -11460,6 +11460,31 @@ const ok = (name, cond, extra = '') => {
       const paU = await passOf(a1.body.order.id);
       ok('...unfrozen at once: the days come back, and the month is back on the day after the membership',
         ufA.status === 200 && paU.f === '2026-12-21' && paU.u === '2027-01-20' && !('back_days' in ufA.body.pass), JSON.stringify([ufA.body, paU]));
+      // A double tap on Unfreeze hands nothing back twice.
+      await post(`/api/bkk/admin/passes/${memA.id}/freeze`, { days: 10, reason: 'travel' }, ADMIN);
+      const [uf1, uf2] = await Promise.all([post(`/api/bkk/admin/passes/${memA.id}/unfreeze`, {}, ADMIN), post(`/api/bkk/admin/passes/${memA.id}/unfreeze`, {}, ADMIN)]);
+      const memEnd = (await one(`SELECT to_char(valid_until,'YYYY-MM-DD') AS u FROM bkk_passes WHERE id=$1`, [memA.id])).u;
+      ok('...two Unfreeze taps at once: one goes through, the other is refused, and the days come back once',
+        [uf1.status, uf2.status].sort().join() === '200,409' && memEnd === '2026-12-20' && (await passOf(a1.body.order.id)).f === '2026-12-21',
+        JSON.stringify([uf1.status, uf2.status, memEnd]));
+      // Goodwill days on the membership push the month along; a membership made void lets it start on 7 Dec.
+      await post(`/api/bkk/admin/passes/${memA.id}/extend`, { days: 7, reason: 'goodwill' }, ADMIN);
+      const paX = await passOf(a1.body.order.id);
+      ok('...7 goodwill days added to the membership: the month starts 7 days later', paX.f === '2026-12-28' && paX.u === '2027-01-27', JSON.stringify(paX));
+      // Any other change to a date (here straight in the database): the sweep puts the month back on its rule.
+      await pool.query(`UPDATE bkk_passes SET valid_until='2026-12-25' WHERE id=$1`, [memA.id]);
+      const sw = await watch.promoRealignSweep();
+      ok('...a date changed some other way: the 10-minute sweep puts the month the day after again', sw.moved >= 1
+        && (await passOf(a1.body.order.id)).f === '2026-12-26', JSON.stringify(sw));
+      await post(`/api/bkk/admin/passes/${memA.id}/void`, { reason: 'refund' }, ADMIN);
+      const paV = await passOf(a1.body.order.id);
+      ok('...the membership made void: the month starts on 7 Dec', paV.f === '2026-12-07' && paV.u === '2027-01-06', JSON.stringify(paV));
+      // A membership ending on 7 Dec itself: the month starts on 8 Dec.
+      await post('/api/bkk/admin/passes', { name: 'Bday Seventh', email: 'bday.seventh@example.com', productCode: 'unlim1',
+        validFrom: '2026-11-08', validUntil: '2026-12-07', source: 'manual' }, ADMIN);
+      const s7 = await buy('bday.seventh@example.com');
+      await turnOn(s7.body.order.id);
+      ok('a membership still running on 7 Dec (its last day): the month starts on 8 Dec', (await passOf(s7.body.order.id)).f === '2026-12-08');
       // A 1-year member: the month starts the day after the year ends.
       await post('/api/bkk/admin/passes', { name: 'Bday Year', email: 'bday.year@example.com', productCode: 'unlim1',
         validFrom: '2026-11-21', validUntil: '2027-11-20', source: 'manual' }, ADMIN);
@@ -11498,8 +11523,8 @@ const ok = (name, cond, extra = '') => {
       const q1 = await buy('bday.wait@example.com');
       await turnOn(q1.body.order.id);
       const pq = await passOf(q1.body.order.id);
-      ok('with a membership bought but not started, the month starts on 7 Dec (the one not started waits behind it)',
-        pq.f === '2026-12-07' && pq.u === '2027-01-06' && pq.start_fixed === true, JSON.stringify(pq));
+      ok('with a membership bought but not started, the month waits behind it, undated (it starts at the first class after it)',
+        pq.f === null && pq.u === null && pq.start_fixed === false, JSON.stringify(pq));
 
       // Two tries made before either was paid, both paid: both months are kept, and Boonchu is told.
       const d1 = await buy('bday.twice@example.com'), d2 = await buy('bday.twice@example.com');
