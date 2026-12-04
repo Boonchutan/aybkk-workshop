@@ -2308,6 +2308,7 @@
     validRange: (a, b) => `Valid ${a} to ${b}`, passEnded: d => `Ended ${d}`, pastPasses: n => `Past passes (${n})`,
     noLivePass: 'No current pass.',
     startsFirst: 'Starts when you book your first class', noPassYet: 'No pass yet.',
+    startsAfter: 'Starts the day after the pass you hold now ends',
     noUpcoming: 'No upcoming classes booked.', member: 'Member', cancelBk: 'Cancel',
   });
   Object.assign(STR.th, {
@@ -2319,6 +2320,7 @@
     validRange: (a, b) => `ใช้ได้ ${a} ถึง ${b}`, passEnded: d => `หมดอายุเมื่อ ${d}`, pastPasses: n => `แพ็กเกจที่หมดอายุแล้ว (${n})`,
     noLivePass: 'ตอนนี้ยังไม่มีแพ็กเกจที่ใช้ได้',
     startsFirst: 'เริ่มนับเมื่อคุณจองคลาสแรก', noPassYet: 'ยังไม่มีแพ็กเกจ',
+    startsAfter: 'เริ่มวันถัดจากวันที่แพ็กเกจที่ใช้อยู่หมด',
     noUpcoming: 'ยังไม่มีคลาสที่จองไว้', member: 'สมาชิก', cancelBk: 'ยกเลิก',
   });
   Object.assign(STR.zh, {
@@ -2330,6 +2332,7 @@
     validRange: (a, b) => `有效期 ${a} 至 ${b}`, passEnded: d => `已于 ${d} 结束`, pastPasses: n => `已结束的会员卡（${n}）`,
     noLivePass: '目前没有有效的会员卡。',
     startsFirst: '从你预约第一节课开始计算', noPassYet: '还没有会员卡。',
+    startsAfter: '从你现在这张卡结束后的第二天开始',
     noUpcoming: '还没有预约的课程。', member: '会员', cancelBk: '取消预约',
   });
   Object.assign(STR.ru, {
@@ -2341,6 +2344,7 @@
     validRange: (a, b) => `Действует с ${a} по ${b}`, passEnded: d => `Закончился ${d}`, pastPasses: n => `Прошлые абонементы (${n})`,
     noLivePass: 'Сейчас нет действующего абонемента.',
     startsFirst: 'Начнётся, когда вы запишетесь на первое занятие', noPassYet: 'Абонемента пока нет.',
+    startsAfter: 'Начнётся на следующий день после окончания вашего текущего абонемента',
     noUpcoming: 'Нет записей на ближайшие занятия.', member: 'Участник', cancelBk: 'Отменить',
   });
   // My account, signed out (9 Nov 2026: it was English only), and the alert that points there.
@@ -3791,7 +3795,7 @@
           : t('passLeft', p.creditsLeft ?? 0))}</div>`}
         <div class="note">${esc(p.ended ? t('passEnded', pday(p.validUntil))
           : p.validUntil ? (p.validFrom ? t('validRange', pday(p.validFrom), pday(p.validUntil)) : t('validUntil', pday(p.validUntil)))
-          : t('startsFirst'))}</div>
+          : t(p.afterPass ? 'startsAfter' : 'startsFirst'))}</div>
       </div>`;
       const held = (d.passes || []).filter(p => p.status !== 'void'), live = held.filter(p => !p.ended), past = held.filter(p => p.ended);
       const passes = (live.map(pkg).join('') || `<p class="note">${esc(t(past.length ? 'noLivePass' : 'noPassYet'))}</p>`)

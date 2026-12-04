@@ -192,16 +192,20 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   `/api/bkk/products` has `promo` (package, %, from, until, start, never the word) from a day before until it ends;
   /book shows a line on that package and a code box in its buy dialog only between from and until (`promoOn()`, the page
   clock, so an open tab switches on at midnight). `bkk_orders.promo` keeps the code (Payments shows it). Paid (Boonchu, 4 Dec
-  2026): one rule, `promoFrom`: the day after the last day of the member's dated memberships (and any frozen pass), fixed,
-  whether or not they come that day (a 1-year member: the day after the year), else 7 Dec or the payment day, whichever is
-  later. Only passes made before the birthday month count (`beforeId`): a renewal bought after it never pushes it.
-  `realignPromo` puts every birthday month not begun yet back on that rule after a freeze, unfreeze, extension, void,
-  and a membership dated or re-dated at its first class (in the booking's transaction), and `promoRealignSweep` does it every
-  10 minutes for anything else. A move keeps the month's length (days staff added to it stay) and never leaves a class
-  already booked in it outside. A class pack still going (classes left, or its last class booked for a later day), or a
-  membership bought but not started: the month waits behind it, undated, and gets its fixed day the day after once nothing
-  it waits for is left (the membership dated at its first class, the pack's last class past); never earlier than tomorrow.
-  /book's code box says so in 4 languages (ZH and RU need a native check). Unfreeze re-checks the pass is still frozen (a double tap hands days back once).
+  2026): one rule, `promoPlan`: the day after the last package the member held ends, fixed, whether or not they come that
+  day: a membership (or any frozen pass) on its last day (a 1-year member: the day after the year), a class pack on its
+  last day while classes are left, else on its last class booked (using it up early starts the month early; a class
+  cancelled back moves it later again); else 7 Dec or the payment day, whichever is later. Only packages made before
+  the month count, or ones that had started by the last day of the sale (a Rezerv import, a corrected grant): a renewal
+  bought after it never pushes it. A membership or pack bought but not started: the month waits, undated ("Starts the
+  day after the pass you hold now ends" in My account, `afterPass` in `/me`), and is dated once that one has its dates.
+  `realignPromo` keeps every birthday month not begun yet on that rule, never on a day before tomorrow: after every seat
+  `takeSeat` takes, a freeze, unfreeze, extension or void, and `promoRealignSweep` every 10 minutes for anything else.
+  A move keeps the month's length (days staff added to it stay); a class booked on it that the move leaves outside goes
+  onto the membership that now covers that day, and when none does the month stays. Unfreeze re-checks the pass is still
+  frozen (a double tap hands days back once). The receipt gives the dates (with a pack: "If you use up your class pack
+  before then, it starts the day after your last class"); /book's code box says the same in 4 languages (ZH and RU need
+  a native check).
   Fixed starts use `bkk_passes.start_fixed`, so a class booked before it never moves it earlier.
   Two tries both paid keep both months and ping `promo-twice`. The receipt says when the month runs. Online only (Boonchu).
 - **Photo costs (Cloudinary free plan):** never change a `PHOTO_SIZES` or `FACE_SIZES` string in `bkk-api.js` (a new string re-bills every photo opened again). Download goes through the signed `/api/bkk/photo/<id>.<sig>/AYBKK-photo.jpg` (the stored JPEG, no copy made); staff `/photos` shows Drive thumbnails for Drive imports (the Drive id never reaches a student); `photos_daily_cap` (default 100, 0 = none, Admin, Settings) limits new photos a day while Cloudinary is 90% used or more.
