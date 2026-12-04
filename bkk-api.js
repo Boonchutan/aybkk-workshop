@@ -1636,13 +1636,21 @@ function mountBkk(app, opts = {}) {
       SELECT to_char(max(ends), 'YYYY-MM-DD') AS last,
         to_char(max(ends) FILTER (WHERE going), 'YYYY-MM-DD') AS pack,
         to_char(max(ends) FILTER (WHERE NOT going), 'YYYY-MM-DD') AS other,
+        to_char(min(valid_from) FILTER (WHERE going), 'YYYY-MM-DD') AS pack_from,
         coalesce(bool_or(valid_from IS NULL AND valid_until IS NULL AND (kind='unlimited' OR credits_used < credits_total)), false) AS waits
       FROM held`, [memberId, beforeId, soldBy])).rows[0];
     const after = r.last ? addDaysYmd(r.last, 1) : '';
     return { from: after > base ? after : base, waits: r.waits,
-      pack: !!r.pack && r.pack === r.last && after > base && (!r.other || addDaysYmd(r.other, 1) <= base) };
+      pack: !!r.pack && r.pack === r.last && after > base
+        && (!r.other || addDaysYmd(r.other, 1) <= base || (!!r.pack_from && r.other < r.pack_from)) };
   }
   const promoSoldBy = promo => ymd(new Date(Date.parse(promo.until) - 1));
+  // A birthday month waiting for a pass not started yet (frozen or not), as promoPlan's waits: no class is booked on it.
+  const PROMO_WAITING = `(p.valid_from IS NULL AND p.valid_until IS NULL AND NOT p.start_fixed
+    AND EXISTS (SELECT 1 FROM bkk_orders po WHERE po.id = p.order_id AND po.promo IS NOT NULL)
+    AND EXISTS (SELECT 1 FROM bkk_passes w WHERE w.member_id = p.member_id AND w.id < p.id AND w.status IN ('active','frozen')
+      AND w.valid_from IS NULL AND w.valid_until IS NULL AND NOT (w.kind='credits' AND w.credits_total=1)
+      AND (w.kind='unlimited' OR w.credits_used < w.credits_total)))`;
   // One member's birthday months are placed one change at a time: takeSeat takes this lock before it picks a pass.
   const PROMO_LOCK = -53;
   // Every birthday month of a member not begun yet is put back on that rule, never on a day before tomorrow: run
@@ -3686,7 +3694,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
          WHERE p.member_id=$1
            AND ${over ? PASS_LIVE_ON('$2::date') : `p.status='active' AND (p.valid_from IS NULL OR p.valid_from <= $2::date)
              AND (p.valid_until IS NULL OR p.valid_until >= $2::date)`}
-           AND (p.kind='unlimited' OR p.credits_used < p.credits_total) AND ${oneOk}
+           AND (p.kind='unlimited' OR p.credits_used < p.credits_total) AND ${oneOk} AND NOT ${PROMO_WAITING}
            ${passId ? 'AND p.id=$3' : ''}
          ORDER BY p.valid_from NULLS LAST, p.id LIMIT 1 FOR UPDATE`, args)).rows[0];
       // A pass covers no day before its window. One whose window its first
@@ -8265,6 +8273,7 @@ setTimeout(function(){location.replace('/book?me=1')},400)</script>`));
       const also = (await client.query(`SELECT to_char(b.start_at AT TIME ZONE 'Asia/Bangkok','HH24:MI') AS t FROM bkk_bookings b
         WHERE b.member_id=$1 AND b.class_date=$2::date AND b.status IN ('booked','noshow') ORDER BY b.start_at`, [member.id, today])).rows.map(x => x.t);
       const usable = `p.member_id=$1 AND p.status='active' AND (p.kind='unlimited' OR p.credits_used < p.credits_total)`;
+      await client.query('SELECT pg_advisory_xact_lock($1::int, $2::int)', [PROMO_LOCK, member.id]);
       const pass = (await client.query(
         `SELECT p.* FROM bkk_passes p WHERE ${usable} AND ${PASS_LIVE_ON('$2::date')}
            AND p.valid_from IS NOT NULL AND p.valid_from <= $2::date

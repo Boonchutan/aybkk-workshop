@@ -198,13 +198,14 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   cancelled back moves it later again); else 7 Dec or the payment day, whichever is later. Only packages made before
   the month count, or ones that had started by the last day of the sale (a Rezerv import, a corrected grant): a renewal
   bought after it never pushes it. A membership or pack bought but not started (frozen or not): the month waits, undated ("Starts the
-  day after the pass you hold now ends" in My account, `afterPass` in `/me`), and is dated once that one has its dates.
+  day after the pass you hold now ends" in My account, `afterPass` in `/me`; no class is booked on it meanwhile,
+  `PROMO_WAITING`), and is dated once that one has its dates.
   `realignPromo` keeps every birthday month not begun yet on that rule, never on a day before tomorrow: after every seat
   `takeSeat` takes, a freeze, unfreeze, extension or void, and `promoRealignSweep` every 10 minutes for anything else.
   A move keeps the month's length (days staff added to it stay); a class booked on it that the move leaves outside goes
   onto the membership that now covers that day, and when none does the month stays and Telegram says so once
-  (`promo-stuck`). One member's months change one at a time: `takeSeat` and `realignPromo` take the advisory lock
-  (`PROMO_LOCK`, member id) before touching a pass. Unfreeze re-checks the pass is still frozen (a double tap hands days
+  (`promo-stuck`). One member's months change one at a time: `takeSeat`, /teach's add and `realignPromo` take the
+  advisory lock (`PROMO_LOCK`, member id) after the class lock and before touching a pass. Unfreeze re-checks the pass is still frozen (a double tap hands days
   back once). The receipt gives the dates (with a pack that alone set the day: "If you use up your class pack before
   then, it can start sooner, on the day after your last class"); /book's code box says the same in 4 languages (ZH and
   RU need a native check). The promo tests pick classes from the real day (the timetable's clock), never fixed dates.

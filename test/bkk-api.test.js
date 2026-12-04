@@ -11664,6 +11664,11 @@ const ok = (name, cond, extra = '') => {
       const pfw = await passOf(fw1.body.order.id);
       ok('a membership not started yet and frozen: the month waits for it, undated', fwFz.status === 200
         && pfw.f === null && pfw.start_fixed === false, JSON.stringify([fwFz.body, pfw]));
+      const fwCls = (await classesIn(addY(T0, 2), addY(T0, 20)))[0];
+      const fwBk = await post('/api/bkk/bookings', { memberCode: fw.body.member.code, slotId: fwCls.slotId, date: fwCls.date }, ADMIN);
+      const pfw2 = await passOf(fw1.body.order.id);
+      ok('...a class booked meanwhile is refused, and the month is not started by it', fwBk.status !== 200
+        && pfw2.f === null && pfw2.start_fixed === false, JSON.stringify([fwBk.body, pfw2]));
       // A pass that ends before 7 Dec: still 7 Dec.
       await post('/api/bkk/admin/passes', { name: 'Bday Ends', email: 'bday.ends@example.com', productCode: 'unlim1',
         validFrom: '2026-11-06', validUntil: '2026-12-06', source: 'manual' }, ADMIN);
