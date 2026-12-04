@@ -10,3 +10,4 @@
 - Inbox 07:08: 0 new, 0 hot.
 
 13:08 check-in: course prices still waiting (2 days, default B). Birthday code day in 2 days, post needs a go. Inbox 13:08: 7 new, 3 hot.
+19:08 check-in: course prices still waiting (2 days, not repeated). Birthday code: 2 early transfer slips need A/B. Inbox 19:08: 4 new, 3 hot.
