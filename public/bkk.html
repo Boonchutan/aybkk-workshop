@@ -1882,25 +1882,25 @@
   // ZH and RU NEED A NATIVE CHECK.
   Object.assign(STR.en, { bdayLine: pct => `🎂 Today only, 6 December: ${pct}% off with the birthday code.`,
     codeL: 'Birthday code', codeApply: 'Apply', codeOk: (pct, x) => `${pct}% off: you pay ${x}.`,
-    codeStart: d => `Your month starts on ${d}. If your membership is still running on that day, it starts the day after your membership ends. With a class pack, or a membership not started yet, it starts at your first class after that one ends.`,
+    codeStart: d => `Your month starts on ${d}. If your membership is still running on that day, it starts the day after your membership ends. With a class pack, or a membership not started yet, it starts the day after that one ends.`,
     codeErr_wrong: 'That code does not work.', codeErr_closed: 'This code works on 6 December only.',
     codeErr_product: 'This code is for 1 month unlimited only.', codeErr_used: 'This code was already used with this email: one per person.',
     codeErr_retry: 'Could not check the code just now. Please try again.' });
   Object.assign(STR.th, { bdayLine: pct => `🎂 วันนี้วันเดียว 6 ธันวาคม: ลด ${pct}% ด้วยโค้ดวันเกิด`,
     codeL: 'โค้ดวันเกิด', codeApply: 'ใช้โค้ด', codeOk: (pct, x) => `ลด ${pct}%: ชำระ ${x}`,
-    codeStart: d => `แพ็กเกจเริ่ม ${d} ถ้าสมาชิกเดิมยังใช้ได้ในวันนั้น จะเริ่มวันถัดจากวันที่สมาชิกเดิมหมดอายุ ถ้ามีแพ็กเกจแบบนับครั้ง หรือสมาชิกที่ยังไม่เริ่มใช้ จะเริ่มในคลาสแรกหลังแพ็กเกจนั้นหมด`,
+    codeStart: d => `แพ็กเกจเริ่ม ${d} ถ้าสมาชิกเดิมยังใช้ได้ในวันนั้น จะเริ่มวันถัดจากวันที่สมาชิกเดิมหมดอายุ ถ้ามีแพ็กเกจแบบนับครั้ง หรือสมาชิกที่ยังไม่เริ่มใช้ จะเริ่มวันถัดจากวันที่แพ็กเกจนั้นหมด`,
     codeErr_wrong: 'โค้ดนี้ใช้ไม่ได้', codeErr_closed: 'โค้ดนี้ใช้ได้เฉพาะวันที่ 6 ธันวาคม',
     codeErr_product: 'โค้ดนี้ใช้กับแพ็กเกจ 1 เดือน ไม่จำกัด เท่านั้น', codeErr_used: 'อีเมลนี้ใช้โค้ดนี้ไปแล้ว ใช้ได้คนละครั้ง',
     codeErr_retry: 'ตรวจโค้ดไม่สำเร็จ กรุณาลองอีกครั้ง' });
   Object.assign(STR.zh, { bdayLine: pct => `🎂 仅限今天（12月6日）：使用生日优惠码立减 ${pct}%`,
     codeL: '生日优惠码', codeApply: '使用', codeOk: (pct, x) => `立减 ${pct}%：需付 ${x}`,
-    codeStart: d => `从 ${d} 开始。如果你现在的会员在那天还有效，则从会员到期的第二天开始；如果是次卡，或还没开始使用的会员，则在它结束后的第一节课开始。`,
+    codeStart: d => `从 ${d} 开始。如果你现在的会员在那天还有效，则从会员到期的第二天开始；如果是次卡，或还没开始使用的会员，则从它结束后的第二天开始。`,
     codeErr_wrong: '这个优惠码无效。', codeErr_closed: '这个优惠码仅限 12 月 6 日使用。',
     codeErr_product: '这个优惠码仅适用于 1 个月无限次。', codeErr_used: '这个邮箱已经用过这个优惠码：每人限用一次。',
     codeErr_retry: '暂时无法验证优惠码，请再试一次。' });
   Object.assign(STR.ru, { bdayLine: pct => `🎂 Только сегодня, 6 декабря: скидка ${pct}% по коду дня рождения`,
     codeL: 'Код дня рождения', codeApply: 'Применить', codeOk: (pct, x) => `Скидка ${pct}%: к оплате ${x}`,
-    codeStart: d => `Абонемент начнётся ${d}. Если ваш текущий абонемент ещё действует в этот день, новый начнётся на следующий день после его окончания. При пакете занятий или абонементе, который ещё не начался: с первого занятия после его окончания.`,
+    codeStart: d => `Абонемент начнётся ${d}. Если ваш текущий абонемент ещё действует в этот день, новый начнётся на следующий день после его окончания. При пакете занятий или абонементе, который ещё не начался: на следующий день после его окончания.`,
     codeErr_wrong: 'Этот код не подходит.', codeErr_closed: 'Этот код действует только 6 декабря.',
     codeErr_product: 'Этот код только для абонемента на 1 месяц.', codeErr_used: 'Этот код уже использован с этим email: один раз на человека.',
     codeErr_retry: 'Не удалось проверить код. Попробуйте ещё раз.' });

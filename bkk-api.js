@@ -1618,36 +1618,64 @@ function mountBkk(app, opts = {}) {
 
   // ── public: catalogue + schedule ──────────────────────────────────────────
   // ── the birthday code (PROMOS) ────────────────────────────────────────────
-  // The birthday month of a member (Boonchu, 4 Dec 2026), one rule: the day after the last day of their dated
-  // memberships (and any frozen pass), or base when none runs that far. exclude: the birthday months being placed.
-  async function promoFrom(db, memberId, base, exclude) {
+  // The birthday month of a member (Boonchu, 4 Dec 2026), one rule: the day after the last day of the memberships
+  // (and any frozen pass) they held when they bought it, or base when none runs that far. beforeId: the month's own
+  // pass, so a package bought after it never pushes it (null at purchase: everything they hold).
+  async function promoFrom(db, memberId, base, beforeId) {
     const r = (await db.query(`SELECT to_char(max(valid_until), 'YYYY-MM-DD') AS last FROM bkk_passes
       WHERE member_id=$1 AND status IN ('active','frozen') AND valid_from IS NOT NULL AND valid_until IS NOT NULL
-        AND (kind='unlimited' OR status='frozen') AND NOT (id = ANY($2::int[]))`, [memberId, exclude])).rows[0];
+        AND (kind='unlimited' OR status='frozen') AND ($2::int IS NULL OR id < $2::int)`, [memberId, beforeId])).rows[0];
     const after = r.last ? addDaysYmd(r.last, 1) : '';
     return after > base ? after : base;
   }
+  // The month waits, undated, while one of those packages has no end yet: a membership bought but not started, or a
+  // class pack still going on the day the month would start (classes left, or its last class booked on or after it).
+  async function promoWaits(db, memberId, from, beforeId) {
+    return (await db.query(`SELECT bool_or(p.kind='unlimited' AND p.valid_from IS NULL AND p.valid_until IS NULL
+          OR p.kind <> 'unlimited' AND p.credits_used < p.credits_total AND (p.valid_until IS NULL OR p.valid_until >= $2::date)
+          OR p.kind <> 'unlimited' AND EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.pass_id=p.id AND b.status <> 'cancelled'
+            AND b.class_date >= $2::date)) AS waits
+      FROM bkk_passes p
+      WHERE p.member_id=$1 AND p.status='active' AND NOT (p.kind='credits' AND p.credits_total=1)
+        AND ($3::int IS NULL OR p.id < $3::int)`,
+      [memberId, from, beforeId])).rows[0].waits === true;
+  }
   // Every birthday month of a member not begun yet is put back on that rule: run after a freeze, unfreeze,
   // extension, void or a membership dated at its first class, and every 10 minutes for whatever else moved a date.
+  // A fixed month moves keeping its length (days staff added to it stay), never away from a class booked on it.
+  // A month that waited is dated once nothing it waits for is left.
   async function realignPromo(db, memberId) {
-    const today = ymd(new Date(nowMs()));
-    const ps = (await db.query(`SELECT p.id, o.promo, to_char(p.valid_from, 'YYYY-MM-DD') AS f FROM bkk_passes p
-      JOIN bkk_orders o ON o.id = p.order_id AND o.promo IS NOT NULL
-      WHERE p.member_id=$1 AND p.start_fixed AND p.status='active' AND p.valid_from > $2::date ORDER BY p.id`, [memberId, today])).rows;
+    const today = ymd(new Date(nowMs())), tomorrow = addDaysYmd(today, 1);
+    const ps = (await db.query(`SELECT p.id, o.promo, p.start_fixed, to_char(p.valid_from, 'YYYY-MM-DD') AS f
+      FROM bkk_passes p JOIN bkk_orders o ON o.id = p.order_id AND o.promo IS NOT NULL
+      WHERE p.member_id=$1 AND p.status='active'
+        AND ((p.start_fixed AND p.valid_from > $2::date) OR (NOT p.start_fixed AND p.valid_from IS NULL AND p.valid_until IS NULL))
+      ORDER BY p.id`, [memberId, today])).rows;
     let moved = 0;
-    for (let i = 0; i < ps.length; i++) {
-      const promo = PROMOS.find(x => x.code === ps[i].promo);
+    for (const p of ps) {
+      const promo = PROMOS.find(x => x.code === p.promo);
       if (!promo) continue;
-      const from = await promoFrom(db, memberId, [promo.startFrom, today].sort().pop(), ps.slice(i).map(x => x.id));
-      if (from === ps[i].f) continue;
-      await db.query(`UPDATE bkk_passes SET valid_from=$2::date, valid_until=$2::date + valid_days WHERE id=$1`, [ps[i].id, from]);
-      moved++;
+      if (!p.start_fixed) {
+        const from = await promoFrom(db, memberId, [promo.startFrom, tomorrow].sort().pop(), p.id);
+        if (await promoWaits(db, memberId, from, p.id)) continue;
+        const u = await db.query(`UPDATE bkk_passes SET valid_from=$2::date, valid_until=$2::date + valid_days, start_fixed=true
+          WHERE id=$1 AND valid_from IS NULL AND valid_until IS NULL`, [p.id, from]);
+        moved += u.rowCount;
+        continue;
+      }
+      const from = await promoFrom(db, memberId, [promo.startFrom, today].sort().pop(), p.id);
+      if (from === p.f) continue;
+      const u = await db.query(`UPDATE bkk_passes q SET valid_until = q.valid_until + ($2::date - q.valid_from), valid_from = $2::date
+        WHERE q.id=$1 AND NOT EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.pass_id=q.id AND b.status <> 'cancelled'
+          AND (b.class_date < $2::date OR b.class_date > q.valid_until + ($2::date - q.valid_from)))`, [p.id, from]);
+      moved += u.rowCount;
     }
     return moved;
   }
   async function promoRealignSweep() {
     const ids = (await q(`SELECT DISTINCT p.member_id FROM bkk_passes p JOIN bkk_orders o ON o.id = p.order_id AND o.promo IS NOT NULL
-      WHERE p.start_fixed AND p.status='active' AND p.valid_from > $1::date`, [ymd(new Date(nowMs()))])).rows.map(r => r.member_id);
+      WHERE p.status='active' AND ((p.start_fixed AND p.valid_from > $1::date)
+        OR (NOT p.start_fixed AND p.valid_from IS NULL AND p.valid_until IS NULL))`, [ymd(new Date(nowMs()))])).rows.map(r => r.member_id);
     let moved = 0;
     for (const id of ids) moved += await realignPromo(pool, id);
     return { members: ids.length, moved };
@@ -2293,23 +2321,14 @@ function mountBkk(app, opts = {}) {
       // Bought with the birthday code (Boonchu, 4 Dec 2026): a member whose membership (or a frozen pass) is still
       // running on the start day gets the month from the day after it ends, fixed, whether or not they come that day
       // (a 1-year member: the day after the year), kept on that rule when their passes change (realignPromo). A class
-      // pack still going, or a membership bought but not started: the month waits behind it, undated, and starts at
-      // the first class after it. Anyone else: its day, or today if the payment came in later (the money clock's).
+      // pack still going on that day, or a membership bought but not started: the month waits behind it, undated, and
+      // is dated the day after that package ends. Anyone else: its day, or today if the payment came in later.
       const promo = order.promo && PROMOS.find(x => x.code === order.promo);
       if (promo) {
         const today = ymd(new Date(nowMs()));
-        // a class pack still going, or a membership bought but not started (no dates to follow yet): it waits
-        const w = (await client.query(`SELECT bool_or(status='active' AND (
-              (kind='unlimited' AND valid_from IS NULL AND valid_until IS NULL)
-              OR (kind <> 'unlimited' AND (valid_until IS NULL OR valid_until >= $2::date)))) AS waits
-          FROM bkk_passes
-          WHERE member_id=$1 AND status IN ('active','frozen') AND NOT (kind='credits' AND credits_total=1)
-            AND (kind='unlimited' OR credits_used < credits_total)`, [order.member_id, today])).rows[0];
-        if (w.waits) passQueued = true;
-        else {
-          const from = await promoFrom(client, order.member_id, [promo.startFrom, today].sort().pop(), []);
-          passDates = { from, until: addDaysYmd(from, pr.valid_days) };
-        }
+        const from = await promoFrom(client, order.member_id, [promo.startFrom, today].sort().pop(), null);
+        if (await promoWaits(client, order.member_id, from, null)) passQueued = true;
+        else passDates = { from, until: addDaysYmd(from, pr.valid_days) };
         promoTwice = (await client.query(`SELECT 1 FROM bkk_orders WHERE member_id=$1 AND promo=$2 AND status='paid' AND id<>$3 LIMIT 1`,
           [order.member_id, promo.code, order.id])).rows.length > 0;
       }

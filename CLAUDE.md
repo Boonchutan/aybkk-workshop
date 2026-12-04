@@ -194,10 +194,14 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   clock, so an open tab switches on at midnight). `bkk_orders.promo` keeps the code (Payments shows it). Paid (Boonchu, 4 Dec
   2026): one rule, `promoFrom`: the day after the last day of the member's dated memberships (and any frozen pass), fixed,
   whether or not they come that day (a 1-year member: the day after the year), else 7 Dec or the payment day, whichever is
-  later. `realignPromo` puts every birthday month not begun yet back on that rule after a freeze, unfreeze, extension, void,
+  later. Only passes made before the birthday month count (`beforeId`): a renewal bought after it never pushes it.
+  `realignPromo` puts every birthday month not begun yet back on that rule after a freeze, unfreeze, extension, void,
   and a membership dated or re-dated at its first class (in the booking's transaction), and `promoRealignSweep` does it every
-  10 minutes for anything else. A class pack still going, or a membership bought but not started: the month waits behind it,
-  undated (the first class after it). Unfreeze re-checks the pass is still frozen (a double tap hands days back once).
+  10 minutes for anything else. A move keeps the month's length (days staff added to it stay) and never leaves a class
+  already booked in it outside. A class pack still going (classes left, or its last class booked for a later day), or a
+  membership bought but not started: the month waits behind it, undated, and gets its fixed day the day after once nothing
+  it waits for is left (the membership dated at its first class, the pack's last class past); never earlier than tomorrow.
+  /book's code box says so in 4 languages (ZH and RU need a native check). Unfreeze re-checks the pass is still frozen (a double tap hands days back once).
   Fixed starts use `bkk_passes.start_fixed`, so a class booked before it never moves it earlier.
   Two tries both paid keep both months and ping `promo-twice`. The receipt says when the month runs. Online only (Boonchu).
 - **Photo costs (Cloudinary free plan):** never change a `PHOTO_SIZES` or `FACE_SIZES` string in `bkk-api.js` (a new string re-bills every photo opened again). Download goes through the signed `/api/bkk/photo/<id>.<sig>/AYBKK-photo.jpg` (the stored JPEG, no copy made); staff `/photos` shows Drive thumbnails for Drive imports (the Drive id never reaches a student); `photos_daily_cap` (default 100, 0 = none, Admin, Settings) limits new photos a day while Cloudinary is 90% used or more.

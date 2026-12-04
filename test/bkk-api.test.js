@@ -11462,7 +11462,13 @@ const ok = (name, cond, extra = '') => {
         ufA.status === 200 && paU.f === '2026-12-21' && paU.u === '2027-01-20' && !('back_days' in ufA.body.pass), JSON.stringify([ufA.body, paU]));
       // A double tap on Unfreeze hands nothing back twice.
       await post(`/api/bkk/admin/passes/${memA.id}/freeze`, { days: 10, reason: 'travel' }, ADMIN);
-      const [uf1, uf2] = await Promise.all([post(`/api/bkk/admin/passes/${memA.id}/unfreeze`, {}, ADMIN), post(`/api/bkk/admin/passes/${memA.id}/unfreeze`, {}, ADMIN)]);
+      const holdRow = await pool.connect();
+      await holdRow.query('BEGIN');
+      await holdRow.query('SELECT 1 FROM bkk_passes WHERE id=$1 FOR UPDATE', [memA.id]);
+      const ufBoth = Promise.all([post(`/api/bkk/admin/passes/${memA.id}/unfreeze`, {}, ADMIN), post(`/api/bkk/admin/passes/${memA.id}/unfreeze`, {}, ADMIN)]);
+      await until(async () => (await one(`SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE '%frozen_until AS fu%'`)).n >= 2, 5000);
+      await holdRow.query('COMMIT'); holdRow.release();
+      const [uf1, uf2] = await ufBoth;
       const memEnd = (await one(`SELECT to_char(valid_until,'YYYY-MM-DD') AS u FROM bkk_passes WHERE id=$1`, [memA.id])).u;
       ok('...two Unfreeze taps at once: one goes through, the other is refused, and the days come back once',
         [uf1.status, uf2.status].sort().join() === '200,409' && memEnd === '2026-12-20' && (await passOf(a1.body.order.id)).f === '2026-12-21',
@@ -11492,6 +11498,31 @@ const ok = (name, cond, extra = '') => {
       await turnOn(y1.body.order.id);
       const py = await passOf(y1.body.order.id);
       ok('a 1-year member: the month starts the day after the year ends', py.f === '2027-11-21' && py.start_fixed === true, JSON.stringify(py));
+      // A 1-year member who also holds a class pack that ends long before: still the day after the year.
+      await post('/api/bkk/admin/passes', { name: 'Bday YearPack', email: 'bday.yearpack@example.com', productCode: 'unlim1',
+        validFrom: '2026-11-21', validUntil: '2027-11-20', source: 'manual' }, ADMIN);
+      await post('/api/bkk/admin/passes', { email: 'bday.yearpack@example.com', name: 'Bday YearPack', productCode: 'pack8',
+        validFrom: '2026-12-01', validUntil: '2027-01-30', source: 'manual' }, ADMIN);
+      const yp1 = await buy('bday.yearpack@example.com');
+      await turnOn(yp1.body.order.id);
+      ok('...with a class pack too (it ends before the year does): still the day after the year', (await passOf(yp1.body.order.id)).f === '2027-11-21');
+      // A package bought after the month, dated after it, never pushes it.
+      const rn = await post('/api/bkk/admin/passes', { name: 'Bday Renew', email: 'bday.renew@example.com', productCode: 'unlim1',
+        validFrom: '2026-11-21', validUntil: '2026-12-20', source: 'manual' }, ADMIN);
+      const rn1 = await buy('bday.renew@example.com');
+      await turnOn(rn1.body.order.id);
+      await post('/api/bkk/admin/passes', { email: 'bday.renew@example.com', name: 'Bday Renew', productCode: 'unlim1',
+        validFrom: '2027-01-21', validUntil: '2027-02-20', source: 'manual' }, ADMIN);
+      await watch.promoRealignSweep();
+      ok('a renewal bought after the month and dated after it does not push the month', rn.status === 200
+        && (await passOf(rn1.body.order.id)).f === '2026-12-21', JSON.stringify(await passOf(rn1.body.order.id)));
+      // Days staff add to the month itself stay when it moves.
+      await post(`/api/bkk/admin/passes/${(await one('SELECT id FROM bkk_passes WHERE order_id=$1', [rn1.body.order.id])).id}/extend`, { days: 7, reason: 'closed days' }, ADMIN);
+      const rnMem = await one(`SELECT id FROM bkk_passes WHERE member_id=(SELECT member_id FROM bkk_orders WHERE id=$1) ORDER BY id LIMIT 1`, [rn1.body.order.id]);
+      await post(`/api/bkk/admin/passes/${rnMem.id}/extend`, { days: 3, reason: 'goodwill' }, ADMIN);
+      const prn = await passOf(rn1.body.order.id);
+      ok('...7 days added to the month, then 3 to the membership: the month moves 3 days and keeps its 7 extra days',
+        prn.f === '2026-12-24' && prn.u === '2027-01-30', JSON.stringify(prn));
       // A class pack still going: the month waits behind it, starting at the first class after it is used up or ends.
       await post('/api/bkk/admin/passes', { name: 'Bday Pack', email: 'bday.pack@example.com', productCode: 'pack8',
         validFrom: '2026-12-01', validUntil: '2027-01-30', source: 'manual' }, ADMIN);
@@ -11499,6 +11530,23 @@ const ok = (name, cond, extra = '') => {
       await turnOn(k1.body.order.id);
       const pk = await passOf(k1.body.order.id);
       ok('with a class pack still going, the month waits behind it, undated', pk.f === null && pk.u === null && pk.start_fixed === false, JSON.stringify(pk));
+      // Its last class used, but booked for a later day: the month still waits; the day after that class it is dated, fixed.
+      const kMem = await one(`SELECT p.id, m.code FROM bkk_passes p JOIN bkk_members m ON m.id=p.member_id
+        WHERE p.member_id=(SELECT member_id FROM bkk_orders WHERE id=$1) AND p.order_id IS DISTINCT FROM $1`, [k1.body.order.id]);
+      await pool.query('UPDATE bkk_passes SET credits_used=credits_total-1 WHERE id=$1', [kMem.id]);
+      const kCls = ((await J('/api/bkk/schedule?days=14', { headers: ADMIN })).body.classes || [])
+        .find(c => !c.isOnline && c.seatsLeft > 0 && c.date >= '2026-12-09');
+      const kBk = kCls && await post('/api/bkk/bookings', { memberCode: kMem.code, slotId: kCls.slotId, date: kCls.date }, ADMIN);
+      await watch.promoRealignSweep();
+      const pk2 = await passOf(k1.body.order.id);
+      ok('...its last class booked for a later day: the month still waits for it', kBk && kBk.status === 200
+        && (await one('SELECT pass_id FROM bkk_bookings WHERE id=$1', [kBk.body.booking && kBk.body.booking.id])).pass_id === kMem.id
+        && pk2.f === null && pk2.start_fixed === false, JSON.stringify([kBk && kBk.body, pk2]));
+      await pool.query(`UPDATE bkk_bookings SET class_date='2026-12-06' WHERE pass_id=$1`, [kMem.id]);
+      await watch.promoRealignSweep();
+      const pk3 = await passOf(k1.body.order.id);
+      ok('...once that class is past, the month is dated the day after, fixed', pk3.f === '2026-12-07' && pk3.u === '2027-01-06'
+        && pk3.start_fixed === true, JSON.stringify(pk3));
       // A frozen pass is never booked on: the month is dated the day after its (moved) end, fixed.
       const fz = await post('/api/bkk/admin/passes', { name: 'Bday Frozen', email: 'bday.frozen@example.com', productCode: 'unlim1',
         validFrom: '2026-11-15', validUntil: '2026-12-14', source: 'manual' }, ADMIN);
@@ -11523,8 +11571,27 @@ const ok = (name, cond, extra = '') => {
       const q1 = await buy('bday.wait@example.com');
       await turnOn(q1.body.order.id);
       const pq = await passOf(q1.body.order.id);
-      ok('with a membership bought but not started, the month waits behind it, undated (it starts at the first class after it)',
+      ok('with a membership bought but not started, the month waits behind it, undated (dated the day after it ends)',
         pq.f === null && pq.u === null && pq.start_fixed === false, JSON.stringify(pq));
+      // Classes booked out of order: the membership's first class dates it, the month goes the day after it,
+      // and an earlier class moves both (the month never runs alongside the membership).
+      const wsch = ((await J('/api/bkk/schedule?days=14', { headers: ADMIN })).body.classes || [])
+        .filter(c => !c.isOnline && c.seatsLeft > 0 && c.date >= '2026-12-08');
+      const wD2 = wsch.slice().reverse().find(c => c.date >= '2026-12-10'), wD1 = wsch.find(c => wD2 && c.date < wD2.date);
+      const wCode = (await one(`SELECT code FROM bkk_members WHERE id=(SELECT member_id FROM bkk_orders WHERE id=$1)`, [q1.body.order.id])).code;
+      const wMem = () => one(`SELECT to_char(valid_from,'YYYY-MM-DD') AS f, to_char(valid_until,'YYYY-MM-DD') AS u FROM bkk_passes
+        WHERE member_id=(SELECT member_id FROM bkk_orders WHERE id=$1) AND order_id IS DISTINCT FROM $1`, [q1.body.order.id]);
+      const dayAfterOf = d => new Date(Date.parse(d + 'T12:00:00Z') + 86400e3).toISOString().slice(0, 10);
+      if (wD1 && wD2) {
+        const bk2 = await post('/api/bkk/bookings', { memberCode: wCode, slotId: wD2.slotId, date: wD2.date }, ADMIN);
+        const m2 = await wMem(), p2 = await passOf(q1.body.order.id);
+        ok('...the membership\u2019s first class dates it, and the month is dated the day after it ends', bk2.status === 200
+          && m2.f === wD2.date && p2.f === dayAfterOf(m2.u) && p2.start_fixed === true, JSON.stringify([bk2.body, m2, p2]));
+        const bk1 = await post('/api/bkk/bookings', { memberCode: wCode, slotId: wD1.slotId, date: wD1.date }, ADMIN);
+        const m1 = await wMem(), p1 = await passOf(q1.body.order.id);
+        ok('...an earlier class then moves the membership earlier, and the month with it', bk1.status === 200
+          && m1.f === wD1.date && p1.f === dayAfterOf(m1.u), JSON.stringify([bk1.body, m1, p1]));
+      } else ok('...(no two classes in the next 2 weeks to book for this check)', false, JSON.stringify(wsch.map(c => c.date)));
 
       // Two tries made before either was paid, both paid: both months are kept, and Boonchu is told.
       const d1 = await buy('bday.twice@example.com'), d2 = await buy('bday.twice@example.com');
