@@ -8,3 +8,4 @@
 - Plato daily run paused (expected). Carne posted (0 new leads, 2 open, A/B waits).
 - Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
 - Inbox 07:08: 4 threads with news, 1 hot, 1 needs a short reply, 2 thanks skipped.
+13:08 check-in: birthday code tomorrow Sun 6 Dec (1 day), post needs his go. Early slips A/B due 19:00 today (2nd nudge, last). Course prices due 19:00 Sun 6 Dec (1 day, 2nd nudge today, last). No reminders due. Inbox 13:08: 1 new, 1 hot.

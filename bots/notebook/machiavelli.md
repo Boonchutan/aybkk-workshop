@@ -1,6 +1,6 @@
 # Machiavelli notebook
 
-Inbox last read: 2026-12-05T00:10:04.568Z
+Inbox last read: 2026-12-05T06:10:05.685Z
 
 ## Standing orders from Boonchu
 - 2026-11-08 BRAND COLOURS CHANGED (Boonchu picked "L1 Grande Galerie", the Louvre palette, for aybkk.net; PR on branch claude/louvre-palette, Neo): Louvre red #7E262E (hero band, headings), oxblood #5F1C23 (deep sections), honey parquet #D6A35C (buttons, offer bars; same hue as the new maple floor), limestone #F4EDE2 (page), soft brass #84621F (prices, gilt), pyramid steel blue #2F507F (links only). The old aubergine #3E1442 + mustard #F2C94C + pink is retired on the website. Posters, carousels, the timetable poster and the review QR card still use aubergine and gold: move them to the Louvre palette only after Boonchu says go for each piece. Small text rule from the same day: nothing under 15 px on the site; keep the grid.
@@ -337,3 +337,4 @@ Inbox last read: 2026-12-05T00:10:04.568Z
 - 2026-12-04 07:08: brief. Led with money: birthday code day Sun 6 Dec (2 days), announcement needs his go. Course prices by 19:00 Sun 6 Dec (2 days, default B; 1st nudge today). Carne 2 quiet leads asked (any time, default open). Google Ads ask again Mon 7 Dec. Mysore trip 19 Dec (15 days) reminder sent. Plato paused (expected), same-goal carousel waits on his look; Carne posted (0 new, 2 open). No @Machi requests. No wins this week. Inbox 07:08: 0 new, 0 hot. Board rebuilt; posts older than 60 days deleted.
 - 2026-12-04 13:08: check-in. Course prices by 19:00 Sun 6 Dec (2 days, default B; 2nd nudge today, last). Birthday code Sun 6 Dec (2 days): post needs his go. No reminders due since 07:08. Inbox 13:08: 7 threads with news, 3 hot, 2 stickers skipped.
 - 2026-12-05 07:08: brief. Led with money: birthday code day tomorrow Sun 6 Dec, post needs his go. Course prices by 19:00 Sun 6 Dec (1 day, default B; 1st nudge today). Early birthday slips A/B by 19:00 today, default slips wait. Google Ads ask Mon 7 Dec. Mysore trip 19 Dec (14 days) reminder sent. Plato paused (expected); Carne posted (0 new, 2 open). No @Machi requests. No wins this week. Inbox 07:08: 4 threads with news, 1 hot (payment slip). Board rebuilt; posts older than 60 days deleted.
+- 2026-12-05 13:08: check-in. Birthday code tomorrow (1 day), post needs his go. Early birthday slips A/B due 19:00 today (2nd nudge, last; default slips wait). Course prices due 19:00 Sun 6 Dec (2nd nudge today, last; default B). No reminders due since 07:08. Inbox 13:08: 1 new, 1 hot.
