@@ -52,3 +52,10 @@ Job from Boonchu, 21 Nov 2026: take his clean (no-caption) Reel exports and burn
 - Translation ran as 2 translators + 1 strict reviewer. Lessons: 大师 often reads ironic in mainland China (fake gurus), use 高手; 功夫 reads as kung fu; 推地 is the cue for 'push the floor away'; 后背拱起来 for 'back round'; 来AYBKK练习吧 with no spaces; line-end …… dropped too.
 - Asana names stay in Sanskrit (house style); 上公鸡式 for Urdhva Kukkutasana is unconfirmed. 手倒立变体 = handstand variation.
 - FACT: Urdhva Kukkutasana A/B/C is in Advanced A (third series), not Intermediate. Never write 二级 or 中级序列 about it.
+
+## Part 6 (6 Dec): "More energy" reel, same method, all in one session
+- Fonts are not in git: fetch the variable fonts from github.com/google/fonts (ofl/chirongoroundtc, notosanssc, notoserifsc, zcoolqingkehuangyou) and make the 900/800 instances with fontTools.varLib.instancer into ../fonts.
+- Edits-app captions: words fade in, left-aligned text, each caption box centred by its widest line, and a one-line caption sits at the SAME centre height as a two-line one (cy 0.752 for all). A caption that ends a sentence keeps the left edge of the one before (use `groups`).
+- `qa_blocks.py clean out spec` checks a wxcap2 block spec frame by frame (title always on, no caption in the gaps, every step changes on its frame).
+- The independent check found two flashes (a word shown for 1-2 frames before the block cleared). When the English flashes a word, move that word into the next block instead.
+- crf 20 gives about 96 MB for 55 s at 1440x2560 (crf 14 was 215 MB). Send the crf 20 file in chat.

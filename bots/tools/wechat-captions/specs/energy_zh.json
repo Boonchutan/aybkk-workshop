@@ -75,11 +75,11 @@
     },
     {
      "f0": 48,
-     "f1": 67,
+     "f1": 65,
      "text": "大多数人在阿斯汤加"
     },
     {
-     "f0": 67,
+     "f0": 65,
      "f1": 88,
      "text": "大多数人在阿斯汤加\n练习中都很吃力"
     }
@@ -254,64 +254,64 @@
   },
   {
    "id": "F",
-   "layout": "它不是要你变得更强壮\n也不是要你变得",
+   "layout": "关键不是要你变得更强壮\n也不是要你变得",
    "en": "It's not to get stronger\nand it's not to be more",
-   "bt": "It's not about you getting stronger / and it's not about you getting",
+   "bt": "The key is not for you to get stronger / and not for you to get",
    "states": [
     {
      "f0": 351,
      "f1": 359,
-     "text": "它"
+     "text": "关键"
     },
     {
      "f0": 359,
      "f1": 364,
-     "text": "它不是"
+     "text": "关键不是"
     },
     {
      "f0": 364,
      "f1": 371,
-     "text": "它不是要你"
+     "text": "关键不是要你"
     },
     {
      "f0": 371,
      "f1": 377,
-     "text": "它不是要你变得"
+     "text": "关键不是要你变得"
     },
     {
      "f0": 377,
      "f1": 405,
-     "text": "它不是要你变得更强壮"
+     "text": "关键不是要你变得更强壮"
     },
     {
      "f0": 405,
      "f1": 410,
-     "text": "它不是要你变得更强壮\n也"
+     "text": "关键不是要你变得更强壮\n也"
     },
     {
      "f0": 410,
      "f1": 419,
-     "text": "它不是要你变得更强壮\n也"
+     "text": "关键不是要你变得更强壮\n也"
     },
     {
      "f0": 419,
      "f1": 425,
-     "text": "它不是要你变得更强壮\n也不是"
+     "text": "关键不是要你变得更强壮\n也不是"
     },
     {
      "f0": 425,
      "f1": 431,
-     "text": "它不是要你变得更强壮\n也不是要你"
+     "text": "关键不是要你变得更强壮\n也不是要你"
     },
     {
      "f0": 431,
      "f1": 435,
-     "text": "它不是要你变得更强壮\n也不是要你变得"
+     "text": "关键不是要你变得更强壮\n也不是要你变得"
     },
     {
      "f0": 435,
      "f1": 439,
-     "text": "它不是要你变得更强壮\n也不是要你变得"
+     "text": "关键不是要你变得更强壮\n也不是要你变得"
     }
    ],
    "cx": 0.5,
@@ -395,11 +395,11 @@
    "states": [
     {
      "f0": 578,
-     "f1": 587,
+     "f1": 585,
      "text": "对"
     },
     {
-     "f0": 587,
+     "f0": 585,
      "f1": 594,
      "text": "对身体紧"
     },
@@ -614,9 +614,9 @@
   },
   {
    "id": "N",
-   "layout": "吃得太晚，也别吃",
+   "layout": "吃得太晚，也",
    "en": "eat too late and no",
-   "bt": "eat too late, and don't eat",
+   "bt": "eat too late, and also",
    "states": [
     {
      "f0": 972,
@@ -635,13 +635,8 @@
     },
     {
      "f0": 1006,
-     "f1": 1021,
-     "text": "吃得太晚，也"
-    },
-    {
-     "f0": 1021,
      "f1": 1023,
-     "text": "吃得太晚，也别吃"
+     "text": "吃得太晚，也"
     }
    ],
    "cx": 0.5,
@@ -649,44 +644,44 @@
   },
   {
    "id": "O",
-   "layout": "太油腻的东西\n在练习前一晚",
+   "layout": "别吃太油腻的东西\n在练习前一晚",
    "en": "heavy food for the\nevening before practice.",
-   "bt": "overly heavy/greasy food / on the evening before practice",
+   "bt": "don't eat greasy/heavy food / on the evening before practice",
    "states": [
     {
      "f0": 1029,
      "f1": 1040,
-     "text": "太油腻"
+     "text": "别吃太油腻"
     },
     {
      "f0": 1040,
      "f1": 1048,
-     "text": "太油腻的东西"
+     "text": "别吃太油腻的东西"
     },
     {
      "f0": 1048,
      "f1": 1053,
-     "text": "太油腻的东西"
+     "text": "别吃太油腻的东西"
     },
     {
      "f0": 1053,
      "f1": 1062,
-     "text": "太油腻的东西"
+     "text": "别吃太油腻的东西"
     },
     {
      "f0": 1062,
-     "f1": 1081,
-     "text": "太油腻的东西"
+     "f1": 1086,
+     "text": "别吃太油腻的东西"
     },
     {
-     "f0": 1081,
+     "f0": 1086,
      "f1": 1092,
-     "text": "太油腻的东西\n在练习前一晚"
+     "text": "别吃太油腻的东西\n在练习前一晚"
     },
     {
      "f0": 1092,
      "f1": 1106,
-     "text": "太油腻的东西\n在练习前一晚"
+     "text": "别吃太油腻的东西\n在练习前一晚"
     }
    ],
    "cx": 0.5,
@@ -739,9 +734,9 @@
   },
   {
    "id": "Q",
-   "layout": "陪着你，而且它\n不会帮你扭转",
+   "layout": "陪着你，而且它\n不会帮你做扭转",
    "en": "with you, and it doesn't\nhelp in the twist",
-   "bt": "keeping you company, and it / won't help you twist",
+   "bt": "keeping you company, and it / won't help you do the twist",
    "states": [
     {
      "f0": 1193,
@@ -786,7 +781,7 @@
     {
      "f0": 1262,
      "f1": 1267,
-     "text": "陪着你，而且它\n不会帮你扭转"
+     "text": "陪着你，而且它\n不会帮你做扭转"
     }
    ],
    "cx": 0.5,
@@ -844,9 +839,9 @@
   },
   {
    "id": "S",
-   "layout": "太频繁，你就得\n启动你的能量",
+   "layout": "太频繁，你就得\n重新启动你的能量",
    "en": "often, you have to start\nyour energy again",
-   "bt": "too often, you have to / start up your energy",
+   "bt": "too often, you have to / restart your energy",
    "states": [
     {
      "f0": 1357,
@@ -871,22 +866,22 @@
     {
      "f0": 1403,
      "f1": 1412,
-     "text": "太频繁，你就得\n启动"
+     "text": "太频繁，你就得\n重新启动"
     },
     {
      "f0": 1412,
      "f1": 1418,
-     "text": "太频繁，你就得\n启动你的"
+     "text": "太频繁，你就得\n重新启动你的"
     },
     {
      "f0": 1418,
      "f1": 1429,
-     "text": "太频繁，你就得\n启动你的能量"
+     "text": "太频繁，你就得\n重新启动你的能量"
     },
     {
      "f0": 1429,
      "f1": 1431,
-     "text": "太频繁，你就得\n启动你的能量"
+     "text": "太频繁，你就得\n重新启动你的能量"
     }
    ],
    "cx": 0.5,
@@ -914,9 +909,9 @@
   },
   {
    "id": "U",
-   "layout": "请做这几件简单的事\n然后告诉我",
+   "layout": "请做这两件简单的事\n然后告诉我",
    "en": "Please do this simple\nthings and tell me if it",
-   "bt": "Please do these few simple things / then tell me",
+   "bt": "Please do these two simple things / then tell me",
    "states": [
     {
      "f0": 1464,
@@ -931,42 +926,42 @@
     {
      "f0": 1476,
      "f1": 1483,
-     "text": "请做这几件"
+     "text": "请做这两件"
     },
     {
      "f0": 1483,
      "f1": 1494,
-     "text": "请做这几件简单的"
+     "text": "请做这两件简单的"
     },
     {
      "f0": 1494,
      "f1": 1504,
-     "text": "请做这几件简单的事"
+     "text": "请做这两件简单的事"
     },
     {
      "f0": 1504,
      "f1": 1510,
-     "text": "请做这几件简单的事\n然后"
+     "text": "请做这两件简单的事\n然后"
     },
     {
      "f0": 1510,
      "f1": 1521,
-     "text": "请做这几件简单的事\n然后告诉"
+     "text": "请做这两件简单的事\n然后告诉"
     },
     {
      "f0": 1521,
      "f1": 1529,
-     "text": "请做这几件简单的事\n然后告诉我"
+     "text": "请做这两件简单的事\n然后告诉我"
     },
     {
      "f0": 1529,
      "f1": 1534,
-     "text": "请做这几件简单的事\n然后告诉我"
+     "text": "请做这两件简单的事\n然后告诉我"
     },
     {
      "f0": 1534,
      "f1": 1536,
-     "text": "请做这几件简单的事\n然后告诉我"
+     "text": "请做这两件简单的事\n然后告诉我"
     }
    ],
    "cx": 0.5,
@@ -974,9 +969,9 @@
   },
   {
    "id": "V",
-   "layout": "有没有轻松一点\n到下周看看，也来",
+   "layout": "有没有轻松一点\n到下周看看，欢迎",
    "en": "gets a bit easier by\nnext week, and come",
-   "bt": "whether it got a bit easier / see by next week, and come",
+   "bt": "whether it got a bit easier / see by next week, welcome",
    "states": [
     {
      "f0": 1540,
@@ -1015,13 +1010,8 @@
     },
     {
      "f0": 1621,
-     "f1": 1624,
-     "text": "有没有轻松一点\n到下周看看，也"
-    },
-    {
-     "f0": 1624,
      "f1": 1625,
-     "text": "有没有轻松一点\n到下周看看，也来"
+     "text": "有没有轻松一点\n到下周看看，欢迎"
     }
    ],
    "cx": 0.5,
@@ -1029,19 +1019,19 @@
   },
   {
    "id": "W",
-   "layout": "一起练",
+   "layout": "来一起练",
    "en": "with us.",
-   "bt": "(come) practice together",
+   "bt": "come practise together",
    "states": [
     {
      "f0": 1628,
      "f1": 1635,
-     "text": "一起"
+     "text": "来一起"
     },
     {
      "f0": 1635,
      "f1": 1639,
-     "text": "一起练"
+     "text": "来一起练"
     }
    ],
    "cx": 0.5,
