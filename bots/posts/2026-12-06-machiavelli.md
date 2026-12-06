@@ -10,3 +10,5 @@
 - Inbox 07:08: 2 threads with news, 1 hot.
 
 13:08 check-in: course prices due 19:00 today (2nd nudge, default B). Birthday code ends 23:59. No reminders due. Inbox 13:08: 4 new threads, 2 hot.
+
+19:08 check-in: course prices no answer, default B applied (sales Tue 5 Jan); next choice Sun 13 Dec. Birthday code ends 23:59. Inbox 19:08: 1 new, 1 hot.
