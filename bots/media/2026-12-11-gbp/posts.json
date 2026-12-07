@@ -1,0 +1,29 @@
+{
+ "run": "2026-12-07 (Mon)",
+ "scanned": "2,315 photos 1-5 Dec (no 30 Nov/6 Dec folders)",
+ "posts": [
+  {
+   "n": 1,
+   "slot": "Fri 11 Dec 2026 10:00 BKK (03:00 UTC)",
+   "photo": "5Dec26-1231 (Drive day folder 5Dec26, AYBKK Dec5th2026-1231.jpg), crop x 2644-6960, y 560-3797 of 6960x4640, 2400x1800",
+   "file": "gbp-2026-12-11-5Dec26-1231.jpg",
+   "cta": "https://aybkk.net/start/gp-261211",
+   "en": "At home, you wobble once and stop trying. Here, the whole room twists, balances on one hand and reaches up. Every Saturday, same time, you get another try.",
+   "th": "อยู่บ้าน เซนิดเดียวก็เลิกลองแล้ว ที่นี่ ทั้งห้องบิดตัว ทรงตัวบนมือข้างเดียว แล้วชูแขนขึ้นพร้อมกัน ทุกวันเสาร์ เวลาเดิม ได้ลองใหม่อีกรอบ",
+   "note": "Led Intermediate, Saturday 5 Dec. Closest call: the front-left man is upside down, head down (a slice of brow and nose only). No teacher assist in frame."
+  }
+ ],
+ "failed": {
+  "3Dec26-140": "rear to camera mid-frame, yellow top, faces",
+  "2Dec26-057": "clear student face left; altar behind the teacher",
+  "4Dec26-015": "rear angles, UNDER ARMOUR logo",
+  "4Dec26-1040": "logo on clothes, close assist",
+  "5Dec26-1081": "altar shelf, angles",
+  "5Dec26-1233": "only ~5 readable people",
+  "5Dec26-1140": "too tight, rear angle",
+  "3Dec26-316": "close assist, lineage drawing traces",
+  "5Dec26-1203": "split toward camera, face",
+  "3Dec26-332": "close assist",
+  "4Dec26-1027": "all out of focus"
+ }
+}
