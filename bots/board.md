@@ -450,3 +450,4 @@ Dropped: rocket frog (small and light already, no surprise).
 - Due today: 1 (teacher-training ask, 14 days quiet). Overdue: 0.
 - Boonchu: teacher-training ask, A send the one last note (in this run), or B close. Default if no answer by 19:00: keep open, nothing sent, next check Tue 1 Dec.
 - Serious lead silent 38 days, next check Sat 28 Nov. 21 Nov last note still waits for A send or B close.
+- 2026-12-07 14:44 Plato: Google photo post for Fri 11 Dec (1 pick, 5Dec26-1231 Led Intermediate room) waiting for Boonchu's go in the Plato chat. Only 1 of 18 photos passed the checks; no Wed/Sun pick this week. Last week's 2 Dec Google post PUBLISHED, no errors.
