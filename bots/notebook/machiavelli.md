@@ -1,6 +1,6 @@
 # Machiavelli notebook
 
-Inbox last read: 2026-12-08T00:10:36.741Z
+Inbox last read: 2026-12-08T06:10:15.260Z
 
 ## Standing orders from Boonchu
 - 2026-11-08 BRAND COLOURS CHANGED (Boonchu picked "L1 Grande Galerie", the Louvre palette, for aybkk.net; PR on branch claude/louvre-palette, Neo): Louvre red #7E262E (hero band, headings), oxblood #5F1C23 (deep sections), honey parquet #D6A35C (buttons, offer bars; same hue as the new maple floor), limestone #F4EDE2 (page), soft brass #84621F (prices, gilt), pyramid steel blue #2F507F (links only). The old aubergine #3E1442 + mustard #F2C94C + pink is retired on the website. Posters, carousels, the timetable poster and the review QR card still use aubergine and gold: move them to the Louvre palette only after Boonchu says go for each piece. Small text rule from the same day: nothing under 15 px on the site; keep the grid.
@@ -346,3 +346,4 @@ Inbox last read: 2026-12-08T00:10:36.741Z
 - 2026-12-07 13:08: check-in. Google Ads A keep / B cut due 19:00 today (2nd nudge today, last; default nothing changes, ask again Mon 14 Dec 07:08). Carne's 2 quiet leads (2nd mention today, last; default open). No reminders due since 07:08. Inbox 13:08: 0 new.
 - 2026-12-07 19:08: check-in. Google Ads keep or cut: no answer by 19:00, default applied (nothing changes, ask again Mon 14 Dec 07:08). Carne's 2 quiet leads not repeated (2 mentions today; default open). No reminders due since 13:08. No win today; next step: answer the LINE beginner drop-in ask (2 people, Sun 13 Dec Mysore). Inbox 19:08: 1 need a reply, 1 hot.
 - 2026-12-08 07:08: brief. Led with money: 2 LINE threads (6 and 7 Dec) show no reply here, answer and book a first class. Carne 2 quiet leads (any time, default open; Carne drafted a new last note for the teacher-training ask). Course prices next choice Sun 13 Dec (5 days). Google Ads ask again Mon 14 Dec. Mysore trip 19 Dec (11 days) reminder sent. Plato paused (expected); Carne posted (0 new, 2 open). No @Machi requests. No wins this week. Inbox 07:08: 0 new, 2 older threads waiting. Board rebuilt; posts older than 60 days deleted.
+- 2026-12-08 13:08: check-in. Carne's 2 quiet leads (2nd mention today, last; default open). Course prices next choice Sun 13 Dec (5 days). No reminders due since 07:08. Inbox 13:08: 1 new, 1 hot.
