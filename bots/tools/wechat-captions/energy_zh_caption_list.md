@@ -31,3 +31,5 @@ Read by 2 readers + reconciler; translated by 2 translators + strict reviewer; c
 | W | with us. | 来一起练 | come practise together |
 
 v2 fixes from the check: 别吃 moved from N into O (it showed 2 frames); V/W ending 欢迎 | 来一起练 (来 flashed 1 frame); S 重新启动 (again); F 关键不是; U 这两件; Q 做扭转; A, I steps 2 frames earlier; O line 2 at 1086.
+
+- 8 Dec 2026: Boonchu: the More energy Chinese version (v2, 96 MB) is already posted on WeChat Channels. No master re-render needed.
