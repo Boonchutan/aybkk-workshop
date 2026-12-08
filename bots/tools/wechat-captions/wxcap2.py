@@ -75,6 +75,9 @@ class Block:
         self.maxw = maxw
         sh = b.get('shadow') or {}
         self.pad = int(self.sw * 3 + em * 0.3 + abs(sh.get('dx', 0)) * em + abs(sh.get('dy', 0)) * em + sh.get('blur', 0) * em * 3)
+        bx = b.get('box')
+        if bx:
+            self.pad = max(self.pad, int(em * max(bx.get('padx', 0.4), bx.get('pady', 0.25)) + em * 0.1))
         self.LW = int(maxw + 2 * self.pad)
         self.LH = int(self.lh * (len(full) - 1) + self.asc + self.desc + 2 * self.pad)
         self.cache = {}
@@ -101,6 +104,23 @@ class Block:
                 else:
                     emo.append((ff, int(x0 + x), int(y0 + self.asc - ff.height * 0.86)))
         layer = Image.new('RGBA', (self.LW, self.LH), (0, 0, 0, 0))
+        bx = b.get('box')
+        if bx:
+            nl = len(text.split('\n')); ws = [self.lines[i][1] for i in range(nl)]
+            if b.get('align', 'center') == 'center':
+                xa = self.pad + (self.maxw - max(ws)) / 2; xb = xa + max(ws)
+            else:
+                xa = self.pad; xb = self.pad + max(ws)
+            ya = self.pad; yb = self.pad + (nl - 1) * self.lh + self.asc + self.desc * bx.get('desc_part', 0.5)
+            dr = ImageDraw.Draw(layer); px_, py_, rr = bx.get('padx', 0.4) * em, bx.get('pady', 0.25) * em, bx.get('radius', 0.3) * em
+            fillc = tuple(bx.get('fill', [255, 255, 255, 235]))
+            if bx.get('per_line'):
+                for i in range(nl):
+                    wi = ws[i]; xi = self.pad + ((self.maxw - wi) / 2 if b.get('align', 'center') == 'center' else 0)
+                    yt = self.pad + i * self.lh; ybm = yt + self.asc + self.desc * bx.get('desc_part', 0.5)
+                    dr.rounded_rectangle((xi - px_, yt - py_, xi + wi + px_, ybm + py_), radius=rr, fill=fillc)
+            else:
+                dr.rounded_rectangle((xa - px_, ya - py_, xb + px_, yb + py_), radius=rr, fill=fillc)
         sh = b.get('shadow')
         if sh:
             m = outline.filter(ImageFilter.GaussianBlur(sh['blur'] * em)) if sh.get('blur') else outline

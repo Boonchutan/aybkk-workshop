@@ -1,0 +1,650 @@
+{
+ "src": "clean.mp4",
+ "out": "Backbend teacher ZH master.mp4",
+ "defaults": {
+  "font": "body",
+  "size": 0.063,
+  "stroke": 0.05,
+  "shadow": {
+   "dx": 0,
+   "dy": 0.03,
+   "blur": 0.05,
+   "alpha": 0.5
+  },
+  "line_gap": 1.22,
+  "align": "left"
+ },
+ "groups": [
+  [
+   "B01",
+   "B02"
+  ],
+  [
+   "B03",
+   "B04"
+  ],
+  [
+   "B05",
+   "B06"
+  ],
+  [
+   "B09",
+   "B10"
+  ]
+ ],
+ "blocks": [
+  {
+   "id": "title",
+   "layout": "学生（可能）恨老师的那一刻\n😤",
+   "en": "The moment students (might)hate the teacher.\n😤",
+   "states": [
+    {
+     "f0": 0,
+     "f1": 1806,
+     "text": "学生（可能）恨老师的那一刻\n😤"
+    }
+   ],
+   "size": 0.047,
+   "stroke": 0,
+   "shadow": null,
+   "fill": "black",
+   "align": "center",
+   "cx": 0.5,
+   "cy": 0.135,
+   "line_gap": 1.0,
+   "box": {
+    "fill": [
+     255,
+     255,
+     255,
+     185
+    ],
+    "padx": 0.35,
+    "pady": 0.2,
+    "radius": 0.32,
+    "per_line": true,
+    "desc_part": 0.3
+   }
+  },
+  {
+   "id": "B01",
+   "layout": "这一刻\n有些学生恨",
+   "en": "This moment some\nstudents hate the",
+   "bt": "This moment / some students hate",
+   "states": [
+    {
+     "f0": 20,
+     "f1": 28,
+     "text": "这"
+    },
+    {
+     "f0": 28,
+     "f1": 42,
+     "text": "这一刻"
+    },
+    {
+     "f0": 42,
+     "f1": 49,
+     "text": "这一刻\n有些"
+    },
+    {
+     "f0": 49,
+     "f1": 65,
+     "text": "这一刻\n有些学生"
+    },
+    {
+     "f0": 65,
+     "f1": 76,
+     "text": "这一刻\n有些学生恨"
+    },
+    {
+     "f0": 76,
+     "f1": 79,
+     "text": "这一刻\n有些学生恨"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B02",
+   "layout": "老师",
+   "en": "teacher.",
+   "bt": "the teacher",
+   "states": [
+    {
+     "f0": 81,
+     "f1": 110,
+     "text": "老师"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B03",
+   "layout": "你已经做前屈做了",
+   "en": "You've been doing\nforward bends for one",
+   "bt": "You've already been doing forward bends for",
+   "states": [
+    {
+     "f0": 116,
+     "f1": 122,
+     "text": "你"
+    },
+    {
+     "f0": 122,
+     "f1": 128,
+     "text": "你已经"
+    },
+    {
+     "f0": 128,
+     "f1": 138,
+     "text": "你已经做"
+    },
+    {
+     "f0": 138,
+     "f1": 150,
+     "text": "你已经做"
+    },
+    {
+     "f0": 150,
+     "f1": 159,
+     "text": "你已经做前屈"
+    },
+    {
+     "f0": 159,
+     "f1": 164,
+     "text": "你已经做前屈做了"
+    },
+    {
+     "f0": 164,
+     "f1": 169,
+     "text": "你已经做前屈做了"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B04",
+   "layout": "一个小时了",
+   "en": "hour.",
+   "bt": "for an hour now",
+   "states": [
+    {
+     "f0": 171,
+     "f1": 194,
+     "text": "一个小时了"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B05",
+   "layout": "这时老师喊\nUrdhva Dhanurasana 轮式",
+   "en": "Now the teacher calls\nUrdhva Dhanurasana, and",
+   "bt": "Now the teacher calls / Urdhva Dhanurasana (wheel pose)",
+   "states": [
+    {
+     "f0": 201,
+     "f1": 205,
+     "text": "这时"
+    },
+    {
+     "f0": 205,
+     "f1": 209,
+     "text": "这时"
+    },
+    {
+     "f0": 209,
+     "f1": 220,
+     "text": "这时老师"
+    },
+    {
+     "f0": 220,
+     "f1": 245,
+     "text": "这时老师喊"
+    },
+    {
+     "f0": 245,
+     "f1": 254,
+     "text": "这时老师喊\nUrdhva"
+    },
+    {
+     "f0": 254,
+     "f1": 293,
+     "text": "这时老师喊\nUrdhva Dhanurasana 轮式"
+    },
+    {
+     "f0": 293,
+     "f1": 295,
+     "text": "这时老师喊\nUrdhva Dhanurasana 轮式"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B06",
+   "layout": "你心想：问题不大",
+   "en": "you think, it's fine.",
+   "bt": "You think: no big deal",
+   "states": [
+    {
+     "f0": 296,
+     "f1": 300,
+     "text": "你"
+    },
+    {
+     "f0": 300,
+     "f1": 324,
+     "text": "你心想"
+    },
+    {
+     "f0": 324,
+     "f1": 333,
+     "text": "你心想"
+    },
+    {
+     "f0": 333,
+     "f1": 343,
+     "text": "你心想：问题不大"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B07",
+   "layout": "这个会过去的，很快的",
+   "en": "This will pass quickly.",
+   "bt": "This will pass, quickly",
+   "states": [
+    {
+     "f0": 346,
+     "f1": 351,
+     "text": "这个"
+    },
+    {
+     "f0": 351,
+     "f1": 356,
+     "text": "这个"
+    },
+    {
+     "f0": 356,
+     "f1": 371,
+     "text": "这个会过去的"
+    },
+    {
+     "f0": 371,
+     "f1": 402,
+     "text": "这个会过去的，很快的"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B08",
+   "layout": "只要撑住就好",
+   "en": "Just hang in there.",
+   "bt": "Just hang on and you'll be fine",
+   "states": [
+    {
+     "f0": 403,
+     "f1": 410,
+     "text": "只要"
+    },
+    {
+     "f0": 410,
+     "f1": 415,
+     "text": "只要撑住"
+    },
+    {
+     "f0": 415,
+     "f1": 418,
+     "text": "只要撑住"
+    },
+    {
+     "f0": 418,
+     "f1": 454,
+     "text": "只要撑住就好"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B09",
+   "layout": "第一轮，啊\n后背好紧",
+   "en": "The first round, ah,\nback so tight, shoulders",
+   "bt": "First round, ah / back so tight",
+   "states": [
+    {
+     "f0": 454,
+     "f1": 459,
+     "text": "第"
+    },
+    {
+     "f0": 459,
+     "f1": 467,
+     "text": "第一"
+    },
+    {
+     "f0": 467,
+     "f1": 495,
+     "text": "第一轮"
+    },
+    {
+     "f0": 495,
+     "f1": 526,
+     "text": "第一轮，啊"
+    },
+    {
+     "f0": 526,
+     "f1": 534,
+     "text": "第一轮，啊\n后背"
+    },
+    {
+     "f0": 534,
+     "f1": 541,
+     "text": "第一轮，啊\n后背"
+    },
+    {
+     "f0": 541,
+     "f1": 560,
+     "text": "第一轮，啊\n后背好紧"
+    },
+    {
+     "f0": 560,
+     "f1": 570,
+     "text": "第一轮，啊\n后背好紧"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B10",
+   "layout": "肩膀好僵",
+   "en": "so stiff, and the\nteacher",
+   "bt": "Shoulders so stiff",
+   "states": [
+    {
+     "f0": 574,
+     "f1": 582,
+     "text": "肩膀"
+    },
+    {
+     "f0": 582,
+     "f1": 614,
+     "text": "肩膀好僵"
+    },
+    {
+     "f0": 614,
+     "f1": 617,
+     "text": "肩膀好僵"
+    },
+    {
+     "f0": 617,
+     "f1": 621,
+     "text": "肩膀好僵"
+    },
+    {
+     "f0": 621,
+     "f1": 628,
+     "text": "肩膀好僵"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B11",
+   "layout": "老师还数得好慢",
+   "en": "counts so slow.",
+   "bt": "And the teacher counts so slowly",
+   "states": [
+    {
+     "f0": 631,
+     "f1": 642,
+     "text": "老师还数"
+    },
+    {
+     "f0": 642,
+     "f1": 658,
+     "text": "老师还数得"
+    },
+    {
+     "f0": 658,
+     "f1": 731,
+     "text": "老师还数得好慢"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B12",
+   "layout": "第二轮",
+   "en": "Second round.",
+   "bt": "Second round",
+   "states": [
+    {
+     "f0": 777,
+     "f1": 787,
+     "text": "第二"
+    },
+    {
+     "f0": 787,
+     "f1": 818,
+     "text": "第二轮"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B13",
+   "layout": "嗯，这轮好点了",
+   "en": "Uh this is better.",
+   "bt": "Mm, this round is a bit better",
+   "states": [
+    {
+     "f0": 819,
+     "f1": 822,
+     "text": "嗯"
+    },
+    {
+     "f0": 822,
+     "f1": 827,
+     "text": "嗯，这轮"
+    },
+    {
+     "f0": 827,
+     "f1": 832,
+     "text": "嗯，这轮"
+    },
+    {
+     "f0": 832,
+     "f1": 1072,
+     "text": "嗯，这轮好点了"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B14",
+   "layout": "接着第三轮\n来了",
+   "en": "And third round\ncomes..",
+   "bt": "Then the third round / comes",
+   "states": [
+    {
+     "f0": 1356,
+     "f1": 1373,
+     "text": "接着"
+    },
+    {
+     "f0": 1373,
+     "f1": 1389,
+     "text": "接着第三"
+    },
+    {
+     "f0": 1389,
+     "f1": 1406,
+     "text": "接着第三轮"
+    },
+    {
+     "f0": 1406,
+     "f1": 1421,
+     "text": "接着第三轮\n来了"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B15",
+   "layout": "来吧",
+   "en": "Here we go",
+   "bt": "Bring it on (here we go)",
+   "states": [
+    {
+     "f0": 1430,
+     "f1": 1440,
+     "text": "来"
+    },
+    {
+     "f0": 1440,
+     "f1": 1445,
+     "text": "来"
+    },
+    {
+     "f0": 1445,
+     "f1": 1466,
+     "text": "来吧"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B16",
+   "layout": "这一轮就要结束了",
+   "en": "this going to end now",
+   "bt": "This round is about to end now",
+   "states": [
+    {
+     "f0": 1474,
+     "f1": 1487,
+     "text": "这一轮"
+    },
+    {
+     "f0": 1487,
+     "f1": 1494,
+     "text": "这一轮"
+    },
+    {
+     "f0": 1494,
+     "f1": 1498,
+     "text": "这一轮就要"
+    },
+    {
+     "f0": 1498,
+     "f1": 1504,
+     "text": "这一轮就要结束"
+    },
+    {
+     "f0": 1504,
+     "f1": 1545,
+     "text": "这一轮就要结束了"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B17",
+   "layout": "然后你躺下\n做收尾体式",
+   "en": "Then you lie down for\nfinishing and you",
+   "bt": "Then you lie down / to do the finishing asanas",
+   "states": [
+    {
+     "f0": 1577,
+     "f1": 1587,
+     "text": "然后"
+    },
+    {
+     "f0": 1587,
+     "f1": 1591,
+     "text": "然后你"
+    },
+    {
+     "f0": 1591,
+     "f1": 1597,
+     "text": "然后你躺"
+    },
+    {
+     "f0": 1597,
+     "f1": 1602,
+     "text": "然后你躺下"
+    },
+    {
+     "f0": 1602,
+     "f1": 1608,
+     "text": "然后你躺下"
+    },
+    {
+     "f0": 1608,
+     "f1": 1640,
+     "text": "然后你躺下\n做收尾体式"
+    },
+    {
+     "f0": 1640,
+     "f1": 1644,
+     "text": "然后你躺下\n做收尾体式"
+    },
+    {
+     "f0": 1644,
+     "f1": 1646,
+     "text": "然后你躺下\n做收尾体式"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  },
+  {
+   "id": "B18",
+   "layout": "你就原谅了老师\n直到明天",
+   "en": "forgive teacher until\ntomorrow.",
+   "bt": "And you just forgive the teacher / until tomorrow",
+   "states": [
+    {
+     "f0": 1649,
+     "f1": 1666,
+     "text": "你就原谅了"
+    },
+    {
+     "f0": 1666,
+     "f1": 1725,
+     "text": "你就原谅了老师"
+    },
+    {
+     "f0": 1725,
+     "f1": 1737,
+     "text": "你就原谅了老师\n直到"
+    },
+    {
+     "f0": 1737,
+     "f1": 1792,
+     "text": "你就原谅了老师\n直到明天"
+    }
+   ],
+   "cx": 0.5,
+   "cy": 0.4995
+  }
+ ]
+}

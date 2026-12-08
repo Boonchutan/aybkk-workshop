@@ -59,3 +59,8 @@ Job from Boonchu, 21 Nov 2026: take his clean (no-caption) Reel exports and burn
 - `qa_blocks.py clean out spec` checks a wxcap2 block spec frame by frame (title always on, no caption in the gaps, every step changes on its frame).
 - The independent check found two flashes (a word shown for 1-2 frames before the block cleared). When the English flashes a word, move that word into the next block instead.
 - crf 20 gives about 96 MB for 55 s at 1440x2560 (crf 14 was 215 MB). Send the crf 20 file in chat.
+
+## Part 7 (8 Dec): "Backbend teacher" reel, 4K HDR, title on a white box
+- wxcap2.py has a `box` option (block key): `{"fill":[255,255,255,185],"padx":0.35,"pady":0.2,"radius":0.32,"per_line":true,"desc_part":0.3}` draws a rounded box behind the text; per_line gives Instagram-style boxes, one per line (an emoji line gets its own small tab). Boonchu wants the white box a bit see-through (alpha 185).
+- Captions in this reel were centred vertically (a one-line caption sits half a line lower than line 1 of a two-line caption). "More energy" was the same. Measure one-line against two-line before choosing.
+- 4K HDR stills: PIL warns about a 'decompression bomb' on the multi-frame strip; harmless.
