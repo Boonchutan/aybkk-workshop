@@ -1,0 +1,275 @@
+{
+ "src": "clean.mp4",
+ "out": "Uttitha ZH master.mp4",
+ "crf": 16,
+ "hdr_range": "limited",
+ "defaults": {
+  "font": "body",
+  "size": 0.0465,
+  "stroke": 0.0,
+  "shadow": {
+   "dx": 0.045,
+   "dy": 0.06,
+   "blur": 0.035,
+   "alpha": 0.7
+  },
+  "line_gap": 1.2,
+  "align": "center",
+  "cx": 0.5
+ },
+ "blocks": [
+  {
+   "id": "c01",
+   "layout": "这个体式\n你只想赶紧熬过去",
+   "en": "You want to get through this one\nas soon as possible.",
+   "bt": "This asana / you just want to hurry up and get through it",
+   "cy": 0.13665,
+   "states": [
+    {
+     "f0": 0,
+     "f1": 92,
+     "text": "这个体式\n你只想赶紧熬过去"
+    }
+   ],
+   "ref": [
+    0,
+    73
+   ]
+  },
+  {
+   "id": "c02",
+   "layout": "整套练习的\n第一道难关",
+   "en": "The first hard moment of the\npractice.",
+   "bt": "The first hurdle / of the whole practice",
+   "cy": 0.13587,
+   "states": [
+    {
+     "f0": 92,
+     "f1": 229,
+     "text": "整套练习的\n第一道难关"
+    }
+   ],
+   "ref": [
+    73,
+    183
+   ]
+  },
+  {
+   "size": 0.041,
+   "id": "c03",
+   "layout": "Utthita Hasta Padangusthasana",
+   "en": "Utthita Hasta Padangusthasana.",
+   "bt": "(pose name kept in Latin letters)",
+   "cy": 0.12611,
+   "states": [
+    {
+     "f0": 229,
+     "f1": 297,
+     "text": "Utthita Hasta Padangusthasana"
+    }
+   ],
+   "ref": [
+    183,
+    237
+   ]
+  },
+  {
+   "id": "c04",
+   "layout": "你能过关的，只要⋯⋯",
+   "en": "You will be OK if...",
+   "bt": "You will get past it, as long as...",
+   "cy": 0.12754,
+   "states": [
+    {
+     "f0": 297,
+     "f1": 367,
+     "text": "你能过关的，只要⋯⋯"
+    }
+   ],
+   "ref": [
+    237,
+    293
+   ]
+  },
+  {
+   "id": "c05",
+   "layout": "别拉得太猛",
+   "en": "you don't pull too much,",
+   "bt": "don't pull too hard",
+   "cy": 0.11934,
+   "states": [
+    {
+     "f0": 367,
+     "f1": 435,
+     "text": "别拉得太猛"
+    }
+   ],
+   "ref": [
+    293,
+    348
+   ]
+  },
+  {
+   "id": "c06",
+   "layout": "别放得太松",
+   "en": "you don't relax too much,",
+   "bt": "don't let it go too loose",
+   "cy": 0.12246,
+   "states": [
+    {
+     "f0": 435,
+     "f1": 504,
+     "text": "别放得太松"
+    }
+   ],
+   "ref": [
+    348,
+    403
+   ]
+  },
+  {
+   "id": "c07",
+   "layout": "别动用太多肌肉",
+   "en": "you don't use too much muscle,",
+   "bt": "don't bring in too much muscle",
+   "cy": 0.11582,
+   "states": [
+    {
+     "f0": 504,
+     "f1": 572,
+     "text": "别动用太多肌肉"
+    }
+   ],
+   "ref": [
+    403,
+    457
+   ]
+  },
+  {
+   "id": "c08",
+   "layout": "别消耗太多体力",
+   "en": "you don't use too much energy,",
+   "bt": "don't burn too much energy",
+   "cy": 0.12246,
+   "states": [
+    {
+     "f0": 572,
+     "f1": 642,
+     "text": "别消耗太多体力"
+    }
+   ],
+   "ref": [
+    457,
+    513
+   ]
+  },
+  {
+   "id": "c09",
+   "layout": "还要保持呼吸",
+   "en": "and you keep breathing..",
+   "bt": "and also keep breathing",
+   "cy": 0.12585,
+   "states": [
+    {
+     "f0": 642,
+     "f1": 709,
+     "text": "还要保持呼吸"
+    }
+   ],
+   "ref": [
+    513,
+    567
+   ]
+  },
+  {
+   "id": "c10",
+   "layout": "同时收住小腹",
+   "en": "While holding belly..",
+   "bt": "while holding in the lower belly",
+   "cy": 0.12663,
+   "states": [
+    {
+     "f0": 709,
+     "f1": 778,
+     "text": "同时收住小腹"
+    }
+   ],
+   "ref": [
+    567,
+    622
+   ]
+  },
+  {
+   "id": "c11",
+   "layout": "等这个体式做完",
+   "en": "And when it's finished,",
+   "bt": "When this asana is done",
+   "cy": 0.12194,
+   "states": [
+    {
+     "f0": 778,
+     "f1": 847,
+     "text": "等这个体式做完"
+    }
+   ],
+   "ref": [
+    622,
+    677
+   ]
+  },
+  {
+   "id": "c12",
+   "layout": "你会松一口气",
+   "en": "you feel relieved.",
+   "bt": "you breathe a sigh of relief",
+   "cy": 0.11973,
+   "states": [
+    {
+     "f0": 847,
+     "f1": 915,
+     "text": "你会松一口气"
+    }
+   ],
+   "ref": [
+    677,
+    732
+   ]
+  },
+  {
+   "id": "c13",
+   "layout": "而且心满意足",
+   "en": "And satisfied.",
+   "bt": "and feel completely satisfied",
+   "cy": 0.12363,
+   "states": [
+    {
+     "f0": 915,
+     "f1": 984,
+     "text": "而且心满意足"
+    }
+   ],
+   "ref": [
+    732,
+    787
+   ]
+  },
+  {
+   "id": "c14",
+   "layout": "来和我们一起找平衡吧",
+   "en": "Come balance with us.",
+   "bt": "Come find balance with us",
+   "cy": 0.12507,
+   "states": [
+    {
+     "f0": 984,
+     "f1": 1051,
+     "text": "来和我们一起找平衡吧"
+    }
+   ],
+   "ref": [
+    787,
+    841
+   ]
+  }
+ ]
+}

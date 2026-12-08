@@ -64,3 +64,12 @@ Job from Boonchu, 21 Nov 2026: take his clean (no-caption) Reel exports and burn
 - wxcap2.py has a `box` option (block key): `{"fill":[255,255,255,185],"padx":0.35,"pady":0.2,"radius":0.32,"per_line":true,"desc_part":0.3}` draws a rounded box behind the text; per_line gives Instagram-style boxes, one per line (an emoji line gets its own small tab). Boonchu wants the white box a bit see-through (alpha 185).
 - Captions in this reel were centred vertically (a one-line caption sits half a line lower than line 1 of a two-line caption). "More energy" was the same. Measure one-line against two-line before choosing.
 - 4K HDR stills: PIL warns about a 'decompression bomb' on the multi-frame strip; harmless.
+- Independent check caught: B17 and B18 are one run-on sentence with the same English left edge, but en_boxes.json measured B17 on its one-frame leftover word, so the shared edge was missed and the Chinese jumped 6% sideways at 54.9 s. Fix: group ["B17","B18"]. Lesson: measure each block's left edge on a frame where its full text shows, never on a leftover frame, and group every run-on pair whose English edges match.
+- The native check flagged B07 这个会过去的，很快的 as literal; the refuter showed it is natural spoken Chinese (like 别怕，不疼的，很快的). Kept.
+- qa_blocks.py now takes the caption band as two extra args (fractions of height): `qa_blocks.py clean out spec 0.44 0.57` for captions in the middle; no args = the old bottom band 0.70-0.83.
+
+## Part 8 (8 Dec): "Uttitha" reel (Utthita Hasta Padangusthasana), made by a spawned agent, then checked
+- 14 captions, each appears whole, back to back, centred near the top at its own English height, no title. English ref 1440x2560 at 24 fps, clean 2160x3840 at 30 fps: clean frame = ceil(1.25 x ref frame).
+- Tools in uttitha/ (copied from the agent's scratch): wxcap2r3.py = wxcap2.py plus a spec option `"hdr_range": "limited"` that puts caption white at 10-bit 940 like Instagram's (default wxcap2 white is 1020). qa_r3.py = block QA for a top band and no title. mkspec_uttitha.py (run with `0.0465 0.041`: Chinese size, Latin asana-name size; it imports inkcal from the scratch tools folder, so fix that path before reuse).
+- Native check changes: c01 line break at the natural pause (这个体式 / 你只想赶紧熬过去); c04 ends on ⋯⋯ (U+22EF twice). U+2026 … sits on the baseline in Chiron GoRound and looks Western; ⋯ sits mid-height, the mainland way.
+- Boonchu (8 Dec, "ok"): asana name stays Latin only, c04 keeps 过关, c14 keeps 找平衡吧.

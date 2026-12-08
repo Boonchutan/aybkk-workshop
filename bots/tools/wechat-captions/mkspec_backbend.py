@@ -19,7 +19,7 @@ for b in fb['blocks']:
     blocks.append({'id': b['id'], 'layout': z['zh_full'], 'en': b['en_full'], 'bt': z['back_translation'], 'states': st, 'cx': 0.5, 'cy': 0.4995})
 spec = {'src': 'clean.mp4', 'out': 'Backbend teacher ZH master.mp4',
         'defaults': {'font': 'body', 'size': 0.063, 'stroke': 0.05, 'shadow': {'dx': 0, 'dy': 0.03, 'blur': 0.05, 'alpha': 0.5}, 'line_gap': 1.22, 'align': 'left'},
-        'groups': [['B01', 'B02'], ['B03', 'B04'], ['B05', 'B06'], ['B09', 'B10']],
+        'groups': [['B01', 'B02'], ['B03', 'B04'], ['B05', 'B06'], ['B09', 'B10'], ['B17', 'B18']],
         'blocks': blocks}
 json.dump(spec, open(f'{B}/build/backbend_zh.json', 'w'), ensure_ascii=False, indent=1)
 print(len(blocks), 'blocks')

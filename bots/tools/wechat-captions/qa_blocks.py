@@ -1,12 +1,12 @@
 import sys, json, subprocess, numpy as np
-clean, out, specf = sys.argv[1:4]
+clean, out, specf = sys.argv[1:4]; CZ0, CZ1 = (float(sys.argv[4]), float(sys.argv[5])) if len(sys.argv) > 5 else (0.70, 0.83)
 spec = json.load(open(specf)); Wd, Hd = 360, 640
 def rd(f):
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-vf', f'scale={Wd}:{Hd}:flags=area,format=gray', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], capture_output=True).stdout
     return np.frombuffer(r, np.uint8).reshape(-1, Hd, Wd).astype(np.float32)
 A, B = rd(out), rd(clean); n = min(len(A), len(B)); print('frames', len(A), len(B))
 D = np.abs(A[:n] - B[:n]) > 28
-cz = D[:, int(0.70 * Hd):int(0.83 * Hd)].sum((1, 2))      # caption zone lit pixels
+cz = D[:, int(CZ0 * Hd):int(CZ1 * Hd)].sum((1, 2))      # caption zone lit pixels
 tz = D[:, int(0.09 * Hd):int(0.18 * Hd)].sum((1, 2))      # title zone
 key = [None] * n
 for b in spec['blocks']:
