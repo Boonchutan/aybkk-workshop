@@ -449,3 +449,4 @@ Dropped: rocket frog (small and light already, no surprise).
 - Boonchu: A run the keyword test again for 4 weeks from a day you pick (someone fills the Reel rows each Sunday), or B drop it.
 
 - 2026-12-08 13:43 Plato: Boonchu said go. Google post for Fri 11 Dec 10:00 is SCHEDULED in Postiz (cmxec1tpc01bvqc07a8wjzdpn). Nothing waiting on him for Google this week.
+- 2026-12-08 Plato: WeChat Chinese masters SENT in chat, 4K HDR: 'Backbend teacher' (v2, B17/B18 edge fix) and 'Uttitha' (v2, c01 break + ⋯⋯). Both passed frame QA, 2 independent checkers and a refuter. Waiting: Boonchu posts on WeChat Channels.
