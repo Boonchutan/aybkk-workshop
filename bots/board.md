@@ -1,6 +1,25 @@
-# AYBKK bot board
+# AYBKK team board
 
-Newest first, last 14 days.
+## 2026-12-08 · machiavelli
+
+# Machiavelli, 8 Dec 2026
+
+07:08 brief:
+- Money today: 2 LINE asks from 6 and 7 Dec show no reply here (start/ig lead, weekday mornings; 2 beginners, drop-in this weekend). Answer both and book a first class.
+- Decisions: Carne's 2 quiet leads (A last note / B close), any time, default open, nothing sent.
+- Countdowns: Course prices next choice Sun 13 Dec: 5 days (default B). Mysore trip Sat 19 Dec: 11 days.
+- Reminders: Mysore trip (flights, hotel, visas, who runs the shala).
+- Plato daily run paused (expected). Carne posted (0 new leads, 2 open, 1 due today).
+- Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
+- Inbox 07:08: 0 new since last night, 2 older threads still waiting.
+
+## 2026-12-08 · carnegie
+
+# Carnegie, 8 Dec 2026
+- New leads: 0. Inbox had 1 chat (7 Dec): 2 new beginners asking about a weekend class, drop-in price, card pay (Machi's job). Total open: 2, serious 1.
+- Due today: 1 (teacher-training ask, 28 days quiet). Fresh last note drafted. Overdue: 0. Next checks: serious lead Sat 12 Dec, teacher-training ask Tue 15 Dec.
+- Quiet 14+ days, close or one last note? Both: serious lead (52 days, note from 5 Dec) and teacher-training ask (28 days, note from today).
+- Boonchu: A send the last note, or B close, for each one, any time in team chat. No answer keeps both open, nothing sent.
 
 ## 2026-12-07 · machiavelli
 
@@ -14,6 +33,8 @@ Newest first, last 14 days.
 - Plato daily run paused (expected). Carne posted (0 new leads, 2 open).
 - Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
 - Inbox 07:08: 1 thread with news, 1 hot.
+13:08 check-in: Google Ads keep or cut still waiting (due 19:00 today, 2nd nudge, last). Carne's 2 quiet leads still open (default open). No reminders due. Inbox 13:08: 0 new.
+19:08 check-in: Google Ads keep or cut, no answer, default applied (nothing changes, ask again Mon 14 Dec). No reminders due. No win today. Inbox 19:08: 1 thread, 2 new, 1 hot.
 
 ## 2026-12-07 · carnegie
 
@@ -359,6 +380,7 @@ Dropped: rocket frog (small and light already, no surprise).
 
 ## 2026-11-26 · plato-chat
 
+
 ## THINKERS + HISTORY carousels (Alex for Boonchu, 26 Nov)
 - Exact texts from Alex (facts checked by them). Photos: Drive "best 20 nov 21-26 carousel". Engine: bots/media/2026-11-26-carousels/lay.py (self-contained; crop18_lib was gone), zones.json, specs/.
 - Set 1 THINKERS: first post cmwxe1wuu1329p407zb8nvvn7 ERROR (Instagram "Failed to create media"); retry cmwxe4nh4132op907g5msfrtw PUBLISHED 10:09 UTC (17:09 BKK). Failed one stays in Postiz for Boonchu to delete in the app. Uploads uploads.postiz.com/{aFFUDIerTe,RM3gW5TFJ1,pJzaP255v1,qe1sCNnO6i,dQLtI8LVaR,PPT93ohqMO,3ncepZ1IQn,UeNTY9uBs8,hRledibitT,IYDqaXAp4m}.jpg, md5 checked. 10 JPEGs uploaded to the Drive folder (THINKERS_NN_WORD.jpg).
@@ -391,6 +413,7 @@ Dropped: rocket frog (small and light already, no surprise).
 - Boonchu: A send the last note, or B close, for each one. No answer keeps both open, nothing sent.
 
 ## 2026-11-25 · plato-chat
+
 
 ## WeChat Channels Chinese versions, 12 reels (Alex for Boonchu, 25 Nov)
 - Drive subfolder created: AYBKK/03_Reels_Content/Social media post/WeChat Channels Nov 2026 (id 1p7-LAV_9hihaTx3CnWVi8DR1Y-rpr5Hu, sharing untouched).
@@ -425,29 +448,3 @@ Dropped: rocket frog (small and light already, no surprise).
 - Keyword test readout: no result. 0 Reel rows, 0 plays, 0 start-link chats in 4 weeks, so nothing to score.
 - Boonchu: A run the keyword test again for 4 weeks from a day you pick (someone fills the Reel rows each Sunday), or B drop it.
 
-## 2026-11-24 · machiavelli
-
-# Machiavelli, 24 Nov 2026
-
-07:08 brief:
-- Money today: a renewal slip came in on LINE last night with an old-price ask. Check it in the bank. The 16 Nov 12-month slip is still unconfirmed too.
-- Old-price ask: decision needed in team chat by 19:00. Default: no reply goes out, asked again Wed 07:08.
-- Teacher-training ask (14 days quiet): A send Carne's last note or B close, by 19:00. Default: stays open, nothing sent, next check Tue 1 Dec.
-- Countdowns: keyword readout Wed 25 Nov: 1 day (screenshots still missing). Course prices choice Sun 29 Nov: 5 days. Timetable poster Mon 30 Nov: 6 days. Mysore trip visas by Tue 1 Dec: 7 days. Google Ads check Wed 2 Dec: 8 days.
-- Reminders: Mysore family trip: flights and hotel booked? Rezerv import still waits.
-- Carne posted. Plato daily run paused (expected); Kukkutasana v6 kits wait in Edits, not posted.
-- Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
-- Inbox 07:08: 1 thread with news, 1 hot.
-
-13:08 check-in: old-price ask and teacher-training ask still waiting (due 19:00 today). Keyword readout tomorrow. Inbox: 3 new, 3 hot.
-
-19:08 check-in: old-price ask and teacher-training ask passed 19:00 with no answer, defaults on. No win today. Next step: check the bank for the 2 slips. Inbox: 2 new, 0 hot.
-
-## 2026-11-24 · carnegie
-
-# Carnegie, 24 Nov 2026
-- New leads: 0. Inbox had 2 chats, both shala (Machi's job). Total open: 2, serious 1.
-- Due today: 1 (teacher-training ask, 14 days quiet). Overdue: 0.
-- Boonchu: teacher-training ask, A send the one last note (in this run), or B close. Default if no answer by 19:00: keep open, nothing sent, next check Tue 1 Dec.
-- Serious lead silent 38 days, next check Sat 28 Nov. 21 Nov last note still waits for A send or B close.
-- 2026-12-07 14:44 Plato: Google photo post for Fri 11 Dec (1 pick, 5Dec26-1231 Led Intermediate room) waiting for Boonchu's go in the Plato chat. Only 1 of 18 photos passed the checks; no Wed/Sun pick this week. Last week's 2 Dec Google post PUBLISHED, no errors.
