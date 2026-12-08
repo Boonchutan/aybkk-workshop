@@ -13,3 +13,10 @@ Traditional sayings, no single author (label "traditional saying"): 一日练一
 - 过犹不及: Confucius, Analects book 11 (先进), Zigong asks about Shi and Shang.
 - 持而盈之，不如其已: Laozi, Daodejing ch. 9.
 - Yoga Sutra 2.46 sthira sukham asanam, 2.47 prayatna shaithilya: translations vary; label "one common reading".
+
+## Popular / kung fu quotes for Uttitha (Boonchu: "Kungfu or Chinese popular quote")
+- 欲速则不达: Confucius, Analects book 13 (子路), 子夏为莒父宰. PICK (ties to "you want to get through this one as soon as possible").
+- 万事开头难: popular saying. 刚柔并济: popular idiom.
+- 不经一番寒彻骨，怎得梅花扑鼻香: attributed to Zen master Huangbo (Tang).
+- 《一代宗师》 (Wong Kar-wai, 2013): "功夫，两个字：一横一竖" confirmed in press (web check 8 Dec). The follow-on "错的躺下，站着的才有资格讲话" is NOT confirmed word for word; do not quote it.
+- 松而不懈，紧而不僵: not confirmed online as a set phrase; do not use.
