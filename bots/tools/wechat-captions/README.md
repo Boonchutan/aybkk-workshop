@@ -81,3 +81,4 @@ Job from Boonchu, 21 Nov 2026: take his clean (no-caption) Reel exports and burn
 - Style here: the title is the Instagram "strong" look (white, thin black outline, heavy hard shadow down-right): stroke 0.04, shadow {dx 0.055, dy 0.085, blur 0, alpha 1}. Captions are bottom-anchored (a one-line caption sits on line 2 of a two-line one), two English sizes (B03-B06 about 12% smaller: Chinese 0.041 against 0.0465), and B11 sits at x 0.541 like the English.
 - SDR full-range source (yuvj420p): wxcap2 keeps the range; H.264 crf 14 came out 295 MB for 36 s of 4K.
 - qa_blocks.py with the band 0.455 0.53 passed.
+- Independent checks: the visual check found nothing. The native check (B09 confirmed by a refuter) changed 髋就会被迫卷起来 to 骨盆就会被迫后倾: when Boonchu's English says "the hip curls" he means the pelvis tucking under. Lesson: translate "hip" by what moves (髋关节 for rotation, 骨盆 for tilt or tuck), never word for word. B12 ends on 髋关节, not a bare 髋.

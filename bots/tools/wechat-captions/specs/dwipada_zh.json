@@ -206,15 +206,15 @@
   },
   {
    "id": "B09",
-   "layout": "如果大腿内侧顶住小腹\n髋就会被迫卷起来",
+   "layout": "如果大腿内侧顶住小腹\n骨盆就会被迫后倾",
    "en": "If your inner thigh pushes your lower belly,\nit forces the hip to curl.",
-   "bt": "If your inner thigh presses into your lower belly / the hip is forced to curl.",
+   "bt": "If your inner thigh presses into your lower belly / the pelvis is forced to tilt back (tuck under).",
    "cy": 0.49043,
    "states": [
     {
      "f0": 709,
      "f1": 811,
-     "text": "如果大腿内侧顶住小腹\n髋就会被迫卷起来"
+     "text": "如果大腿内侧顶住小腹\n骨盆就会被迫后倾"
     }
    ],
    "ref": [
@@ -261,15 +261,15 @@
   },
   {
    "id": "B12",
-   "layout": "来和我们一起练习\n了解你自己的髋",
+   "layout": "来和我们一起练习\n了解你自己的髋关节",
    "en": "Come practise with us to learn\nabout your hip.",
-   "bt": "Come practise with us / and get to know your own hip.",
+   "bt": "Come practise with us / and get to know your own hip joint.",
    "cy": 0.4903,
    "states": [
     {
      "f0": 1027,
      "f1": 1082,
-     "text": "来和我们一起练习\n了解你自己的髋"
+     "text": "来和我们一起练习\n了解你自己的髋关节"
     }
    ],
    "ref": [
