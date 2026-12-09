@@ -73,3 +73,11 @@ Job from Boonchu, 21 Nov 2026: take his clean (no-caption) Reel exports and burn
 - Tools in uttitha/ (copied from the agent's scratch): wxcap2r3.py = wxcap2.py plus a spec option `"hdr_range": "limited"` that puts caption white at 10-bit 940 like Instagram's (default wxcap2 white is 1020). qa_r3.py = block QA for a top band and no title. mkspec_uttitha.py (run with `0.0465 0.041`: Chinese size, Latin asana-name size; it imports inkcal from the scratch tools folder, so fix that path before reuse).
 - Native check changes: c01 line break at the natural pause (这个体式 / 你只想赶紧熬过去); c04 ends on ⋯⋯ (U+22EF twice). U+2026 … sits on the baseline in Chiron GoRound and looks Western; ⋯ sits mid-height, the mainland way.
 - Boonchu (8 Dec, "ok"): asana name stays Latin only, c04 keeps 过关, c14 keeps 找平衡吧.
+
+## Part 9 (9 Dec): "Dwipada" (leg-behind-head) reel, English edit has speed ramps
+- Boonchu: "The video has speed ramp part that is not match. Just do the original with Chinese without cutting the video." So the master is the full clean file (36.1 s) and the English (34.4 s) only gives the captions and where they land.
+- dwipada/align.py ref clean map.json: matches every English frame to a clean frame by picture (90x160 grey, caption rows masked, a DTW path where the clean index moves 1-6 frames per English frame). Prints the speed per half second, so the ramps show (here 1.4x at 2.5-5.8 s, up to 2x at 7-9 s, 1.2x at 12.7-15 s). Mean cost 0.026; a cost bump at the end was only motion.
+- dwipada/warp.py: makes a 540x960 copy of the clean file re-timed to the English, so the normal refscan.py and stepfind.py work on it (refscan then maps 1:1). Readers report ENGLISH frames; mkspec maps each change to clean frame map[k] (content-locked: never before the English picture). Captions get longer where the English was sped up.
+- Style here: the title is the Instagram "strong" look (white, thin black outline, heavy hard shadow down-right): stroke 0.04, shadow {dx 0.055, dy 0.085, blur 0, alpha 1}. Captions are bottom-anchored (a one-line caption sits on line 2 of a two-line one), two English sizes (B03-B06 about 12% smaller: Chinese 0.041 against 0.0465), and B11 sits at x 0.541 like the English.
+- SDR full-range source (yuvj420p): wxcap2 keeps the range; H.264 crf 14 came out 295 MB for 36 s of 4K.
+- qa_blocks.py with the band 0.455 0.53 passed.

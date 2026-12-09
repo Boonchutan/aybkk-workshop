@@ -1,0 +1,281 @@
+{
+ "src": "clean.mp4",
+ "out": "Dwipada ZH master.mp4",
+ "crf": 14,
+ "defaults": {
+  "font": "body",
+  "size": 0.0465,
+  "stroke": 0.0,
+  "shadow": {
+   "dx": 0.045,
+   "dy": 0.06,
+   "blur": 0.035,
+   "alpha": 0.7
+  },
+  "line_gap": 1.2,
+  "align": "center",
+  "cx": 0.5
+ },
+ "blocks": [
+  {
+   "stroke": 0.04,
+   "shadow": {
+    "dx": 0.055,
+    "dy": 0.085,
+    "blur": 0,
+    "alpha": 1.0
+   },
+   "id": "title",
+   "layout": "腿绕头体式：2个容易受伤的地方",
+   "cy": 0.13822,
+   "states": [
+    {
+     "f0": 0,
+     "f1": 1082,
+     "text": "腿绕头体式：2个容易受伤的地方"
+    }
+   ]
+  },
+  {
+   "id": "B01",
+   "layout": "这个体式，别练伤了",
+   "en": "Don't get hurt in this asana.",
+   "bt": "This asana: don't get hurt practising it.",
+   "cy": 0.5028,
+   "states": [
+    {
+     "f0": 8,
+     "f1": 74,
+     "text": "这个体式，别练伤了"
+    }
+   ],
+   "ref": [
+    6,
+    60
+   ]
+  },
+  {
+   "id": "B02",
+   "layout": "学生容易受伤的地方有2个\n而且都很好预防",
+   "en": "There are 2 places students can get hurt,\nand both are easy to prevent.",
+   "bt": "There are 2 places where students tend to get hurt / and both are easy to prevent.",
+   "cy": 0.49043,
+   "states": [
+    {
+     "f0": 74,
+     "f1": 170,
+     "text": "学生容易受伤的地方有2个\n而且都很好预防"
+    }
+   ],
+   "ref": [
+    60,
+    116
+   ]
+  },
+  {
+   "size": 0.041,
+   "id": "B03",
+   "layout": "把腿放到头后面\n其实不是最难的",
+   "en": "Putting your leg behind your head is\nnot the hardest thing.",
+   "bt": "Putting your leg behind your head / actually isn't the hardest part.",
+   "cy": 0.49167,
+   "states": [
+    {
+     "f0": 170,
+     "f1": 290,
+     "text": "把腿放到头后面\n其实不是最难的"
+    }
+   ],
+   "ref": [
+    116,
+    192
+   ]
+  },
+  {
+   "size": 0.041,
+   "id": "B04",
+   "layout": "但如果不了解自己腿的结构\n就没那么简单了",
+   "en": "But it's not simple if you don't know\nthe structure of your legs.",
+   "bt": "But if you don't understand the structure of your own legs / it isn't that simple.",
+   "cy": 0.49167,
+   "states": [
+    {
+     "f0": 292,
+     "f1": 293,
+     "text": "但如果"
+    },
+    {
+     "f0": 293,
+     "f1": 294,
+     "text": "但如果不了解"
+    },
+    {
+     "f0": 294,
+     "f1": 295,
+     "text": "但如果不了解自己腿的结构"
+    },
+    {
+     "f0": 295,
+     "f1": 296,
+     "text": "但如果不了解自己腿的结构\n就没那么"
+    },
+    {
+     "f0": 296,
+     "f1": 382,
+     "text": "但如果不了解自己腿的结构\n就没那么简单了"
+    }
+   ],
+   "ref": [
+    193,
+    265
+   ]
+  },
+  {
+   "size": 0.041,
+   "id": "B05",
+   "layout": "第一：膝盖",
+   "en": "One: the knee.",
+   "bt": "One: the knee.",
+   "cy": 0.50313,
+   "states": [
+    {
+     "f0": 382,
+     "f1": 468,
+     "text": "第一：膝盖"
+    }
+   ],
+   "ref": [
+    265,
+    321
+   ]
+  },
+  {
+   "size": 0.041,
+   "id": "B06",
+   "layout": "如果把腿往后推之前\n没有先把髋转开",
+   "en": "If you don't rotate your hip before\npushing your leg back,",
+   "bt": "If, before pushing your leg back, / you haven't first rotated your hip open,",
+   "cy": 0.49167,
+   "states": [
+    {
+     "f0": 468,
+     "f1": 582,
+     "text": "如果把腿往后推之前\n没有先把髋转开"
+    }
+   ],
+   "ref": [
+    321,
+    418
+   ]
+  },
+  {
+   "id": "B07",
+   "layout": "就很容易扭到膝盖😫",
+   "en": "it's easy to tweak your knee. 😫",
+   "bt": "then it's easy to tweak your knee. 😫",
+   "cy": 0.50306,
+   "states": [
+    {
+     "f0": 586,
+     "f1": 640,
+     "text": "就很容易扭到膝盖😫"
+    }
+   ],
+   "ref": [
+    420,
+    463
+   ]
+  },
+  {
+   "id": "B08",
+   "layout": "第二：下背，骶髂关节周围",
+   "en": "Two: the lower back, around the SI joint.",
+   "bt": "Two: the lower back, around the sacroiliac (SI) joint.",
+   "cy": 0.5028,
+   "states": [
+    {
+     "f0": 640,
+     "f1": 709,
+     "text": "第二：下背，骶髂关节周围"
+    }
+   ],
+   "ref": [
+    463,
+    518
+   ]
+  },
+  {
+   "id": "B09",
+   "layout": "如果大腿内侧顶住小腹\n髋就会被迫卷起来",
+   "en": "If your inner thigh pushes your lower belly,\nit forces the hip to curl.",
+   "bt": "If your inner thigh presses into your lower belly / the hip is forced to curl.",
+   "cy": 0.49043,
+   "states": [
+    {
+     "f0": 709,
+     "f1": 811,
+     "text": "如果大腿内侧顶住小腹\n髋就会被迫卷起来"
+    }
+   ],
+   "ref": [
+    518,
+    600
+   ]
+  },
+  {
+   "id": "B10",
+   "layout": "还可能过度拉伸\n下背周围的肌肉",
+   "en": "And it can overstretch the muscles\naround your lower back.",
+   "bt": "And it may overstretch / the muscles around the lower back.",
+   "cy": 0.49043,
+   "states": [
+    {
+     "f0": 811,
+     "f1": 923,
+     "text": "还可能过度拉伸\n下背周围的肌肉"
+    }
+   ],
+   "ref": [
+    600,
+    686
+   ]
+  },
+  {
+   "cx": 0.541,
+   "id": "B11",
+   "layout": "每个人的关节结构\n和身体比例都不一样",
+   "en": "Everyone has different joint structures\nand proportions.",
+   "bt": "Everyone's joint structure / and body proportions are different.",
+   "cy": 0.49043,
+   "states": [
+    {
+     "f0": 923,
+     "f1": 1027,
+     "text": "每个人的关节结构\n和身体比例都不一样"
+    }
+   ],
+   "ref": [
+    686,
+    776
+   ]
+  },
+  {
+   "id": "B12",
+   "layout": "来和我们一起练习\n了解你自己的髋",
+   "en": "Come practise with us to learn\nabout your hip.",
+   "bt": "Come practise with us / and get to know your own hip.",
+   "cy": 0.4903,
+   "states": [
+    {
+     "f0": 1027,
+     "f1": 1082,
+     "text": "来和我们一起练习\n了解你自己的髋"
+    }
+   ],
+   "ref": [
+    776,
+    826
+   ]
+  }
+ ]
+}
