@@ -460,3 +460,4 @@ Dropped: rocket frog (small and light already, no surprise).
 - Quiet 14+ days, close or one last note? Serious lead (40 days, last note ready) and teacher-training ask (16 days, last note ready).
 - Boonchu: A send the last note, or B close, for each one. No answer keeps both open, nothing sent.
 - 2026-12-09 Plato: WeChat Chinese master SENT in chat: 'Dwipada' (leg-behind-head), 4K SDR, full original (36.1 s, not cut; captions matched to the English by picture across the speed ramps). Passed frame QA, visual check, native check (B09 fixed to 骨盆后倾, verified). Waiting: Boonchu posts on WeChat Channels.
+- 2026-12-09 Plato: Boonchu LOCKED a new carousel format for Dec + Jan (10 slides: hook, 2nd hook, problem, story, insight, framework, solution, CTA, plus 2 extra problem/story/solution). He gives the subject; Plato researches and fills it. Open: which free resource the CTA keyword gives (default: aybkk.net/start link).
