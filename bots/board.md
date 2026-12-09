@@ -459,3 +459,4 @@ Dropped: rocket frog (small and light already, no surprise).
 - Due today: 0. Overdue: 0. Next checks: serious lead Sat 28 Nov, teacher-training ask Tue 1 Dec.
 - Quiet 14+ days, close or one last note? Serious lead (40 days, last note ready) and teacher-training ask (16 days, last note ready).
 - Boonchu: A send the last note, or B close, for each one. No answer keeps both open, nothing sent.
+- 2026-12-09 Plato: WeChat Chinese master SENT in chat: 'Dwipada' (leg-behind-head), 4K SDR, full original (36.1 s, not cut; captions matched to the English by picture across the speed ramps). Passed frame QA, visual check, native check (B09 fixed to 骨盆后倾, verified). Waiting: Boonchu posts on WeChat Channels.
