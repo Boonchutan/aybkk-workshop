@@ -1,6 +1,6 @@
 # Machiavelli notebook
 
-Inbox last read: 2026-12-09T00:10:39.360Z
+Inbox last read: 2026-12-09T06:11:01.653Z
 
 ## Standing orders from Boonchu
 - 2026-11-08 BRAND COLOURS CHANGED (Boonchu picked "L1 Grande Galerie", the Louvre palette, for aybkk.net; PR on branch claude/louvre-palette, Neo): Louvre red #7E262E (hero band, headings), oxblood #5F1C23 (deep sections), honey parquet #D6A35C (buttons, offer bars; same hue as the new maple floor), limestone #F4EDE2 (page), soft brass #84621F (prices, gilt), pyramid steel blue #2F507F (links only). The old aubergine #3E1442 + mustard #F2C94C + pink is retired on the website. Posters, carousels, the timetable poster and the review QR card still use aubergine and gold: move them to the Louvre palette only after Boonchu says go for each piece. Small text rule from the same day: nothing under 15 px on the site; keep the grid.
@@ -349,3 +349,4 @@ Inbox last read: 2026-12-09T00:10:39.360Z
 - 2026-12-08 13:08: check-in. Carne's 2 quiet leads (2nd mention today, last; default open). Course prices next choice Sun 13 Dec (5 days). No reminders due since 07:08. Inbox 13:08: 1 new, 1 hot.
 - 2026-12-08 19:08: check-in. Carne's 2 quiet leads and course prices (Sun 13 Dec, 5 days) not repeated (2 mentions today). No reminders due since 13:08. No win today; next step: answer the 2 LINE asks from 6 and 7 Dec and book a first class. Inbox 19:08: 0 new.
 - 2026-12-09 07:08: brief. Led with money: 2 LINE asks (6 Dec start/ig lead, 8 Dec 2 beginners) show no reply here; moon day, no class today. Carne 2 quiet leads (any time, default open). Course prices next choice Sun 13 Dec (4 days). Mysore trip 19 Dec (10 days) reminder sent. Plato paused (expected); Carne posted (0 new, 2 open). No @Machi requests. No wins this week. Inbox 07:08: 0 new, 2 older threads waiting. Board rebuilt; posts older than 60 days deleted.
+- 2026-12-09 13:08: check-in. Course prices next choice Sun 13 Dec (4 days). Carne's 2 quiet leads (2nd mention today, last; default open). No reminders due since 07:08. Inbox 13:08: 3 new, 2 need a reply, 2 hot.
