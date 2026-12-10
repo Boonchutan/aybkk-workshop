@@ -36,6 +36,32 @@ async function liveBkkName(req, id) {
   } catch (_) { return null; }
 }
 
+// Boonchu's Telegram hears of every journal entry an aybkk.net member writes (Boonchu, 10 Dec 2026): who, the
+// practice day, the last asana, what was hard, the first words of the note, and a link to the whole journal.
+// China workshop journals stay quiet. Fire and forget: never holds up the student's answer.
+const oneLine = (v, n) => { const t = (Array.isArray(v) ? v.join(', ') : String(v || ''))
+  .replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+function journalPing(req, id, name, e) {
+  const ready = req.app && req.app.locals && req.app.locals.bkkReady;
+  if (!ready || !/^bkk-/.test(String(id || ''))) return;
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(e.sessionDate || '')
+    ? new Date(e.sessionDate + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+    : 'today';
+  const parts = [`✍️ Journal: ${oneLine(name, 60) || 'Student'} · ${day}`];
+  if (e.isTap) parts.push(`${e.daysPracticed} day${Number(e.daysPracticed) === 1 ? '' : 's'} this week${e.bodyFeel ? ', body ' + oneLine(e.bodyFeel, 30) : ''}`);
+  if (e.lastAsana) parts.push('last asana ' + oneLine(e.lastAsana, 40));
+  const hard = oneLine(e.difficultToday, 60);
+  if (hard) parts.push('hard: ' + hard);
+  const note = oneLine(e.practiceNotes || e.lastAsanaNote, 160);
+  if (note) parts.push(`"${note}"`);
+  const base = (process.env.PUBLIC_BASE_URL || 'https://cn.aybkk.net').replace(/\/$/, '');
+  const text = parts.join(' · ') + `\n${base}/my-journal.html?id=${encodeURIComponent(id)}`;
+  Promise.resolve(ready)
+    .then(bk => bk && typeof bk.notify === 'function' ? bk.notify(text) : null)
+    .catch(err => console.warn('[journal] ping failed:', err.message));
+}
+
 // Debug: test route
 router.get('/_test', (req, res) => {
   res.json({ ok: true, routes: router.stack.map(l => l.route?.path).filter(Boolean) });
@@ -125,6 +151,7 @@ router.post('/checkin', async (req, res) => {
 
     const studentIdVal = student.properties.id;
     const checkinId = uuidv4();
+    const day = sessionDate || new Date().toISOString().split('T')[0];
     const now = new Date().toISOString();
 
     // Create self-assessment node linked to student. We snapshot the student's
@@ -168,7 +195,7 @@ router.post('/checkin', async (req, res) => {
       daysPracticed: isTap ? Math.round(Number(daysPracticed)) : null,
       bodyFeel: bodyFeel || null,
       weekOf: weekOf || null,
-      sessionDate: sessionDate || new Date().toISOString().split('T')[0],
+      sessionDate: day,
       platform: platform || 'web',
       location: location || 'unknown',
       checkedInAt: now
@@ -178,6 +205,8 @@ router.post('/checkin', async (req, res) => {
     if (live && live !== student.properties.name) {
       await session.run('MATCH (s:Student {id: $id}) SET s.name = $name', { id: student.properties.id, name: live });
     }
+    journalPing(req, studentIdVal, live || student.properties.name,
+      { isTap, daysPracticed, bodyFeel, lastAsana, lastAsanaNote, difficultToday, practiceNotes, sessionDate: day });
     res.json({ 
       success: true, 
       checkinId,

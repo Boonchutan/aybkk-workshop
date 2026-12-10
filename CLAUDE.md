@@ -324,6 +324,11 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   teaching, not the video). The weekly counts (Admin "Landing pages, by week", `/api/bkk/admin/landing-weeks`,
   rows in `bkk_start_events`) hold no personal data, outlive the 90-day purge and stay staff only. A `?src=` or
   `?for=` code names a channel, post or headline, never a person (no names, phones or IDs in a link).
+- **Practice journal pings (Boonchu, 10 Dec 2026):** every journal entry an aybkk.net member writes (`POST /api/journal/checkin`,
+  journal id `bkk-…`) pings Boonchu's Telegram through bkk's `notify` (`app.locals.bkkReady`, set in `server.js`): name,
+  practice day, last asana, what was hard, the first 160 characters of the note, and a `/my-journal.html?id=` link
+  (`PUBLIC_BASE_URL`). China workshop journals send nothing, and a failed ping never fails the save (`journalPing` in
+  `api/student-journal.js`). The 20:00 team summary still counts the day's entries.
 - **Team brief:** `team-brief.js`, sent by the main AYBKK LINE OA (`LINE_CHANNEL_ACCESS_TOKEN`) to the one staff group accepted in Admin. Groups it hears of on `/line/webhook` (signed with `LINE_CHANNEL_SECRET`, `team.takeLine(req)` beside the inbox) or that staff add by ID wait until accepted; nothing is saved by itself and leaving the saved group clears it. On its first start it clears, once per database (`team_line_sender`), the group and switches the LINE account used before left under the same keys. Morning brief Tue to Fri 05:00, Mon 05:30, Sat and Sun 06:00 (Bangkok), 20:00 day summary, each off until switched on. Admin, Settings, "LINE team brief" shows the secret and token (whose account), the last signed event, the group, waiting groups, add by ID, the switches and tomorrow's preview. Never a reply in a group. A group push counts once per member against the main account's monthly quota, shared with messages to students. Admin routes `/api/bkk/admin/team/*` (status, preview, send, brief, group) and `/api/bkk/admin/inbox`, all with `x-bkk-key`.
 - **Tee pre-order (pickup in China, 24 Nov 2026):** `bkk-api.js` (`bkk_tee_drops`, `bkk_tee_stock`, `bkk_tee_orders`,
   `bkk_tee_lines`; money rows are `bkk_orders.kind='tee'`), the `#tees` section of `public/bkk.html` (`/tees`, the

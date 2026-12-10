@@ -42,8 +42,9 @@ function fakeDriver(nodes) {
 let PASS = 0, FAIL = 0;
 const ok = (name, cond, extra = '') => { cond ? PASS++ : FAIL++; console.log(`${cond ? '✓' : '✗'} ${name}${cond ? '' : ' ' + extra}`); };
 
-async function post(db, body, pg = null, path = '/api/journal/checkin') {
+async function post(db, body, pg = null, path = '/api/journal/checkin', locals = {}) {
   const app = express();
+  Object.assign(app.locals, locals);
   app.use(express.json());
   app.use((req, res, next) => { req.driver = db.driver; req.pg = pg; next(); });
   app.use('/api/journal', router);
@@ -89,6 +90,34 @@ const answers = { vinyasa: 'kept_moving', bandha: 'body_light', stableToday: ['b
   db = fakeDriver([{ id: 'gz-3', name: 'Workshop Name' }]);
   const ws = await post(db, null, wsPg, '/api/journal/student/gz-3');
   ok('a workshop journal keeps its own name, and a database error never breaks the page', ws.status === 200 && ws.body.name === 'Workshop Name', JSON.stringify(ws.body));
+
+  // Boonchu's Telegram hears of each aybkk.net journal entry (10 Dec 2026); China workshop journals stay quiet.
+  const sent = [];
+  const tg = { bkkReady: Promise.resolve({ notify: async text => { sent.push(text); } }) };
+  const settle = () => new Promise(r => setTimeout(r, 30));
+  db = fakeDriver([{ id: 'bkk-ping00000001', name: 'Ping Probe' }]);
+  r = await post(db, { studentId: 'bkk-ping00000001', studentName: 'Ping Probe', ...answers, lastAsana: 'Marichyasana D',
+    practiceNotes: 'Lower back\u0007 felt tight\nin the first sun salutations, better after.' }, null, undefined, tg);
+  await settle();
+  ok('an aybkk.net journal entry pings Telegram once: name, day, last asana, what was hard, the note, the journal link',
+     r.status === 200 && sent.length === 1 && /^✍️ Journal: Ping Probe · Wed 7 Oct · last asana Marichyasana D · hard: backbending · "Lower back felt tight in the first sun salutations, better after\." *\n.*\/my-journal\.html\?id=bkk-ping00000001$/.test(sent[0]),
+     JSON.stringify(sent));
+  sent.length = 0;
+  db = fakeDriver([{ id: 'bkk-ping00000002', name: 'Tap Probe' }]);
+  await post(db, { studentId: 'bkk-ping00000002', studentName: 'Tap Probe', daysPracticed: 1, bodyFeel: 'ok', location: 'bangkok',
+    sessionDate: '2026-12-10' }, null, undefined, tg);
+  await settle();
+  ok('...a weekly tap check-in says the days and the body', sent.length === 1 && /Tap Probe · Thu 10 Dec · 1 day this week, body ok/.test(sent[0]), JSON.stringify(sent));
+  sent.length = 0;
+  db = fakeDriver([{ id: 'gz-9', name: 'Workshop Ping' }]);
+  await post(db, { studentId: 'gz-9', studentName: 'Workshop Ping', ...answers, location: 'guangzhou' }, null, undefined, tg);
+  await settle();
+  ok('...a China workshop journal entry sends nothing', sent.length === 0, JSON.stringify(sent));
+  db = fakeDriver([{ id: 'bkk-ping00000003', name: 'Down Probe' }]);
+  const down = { bkkReady: Promise.resolve({ notify: async () => { throw new Error('telegram down'); } }) };
+  r = await post(db, { studentId: 'bkk-ping00000003', studentName: 'Down Probe', ...answers }, null, undefined, down);
+  await settle();
+  ok('...Telegram down never breaks the student\u2019s save', r.status === 200 && r.body.success === true && db.entries.length === 1, JSON.stringify(r.body));
 
   console.log(`\n${PASS} passed, ${FAIL} failed`);
   process.exit(FAIL ? 1 : 0);
