@@ -334,9 +334,11 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   ping never fails the save (`journalPing` in `api/student-journal.js`). The 20:00 team summary still counts entries.
 - **Journal on every class day (Boonchu, 10 Dec 2026):** My account's practice section (`renderMyPhotos` in `public/bkk.html`)
   lists every photo day and every class day the student checked in to (the last 10 classes `/me` lists, `history.recent`),
-  each with its "How was this practice?" box, photos or not; today's box opens by itself until it is written. The form
+  each with its "How was this practice?" box, photos or not; today's box opens by itself until it is written, and under a
+  newer class day with no photos the newest photo day starts open. The form
   (`public/student.html`) is all in the student's language: tags as on `my-journal.html` (`TAGS`), buttons, and the quiz
-  (`QUIZ_QUESTIONS`, one `[question, 4 options]` per language, the answer index shared, so options keep their order). A `?date=`
+  (`QUIZ_QUESTIONS`, one `[question, 4 options]` per language, the answer index shared, so options keep their order;
+  `initPhotoStep` picks the question, lost from 29 Apr to 10 Dec 2026 so the quiz showed none). A `?date=`
   up to today in Bangkok is taken (before 07:00 there the UTC day is yesterday), and "Done" goes back to `/book?me=1` for a
   Bangkok profile (a reload opened the same day's questions again). ZH, TH and RU quiz texts need a native check.
 - **Team brief:** `team-brief.js`, sent by the main AYBKK LINE OA (`LINE_CHANNEL_ACCESS_TOKEN`) to the one staff group accepted in Admin. Groups it hears of on `/line/webhook` (signed with `LINE_CHANNEL_SECRET`, `team.takeLine(req)` beside the inbox) or that staff add by ID wait until accepted; nothing is saved by itself and leaving the saved group clears it. On its first start it clears, once per database (`team_line_sender`), the group and switches the LINE account used before left under the same keys. Morning brief Tue to Fri 05:00, Mon 05:30, Sat and Sun 06:00 (Bangkok), 20:00 day summary, each off until switched on. Admin, Settings, "LINE team brief" shows the secret and token (whose account), the last signed event, the group, waiting groups, add by ID, the switches and tomorrow's preview. Never a reply in a group. A group push counts once per member against the main account's monthly quota, shared with messages to students. Admin routes `/api/bkk/admin/team/*` (status, preview, send, brief, group) and `/api/bkk/admin/inbox`, all with `x-bkk-key`.
