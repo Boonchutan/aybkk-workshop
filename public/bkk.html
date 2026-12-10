@@ -3896,7 +3896,7 @@
       drawReview(code);
       // Google, like Facebook, does not open in China: cn.aybkk.net has no review card or link.
       if (!CN_HOST) $('#revLink').addEventListener('click', () => revWrote(code));
-      renderMyPhotos(code, d.member);
+      renderMyPhotos(code, d.member, h.recent);
       renderChecks(code);
       renderIdcn(code);
     } catch (e) {
@@ -4174,28 +4174,35 @@
   let PH = { code: '', open: new Set(), all: false };
   const phBtn = (i, wait, more) => `<button type="button"${more ? ' data-more' + (PH.all ? '' : ' hidden') : ''} data-full="${esc(i.full)}" data-save="${esc(i.save || i.full)}"><img loading="lazy" alt="" ${wait ? 'data-src' : 'src'}="${esc(i.thumb)}"></button>`;
   const phWake = el => el.querySelectorAll('img[data-src]').forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
-  async function renderMyPhotos(code, member) {
+  async function renderMyPhotos(code, member, came) {
     const box = $('#myPhotos');
     try {
       const [d] = await Promise.all([
-        fetch('/api/bkk/me/' + encodeURIComponent(code) + '/photos').then(r => r.json()), loadJournal(member)]);
+        fetch('/api/bkk/me/' + encodeURIComponent(code) + '/photos').then(r => r.json()).catch(() => ({})), loadJournal(member)]);
       if (code !== myCode() || !box.isConnected) return;
       if (PH.code !== code) PH = { code, open: new Set(), all: false };
-      const days = (d.days || []).filter(x => x && x.date && (x.items || []).length)
-        .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      // Every class day they checked in to (the last 10 classes /me lists) gets its journal box too,
+      // photos or not (Boonchu, 10 Dec 2026).
+      const byDate = new Map();
+      for (const x of d.days || []) if (x && x.date && (x.items || []).length) byDate.set(x.date, x);
+      if (JRN.id) for (const v of came || []) {
+        if (v && /^\d{4}-\d{2}-\d{2}$/.test(v.date || '') && !byDate.has(v.date)) byDate.set(v.date, { date: v.date, items: [] });
+      }
+      const days = [...byDate.values()].sort((a, b) => String(b.date).localeCompare(String(a.date)));
       if (!days.length) { box.innerHTML = `<p class="note">${esc(t('noPhotos'))}</p>`; return; }
       const [top, ...rest] = days, n = top.items.length;
       const dayName = day => esc(fmtDay(day.date + 'T12:00:00+07:00'));
+      const pic = day => day.items.length ? day.items[0].full : '';
       box.innerHTML = `<p class="phh">${dayName(top)}</p>
-        <div class="myph sq" id="phTop">${top.items.map((i, k) => phBtn(i, k > 2 && !PH.all, k > 2)).join('')}</div>
+        ${n ? `<div class="myph sq" id="phTop">${top.items.map((i, k) => phBtn(i, k > 2 && !PH.all, k > 2)).join('')}</div>` : ''}
         ${n > 3 ? `<p class="phmore"><button type="button" class="linkbtn" aria-controls="phTop" aria-expanded="${PH.all}">${esc(PH.all ? t('readLess') : t('phAll', n) + ' ▾')}</button></p>` : ''}
-        ${journalBox(top.date, top.items[0].full)}
+        ${journalBox(top.date, pic(top), top.date === bkkToday())}
         ${rest.length ? `<div class="phold">${rest.map(day => {
-          const open = PH.open.has(day.date);
+          const open = PH.open.has(day.date), k = day.items.length;
           return `<details class="phday" data-date="${esc(day.date)}"${open ? ' open' : ''}>
-            <summary><b>${dayName(day)}</b><span class="c">${esc(t('phN', day.items.length))}</span>${JRN.id && JRN.byDay.has(day.date) ? `<span role="img" aria-label="${esc(t('jrnDone'))}">✍️</span>` : ''}</summary>
-            <div class="phin"><div class="myph">${day.items.map(i => phBtn(i, !open)).join('')}</div>
-              ${journalBox(day.date, day.items[0].full)}</div></details>`;
+            <summary><b>${dayName(day)}</b>${k ? `<span class="c">${esc(t('phN', k))}</span>` : ''}${JRN.id && JRN.byDay.has(day.date) ? `<span role="img" aria-label="${esc(t('jrnDone'))}">✍️</span>` : ''}</summary>
+            <div class="phin">${k ? `<div class="myph">${day.items.map(i => phBtn(i, !open)).join('')}</div>` : ''}
+              ${journalBox(day.date, pic(day))}</div></details>`;
         }).join('')}</div>` : ''}`;
       const more = box.querySelector('.phmore button');
       if (more) more.addEventListener('click', () => {
@@ -4211,7 +4218,7 @@
       }));
     } catch (_) { box.innerHTML = `<p class="note">${esc(t('noPhotos'))}</p>`; }
   }
-  // Under each day's photos: the same practice journal the China workshops use
+  // Under each class day: the same practice journal the China workshops use
   // (student.html, stored as the student's workshop journal), opened for that day.
   let JRN = { id: '', name: '', byDay: new Map() };
   async function loadJournal(member) {
@@ -4227,11 +4234,12 @@
   }
   const journalLink = (date, photo) => '/student.html?' + new URLSearchParams({ id: JRN.id, name: JRN.name,
     lang: LANG, location: 'bangkok', date, ...(photo ? { photo } : {}) });
-  function journalBox(date, photo) {
+  // Today's box opens by itself until it is written.
+  function journalBox(date, photo, today) {
     if (!JRN.id) return '';
     const e = JRN.byDay.get(date);
     const said = e && [e.lastAsana, e.practiceNotes].filter(Boolean).join(' · ');
-    return `<details class="jrn">
+    return `<details class="jrn"${today && !e ? ' open' : ''}>
       <summary>✍️ ${esc(t(e ? 'jrnDone' : 'jrnAsk'))}</summary>
       <div class="in">${said ? `<p class="said">${esc(said)}</p>` : ''}
         <p class="note" style="margin:0 0 8px">${esc(t('jrnWho'))}</p>

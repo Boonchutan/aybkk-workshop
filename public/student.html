@@ -838,7 +838,7 @@
       <div class="step-hint" id="lastAsanaH">Write about your real experience</div>
       <textarea class="text-input" id="lastAsanaNote" placeholder="Write about it..."></textarea>
       <button class="btn" id="nextToNotesBtn" onclick="showStep(6)">Next</button>
-      <button class="btn-secondary" onclick="showStep(6)">Skip</button>
+      <button class="btn-secondary" id="lastAsanaSkipBtn" onclick="showStep(6)">Skip</button>
     </div>
   </div>
 
@@ -906,7 +906,7 @@
           </div>
         </div>
         <button class="btn" id="photoDoneBtn" onclick="goNext(7)" style="display:none;">Continue</button>
-        <button class="btn-secondary" onclick="goNext(7)">Skip</button>
+        <button class="btn-secondary" id="photoSkipBtn" onclick="goNext(7)">Skip</button>
       </div>
     </div>
   </div>
@@ -958,7 +958,7 @@
     </div>
     <div class="success-msg" id="successMsg">Your practice journal is saved.<br>See you next session.</div>
     <button class="btn" onclick="shareToWeChat()" id="shareWeChatBtn">Save & Share 📷</button>
-    <button class="btn-secondary" onclick="window.location.reload()" id="doneBtn">Done</button>
+    <button class="btn-secondary" onclick="journalDone()" id="doneBtn">Done</button>
   </div>
 </div>
 
@@ -1060,6 +1060,10 @@ const T = {
     lastAsanaH: 'Write about your real experience',
     lastAsanaPlaceholder: 'Write about it...',
     nextBtn: 'Next',
+    continueBtn: 'Continue',
+    skipQuiz: 'Skip quiz',
+    shareBtn: 'Save & Share 📷',
+    doneBtn: 'Done',
     submitBtn: 'Submit',
     skipBtn: 'Skip',
     successTitle: 'Thank you 🙏',
@@ -1160,7 +1164,7 @@ const T = {
     classSummaryLabel: 'สรุปคลาส'
   },
   ru: {
-    pageTitle: 'AYBKK RUSSIA WS 2026',
+    pageTitle: 'Дневник практики',
     pageSubtitle: 'By Boonchu & Jamsai Tanti',
     regTitle: 'Добро пожаловать в AYBKK!',
     regHint: 'Впервые? Введите ваше имя, чтобы начать.',
@@ -1223,6 +1227,46 @@ const T = {
     tapDoneMsg: '🙏 Записано. Учитель вас видит.',
     tapNeedDays: 'Сначала выберите дни практики',
     classSummaryLabel: 'Резюме урока'
+  }
+};
+
+// The same words my-journal.html shows for each tag.
+const TAGS = {
+  zh: {
+    jump_back: '跳回', jump_through: '跳穿', backbending: '后弯',
+    inversion: '倒立', bandha: '收束', forward_bend: '前屈',
+    leg_behind_head: '挂头', standing_balance: '站立平衡',
+    twisting: '扭转', lifting_body: '提身',
+    arms_shoulders: '手臂和肩膀', arm_balance: '手臂平衡',
+    hip_legs: '髋部和腿', chaturanga: 'Chaturanga',
+    breathing: '呼吸', body_ache_pain: '身体酸痛'
+  },
+  en: {
+    jump_back: 'Jump back', jump_through: 'Jump through', backbending: 'Backbending',
+    inversion: 'Inversion', bandha: 'Bandha', forward_bend: 'Forward bend',
+    leg_behind_head: 'Leg behind head', standing_balance: 'Standing balance',
+    twisting: 'Twisting', lifting_body: 'Lifting body',
+    arms_shoulders: 'Arms & shoulders', arm_balance: 'Arm balance',
+    hip_legs: 'Hip & legs', chaturanga: 'Chaturanga',
+    breathing: 'Breathing', body_ache_pain: 'Body ache & pain'
+  },
+  th: {
+    jump_back: 'Jump back', jump_through: 'Jump through', backbending: 'แอ่นหลัง',
+    inversion: 'หัวกลับ', bandha: 'Bandha', forward_bend: 'ก้มตัว',
+    leg_behind_head: 'ขาหลังหัว', standing_balance: 'ยืนทรงตัว',
+    twisting: 'บิดตัว', lifting_body: 'ยกตัว',
+    arms_shoulders: 'แขน & ไหล่', arm_balance: 'แขนรับน้ำหนัก',
+    hip_legs: 'สะโพก & ขา', chaturanga: 'Chaturanga',
+    breathing: 'หายใจ', body_ache_pain: 'ปวดตัว'
+  },
+  ru: {
+    jump_back: 'Прыжок назад', jump_through: 'Прыжок вперёд', backbending: 'Прогибы',
+    inversion: 'Перевёрнутые', bandha: 'Бандха', forward_bend: 'Наклоны',
+    leg_behind_head: 'Нога за головой', standing_balance: 'Баланс стоя',
+    twisting: 'Скрутки', lifting_body: 'Подъём тела',
+    arms_shoulders: 'Руки и плечи', arm_balance: 'Баланс на руках',
+    hip_legs: 'Бёдра и ноги', chaturanga: 'Чатуранга',
+    breathing: 'Дыхание', body_ache_pain: 'Боли в теле'
   }
 };
 
@@ -1341,11 +1385,13 @@ const isRussian = workshopLocation === 'russia';
 const isGuangzhou = workshopLocation === 'guangzhou';
 const studentPhoto = params.get('photo') || null; // photo URL for share card
 // ?date=YYYY-MM-DD writes the entry for that class day (Bangkok profile, under the
-// day's photos). Never a future day; anything else is today.
+// class day). Never a day after today in Bangkok (before 07:00 there the UTC day is
+// still yesterday); anything else is today.
 function entryDate() {
   const today = new Date().toISOString().split('T')[0];
+  const bkk = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
   const d = params.get('date') || '';
-  return /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today ? d : today;
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= bkk ? d : today;
 }
 if (params.has('id')) {
   studentId = params.get('id');
@@ -1667,6 +1713,11 @@ function startFromWelcome() {
   }
 }
 
+function journalDone() {
+  if (params.has('date') && workshopLocation === 'bangkok') location.href = '/book?me=1&lang=' + encodeURIComponent(currentLang);
+  else window.location.reload();
+}
+
 function goToMyJournal() {
   if (!studentId || !studentName) return;
   window.location.href = `/my-journal.html?id=${encodeURIComponent(studentId)}&name=${encodeURIComponent(studentName)}&lang=${currentLang}&location=${encodeURIComponent(workshopLocation)}`;
@@ -1790,8 +1841,21 @@ function applyLang(lang) {
   document.getElementById('lastAsanaH').textContent = t.lastAsanaH;
   document.getElementById('lastAsanaNote').placeholder = t.lastAsanaPlaceholder;
   document.getElementById('nextToNotesBtn').textContent = t.nextBtn;
+  document.getElementById('stableNextBtn').textContent = t.nextBtn + ' →';
+  document.getElementById('difficultNextBtn').textContent = t.nextBtn + ' →';
+  document.getElementById('lastAsanaSkipBtn').textContent = t.skipBtn;
+  document.getElementById('photoSkipBtn').textContent = t.skipBtn;
+  document.getElementById('photoDoneBtn').textContent = t.continueBtn || T.en.continueBtn;
+  document.getElementById('shareWeChatBtn').textContent = t.shareBtn || T.en.shareBtn;
+  document.getElementById('doneBtn').textContent = t.doneBtn || T.en.doneBtn;
   document.getElementById('submitBtn').textContent = t.submitBtn;
   document.getElementById('skipBtn').textContent = t.skipBtn;
+  // The tags read as on my-journal.html; what is saved stays the value (jump_back, ...).
+  const tags = TAGS[lang] || TAGS.en;
+  document.querySelectorAll('.options[data-name="stableToday"] .option, .options[data-name="difficultToday"] .option').forEach(o => {
+    const el = o.querySelector('.option-text');
+    if (el && tags[o.dataset.value]) el.textContent = tags[o.dataset.value];
+  });
   document.getElementById('photoQ').textContent = t.photoQ || 'Add your photo!';
   document.getElementById('photoH').textContent = t.photoH || 'Optional — for your share card';
   document.getElementById('quizTitle').textContent = t.quizTitle || 'Quick Ashtanga Quiz!';
@@ -2302,7 +2366,7 @@ function renderQuiz(containerId, questions, roundNum) {
   
   // Next button
   html += '<button class="btn" id="quizNextBtn" onclick="nextQuizRound()">' + (roundNum === 2 ? (T[currentLang]?.quizComplete || 'Complete Quiz') : (T[currentLang]?.quizNext || 'Next →')) + '</button>';
-  html += '<button class="btn-secondary" onclick="skipQuiz()">Skip Quiz</button>';
+  html += '<button class="btn-secondary" onclick="skipQuiz()">' + ((T[currentLang] || T.en).skipQuiz || 'Skip quiz') + '</button>';
   
   container.innerHTML = html;
 }
