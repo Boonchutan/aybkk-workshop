@@ -448,3 +448,4 @@ Dropped: rocket frog (small and light already, no surprise).
 - Due today: 0. Overdue: 0. Next checks: serious lead Sat 28 Nov (tomorrow), teacher-training ask Tue 1 Dec.
 - Quiet 14+ days, close or one last note? Serious lead (41 days, last note ready) and teacher-training ask (17 days, last note ready).
 - Boonchu: A send the last note, or B close, for each one. No answer keeps both open, nothing sent.
+- 2026-12-10 Plato: 'Move your body with repetition' talking-head reel v3 SENT in chat (50 s) + Edits kit (clean copy + caption times). Checked by 2 rounds of independent checkers with refuters. Waiting: Boonchu's review and whether the red-tank teacher in the leg-behind-head assist is him.

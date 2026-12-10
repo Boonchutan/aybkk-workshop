@@ -83,7 +83,7 @@ for k, c in enumerate(chunks):
         if silent_ws and gap <= 0.3: pe = max(pe, ws - 0.02)
         lim = ws + (1.8 if dur > 0.6 else 0.8)
         if gap <= 0.3 and not silent_ws: lim = min(lim, bmap.m2n(c[0][1]))   # length-only trigger: never search past the word itself
-        cand = [x_ for x_ in ONS if x_ > pe and (not starts or x_ > starts[-1] + 0.3) and x_ <= lim and (gap > 0.3 or silent_ws or quiet(x_, 0.23))]
+        cand = [x_ for x_ in ONS if x_ > pe and (not starts or x_ > starts[-1] + 0.3) and x_ <= lim and quiet(x_, 0.22)]   # v3: a new caption needs a real pause before it (a word's last syllable is not an onset)
         o = cand[0] if cand else None
     starts.append(max(0.0, (o if o is not None else ws) - 0.05))
 # measured voice onsets (QA v1, in v1 reel seconds -> talk time) where Whisper merged the pause into the first word

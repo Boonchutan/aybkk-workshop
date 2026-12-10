@@ -30,7 +30,7 @@ def osc(t, per): return 0.5 - 0.5 * math.cos(2 * math.pi * t / per)
 def ease_back(x):
     x = cl(x); c1 = 1.70158; c3 = c1 + 1
     return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2
-def pop(t, t0, d=0.38): return 0.55 + 0.45 * ease_back((t - t0) / d)
+def pop(t, t0, d=0.38): return min(1.025, 0.55 + 0.45 * ease_back((t - t0) / d))
 def plen(pl): return sum(math.dist(a, b) for a, b in zip(pl, pl[1:]))
 def reveal(lines, k):
     if k >= 1: return lines
@@ -106,7 +106,7 @@ def s3(t):
         if t > 11.25: L += reveal(dumbbell(at(P, 'hl', FX, FL)) + dumbbell(at(P, 'hr', FX, FL)), seg(t, 11.25, 11.5))
     else:
         k = ((t - 12.05) / 0.42) % 2; P = mix(RUN_A, RUN_B, ease(k if k < 1 else 2 - k))
-        L += fig(P, FX, FL, SC, 'puff_r') + reveal(loop(FX, FL - 115, 175, 120), seg(t, 12.05, 12.5)) + motion(FX - 70, FL - 60)
+        L += fig(P, FX, FL, SC, 'puff_r') + reveal(loop(FX, FL - 115, 175, 120, 295, 590), seg(t, 12.05, 12.5)) + motion(FX - 70, FL - 60)
     if t > 13.2: T += [('CIRCUIT TRAINING', LX + 30, LY, LS - 6)]
     return L, T
 
@@ -140,7 +140,9 @@ def s6(t):
     SC = 1.95 * 0.92
     t0 = 27.86; L = intro(t, t0); T = []
     if t < 30.6: P = bounce(t, t0); L += fig(P, FX, FL, SC * pop(t, t0 + 0.05), 'smile')
-    elif t < 31.9: k = osc(t - 30.6, 0.9); L += fig(mix(PLANK, PUSH_DN, k), FX + 40, FL, SC, 'strain_r')
+    elif t < 31.7: k = osc(t - 30.6, 0.9); L += fig(mix(PLANK, PUSH_DN, k), FX + 40, FL, SC, 'strain_r')
+    elif t < 31.9:
+        q = ease((t - 31.7) / 0.2); P0 = mix(PLANK, PUSH_DN, osc(31.7 - 30.6, 0.9)); L += fig(mix(P0, SQUAT_F, q), FX + 40 * (1 - q), FL, SC, 'smile')
     else:
         u = (t - 31.9) % 1.3
         if u < 0.85:
@@ -150,7 +152,8 @@ def s6(t):
     if t > 33.6: T += [('GYMNASTICS', LX, LY, LS - 2)]
     return L, T
 
-FLOW = [ARMS_UP, HALF, PLANK, PUSH_DN, DOG, HALF, ARMS_UP]
+FLOW = [HALF, PLANK, PUSH_DN, DOG, HALF, ARMS_UP, HALF]
+def offx(Q): return 40 if Q in (PLANK, PUSH_DN, DOG) else 0
 @scene(34.67, 44.40)         # ... with breathing, with stretching, with bandha, non-stop, it's Ashtanga yoga.
 def s7(t):
     t0 = 34.67; T = []
@@ -162,8 +165,8 @@ def s7(t):
     elif t < 40.7: P = mix(STAND_SIDE, HALF, seg(t, 39.55, 40.0)); face = 'calm_r'
     elif t < 41.8: P = HALF; face = 'calm_r'
     else:
-        u = ((t - 41.8) / 0.7) % (len(FLOW) - 1); i = int(u); P = mix(FLOW[i], FLOW[i + 1], ease(u - i))
-        face = 'calm_r'; x = FX + (30 if FLOW[i] in (PLANK, PUSH_DN, DOG) else 0)
+        u = ((t - 41.8) / 0.7) % (len(FLOW) - 1); i = int(u); k = ease(u - i); P = mix(FLOW[i], FLOW[i + 1], k)
+        face = 'calm_r'; x = FX - 10 + offx(FLOW[i]) + (offx(FLOW[i + 1]) - offx(FLOW[i])) * k
     L += fig(P, x, FL - 8, SC * pop(t, t0 + 0.05), face)
     hc, _ = headc(P)
     if t > 38.55: L += reveal(wave(x + hc[0] * SC + 60, FL - 8 + hc[1] * SC + 10, x + hc[0] * SC + 170, ph=t * 5), seg(t, 38.55, 38.85))
@@ -187,14 +190,14 @@ def s8(t):
 
 HOOKFLOW = [HALF, PLANK, PUSH_DN, DOG, HALF, ARMS_UP, HALF]
 def hook_scene(t):                  # hook: 'with stretching, with bandha, non-stop...' (no label: the payoff comes at the end)
-    T = []; L = reveal(mat(FX - 120, FX + 140), seg(t, 0.0, 0.2)); x = FX - 10
+    T = []; L = reveal(mat(FX - 120, FX + 140), seg(t, -0.25, -0.01)); x = FX - 10
     if t < 0.22: P = STAND_SIDE; face = 'smile_r'
     elif t < 1.37: P = mix(STAND_SIDE, HALF, ease_back((t - 0.22) / 0.5)); face = 'calm_r'
     elif t < 2.46: P = HALF; face = 'calm_r'
     else:
-        u = ((t - 2.46) / 0.62) % (len(HOOKFLOW) - 1); i = int(u); P = mix(HOOKFLOW[i], HOOKFLOW[i + 1], ease(u - i)); face = 'calm_r'
-        x = FX + (30 if HOOKFLOW[i] in (PLANK, PUSH_DN, DOG) else 0)
-    L += fig(P, x, FL - 8, SC * pop(t, 0.0), face)
+        u = ((t - 2.46) / 0.62) % (len(HOOKFLOW) - 1); i = int(u); k = ease(u - i); P = mix(HOOKFLOW[i], HOOKFLOW[i + 1], k); face = 'calm_r'
+        x = FX - 10 + offx(HOOKFLOW[i]) + (offx(HOOKFLOW[i + 1]) - offx(HOOKFLOW[i])) * k
+    L += fig(P, x, FL - 8, SC * pop(t, -0.4), face)
     if 1.37 <= t:
         bp = (x + (P['hip'][0] * 0.7 + P['neck'][0] * 0.3) * SC, FL - 8 + (P['hip'][1] * 0.7 + P['neck'][1] * 0.3 + 9) * SC)
         r = 13 + 5 * math.sin(t * 8); L += [circ(bp[0], bp[1], r, n=16)]; DOTS.append((bp[0], bp[1], 5))

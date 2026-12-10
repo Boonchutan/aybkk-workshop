@@ -23,16 +23,15 @@ SIN7 = round(153.70 - (bmap.m2n(46.52) - N(L7)), 3)     # v2: 'with stretching' 
 BL = [
  (0.0,        'dji.mov',     153.60, 0, DW, [(0, 1098)], 'HOOK: red-tank teacher steadies a standing leg-behind-head (Durvasasana)'),
  (H0 + 0.00,  'dji.mov',       1.00, 0, 1150, [(0, 1058)], 'L1 exercise: busy room, teacher among the students (v2: tighter, no close face)'),
- (H0 + 4.27,  'IMG_9136.MOV',  3.90, 0, IW, [(0, 1373)], 'L2 weight: packed room, front-on'),
- (H0 + 5.77,  'IMG_9130.MOV',  6.70, 0, 1600, [(0, 1491)], 'L2: full room under the mural (v2: crop away the close backside)'),
+ (H0 + 4.27,  'IMG_9136.MOV',  3.90, 0, IW, [(0, 1373), (1.9, 1373), (2.83, 1300)], 'L2 weight: packed room, front-on (v3: runs on, replaces the close-backside room shot)'),
  (H0 + 7.07,  'IMG_9128.MOV',  5.00, 0, 1900, [(0, 1250)], 'L2: back corner, teacher hand-on'),
  (H0 + 8.98,  'IMG_9136.MOV', 13.30, 150, 1700, [(0, 1000)], 'L3 non-stop: red-tank teacher opens a seated student\'s shoulder (v2: replaces the wheel close-up)'),
  (H0 + 10.78, 'IMG_9136.MOV',  8.70, 0, IW, [(0, 1423)], 'L3: calm deep room (v2: ends before the stare)'),
  (H0 + 11.48, 'dji.mov',       6.62, 0, DW, [(0, 1000)], 'L3-L4: kick-up into handstand, held by the teacher (v2: one run, no jump cut)'),
- (H0 + 19.313,'dji.mov',      30.083, 150, 1300, [(0, 1180)], 'L4-L6: held handstand, then the teacher takes it over into a backbend (v2: one run, punched in)'),
+ (H0 + 19.313,'dji.mov',      30.083, 0, 1200, [(0, 1210)], 'L4-L6: held handstand, then the teacher takes it over into a backbend (v2: one run, punched in)'),
  (H0 + 34.69, 'IMG_9128.MOV',  8.60, 0, IW, [(0, 1803), (0.5, 1873), (1.0, 1973), (2.4, 2093), (3.6, 2123)], 'L7 Ashtanga: leg-behind-head, then full Kapotasana'),
  (L7,         'dji.mov',      SIN7, 0, DW, [(0, 1098)], 'L7: the hook shot returns on the same words (red-tank teacher, standing leg-behind-head)'),
- (H0 + 44.40, 'dji.mov',     169.50, 400, 800, [(0, 1640)], 'CTA: teacher assist, full room, to the last frame (v2: tighter on the assist)'),
+ (H0 + 44.40, 'dji.mov',     169.50, 20, 1250, [(0, 1478)], 'CTA: teacher assist, full room, to the last frame (v3: his face below the caption, hands on the student in view)'),
 ]
 def snap(t): return round(t * FPS) / FPS
 def pieces():
@@ -69,7 +68,7 @@ def main():
     # room bed: DJI room sound, no voices in 124 s onward, low cut, under the voice
     bed = B + 'work/room_bed.wav'
     subprocess.run([FF, '-loglevel', 'error', '-y', '-ss', '124', '-t', f'{NF / FPS + 0.5:.3f}', '-i', B + 'raw/dji.mov', '-vn', '-ac', '2', '-ar', '48000',
-                    '-af', 'highpass=f=110,lowpass=f=7500,loudnorm=I=-30:TP=-9:LRA=6,afade=t=in:d=0.4', bed], check=True)
+                    '-af', f'highpass=f=110,lowpass=f=7500,loudnorm=I=-30:TP=-9:LRA=6,afade=t=in:d=0.4,afade=t=out:st={NF / FPS - 0.3:.3f}:d=0.3', bed], check=True)
     args = [FF, '-loglevel', 'error', '-y', '-i', B + 'work/aroll_video.mp4', '-i', B + 'work/aroll_audio.wav', '-i', B + 'work/box.mp4',
             '-loop', '1', '-i', B + 'work/pc/mask.png', '-i', B + ('work/draw_zh.mov' if zh else 'work/draw.mov'),
             '-i', B + ('work/caps_zh.mov' if zh else 'work/caps.mov'), '-loop', '1', '-i', B + ('work/title_zh.png' if zh else 'work/title.png'), '-i', bed]

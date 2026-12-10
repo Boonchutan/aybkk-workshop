@@ -38,8 +38,8 @@
  {
   "i": 2,
   "a": 7.083333333333333,
-  "b": 8.583333333333334,
-  "n": 36,
+  "b": 9.916666666666666,
+  "n": 68,
   "src": "IMG_9136.MOV",
   "sin": 3.9,
   "x": 0,
@@ -48,31 +48,21 @@
    [
     0,
     1373
+   ],
+   [
+    1.9,
+    1373
+   ],
+   [
+    2.83,
+    1300
    ]
   ],
   "top": 1373,
-  "what": "L2 weight: packed room, front-on"
+  "what": "L2 weight: packed room, front-on (v3: runs on, replaces the close-backside room shot)"
  },
  {
   "i": 3,
-  "a": 8.583333333333334,
-  "b": 9.916666666666666,
-  "n": 32,
-  "src": "IMG_9130.MOV",
-  "sin": 6.7,
-  "x": 0,
-  "w": 1600,
-  "keys": [
-   [
-    0,
-    1491
-   ]
-  ],
-  "top": 1491,
-  "what": "L2: full room under the mural (v2: crop away the close backside)"
- },
- {
-  "i": 4,
   "a": 9.916666666666666,
   "b": 11.791666666666666,
   "n": 45,
@@ -90,7 +80,7 @@
   "what": "L2: back corner, teacher hand-on"
  },
  {
-  "i": 5,
+  "i": 4,
   "a": 11.791666666666666,
   "b": 13.625,
   "n": 44,
@@ -108,7 +98,7 @@
   "what": "L3 non-stop: red-tank teacher opens a seated student's shoulder (v2: replaces the wheel close-up)"
  },
  {
-  "i": 6,
+  "i": 5,
   "a": 13.625,
   "b": 14.291666666666666,
   "n": 16,
@@ -126,7 +116,7 @@
   "what": "L3: calm deep room (v2: ends before the stare)"
  },
  {
-  "i": 7,
+  "i": 6,
   "a": 14.291666666666666,
   "b": 22.125,
   "n": 188,
@@ -144,28 +134,28 @@
   "what": "L3-L4: kick-up into handstand, held by the teacher (v2: one run, no jump cut)"
  },
  {
-  "i": 8,
+  "i": 7,
   "a": 22.125,
-  "b": 37.458333333333336,
-  "n": 368,
+  "b": 37.833333333333336,
+  "n": 377,
   "src": "dji.mov",
   "sin": 30.083,
-  "x": 150,
-  "w": 1300,
+  "x": 0,
+  "w": 1200,
   "keys": [
    [
     0,
-    1180
+    1210
    ]
   ],
-  "top": 1180,
+  "top": 1210,
   "what": "L4-L6: held handstand, then the teacher takes it over into a backbend (v2: one run, punched in)"
  },
  {
-  "i": 9,
-  "a": 37.458333333333336,
-  "b": 41.041666666666664,
-  "n": 86,
+  "i": 8,
+  "a": 37.833333333333336,
+  "b": 41.458333333333336,
+  "n": 87,
   "src": "IMG_9128.MOV",
   "sin": 8.6,
   "x": 0,
@@ -196,10 +186,10 @@
   "what": "L7 Ashtanga: leg-behind-head, then full Kapotasana"
  },
  {
-  "i": 10,
-  "a": 41.041666666666664,
-  "b": 47.166666666666664,
-  "n": 147,
+  "i": 9,
+  "a": 41.458333333333336,
+  "b": 47.541666666666664,
+  "n": 146,
   "src": "dji.mov",
   "sin": 152.488,
   "x": 0,
@@ -214,21 +204,21 @@
   "what": "L7: the hook shot returns on the same words (red-tank teacher, standing leg-behind-head)"
  },
  {
-  "i": 11,
-  "a": 47.166666666666664,
-  "b": 49.041666666666664,
-  "n": 45,
+  "i": 10,
+  "a": 47.541666666666664,
+  "b": 49.75,
+  "n": 53,
   "src": "dji.mov",
   "sin": 169.5,
-  "x": 400,
-  "w": 800,
+  "x": 20,
+  "w": 1250,
   "keys": [
    [
     0,
-    1640
+    1478
    ]
   ],
-  "top": 1640,
-  "what": "CTA: teacher assist, full room, to the last frame (v2: tighter on the assist)"
+  "top": 1478,
+  "what": "CTA: teacher assist, full room, to the last frame (v3: his face below the caption, hands on the student in view)"
  }
 ]

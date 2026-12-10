@@ -13,3 +13,6 @@ v2 after the QA round (2 checkers + refuters, all confirmed real):
 - Fixed DJI camera = the same 2-3 students in every DJI shot. Use one long run per student, cut DJI-to-DJI only with a clear punch-in (1.3x+), and crop narrower to drop repeat faces.
 - Hook payoff: in the full last line the box shows the hook's shot again on the same words (the same source frame at 'with stretching').
 - oldmap.py keeps v1-timed drawing scenes and box offsets valid after the cut changed (map through talk time).
+
+v3 (sent 10 Dec, final): re-check round fixed: the word 'gymnastics' was clipped by the v2 cut (keep to talk 41.0); 0.3 s added after 'AYBKK' with the room sound faded out; captions need 0.22 s of quiet before a new caption (a word's last syllable is not an onset); punched-in handstand crop x0 w1200 top 1210 drops the striped-top student (wheel shorts + frown); CTA crop x20 w1250 top 1478 (face under the caption line, hands on the student); circuit loop as an open arc that clears the hair; FLOW starts from the held fold (no one-frame snap); hook figure complete on frame 0; pop overshoot capped.
+Clean copy for Edits: comp3.py out.mp4 --clean (no captions, no title) + captions.txt with times.
