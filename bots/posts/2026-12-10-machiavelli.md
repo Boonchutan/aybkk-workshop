@@ -9,3 +9,4 @@
 - Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
 - Inbox 07:08: 1 new, 0 hot. 2 older threads still waiting.
 13:08 check-in: course prices still waiting (Sun 13 Dec, 3 days). Carne's 2 quiet leads (2nd mention today). No reminders due. Inbox 13:08: 3 new in 1 LINE thread, 1 needs a reply, 0 hot.
+19:08 check-in: course prices still waiting (3 days), not repeated (2 nudges today). No win today. Next step: answer the 2 older LINE asks. Inbox 19:08: 0 new, 0 hot.
