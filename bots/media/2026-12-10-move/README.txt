@@ -18,3 +18,9 @@ v3 (sent 10 Dec, final): re-check round fixed: the word 'gymnastics' was clipped
 Clean copy for Edits: comp3.py out.mp4 --clean (no captions, no title) + captions.txt with times.
 
 Chinese version (10 Dec): 2 translators + native reviewer (zh_final.json, captions_zh_text.json). Terms: refrain 反复活动身体; ladder 加上X / 就是Y; 力量训练, 循环训练, HIIT (Latin), 自重训练 (not 徒手训练), 体操, 阿斯汤加瑜伽; bandha = 收束 (班达 is sound-only and unclear). Title 体操、HIIT、自重训练和阿斯汤加的区别. Build: title_zh.py, capszh.py (Noto Sans SC 900, same times as the English captions), draw3.py --zh (labels from zh_final.json), comp3.py out --zh.
+
+v4 LIST version (10 Dec, Boonchu: 'text on screen, list on the left side, arrow down... they will see Ashtanga does a lot' + 'keep it 1-1 square'):
+- list.py: ladder list in the left column beside his face (x <= 225 above y 1100), Barlow Condensed 800 (fontsource, woff2 -> ttf) at 44 px so the words are big in a narrow column; down arrows draw in, words pop (ease-back) on the spoken word, the sport lands in a black pill; each list fades when the next line starts, the Ashtanga list stays to the end.
+- draw3.py --nolabels: sport names removed from the drawings (the list names them).
+- Square box 600x600 at (240, 1300); square crops keep bodies and mats; faces placed below the caption line; square captions wrap at 700 px (may run a little past the box over his shirt) to keep most captions to one row.
+- comp3.py out --list.

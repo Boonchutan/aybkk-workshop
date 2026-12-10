@@ -19,6 +19,7 @@ ZMAP = {'EXERCISE': '运动', 'WEIGHT TRAINING': '重量训练', 'CIRCUIT TRAINI
         'GYMNASTICS': '体操', 'ASHTANGA YOGA': '阿斯汤加瑜伽', 'AYBKK': 'AYBKK', 'REST': '休息', 'BANDHA': '班达'}
 if ZH and os.path.exists(bmap.B + 'work/zh_final.json'):       # labels from the reviewed translation
     import json as _j; ZMAP.update(_j.load(open(bmap.B + 'work/zh_final.json'))['labels'])
+NOLAB = {'EXERCISE', 'WEIGHT TRAINING', 'CIRCUIT TRAINING', 'HIIT', 'CALISTHENICS', 'GYMNASTICS', 'ASHTANGA YOGA', 'REST', 'BANDHA'}   # list version: the on-screen list names them
 FONTS = {}
 def font(sz):
     k = ('zh' if ZH else 'en', sz)
@@ -232,6 +233,7 @@ def render(tn):
         if len(pl) > 1: d.line(pl, fill=INKC, width=LWK, joint='curve')
         for p in (pl[0], pl[-1]): d.ellipse((p[0] - LWK / 2 + .5, p[1] - LWK / 2 + .5, p[0] + LWK / 2 - .5, p[1] + LWK / 2 - .5), fill=INKC)
     for x, y, r in dots: d.ellipse((x - r, y - r, x + r, y + r), fill=INKC)
+    if '--nolabels' in sys.argv: texts = [x for x in texts if x[0] not in NOLAB]
     for txt, x, y, sz in texts:
         if ZH: txt = ZMAP.get(txt, txt)
         f = font(int(sz * (1.15 if ZH else 1.0))); w = f.getlength(txt)

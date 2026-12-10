@@ -4,7 +4,7 @@ import json, subprocess, sys, os, imageio_ffmpeg
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import bmap
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 FF = imageio_ffmpeg.get_ffmpeg_exe(); B = bmap.B
-BW, BH, SIZE, GAP, MAXW = 1080, 300, 66, 18, 820
+BW, BH, SIZE, GAP, MAXW = 1080, 300, 66, 18, (700 if '--square' in sys.argv else 820)
 FIX = {'banda': 'bandha', 'banda.': 'bandha.', 'banda,': 'bandha,', 'aybkk.': 'AYBKK.', 'shtanga': 'Ashtanga', 'yoga.': 'yoga.'}
 KEEP = {'I', "I'm", 'AYBKK.', 'AYBKK', 'HIIT.', 'HIIT', 'Ashtanga'}
 W = json.load(open(B + 'work/talk_tr.json')); ws0 = [dict(w) for s in W for w in s['words']]
@@ -137,7 +137,7 @@ def card(text, maxw=MAXW):
     ol = Image.new('RGBA', (BW, BH), (0, 0, 0, 0)); ol.paste((0, 0, 0, 150), mask=a.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2)))
     out = Image.alpha_composite(Image.alpha_composite(sh, ol), txt); cache[(text, maxw)] = out; return out
 blank = Image.new('RGBA', (BW, BH), (0, 0, 0, 0)).tobytes()
-p = subprocess.Popen([FF, '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{BW}x{BH}', '-r', '24', '-i', '-', '-c:v', 'qtrle', B + 'work/caps.mov'], stdin=subprocess.PIPE)
+p = subprocess.Popen([FF, '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{BW}x{BH}', '-r', '24', '-i', '-', '-c:v', 'qtrle', B + ('work/caps_sq.mov' if '--square' in sys.argv else 'work/caps.mov')], stdin=subprocess.PIPE)
 for n in range(bmap.NF):
     t = n / 24.0; cur = [c for c in caps if c[0] <= t < c[1]]
     if not cur: p.stdin.write(blank); continue
