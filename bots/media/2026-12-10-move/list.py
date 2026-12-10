@@ -25,7 +25,7 @@ LINES = [
 ]
 ZT = {}
 if ZH and os.path.exists(B + 'work/list_zh.json'): ZT = json.load(open(B + 'work/list_zh.json'))
-FONT = B + 'fonts/BarlowCondensed-800.ttf'; ZFONT = B + 'fonts/NotoSansSC.ttf'   # condensed: bigger words in the narrow column
+FONT = B + 'fonts/BarlowSemiCondensed-800.ttf'; ZFONT = B + 'fonts/NotoSansSC.ttf'   # condensed: bigger words in the narrow column
 _fc = {}
 def font(sz):
     k = (ZH, sz)
@@ -47,7 +47,7 @@ def wrap(txt, f, maxw):
         a, b = ' '.join(ws[:k]), ' '.join(ws[k:]); m = max(f.getlength(a), f.getlength(b))
         if best is None or m < best[0]: best = (m, [a, b])
     return best[1] if best else [txt]
-SZ, PSZ, LHT, ARH = 44, 46, 45, 34
+SZ, PSZ, LHT, ARH = 42, 42, 44, 34
 INK = (24, 22, 26, 255); HALO = (255, 255, 255, 240)
 PS = {}
 PX0, PMAX = 20, 192          # pill: left edge and widest text (pill right edge stays <= 228, clear of his ear)
@@ -81,6 +81,8 @@ def render(t):
             k = cl((t - (te - 0.22)) / 0.18)
             if k <= 0: continue
             ax = X0 + 16; y1 = y + 4 + (ARH - 10) * k
+            d.line([(ax, y + 3), (ax, y1 + 1)], fill=(255, 255, 255, 255), width=10)
+            if k >= 1: d.polygon([(ax - 13, y1 - 14), (ax + 13, y1 - 14), (ax, y1 + 5)], fill=(255, 255, 255, 255))
             d.line([(ax, y + 4), (ax, y1)], fill=INK, width=6)
             if k >= 1: d.polygon([(ax - 10, y1 - 12), (ax + 10, y1 - 12), (ax, y1 + 2)], fill=INK)
             continue
@@ -89,14 +91,14 @@ def render(t):
         rows = e[3]
         if kind == 'item':
             f = font(int(SZ * s))
-            for r, row in enumerate(rows): d.text((X0, y + r * LHT * s), row, font=f, fill=INK)
+            for r, row in enumerate(rows): d.text((X0, y + r * LHT * s), row, font=f, fill=INK, stroke_width=2, stroke_fill=(255, 255, 255, 255))
         else:
             ps = e[4]; fp = font(int(ps * s)); w = max(fp.getlength(r) for r in rows); rh = int(ps * 1.25 * s)
             dp.rounded_rectangle((PX0, y, PX0 + w + 16, y + rh * len(rows) + 14), radius=12, fill=(20, 18, 22, 235))
             for r, row in enumerate(rows): dp.text((PX0 + 8, y + 4 + r * rh), row, font=fp, fill=(255, 255, 255, 255))
     al = ink.getchannel('A')
-    halo = Image.new('RGBA', (LW, LH), (0, 0, 0, 0)); halo.paste(HALO, mask=al.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1.6)))
-    sh = Image.new('RGBA', (LW, LH), (0, 0, 0, 0)); sh.paste((0, 0, 0, 70), mask=Image.composite(al, pill.getchannel('A'), al).filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.GaussianBlur(6)))
+    halo = Image.new('RGBA', (LW, LH), (0, 0, 0, 0))     # v4b: no soft halo, the thin white outline is drawn with the text
+    sh = Image.new('RGBA', (LW, LH), (0, 0, 0, 0)); sh.paste((0, 0, 0, 60), mask=Image.composite(al, pill.getchannel('A'), al).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(4)))
     out = Image.alpha_composite(Image.alpha_composite(Image.alpha_composite(sh, halo), ink), pill)
     if fade < 1: out.putalpha(out.getchannel('A').point(lambda v: int(v * fade)))
     return out
