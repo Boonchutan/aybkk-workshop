@@ -618,6 +618,8 @@ mountShop(app);
 // Not awaited: the routes are mounted at once and the schema boots behind them. The
 // course admin waits on it only to make an AYBKK profile or a sign-in link.
 const bkkReady = mountBkk(app, { pgPool, cloudinary });
+// The practice journal (api/student-journal.js) pings Boonchu through bkk's Telegram notify.
+app.locals.bkkReady = bkkReady;
 mountPartner(app, { pgPool });
 mountIdcn(app, { pgPool, bkk: bkkReady });
 wsPhotos.start();
