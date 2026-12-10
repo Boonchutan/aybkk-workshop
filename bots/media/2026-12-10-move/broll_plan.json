@@ -1,0 +1,278 @@
+[
+ {
+  "i": 0,
+  "a": 0.0,
+  "b": 3.4583333333333335,
+  "n": 83,
+  "src": "dji.mov",
+  "sin": 153.6,
+  "x": 0,
+  "w": 1728,
+  "keys": [
+   [
+    0,
+    1098
+   ]
+  ],
+  "top": 1098,
+  "what": "HOOK: red-tank teacher steadies a standing leg-behind-head (Durvasasana)"
+ },
+ {
+  "i": 1,
+  "a": 3.4583333333333335,
+  "b": 7.75,
+  "n": 103,
+  "src": "dji.mov",
+  "sin": 1.0,
+  "x": 0,
+  "w": 1728,
+  "keys": [
+   [
+    0,
+    1058
+   ]
+  ],
+  "top": 1058,
+  "what": "L1 exercise: busy room, teacher among the students"
+ },
+ {
+  "i": 2,
+  "a": 7.75,
+  "b": 9.25,
+  "n": 36,
+  "src": "IMG_9136.MOV",
+  "sin": 3.9,
+  "x": 0,
+  "w": 2160,
+  "keys": [
+   [
+    0,
+    1373
+   ]
+  ],
+  "top": 1373,
+  "what": "L2 weight: packed room, front-on"
+ },
+ {
+  "i": 3,
+  "a": 9.25,
+  "b": 10.541666666666666,
+  "n": 31,
+  "src": "IMG_9130.MOV",
+  "sin": 6.7,
+  "x": 0,
+  "w": 2160,
+  "keys": [
+   [
+    0,
+    1323
+   ]
+  ],
+  "top": 1323,
+  "what": "L2: full room under the mural"
+ },
+ {
+  "i": 4,
+  "a": 10.541666666666666,
+  "b": 12.458333333333334,
+  "n": 46,
+  "src": "IMG_9128.MOV",
+  "sin": 5.0,
+  "x": 0,
+  "w": 1900,
+  "keys": [
+   [
+    0,
+    1250
+   ]
+  ],
+  "top": 1250,
+  "what": "L2: back corner, teacher hand-on"
+ },
+ {
+  "i": 5,
+  "a": 12.458333333333334,
+  "b": 14.25,
+  "n": 43,
+  "src": "IMG_9130.MOV",
+  "sin": 10.2,
+  "x": 0,
+  "w": 2160,
+  "keys": [
+   [
+    0,
+    1413
+   ],
+   [
+    0.8,
+    1353
+   ],
+   [
+    1.8,
+    1263
+   ]
+  ],
+  "top": 1413,
+  "what": "L3 non-stop: teacher supports a full wheel"
+ },
+ {
+  "i": 6,
+  "a": 14.25,
+  "b": 15.541666666666666,
+  "n": 31,
+  "src": "IMG_9136.MOV",
+  "sin": 8.7,
+  "x": 0,
+  "w": 2160,
+  "keys": [
+   [
+    0,
+    1423
+   ]
+  ],
+  "top": 1423,
+  "what": "L3: calm deep room"
+ },
+ {
+  "i": 7,
+  "a": 15.541666666666666,
+  "b": 18.0,
+  "n": 59,
+  "src": "dji.mov",
+  "sin": 7.2,
+  "x": 120,
+  "w": 1450,
+  "keys": [
+   [
+    0,
+    1010
+   ]
+  ],
+  "top": 1010,
+  "what": "L3: kick-up into handstand with the teacher"
+ },
+ {
+  "i": 8,
+  "a": 18.0,
+  "b": 29.708333333333332,
+  "n": 281,
+  "src": "dji.mov",
+  "sin": 18.7,
+  "x": 0,
+  "w": 1728,
+  "keys": [
+   [
+    0,
+    1078
+   ]
+  ],
+  "top": 1078,
+  "what": "L4-L5 HIIT, body weight: held handstand, teacher at the hips"
+ },
+ {
+  "i": 9,
+  "a": 29.708333333333332,
+  "b": 38.166666666666664,
+  "n": 203,
+  "src": "dji.mov",
+  "sin": 37.0,
+  "x": 0,
+  "w": 1728,
+  "keys": [
+   [
+    0,
+    1078
+   ]
+  ],
+  "top": 1078,
+  "what": "L5-L6 flips and jumps: teacher takes the handstand over into a backbend"
+ },
+ {
+  "i": 10,
+  "a": 38.166666666666664,
+  "b": 41.75,
+  "n": 86,
+  "src": "IMG_9128.MOV",
+  "sin": 8.6,
+  "x": 0,
+  "w": 2160,
+  "keys": [
+   [
+    0,
+    1803
+   ],
+   [
+    0.5,
+    1873
+   ],
+   [
+    1.0,
+    1973
+   ],
+   [
+    2.4,
+    2093
+   ],
+   [
+    3.6,
+    2123
+   ]
+  ],
+  "top": 1803,
+  "what": "L7 Ashtanga: leg-behind-head, then full Kapotasana"
+ },
+ {
+  "i": 11,
+  "a": 41.75,
+  "b": 46.875,
+  "n": 123,
+  "src": "dji.mov",
+  "sin": 139.5,
+  "x": 0,
+  "w": 1728,
+  "keys": [
+   [
+    0,
+    1098
+   ]
+  ],
+  "top": 1098,
+  "what": "L7: standing leg-behind-head hold"
+ },
+ {
+  "i": 12,
+  "a": 46.875,
+  "b": 47.875,
+  "n": 24,
+  "src": "dji.mov",
+  "sin": 152.6,
+  "x": 0,
+  "w": 1728,
+  "keys": [
+   [
+    0,
+    1098
+   ]
+  ],
+  "top": 1098,
+  "what": "L7: the teacher steps in to steady it"
+ },
+ {
+  "i": 13,
+  "a": 47.875,
+  "b": 49.75,
+  "n": 45,
+  "src": "dji.mov",
+  "sin": 169.5,
+  "x": 0,
+  "w": 1728,
+  "keys": [
+   [
+    0,
+    1248
+   ]
+  ],
+  "top": 1248,
+  "what": "CTA: full room, teacher assist, to the last frame"
+ }
+]
