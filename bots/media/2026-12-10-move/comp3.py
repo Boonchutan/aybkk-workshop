@@ -25,7 +25,7 @@ BL = [
  (H0 + 0.00,  'dji.mov',       1.00, 0, 1150, [(0, 1058)], 'L1 exercise: busy room, teacher among the students (v2: tighter, no close face)'),
  (H0 + 4.27,  'IMG_9136.MOV',  3.90, 0, IW, [(0, 1373), (1.9, 1373), (2.83, 1300)], 'L2 weight: packed room, front-on (v3: runs on, replaces the close-backside room shot)'),
  (H0 + 7.07,  'IMG_9128.MOV',  5.00, 0, 1900, [(0, 1250)], 'L2: back corner, teacher hand-on'),
- (H0 + 8.98,  'IMG_9136.MOV', 13.30, 150, 1700, [(0, 1000)], 'L3 non-stop: red-tank teacher opens a seated student\'s shoulder (v2: replaces the wheel close-up)'),
+ (H0 + 8.98,  'IMG_9136.MOV', 13.30, 150, 1700, [(0, 820)], 'L3 non-stop: red-tank teacher opens a seated student\'s shoulder (v2: replaces the wheel close-up)'),
  (H0 + 10.78, 'IMG_9136.MOV',  8.70, 0, IW, [(0, 1423)], 'L3: calm deep room (v2: ends before the stare)'),
  (H0 + 11.48, 'dji.mov',       6.62, 0, DW, [(0, 1000)], 'L3-L4: kick-up into handstand, held by the teacher (v2: one run, no jump cut)'),
  (H0 + 19.313,'dji.mov',      30.083, 0, 1200, [(0, 1210)], 'L4-L6: held handstand, then the teacher takes it over into a backbend (v2: one run, punched in)'),
