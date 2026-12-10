@@ -1566,10 +1566,10 @@
       teacherH: 'ครูของคุณ',
       caption: 'Jamsai, R. Sharath Jois และ Boonchu ที่ AYBKK',
       auth: 'ได้รับ Authorization Level 2 จาก R.\u00a0Sharath\u00a0Jois',
-      bio1: 'Boonchu เคยเป็นวิศวกรเครื่องกล เขาเริ่มฝึกอัษฎางคโยคะในปี 2008 ขณะอาศัยอยู่ที่สหรัฐอเมริกา',
-      bio2: 'เขาเรียนกับ Sharath Jois ที่เมืองมายซอร์ตั้งแต่ปี 2008 และเป็นเจ้าภาพต้อนรับ R. Sharath Jois ที่กรุงเทพฯ ในปี 2018 และ 2024',
-      bio3: 'ปี 2013 เขาเปิด AYBKK ที่กรุงเทพฯ บ้านเกิดของเขา และยังสร้างเพจ Facebook "The Yoga Comics" ที่เล่าเรื่ององค์ 8 ของโยคะ AYBKK เป็นบ้านของชุมชนอัษฎางคะในกรุงเทพฯ ตั้งแต่ปี 2013 ครูอัษฎางคะหลายท่านในกรุงเทพฯ เคยฝึกและเป็นผู้ช่วยสอนที่นี่ ก่อนเปิดชาลาของตัวเอง',
-      bio4: 'การสอนของเขาใส่ใจว่าร่างกายแต่ละคนทำงานอย่างไร และความตั้งใจของผู้ฝึกเอง ร่างกายของแต่ละคนไม่เหมือนกัน การฝึกก็เช่นกัน',
+      bio1: 'Boonchu เคยเป็นวิศวกรเครื่องกล เค้าเริ่มฝึกอัษฎางคโยคะในปี 2008 ขณะอาศัยอยู่ที่สหรัฐอเมริกา',
+      bio2: 'เค้าเรียนกับ Sharath Jois ที่เมืองมายซอร์ตั้งแต่ปี 2008 และเป็นเจ้าภาพต้อนรับ R. Sharath Jois ที่กรุงเทพฯ ในปี 2018 และ 2024',
+      bio3: 'ปี 2013 เค้าเปิด AYBKK ที่กรุงเทพฯ บ้านเกิดของเค้า และยังสร้างเพจ Facebook "The Yoga Comics" ที่เล่าเรื่ององค์ 8 ของโยคะ AYBKK เป็นบ้านของชุมชนอัษฎางคะในกรุงเทพฯ ตั้งแต่ปี 2013 ครูอัษฎางคะหลายท่านในกรุงเทพฯ เคยฝึกและเป็นผู้ช่วยสอนที่นี่ ก่อนเปิดชาลาของตัวเอง',
+      bio4: 'การสอนของเค้าใส่ใจว่าร่างกายแต่ละคนทำงานอย่างไร และความตั้งใจของผู้ฝึกเอง ร่างกายของแต่ละคนไม่เหมือนกัน การฝึกก็เช่นกัน',
       mysoreH: 'มายซอร์สไตล์คืออะไร',
       m1: 'เป็นการฝึกด้วยตัวเอง คุณฝึกตามลำดับท่าของอัษฎางคโยคะ ตามจังหวะและลมหายใจของตัวเอง',
       m2: 'ครูเดินดูทั่วห้อง และช่วยปรับท่าให้นักเรียนแต่ละคนเป็นรายบุคคล',
@@ -2030,7 +2030,7 @@
   Object.assign(STR.th, {
     fbRev: 'บน Facebook: 96% แนะนำ (441\u00a0รีวิว)',
     revW12H: 'คุณฝึกครบ 12 สัปดาห์แล้ว', revRenewH: 'ขอบคุณที่ฝึกกับเราต่อ',
-    revBody: 'ช่วยเขียนรีวิวสั้น ๆ ใน Google ตามที่รู้สึกจริงได้ไหม รีวิวของคุณช่วยให้คนที่กำลังหาที่ฝึกในกรุงเทพฯ ได้เจอครูที่คอยสังเกตเห็นเขา',
+    revBody: 'ช่วยเขียนรีวิวสั้น ๆ ใน Google ตามที่รู้สึกจริงได้ไหม รีวิวของคุณช่วยให้คนที่กำลังหาที่ฝึกในกรุงเทพฯ ได้เจอครูที่คอยสังเกตเห็นเค้า',
     revBtn: 'เขียนรีวิวใน Google', revLater: 'ไว้ทีหลัง', revThanks: 'ขอบคุณ เราอ่านทุกรีวิว ไม่ว่าจะชมหรือติ',
   });
   Object.assign(STR.zh, {
@@ -4168,7 +4168,8 @@
   }
 
   // Only the photos this student was tagged in; links are signed and private.
-  // The newest day shows one row of 3; every earlier day is a closed row whose
+  // The newest day shows one row of 3 (under a newer class day with none, the newest photo day
+  // starts open); every earlier day is a closed row whose
   // photos load only once it is opened (data-src, set on toggle). What is open
   // survives a redraw (a language switch) for the same student.
   let PH = { code: '', open: new Set(), all: false };
@@ -4180,7 +4181,6 @@
       const [d] = await Promise.all([
         fetch('/api/bkk/me/' + encodeURIComponent(code) + '/photos').then(r => r.json()).catch(() => ({})), loadJournal(member)]);
       if (code !== myCode() || !box.isConnected) return;
-      if (PH.code !== code) PH = { code, open: new Set(), all: false };
       // Every class day they checked in to (the last 10 classes /me lists) gets its journal box too,
       // photos or not (Boonchu, 10 Dec 2026).
       const byDate = new Map();
@@ -4189,6 +4189,12 @@
         if (v && /^\d{4}-\d{2}-\d{2}$/.test(v.date || '') && !byDate.has(v.date)) byDate.set(v.date, { date: v.date, items: [] });
       }
       const days = [...byDate.values()].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      if (PH.code !== code) {
+        PH = { code, open: new Set(), all: false };
+        // A newer class day on top keeps the newest photos in view: their day starts open.
+        const shot = days.find(x => x.items.length);
+        if (shot && days[0] && !days[0].items.length) PH.open.add(shot.date);
+      }
       if (!days.length) { box.innerHTML = `<p class="note">${esc(t('noPhotos'))}</p>`; return; }
       const [top, ...rest] = days, n = top.items.length;
       const dayName = day => esc(fmtDay(day.date + 'T12:00:00+07:00'));

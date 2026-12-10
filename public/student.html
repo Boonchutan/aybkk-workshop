@@ -1127,7 +1127,7 @@ const T = {
     notesH: 'เก็บการฝึกครั้งนี้ไว้เป็นความทรงจำของคุณ',
     notesPlaceholder: 'ความรู้สึก ค้นพบ หรือรายละเอียดเล็กๆ จากวันนี้...',
     questionEyebrow: 'ถาม Boonchu',
-    questionHint: 'ไม่บังคับ — หนึ่งคำถาม สูงสุด 500 ตัวอักษร เขาจะเลือกคำตอบที่จะเผยแพร่ต่อสาธารณะ',
+    questionHint: 'ไม่บังคับ — หนึ่งคำถาม สูงสุด 500 ตัวอักษร Boonchu จะเลือกคำถามที่จะตอบให้ทุกคนเห็น',
     questionPlaceholder: 'มีอะไรที่ค้างคาใจอยู่?',
     lastAsanaQ: 'บันทึกท่าสุดท้าย — ทำได้ยังไงบ้าง?',
     lastAsanaH: 'เขียนประสบการณ์จริงของคุณ',
@@ -1304,7 +1304,7 @@ const QUIZ_QUESTIONS = [
     th: ["คำว่า \"ashtanga\" แปลว่าอะไร?", "วางส้มแทนเจอรีน 🍊 บนขี้เถ้า 🔥", "องค์ทั้ง 8 ของโยคะ 🧘", "วิธีทำต้มยำ 🍲", "ยี่ห้อกางเกงในจีสตริง 🩲"],
     ru: ["Как переводится слово «аштанга»?", "Мандарин 🍊, запечённый в золе 🔥", "Восемь ступеней йоги 🧘", "Секретный рецепт супа 🍲", "Это такие трусы-танга 🩲"] },
   { answer: 1,
-    en: ["How many times do we repeat Suryanamaskara A?", "I repeat a few times to warm up", "5 times is tradition", "No sun in my city — none! 🤷", "What are you talking about? 🤔"],
+    en: ["How many times do we repeat Suryanamaskara A?", "I repeat a few times to warm up", "5 times is tradition", "No sun in my city, so none! 🤷", "What are you talking about? 🤔"],
     zh: ["Suryanamaskara A 要做几遍？", "随便做几遍，热热身", "传统是 5 遍", "我这儿没太阳，不拜了！🤷", "你在说什么呀？🤔"],
     th: ["เราทำ Suryanamaskara A กี่รอบ?", "ทำสักสองสามรอบ พอให้วอร์มอัพ", "5 รอบ ตามแบบดั้งเดิม", "ไม่มีพระอาทิตย์ให้ไหว้ ไม่ทำสักรอบ! 🤷", "พูดเรื่องอะไรเนี่ย? 🤔"],
     ru: ["Сколько раз мы повторяем Suryanamaskara A?", "Несколько раз, для разогрева", "5 раз, такова традиция", "В моём городе солнца нет, так что ни разу! 🤷", "О чём вы вообще? 🤔"] },
@@ -1329,9 +1329,9 @@ const QUIZ_QUESTIONS = [
     th: ["การนับวินยาสะใน Ashtanga ใช้ภาษาอะไร?", "ภาษาฮินดี", "ภาษาอาหรับ", "ภาษาทมิฬ", "ภาษาสันสกฤต"],
     ru: ["На каком языке считают виньясы в Аштанге?", "Хинди", "Арабский", "Тамильский", "Санскрит"] },
   { answer: 0,
-    en: ["How many days per week do Ashtanga practitioners practice traditionally?", "6 days per week, full power 💪", "I practice every day 😇", "Doctor said 1 day on, 2 days rest 👨‍⚕️", "Whenever I feel tired — listening to my body 🙂"],
-    zh: ["传统上，阿斯汤加练习者每周练几天？", "每周 6 天，全力以赴 💪", "我每天都练 😇", "医生说练 1 天休 2 天 👨‍⚕️", "一累就休息，美其名曰倾听身体 🙂"],
-    th: ["ตามแบบดั้งเดิม คนฝึก Ashtanga ฝึกสัปดาห์ละกี่วัน?", "สัปดาห์ละ 6 วัน จัดเต็ม 💪", "ฉันฝึกทุกวันเลย 😇", "หมอบอกฝึก 1 วัน พัก 2 วัน 👨‍⚕️", "เหนื่อยก็พัก ขี้เกียจก็พัก ฟังเสียงร่างกาย 🙂"],
+    en: ["How many days per week do Ashtanga practitioners practice traditionally?", "6 days per week, full power 💪", "I practice every day 😇", "Doctor said 1 day on, 2 days rest 👨‍⚕️", "Whenever I feel tired, listening to my body 🙂"],
+    zh: ["传统上，阿斯汤加练习者每周练几天？", "每周 6 天，全力以赴 💪", "我每天都练 😇", "医生说练 1 天休 2 天 👨‍⚕️", "一累就休息，倾听身体 🙂"],
+    th: ["ตามแบบดั้งเดิม คนฝึก Ashtanga ฝึกสัปดาห์ละกี่วัน?", "สัปดาห์ละ 6 วัน จัดเต็ม 💪", "ฉันฝึกทุกวันเลย 😇", "หมอบอกฝึก 1 วัน พัก 2 วัน 👨‍⚕️", "เหนื่อยเมื่อไหร่ก็พัก ฟังเสียงร่างกาย 🙂"],
     ru: ["Сколько дней в неделю традиционно практикуют аштангисты?", "6 дней в неделю, на полную 💪", "Я практикую каждый день 😇", "Доктор сказал: день практики, два дня отдыха 👨‍⚕️", "Только когда тело попросит, я же его слушаю 🙂"] },
   { answer: 1,
     en: ["How many breaths in headstand half bend?", "When I do it I can barely breathe 🥵", "Long 10 breaths 😌", "I can't even do 1 breath! 😤", "25 breaths"],
@@ -1344,7 +1344,7 @@ const QUIZ_QUESTIONS = [
     th: ["พันธะ (bandha) คืออะไร?", "เหมือนกลั้นอึ 💩", "ยกกล้ามเนื้ออุ้งเชิงกราน แล้วรู้สึกตัวเบา 🪽", "ผ้าโพกหัวอีกแบบ \"บันดาน่า\" 👳", "ย่อมาจาก \"ผ้าพันแผล\" 🩹"],
     ru: ["Что такое бандха?", "Это когда терпишь до туалета 💩", "Подтянуть тазовое дно и почувствовать лёгкость 🪽", "Ещё один вид платка, «бандана» 👳", "Бандаж по-индийски 🩹"] },
   { answer: 2,
-    en: ["What is the main idea of Ashtanga practice?", "Gain big muscles — yeah! 💪", "Handstand — I love it! 🤸", "Breathing, moving body and holding postures 🧘", "Nice photos to post on social media! 📸"],
+    en: ["What is the main idea of Ashtanga practice?", "Gain big muscles, yeah! 💪", "Handstand, I love it! 🤸", "Breathing, moving body and holding postures 🧘", "Nice photos to post on social media! 📸"],
     zh: ["阿斯汤加练习的核心是什么？", "练出大肌肉，耶！💪", "倒立，我最爱！🤸", "呼吸、动作和保持体式 🧘", "拍美照发朋友圈！📸"],
     th: ["หัวใจหลักของการฝึก Ashtanga คืออะไร?", "ปั้นกล้ามโตๆ เย้! 💪", "แฮนด์สแตนด์ รักเลย! 🤸", "หายใจ เคลื่อนไหวร่างกาย และค้างท่า 🧘", "ถ่ายรูปสวยๆ ลงโซเชียล! 📸"],
     ru: ["В чём главная идея практики Аштанги?", "Накачать большие мышцы, о да! 💪", "Стойка на руках, обожаю её! 🤸", "Дыхание, движение тела и удержание поз 🧘", "Красивые фото для соцсетей! 📸"] },
@@ -1925,6 +1925,7 @@ function applyLang(lang) {
   document.getElementById('photoH').textContent = t.photoH || 'Optional — for your share card';
   document.getElementById('quizTitle').textContent = t.quizTitle || 'Quick Ashtanga Quiz!';
   document.getElementById('quizHint').textContent = t.quizHint || "1 quick question before you're done";
+  if (currentStep === 8 && quizQ1.length) renderQuiz('quizAContainer', quizQ1, 1);
   const stTitleEl = document.getElementById('successTitle');
   if (stTitleEl) stTitleEl.textContent = t.successTitle;
   document.getElementById('successMsg').innerHTML = t.successMsg;
