@@ -37,14 +37,26 @@ async function liveBkkName(req, id) {
 }
 
 // Boonchu's Telegram hears of every journal entry an aybkk.net member writes (Boonchu, 10 Dec 2026): who, the
-// practice day, the last asana, what was hard, the first words of the note, and a link to the whole journal.
-// China workshop journals stay quiet. Fire and forget: never holds up the student's answer.
+// practice day, what was hard, the note on the last asana and the practice note (their first words), and a link to
+// the whole journal. Only a journal id that belongs to a profile (the name comes from it, never from the request),
+// so a made-up bkk- id sends nothing; at most one ping a minute per journal and 60 an hour, so nobody can flood
+// the chat the payment alerts share. China workshop journals stay quiet. Fire and forget: never holds up the answer.
+// Cut by characters, not UTF-16 halves: half an emoji makes Telegram refuse the whole message.
 const oneLine = (v, n) => { const t = (Array.isArray(v) ? v.join(', ') : String(v || ''))
   .replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
-  return t.length > n ? t.slice(0, n - 1) + '…' : t; };
-function journalPing(req, id, name, e) {
+  const a = Array.from(t);
+  return a.length > n ? a.slice(0, n - 1).join('') + '…' : t; };
+const PING_GAP_MS = 60e3, PING_PER_HOUR = 60, pingLast = new Map(), pingHour = [];
+function journalPing(req, id, memberName, e) {
   const ready = req.app && req.app.locals && req.app.locals.bkkReady;
-  if (!ready || !/^bkk-/.test(String(id || ''))) return;
+  if (!ready || !memberName || !/^bkk-/.test(String(id || ''))) return;
+  const now = Date.now();
+  if (now - (pingLast.get(id) || 0) < PING_GAP_MS) return;
+  while (pingHour.length && now - pingHour[0] > 3600e3) pingHour.shift();
+  if (pingHour.length >= PING_PER_HOUR) return;
+  pingLast.set(id, now); pingHour.push(now);
+  if (pingLast.size > 5000) pingLast.clear();
+  const name = memberName;
   const day = /^\d{4}-\d{2}-\d{2}$/.test(e.sessionDate || '')
     ? new Date(e.sessionDate + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
     : 'today';
@@ -53,7 +65,9 @@ function journalPing(req, id, name, e) {
   if (e.lastAsana) parts.push('last asana ' + oneLine(e.lastAsana, 40));
   const hard = oneLine(e.difficultToday, 60);
   if (hard) parts.push('hard: ' + hard);
-  const note = oneLine(e.practiceNotes || e.lastAsanaNote, 160);
+  const asanaNote = oneLine(e.lastAsanaNote, 100);
+  if (asanaNote) parts.push(`last asana: "${asanaNote}"`);
+  const note = oneLine(e.practiceNotes, 160);
   if (note) parts.push(`"${note}"`);
   const base = (process.env.PUBLIC_BASE_URL || 'https://cn.aybkk.net').replace(/\/$/, '');
   const text = parts.join(' · ') + `\n${base}/my-journal.html?id=${encodeURIComponent(id)}`;
@@ -205,7 +219,7 @@ router.post('/checkin', async (req, res) => {
     if (live && live !== student.properties.name) {
       await session.run('MATCH (s:Student {id: $id}) SET s.name = $name', { id: student.properties.id, name: live });
     }
-    journalPing(req, studentIdVal, live || student.properties.name,
+    journalPing(req, studentIdVal, live,
       { isTap, daysPracticed, bodyFeel, lastAsana, lastAsanaNote, difficultToday, practiceNotes, sessionDate: day });
     res.json({ 
       success: true, 

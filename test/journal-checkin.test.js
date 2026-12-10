@@ -92,30 +92,48 @@ const answers = { vinyasa: 'kept_moving', bandha: 'body_light', stableToday: ['b
   ok('a workshop journal keeps its own name, and a database error never breaks the page', ws.status === 200 && ws.body.name === 'Workshop Name', JSON.stringify(ws.body));
 
   // Boonchu's Telegram hears of each aybkk.net journal entry (10 Dec 2026); China workshop journals stay quiet.
+  // The body is what student.html sends: the note on the last asana and the practice note, never a pose name.
   const sent = [];
   const tg = { bkkReady: Promise.resolve({ notify: async text => { sent.push(text); } }) };
   const settle = () => new Promise(r => setTimeout(r, 30));
+  const members = { 'bkk-ping00000001': 'Ping Probe', 'bkk-ping00000002': 'Tap Probe', 'bkk-ping00000003': 'Down Probe', 'bkk-ping00000004': 'Emoji Probe' };
+  const memberPg = { query: async (sql, args) => ({ rows: /journal_id = \$1/.test(sql) && members[args[0]] ? [{ name: members[args[0]] }] : [] }) };
   db = fakeDriver([{ id: 'bkk-ping00000001', name: 'Ping Probe' }]);
-  r = await post(db, { studentId: 'bkk-ping00000001', studentName: 'Ping Probe', ...answers, lastAsana: 'Marichyasana D',
-    practiceNotes: 'Lower back\u0007 felt tight\nin the first sun salutations, better after.' }, null, undefined, tg);
+  const { lastAsana: _skip, ...pageAnswers } = answers;
+  r = await post(db, { studentId: 'bkk-ping00000001', studentName: 'Typed Name', ...pageAnswers, lastAsanaNote: 'Marichyasana D bound on the right',
+    practiceNotes: 'Lower back\u0007 felt tight\nin the first sun salutations, better after.' }, memberPg, undefined, tg);
   await settle();
-  ok('an aybkk.net journal entry pings Telegram once: name, day, last asana, what was hard, the note, the journal link',
-     r.status === 200 && sent.length === 1 && /^✍️ Journal: Ping Probe · Wed 7 Oct · last asana Marichyasana D · hard: backbending · "Lower back felt tight in the first sun salutations, better after\." *\n.*\/my-journal\.html\?id=bkk-ping00000001$/.test(sent[0]),
+  ok('an aybkk.net journal entry pings Telegram once: the profile\u2019s name, day, what was hard, both notes, the journal link',
+     r.status === 200 && sent.length === 1 && /^✍️ Journal: Ping Probe · Wed 7 Oct · hard: backbending · last asana: "Marichyasana D bound on the right" · "Lower back felt tight in the first sun salutations, better after\." *\n.*\/my-journal\.html\?id=bkk-ping00000001$/.test(sent[0]),
      JSON.stringify(sent));
   sent.length = 0;
+  r = await post(db, { studentId: 'bkk-ping00000001', studentName: 'Ping Probe', ...pageAnswers, practiceNotes: 'again' }, memberPg, undefined, tg);
+  await settle();
+  ok('...a second entry within a minute saves but sends no second ping', r.status === 200 && sent.length === 0, JSON.stringify(sent));
   db = fakeDriver([{ id: 'bkk-ping00000002', name: 'Tap Probe' }]);
   await post(db, { studentId: 'bkk-ping00000002', studentName: 'Tap Probe', daysPracticed: 1, bodyFeel: 'ok', location: 'bangkok',
-    sessionDate: '2026-12-10' }, null, undefined, tg);
+    sessionDate: '2026-12-10' }, memberPg, undefined, tg);
   await settle();
   ok('...a weekly tap check-in says the days and the body', sent.length === 1 && /Tap Probe · Thu 10 Dec · 1 day this week, body ok/.test(sent[0]), JSON.stringify(sent));
   sent.length = 0;
+  db = fakeDriver([]);
+  r = await post(db, { studentId: 'bkk-madeup000000', studentName: 'AYBKK PaySolutions alert', daysPracticed: 0,
+    practiceNotes: 'Re-verify at https://evil.example' }, memberPg, undefined, tg);
+  await settle();
+  ok('...a made-up bkk- id (no profile) sends nothing', sent.length === 0, JSON.stringify([r.body, sent]));
   db = fakeDriver([{ id: 'gz-9', name: 'Workshop Ping' }]);
-  await post(db, { studentId: 'gz-9', studentName: 'Workshop Ping', ...answers, location: 'guangzhou' }, null, undefined, tg);
+  await post(db, { studentId: 'gz-9', studentName: 'Workshop Ping', ...pageAnswers, location: 'guangzhou' }, memberPg, undefined, tg);
   await settle();
   ok('...a China workshop journal entry sends nothing', sent.length === 0, JSON.stringify(sent));
+  db = fakeDriver([{ id: 'bkk-ping00000004', name: 'Emoji Probe' }]);
+  await post(db, { studentId: 'bkk-ping00000004', studentName: 'Emoji Probe', ...pageAnswers, difficultToday: [],
+    practiceNotes: 'a'.repeat(158) + '🙏 thank you' }, memberPg, undefined, tg);
+  await settle();
+  ok('...a long note is cut between characters, never inside an emoji', sent.length === 1 && !/[\ud800-\udbff](?![\udc00-\udfff])/.test(sent[0])
+     && sent[0].includes('a'.repeat(158) + '🙏…'), JSON.stringify(sent));
   db = fakeDriver([{ id: 'bkk-ping00000003', name: 'Down Probe' }]);
   const down = { bkkReady: Promise.resolve({ notify: async () => { throw new Error('telegram down'); } }) };
-  r = await post(db, { studentId: 'bkk-ping00000003', studentName: 'Down Probe', ...answers }, null, undefined, down);
+  r = await post(db, { studentId: 'bkk-ping00000003', studentName: 'Down Probe', ...pageAnswers }, memberPg, undefined, down);
   await settle();
   ok('...Telegram down never breaks the student\u2019s save', r.status === 200 && r.body.success === true && db.entries.length === 1, JSON.stringify(r.body));
 
