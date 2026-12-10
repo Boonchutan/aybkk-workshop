@@ -8,3 +8,4 @@
 - Plato daily run paused (expected). Carne posted (0 new leads, 2 open, 0 due).
 - Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
 - Inbox 07:08: 1 new, 0 hot. 2 older threads still waiting.
+13:08 check-in: course prices still waiting (Sun 13 Dec, 3 days). Carne's 2 quiet leads (2nd mention today). No reminders due. Inbox 13:08: 3 new in 1 LINE thread, 1 needs a reply, 0 hot.
