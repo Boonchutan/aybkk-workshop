@@ -1,0 +1,173 @@
+{
+ "title_zh": "体操、HIIT、自重训练和阿斯汤加的区别",
+ "captions": [
+  {
+   "i": 0,
+   "zh": "加上拉伸",
+   "back": "add stretching"
+  },
+  {
+   "i": 1,
+   "zh": "加上收束",
+   "back": "add bandha"
+  },
+  {
+   "i": 2,
+   "zh": "不停歇⋯⋯",
+   "back": "non-stop..."
+  },
+  {
+   "i": 3,
+   "zh": "反复活动身体",
+   "back": "move your body again and again"
+  },
+  {
+   "i": 4,
+   "zh": "就是运动",
+   "back": "that's exercise"
+  },
+  {
+   "i": 5,
+   "zh": "反复活动身体",
+   "back": "move your body again and again"
+  },
+  {
+   "i": 6,
+   "zh": "加上负重",
+   "back": "add weight (load)"
+  },
+  {
+   "i": 7,
+   "zh": "就是力量训练",
+   "back": "that's weight (strength) training"
+  },
+  {
+   "i": 8,
+   "zh": "反复活动身体",
+   "back": "move your body again and again"
+  },
+  {
+   "i": 9,
+   "zh": "加上负重",
+   "back": "add weight (load)"
+  },
+  {
+   "i": 10,
+   "zh": "不停歇，就是循环训练",
+   "back": "non-stop, that's circuit training"
+  },
+  {
+   "i": 11,
+   "zh": "反复活动身体",
+   "back": "move your body again and again"
+  },
+  {
+   "i": 12,
+   "zh": "尽全力做，短暂休息",
+   "back": "go all out, short rest"
+  },
+  {
+   "i": 13,
+   "zh": "就是高强度",
+   "back": "that's high-intensity"
+  },
+  {
+   "i": 14,
+   "zh": "间歇训练",
+   "back": "interval training"
+  },
+  {
+   "i": 15,
+   "zh": "HIIT",
+   "back": "HIIT"
+  },
+  {
+   "i": 16,
+   "zh": "反复活动身体",
+   "back": "move your body again and again"
+  },
+  {
+   "i": 17,
+   "zh": "用自己的体重",
+   "back": "with your own body weight"
+  },
+  {
+   "i": 18,
+   "zh": "就是自重训练",
+   "back": "that's bodyweight training (calisthenics)"
+  },
+  {
+   "i": 19,
+   "zh": "反复活动身体",
+   "back": "move your body again and again"
+  },
+  {
+   "i": 20,
+   "zh": "用自己的体重",
+   "back": "with your own body weight"
+  },
+  {
+   "i": 21,
+   "zh": "加上空翻和跳跃",
+   "back": "add flips and jumps"
+  },
+  {
+   "i": 22,
+   "zh": "就是体操",
+   "back": "that's gymnastics"
+  },
+  {
+   "i": 23,
+   "zh": "反复活动身体",
+   "back": "move your body again and again"
+  },
+  {
+   "i": 24,
+   "zh": "用自己的体重",
+   "back": "with your own body weight"
+  },
+  {
+   "i": 25,
+   "zh": "加上呼吸",
+   "back": "add breathing"
+  },
+  {
+   "i": 26,
+   "zh": "加上拉伸",
+   "back": "add stretching"
+  },
+  {
+   "i": 27,
+   "zh": "加上收束",
+   "back": "add bandha"
+  },
+  {
+   "i": 28,
+   "zh": "不停歇",
+   "back": "non-stop"
+  },
+  {
+   "i": 29,
+   "zh": "就是阿斯汤加瑜伽",
+   "back": "that's Ashtanga yoga"
+  },
+  {
+   "i": 30,
+   "zh": "来 AYBKK 试试吧",
+   "back": "come try it at AYBKK"
+  }
+ ],
+ "labels": {
+  "EXERCISE": "运动",
+  "WEIGHT TRAINING": "力量训练",
+  "CIRCUIT TRAINING": "循环训练",
+  "HIIT": "HIIT",
+  "CALISTHENICS": "自重训练",
+  "GYMNASTICS": "体操",
+  "ASHTANGA YOGA": "阿斯汤加瑜伽",
+  "AYBKK": "AYBKK",
+  "REST": "休息",
+  "BANDHA": "收束"
+ },
+ "notes": "The two translators agreed on almost everything. I took A's wording wherever they differed, and B's points about consistency. I checked every caption against its English chunk and its time in caps_en_list.json. I wrote no files and posted nothing.\n\nHow the ladder works: every rung uses the same three pieces. The fixed line 反复活动身体 (\"move your body again and again\"), then 加上X (\"add X\"), then 就是Y (\"that's Y\"). The one exception is \"with your body weight\", which is always 用自己的体重 (\"using your own body weight\"). That is a swap, not an addition, so \"add\" would be wrong there. The result reads in Chinese the way it does in English, one thing added per line.\n\nEach real choice, with the reason:\n- Refrain: 反复活动身体, the same 6 characters all 7 times. I picked it over B's 重复地活动身体 (7 characters). 反复 is the everyday spoken \"again and again\", while 地 makes B's version sound a little written. It is also one character shorter: about 3 per second, an easy read.\n- Hook (0-2): 加上拉伸 / 加上收束 / 不停歇⋯⋯. These are word for word the captions you use later at 26-28, so the opening previews the payoff and pays off when it comes back. The ⋯⋯ on the third line leaves the opening hanging, which suits a hook.\n- Calisthenics: 自重训练 (\"bodyweight training\"), not 徒手训练 (\"bare-hands training\"). Both translators chose it. It is the term mainland gyms, the Keep app, Bilibili and Xiaohongshu commonly use. The main reason, though, is that 自重 literally means \"own weight\", so the line before it, 用自己的体重 (\"your own body weight\"), explains the name as the viewer hears it. 徒手 stresses \"no equipment\", which is not your point. Never 健美操, which means aerobics.\n- Bandha: 收束, in the hook, at 27 and on the label. Mainland Ashtanga students use it, and this repo's Chinese pages already use 收束 / 收束法. 班达 is a sound-only spelling that a non-practitioner cannot read (and in your repo it means a bandana). Even someone who does not do yoga roughly gets 收束: \"drawing in, locking\".\n- Weight training: 力量训练, the plain mainland gym word. \"With weight\" is 加上负重 (\"add load\"). I did not use 负重训练, which echoes the English more closely but sounds technical.\n- Circuit training: 循环训练, the standard term. Caption 10 adds 就是 (\"that's\"), which you don't say there, so it matches the other rungs. It is grammar only and adds no meaning.\n- HIIT: spread over its three time slots as 就是高强度 / 间歇训练 / HIIT. 高强度间歇训练 is the standard mainland name, and the last slot keeps the Latin letters, as your rules ask. 就是高强度 is the tightest caption in the reel: 5 characters in 0.71 s, 7 a second, the top of your range. I kept it because 就是 is the signal word every rung starts with, so it is read at a glance. It also runs straight into 间歇训练, which gives the full phrase 2.3 s on screen.\n- \"As hard as you can with short rest\": 尽全力做，短暂休息 (\"go all out, short rest\"), the way a coach says it. Its 休息 is the same word as the REST label.\n- Gymnastics: 体操. \"Flips\" is 空翻, the real gymnastics word.\n- Stretching: 拉伸, the plain word used in both gyms and yoga studios. 伸展 sounds more like a textbook. The same word is used in the hook and at 26.\n- Exercise: 运动, the everyday word (\"你平时运动吗?\", \"do you exercise?\"). 锻炼 is the alternative, but it narrows it to \"working out\".\n- Non-stop: 不停歇 every time (2, 10, 28). 不间断 is more formal.\n- Ashtanga: 阿斯汤加瑜伽 at 29 and on the label, as your house rule says.\n- Last line: 来 AYBKK 试试吧, \"come try it at AYBKK\". 吧 is only the normal friendly ending, with no 欢迎 (\"welcome\") and no other selling words. The spaces around AYBKK make the Latin letters easier to read in burned-in captions.\n- Title: 体操、HIIT、自重训练和阿斯汤加的区别, \"the difference between gymnastics, HIIT, bodyweight training and Ashtanga\". It keeps your order of the four and uses the same 自重训练 as the captions. \"的区别\" (\"the difference\") is how a mainland short-video title says \"how each one works\". B's 各怎么练 means \"how each one is trained\", which is less what the video does. It is 20 characters if HIIT counts as 4, about 18 Chinese characters wide, so one line. If it is too wide, drop 和 for 、 and keep the rest.\n\nChecks passed:\n- All 31 captions fit on one line. The longest are 10 and 12, at 10 and 9 characters, with the comma inside the line.\n- Apart from 13 (7 per second, explained above), reading speed is 2.6 to 5.3 characters a second.\n- No caption ends in ，or 。.\n- Every label uses exactly the same word as its caption.\n- Nothing is added that you don't say, and there are no health claims."
+}

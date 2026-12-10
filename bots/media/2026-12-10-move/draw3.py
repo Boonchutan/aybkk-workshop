@@ -17,6 +17,8 @@ ZFONT = '/tmp/claude-0/-home-user-aybkk-workshop/5fef75e8-f96a-51ec-a2b6-837dec3
 ZH = '--zh' in sys.argv
 ZMAP = {'EXERCISE': '运动', 'WEIGHT TRAINING': '重量训练', 'CIRCUIT TRAINING': '循环训练', 'HIIT': 'HIIT', 'CALISTHENICS': '自重训练',
         'GYMNASTICS': '体操', 'ASHTANGA YOGA': '阿斯汤加瑜伽', 'AYBKK': 'AYBKK', 'REST': '休息', 'BANDHA': '班达'}
+if ZH and os.path.exists(bmap.B + 'work/zh_final.json'):       # labels from the reviewed translation
+    import json as _j; ZMAP.update(_j.load(open(bmap.B + 'work/zh_final.json'))['labels'])
 FONTS = {}
 def font(sz):
     k = ('zh' if ZH else 'en', sz)
