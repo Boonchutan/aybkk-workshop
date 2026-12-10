@@ -23,15 +23,15 @@ SIN7 = round(153.70 - (bmap.m2n(46.52) - N(L7)), 3)     # v2: 'with stretching' 
 BL = [
  (0.0,        'dji.mov',     153.60, 0, DW, [(0, 580)], 'HOOK: red-tank teacher steadies a standing leg-behind-head (Durvasasana)'),
  (H0 + 0.00,  'dji.mov',       1.00, 0, 1150, [(0, 966)], 'L1 exercise: busy room, teacher among the students (v2: tighter, no close face)'),
- (H0 + 4.27,  'IMG_9136.MOV',  3.90, 0, IW, [(0, 1200)], 'L2 weight: packed room, front-on (v3: runs on, replaces the close-backside room shot)'),
- (H0 + 7.07,  'IMG_9128.MOV',  5.00, 0, 1900, [(0, 1098)], 'L2: back corner, teacher hand-on'),
+ (H0 + 4.27,  'IMG_9136.MOV',  4.35, 0, IW, [(0, 1200)], 'L2 weight: packed room, front-on (v3: runs on, replaces the close-backside room shot)'),
+ (H0 + 7.07,  'IMG_9128.MOV',  5.00, 120, 1900, [(0, 820)], 'L2: back corner, teacher hand-on (v4: both heads above the caption, hands below)'),
  (H0 + 8.98,  'IMG_9136.MOV', 13.30, 150, 1700, [(0, 660)], 'L3 non-stop: red-tank teacher opens a seated student\'s shoulder (v2: replaces the wheel close-up)'),
  (H0 + 10.78, 'IMG_9136.MOV',  8.70, 0, IW, [(0, 1250)], 'L3: calm deep room (v2: ends before the stare)'),
  (H0 + 11.48, 'dji.mov',       6.62, 0, DW, [(0, 800)], 'L3-L4: kick-up into handstand, held by the teacher (v2: one run, no jump cut)'),
  (H0 + 19.313,'dji.mov',      30.083, 0, 1200, [(0, 1114)], 'L4-L6: held handstand, then the teacher takes it over into a backbend (v2: one run, punched in)'),
  (H0 + 34.69, 'IMG_9128.MOV',  8.60, 0, IW, [(0, 1630)], 'L7 Ashtanga: leg-behind-head, then full Kapotasana'),
  (L7,         'dji.mov',      SIN7, 0, DW, [(0, 580)], 'L7: the hook shot returns on the same words (red-tank teacher, standing leg-behind-head)'),
- (H0 + 44.40, 'dji.mov',     169.50, 20, 1250, [(0, 930)], 'CTA: teacher assist, full room, to the last frame (v3: his face below the caption, hands on the student in view)'),
+ (H0 + 44.40, 'dji.mov',     169.50, 20, 1250, [(0, 1150)], 'CTA: teacher assist, full room, to the last frame (v3: his face below the caption, hands on the student in view)'),
 ]
 def snap(t): return round(t * FPS) / FPS
 def pieces():
@@ -72,7 +72,7 @@ def main():
                     '-af', f'highpass=f=110,lowpass=f=7500,loudnorm=I=-30:TP=-9:LRA=6,afade=t=in:d=0.4,afade=t=out:st={NF / FPS - 0.3:.3f}:d=0.3', bed], check=True)
     args = [FF, '-loglevel', 'error', '-y', '-i', B + 'work/aroll_video.mp4', '-i', B + 'work/aroll_audio.wav', '-i', B + 'work/box.mp4',
             '-loop', '1', '-i', B + 'work/pc/mask.png', '-i', B + ('work/draw_zh.mov' if zh else 'work/draw.mov'),
-            '-i', B + ('work/caps_zh.mov' if zh else ('work/caps_sq.mov' if BW == BH else 'work/caps.mov')), '-loop', '1', '-i', B + ('work/title_zh.png' if zh else 'work/title.png'), '-i', bed]
+            '-i', B + (('work/caps_zh_sq.mov' if BW == BH else 'work/caps_zh.mov') if zh else ('work/caps_sq.mov' if BW == BH else 'work/caps.mov')), '-loop', '1', '-i', B + ('work/title_zh.png' if zh else 'work/title.png'), '-i', bed]
     lst = '--list' in sys.argv
     if lst: args += ['-i', B + ('work/list_zh.mov' if zh else 'work/list.mov')]
     if lst: args[args.index(B + ('work/draw_zh.mov' if zh else 'work/draw.mov'))] = B + ('work/draw_zh_nl.mov' if zh else 'work/draw_nl.mov')

@@ -1,5 +1,7 @@
 # Team board (last 14 days, newest first)
 
+- 2026-12-11 plato chat: Move-your-body v4 LIST ZH (Chinese list version, square box, check fixes) sent to Boonchu.
+
 ## 2026-12-10 · machiavelli
 
 # Machiavelli, 10 Dec 2026

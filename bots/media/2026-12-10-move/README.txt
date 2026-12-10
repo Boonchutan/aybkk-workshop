@@ -24,3 +24,14 @@ v4 LIST version (10 Dec, Boonchu: 'text on screen, list on the left side, arrow 
 - draw3.py --nolabels: sport names removed from the drawings (the list names them).
 - Square box 600x600 at (240, 1300); square crops keep bodies and mats; faces placed below the caption line; square captions wrap at 700 px (may run a little past the box over his shirt) to keep most captions to one row.
 - comp3.py out --list.
+
+v4 fixes + Chinese list version (10-11 Dec 2026)
+- Independent check of v4 LIST: sync fine. Box crops fixed: b02 IMG_9136 starts 4.35 (no blurred head at the cut);
+  b03 IMG_9128 5.00 at x 120, top 820 (both heads above the caption, the hand-on below it); CTA b10 top 1150 (the whole
+  assist shows, not just hands). b09 was a stale cached piece (old top 640): delete work/pc/bNN.mp4 whenever BL changes.
+  List: Breathing pops at 41.90 (he pauses after "with"). English v4 was already posted before these fixes.
+- Chinese list version: list.py --zh reads list_zh.json (native-checked: 反复活动, 负重, 不停歇, 尽全力, 短暂休息,
+  自身体重, 空翻跳跃, 呼吸, 拉伸, 收束; pills 运动 力量训练 循环训练 HIIT 自重训练 体操 阿斯汤加|瑜伽, "|" = line break).
+  Noto Sans SC 900, never split a Chinese word (the font shrinks), row height 54 so arrows clear the glyphs.
+  capszh.py --square writes caps_zh_sq.mov (lines up to 700 px). draw_zh_nl.mov = copy of draw_nl.mov (only AYBKK label left).
+  Build: capszh.py --square; list.py work/list_zh.mov --zh; comp3.py "work/Move your body v4 LIST ZH.mp4" --zh --list

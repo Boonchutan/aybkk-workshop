@@ -11,10 +11,10 @@
   "keys": [
    [
     0,
-    1098
+    580
    ]
   ],
-  "top": 1098,
+  "top": 580,
   "what": "HOOK: red-tank teacher steadies a standing leg-behind-head (Durvasasana)"
  },
  {
@@ -29,10 +29,10 @@
   "keys": [
    [
     0,
-    1058
+    966
    ]
   ],
-  "top": 1058,
+  "top": 966,
   "what": "L1 exercise: busy room, teacher among the students (v2: tighter, no close face)"
  },
  {
@@ -41,24 +41,16 @@
   "b": 9.916666666666666,
   "n": 68,
   "src": "IMG_9136.MOV",
-  "sin": 3.9,
+  "sin": 4.35,
   "x": 0,
   "w": 2160,
   "keys": [
    [
     0,
-    1373
-   ],
-   [
-    1.9,
-    1373
-   ],
-   [
-    2.83,
-    1300
+    1200
    ]
   ],
-  "top": 1373,
+  "top": 1200,
   "what": "L2 weight: packed room, front-on (v3: runs on, replaces the close-backside room shot)"
  },
  {
@@ -68,16 +60,16 @@
   "n": 45,
   "src": "IMG_9128.MOV",
   "sin": 5.0,
-  "x": 0,
+  "x": 120,
   "w": 1900,
   "keys": [
    [
     0,
-    1250
+    820
    ]
   ],
-  "top": 1250,
-  "what": "L2: back corner, teacher hand-on"
+  "top": 820,
+  "what": "L2: back corner, teacher hand-on (v4: both heads above the caption, hands below)"
  },
  {
   "i": 4,
@@ -91,10 +83,10 @@
   "keys": [
    [
     0,
-    1000
+    660
    ]
   ],
-  "top": 1000,
+  "top": 660,
   "what": "L3 non-stop: red-tank teacher opens a seated student's shoulder (v2: replaces the wheel close-up)"
  },
  {
@@ -109,10 +101,10 @@
   "keys": [
    [
     0,
-    1423
+    1250
    ]
   ],
-  "top": 1423,
+  "top": 1250,
   "what": "L3: calm deep room (v2: ends before the stare)"
  },
  {
@@ -127,10 +119,10 @@
   "keys": [
    [
     0,
-    1000
+    800
    ]
   ],
-  "top": 1000,
+  "top": 800,
   "what": "L3-L4: kick-up into handstand, held by the teacher (v2: one run, no jump cut)"
  },
  {
@@ -145,10 +137,10 @@
   "keys": [
    [
     0,
-    1210
+    1114
    ]
   ],
-  "top": 1210,
+  "top": 1114,
   "what": "L4-L6: held handstand, then the teacher takes it over into a backbend (v2: one run, punched in)"
  },
  {
@@ -163,26 +155,10 @@
   "keys": [
    [
     0,
-    1803
-   ],
-   [
-    0.5,
-    1873
-   ],
-   [
-    1.0,
-    1973
-   ],
-   [
-    2.4,
-    2093
-   ],
-   [
-    3.6,
-    2123
+    1630
    ]
   ],
-  "top": 1803,
+  "top": 1630,
   "what": "L7 Ashtanga: leg-behind-head, then full Kapotasana"
  },
  {
@@ -197,10 +173,10 @@
   "keys": [
    [
     0,
-    1098
+    580
    ]
   ],
-  "top": 1098,
+  "top": 580,
   "what": "L7: the hook shot returns on the same words (red-tank teacher, standing leg-behind-head)"
  },
  {
@@ -215,10 +191,10 @@
   "keys": [
    [
     0,
-    1478
+    1150
    ]
   ],
-  "top": 1478,
+  "top": 1150,
   "what": "CTA: teacher assist, full room, to the last frame (v3: his face below the caption, hands on the student in view)"
  }
 ]

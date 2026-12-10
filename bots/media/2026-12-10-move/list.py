@@ -21,7 +21,7 @@ LINES = [
  (17.54, 26.14, [('Repetition', 18.37), ('As hard as you can', 19.78), ('Short rest', 21.09)], ('HIIT', 22.25)),
  (26.24, 31.18, [('Repetition', 27.10), ('Body weight', 28.62)], ('Calisthenics', 29.70)),
  (31.28, 37.87, [('Repetition', 32.05), ('Body weight', 33.60), ('Flips & jumps', 34.72)], ('Gymnastics', 36.45)),
- (37.97, END, [('Repetition', 38.74), ('Body weight', 40.30), ('Breathing', 41.70), ('Stretching', 42.74), ('Bandha', 43.88), ('Non-stop', 45.20)], ('Ashtanga yoga', 46.30)),
+ (37.97, END, [('Repetition', 38.74), ('Body weight', 40.30), ('Breathing', 41.90), ('Stretching', 42.74), ('Bandha', 43.88), ('Non-stop', 45.20)], ('Ashtanga yoga', 46.30)),
 ]
 ZT = {}
 if ZH and os.path.exists(B + 'work/list_zh.json'): ZT = json.load(open(B + 'work/list_zh.json'))
@@ -39,15 +39,15 @@ def ease_back(x):
     x = cl(x); c1 = 1.70158; c3 = c1 + 1
     return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2
 def wrap(txt, f, maxw):
-    if f.getlength(txt) <= maxw: return [txt]
-    if ZH:
-        k = len(txt) // 2; return [txt[:k], txt[k:]]
+    if '|' in txt: return txt.split('|')
+    if f.getlength(txt) <= maxw or ZH: return [txt]      # ZH: never split a word, the font shrinks instead
     ws = txt.split(); best = None
     for k in range(1, len(ws)):
         a, b = ' '.join(ws[:k]), ' '.join(ws[k:]); m = max(f.getlength(a), f.getlength(b))
         if best is None or m < best[0]: best = (m, [a, b])
     return best[1] if best else [txt]
 SZ, PSZ, LHT, ARH = 42, 42, 44, 34
+if ZH: LHT = 54          # Chinese glyphs fill the whole em box: more room before the arrow
 INK = (24, 22, 26, 255); HALO = (255, 255, 255, 240)
 PS = {}
 PX0, PMAX = 20, 192          # pill: left edge and widest text (pill right edge stays <= 228, clear of his ear)
@@ -57,7 +57,9 @@ def layout(items, result):
     for i, (txt, t) in enumerate(items):
         txt = ZT.get(txt, txt); rows = wrap(txt, f, MAXW)
         if i: out.append(('arrow', y, t)); y += ARH
-        out.append(('item', y, t, rows)); y += LHT * len(rows)
+        isz = SZ
+        while max(font(isz).getlength(r) for r in rows) > MAXW and isz > 30: isz -= 1
+        out.append(('item', y, t, rows, isz)); y += LHT * len(rows)
     if result:
         txt = ZT.get(result[0], result[0]); fp = font(PSZ); rows = wrap(txt, fp, PMAX)
         ps = PSZ
@@ -90,7 +92,7 @@ def render(t):
         s = 0.6 + 0.4 * ease_back((t - te) / 0.32)
         rows = e[3]
         if kind == 'item':
-            f = font(int(SZ * s))
+            f = font(int(e[4] * s))
             for r, row in enumerate(rows): d.text((X0, y + r * LHT * s), row, font=f, fill=INK, stroke_width=2, stroke_fill=(255, 255, 255, 255))
         else:
             ps = e[4]; fp = font(int(ps * s)); w = max(fp.getlength(r) for r in rows); rh = int(ps * 1.25 * s)
