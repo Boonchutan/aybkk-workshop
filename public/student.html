@@ -995,6 +995,10 @@ const T = {
     lastAsanaH: '记录你的真实感受',
     lastAsanaPlaceholder: '写下你的体验...',
     nextBtn: '下一步',
+    continueBtn: '继续',
+    skipQuiz: '跳过小测验',
+    shareBtn: '保存并分享 📷',
+    doneBtn: '完成',
     submitBtn: '提交',
     skipBtn: '跳过',
     successTitle: '感谢你 🙏',
@@ -1005,8 +1009,8 @@ const T = {
     welcomeStartBtn: '开始记录',
     photoQ: '添加照片！',
     photoH: '可选 — 最多4张',
-    quizTitle: '快速瑜伽小测验！',
-    quizHint: '完成前回答1个问题',
+    quizTitle: '阿斯汤加小测验！',
+    quizHint: '完成前，先答 1 道小题',
     quizNext: '下一题 →',
     quizComplete: '完成测验',
     quizCorrect: '🥳🎊 正确！',
@@ -1129,6 +1133,10 @@ const T = {
     lastAsanaH: 'เขียนประสบการณ์จริงของคุณ',
     lastAsanaPlaceholder: 'เขียนเลย...',
     nextBtn: 'ถัดไป',
+    continueBtn: 'ต่อไป',
+    skipQuiz: 'ข้ามคำถาม',
+    shareBtn: 'บันทึกและแชร์ 📷',
+    doneBtn: 'เสร็จแล้ว',
     submitBtn: 'ส่ง',
     skipBtn: 'ข้าม',
     successTitle: 'ขอบคุณ 🙏',
@@ -1139,8 +1147,8 @@ const T = {
     welcomeStartBtn: 'เริ่มบันทึก',
     photoQ: 'เพิ่มรูปของคุณ!',
     photoH: 'ไม่บังคับ — สำหรับการ์ดแชร์',
-    quizTitle: 'ทดสอบ Ashtanga ควิก!',
-    quizHint: 'ตอบ 1 ข้อก่อนเสร็จ',
+    quizTitle: 'ควิซ Ashtanga สั้นๆ!',
+    quizHint: 'อีกแค่ 1 ข้อ ก็เสร็จแล้ว',
     quizNext: 'ข้อถัดไป →',
     quizComplete: 'เสร็จสิ้น',
     quizCorrect: '🥳🎊 ถูกต้อง!',
@@ -1194,6 +1202,10 @@ const T = {
     lastAsanaH: 'Опишите ваш реальный опыт',
     lastAsanaPlaceholder: 'Напишите о вашем опыте...',
     nextBtn: 'Далее',
+    continueBtn: 'Продолжить',
+    skipQuiz: 'Пропустить вопрос',
+    shareBtn: 'Сохранить и поделиться 📷',
+    doneBtn: 'Готово',
     submitBtn: 'Отправить',
     skipBtn: 'Пропустить',
     successTitle: 'Спасибо 🙏',
@@ -1205,7 +1217,7 @@ const T = {
     photoQ: 'Добавьте фото!',
     photoH: 'Необязательно — для открытки',
     quizTitle: 'Быстрая викторина по Аштанга-йоге!',
-    quizHint: '1 вопрос перед завершением',
+    quizHint: '1 короткий вопрос перед завершением',
     quizNext: 'Далее →',
     quizComplete: 'Завершить',
     quizCorrect: '🥳🎊 Правильно!',
@@ -1279,20 +1291,73 @@ const totalSteps = 9; // 0=register, 1-6=questions, 7=photo, 8-9=quiz
 // =====================
 // QUIZ DATA
 // =====================
+// One [question, 4 options] per language; options keep the order, so `answer` holds for all.
 const QUIZ_QUESTIONS = [
-  { q: 'Who is the creator of the Ashtanga yoga method we practice?', options: ['Guru Purnima', 'Guru Sharath Jois', 'Guru Patanjali', 'Guru Pattabhi Jois 🙏'], answer: 3 },
-  { q: 'What is the translation of "ashtanga"?', options: ['Put tangerine 🍊 over ashes 🔥', 'Eight limbs of Yoga 🧘', 'The process of making soup 🍲', "It's a thong underwear 🩲"], answer: 1 },
-  { q: 'How many times do we repeat Suryanamaskara A?', options: ['I repeat a few times to warm up', '5 times is tradition', 'No sun in my city — none! 🤷', 'What are you talking about? 🤔'], answer: 1 },
-  { q: 'How many vinyasa in Suryanamaskara B?', options: ['9', '14', '17', 'Huh.. what is vinyasa?! 😳'], answer: 2 },
-  { q: 'What is the asana after Janu Sirsasana A?', options: ['Janu Sirsasana AA', 'Janu Sirsasana A1', 'Janunu Sirsasana', 'Janu Sirsasana B'], answer: 3 },
-  { q: 'Sentence before "om shanti shanti shantih" in closing mantra?', options: ['Boom Shakala 🕺', 'Vande Gurunam 👳', 'Sukhino bhavantu 🕊️', 'Wu Zhao Sheng You Zhao ⚔️'], answer: 2 },
-  { q: 'What language is used for counting vinyasa in Ashtanga?', options: ['Hindi', 'Arabic', 'Tamil', 'Sanskrit'], answer: 3 },
-  { q: 'How many days per week do Ashtanga practitioners practice traditionally?', options: ['6 days per week, full power 💪', 'I practice every day 😇', 'Doctor said 1 day on, 2 days rest 👨‍⚕️', 'Whenever I feel tired — listening to my body 🙂'], answer: 0 },
-  { q: 'How many breaths in headstand half bend?', options: ['When I do it I can barely breathe 🥵', 'Long 10 breaths 😌', "I can't even do 1 breath! 😤", '25 breaths'], answer: 1 },
-  { q: 'What is bandha?', options: ['Same as holding your poop 💩', 'Lifting pelvic floor and feeling light 🪽', 'Another type of scarf "Bandana" 👳', "It's slang for bandaid 🩹"], answer: 1 },
-  { q: 'What is the main idea of Ashtanga practice?', options: ['Gain big muscles — yeah! 💪', 'Handstand — I love it! 🤸', 'Breathing, moving body and holding postures 🧘', 'Nice photos to post on social media! 📸'], answer: 2 },
-  { q: 'How many times do we stand up and bend in Urdhva Dhanurasana during Mysore?', options: ['What are you talking about?! I hate backbends! 🤯', 'As many as I can for nice videos 🥰', 'Three times or more 😎', 'Why?! I only like handstand! 🤸'], answer: 2 },
-  { q: 'What is a Mysore class?', options: ['Ashtanga practice at home', 'My own "Black Diamond" sequence at a yoga studio 🤦', 'Practice for nice photos with friends adjusting 📸', 'Traditional Ashtanga at a sacred space with a teacher from parampara 🙏'], answer: 3 }
+  { answer: 3,
+    en: ["Who is the creator of the Ashtanga yoga method we practice?", "Guru Purnima", "Guru Sharath Jois", "Guru Patanjali", "Guru Pattabhi Jois 🙏"],
+    zh: ["我们练习的阿斯汤加瑜伽方法是谁创立的？", "Guru Purnima", "Guru Sharath Jois", "Guru Patanjali", "Guru Pattabhi Jois 🙏"],
+    th: ["ใครคือผู้ให้กำเนิดวิธีฝึก Ashtanga แบบที่เราฝึกกัน?", "Guru Purnima", "Guru Sharath Jois", "Guru Patanjali", "Guru Pattabhi Jois 🙏"],
+    ru: ["Кто создал метод Аштанга-йоги, который мы практикуем?", "Гуру Пурнима", "Гуру Шарат Джойс", "Гуру Патанджали", "Гуру Паттабхи Джойс 🙏"] },
+  { answer: 1,
+    en: ["What is the translation of \"ashtanga\"?", "Put tangerine 🍊 over ashes 🔥", "Eight limbs of Yoga 🧘", "The process of making soup 🍲", "It's a thong underwear 🩲"],
+    zh: ["“ashtanga”（阿斯汤加）是什么意思？", "把橘子 🍊 放在炭火 🔥 上烤", "瑜伽八支 🧘", "“汤加”就是往汤里加料 🍲", "就是丁字裤啦 🩲"],
+    th: ["คำว่า \"ashtanga\" แปลว่าอะไร?", "วางส้มแทนเจอรีน 🍊 บนขี้เถ้า 🔥", "องค์ทั้ง 8 ของโยคะ 🧘", "วิธีทำต้มยำ 🍲", "ยี่ห้อกางเกงในจีสตริง 🩲"],
+    ru: ["Как переводится слово «аштанга»?", "Мандарин 🍊, запечённый в золе 🔥", "Восемь ступеней йоги 🧘", "Секретный рецепт супа 🍲", "Это такие трусы-танга 🩲"] },
+  { answer: 1,
+    en: ["How many times do we repeat Suryanamaskara A?", "I repeat a few times to warm up", "5 times is tradition", "No sun in my city — none! 🤷", "What are you talking about? 🤔"],
+    zh: ["Suryanamaskara A 要做几遍？", "随便做几遍，热热身", "传统是 5 遍", "我这儿没太阳，不拜了！🤷", "你在说什么呀？🤔"],
+    th: ["เราทำ Suryanamaskara A กี่รอบ?", "ทำสักสองสามรอบ พอให้วอร์มอัพ", "5 รอบ ตามแบบดั้งเดิม", "ไม่มีพระอาทิตย์ให้ไหว้ ไม่ทำสักรอบ! 🤷", "พูดเรื่องอะไรเนี่ย? 🤔"],
+    ru: ["Сколько раз мы повторяем Suryanamaskara A?", "Несколько раз, для разогрева", "5 раз, такова традиция", "В моём городе солнца нет, так что ни разу! 🤷", "О чём вы вообще? 🤔"] },
+  { answer: 2,
+    en: ["How many vinyasa in Suryanamaskara B?", "9", "14", "17", "Huh.. what is vinyasa?! 😳"],
+    zh: ["Suryanamaskara B 有几个 vinyasa？", "9", "14", "17", "啊……vinyasa 是什么？！😳"],
+    th: ["Suryanamaskara B มีกี่วินยาสะ?", "9", "14", "17", "หา.. วินยาสะคืออะไรเนี่ย?! 😳"],
+    ru: ["Сколько виньяс в Suryanamaskara B?", "9", "14", "17", "Э-э... а что такое виньяса?! 😳"] },
+  { answer: 3,
+    en: ["What is the asana after Janu Sirsasana A?", "Janu Sirsasana AA", "Janu Sirsasana A1", "Janunu Sirsasana", "Janu Sirsasana B"],
+    zh: ["Janu Sirsasana A 之后是哪个体式？", "Janu Sirsasana AA", "Janu Sirsasana A1", "Janunu Sirsasana", "Janu Sirsasana B"],
+    th: ["ท่าที่ต่อจาก Janu Sirsasana A คือท่าอะไร?", "Janu Sirsasana AA", "Janu Sirsasana A1", "Janunu Sirsasana", "Janu Sirsasana B"],
+    ru: ["Какая асана идёт после Janu Sirsasana A?", "Janu Sirsasana AA", "Janu Sirsasana A1", "Janunu Sirsasana", "Janu Sirsasana B"] },
+  { answer: 2,
+    en: ["Sentence before \"om shanti shanti shantih\" in closing mantra?", "Boom Shakala 🕺", "Vande Gurunam 👳", "Sukhino bhavantu 🕊️", "Wu Zhao Sheng You Zhao ⚔️"],
+    zh: ["结束唱诵里，“om shanti shanti shantih”的前一句是什么？", "Boom Shakala 🕺", "Vande Gurunam 👳", "Sukhino bhavantu 🕊️", "无招胜有招 ⚔️"],
+    th: ["ในบทสวดปิดท้าย ประโยคก่อน \"om shanti shanti shantih\" คืออะไร?", "Boom Shakala 🕺", "Vande Gurunam 👳", "Sukhino bhavantu 🕊️", "Wu Zhao Sheng You Zhao ⚔️"],
+    ru: ["Что звучит перед «om shanti shanti shantih» в заключительной мантре?", "Boom Shakala 🕺", "Vande Gurunam 👳", "Sukhino bhavantu 🕊️", "Wu Zhao Sheng You Zhao ⚔️"] },
+  { answer: 3,
+    en: ["What language is used for counting vinyasa in Ashtanga?", "Hindi", "Arabic", "Tamil", "Sanskrit"],
+    zh: ["阿斯汤加数 vinyasa 用的是哪种语言？", "印地语", "阿拉伯语", "泰米尔语", "梵语"],
+    th: ["การนับวินยาสะใน Ashtanga ใช้ภาษาอะไร?", "ภาษาฮินดี", "ภาษาอาหรับ", "ภาษาทมิฬ", "ภาษาสันสกฤต"],
+    ru: ["На каком языке считают виньясы в Аштанге?", "Хинди", "Арабский", "Тамильский", "Санскрит"] },
+  { answer: 0,
+    en: ["How many days per week do Ashtanga practitioners practice traditionally?", "6 days per week, full power 💪", "I practice every day 😇", "Doctor said 1 day on, 2 days rest 👨‍⚕️", "Whenever I feel tired — listening to my body 🙂"],
+    zh: ["传统上，阿斯汤加练习者每周练几天？", "每周 6 天，全力以赴 💪", "我每天都练 😇", "医生说练 1 天休 2 天 👨‍⚕️", "一累就休息，美其名曰倾听身体 🙂"],
+    th: ["ตามแบบดั้งเดิม คนฝึก Ashtanga ฝึกสัปดาห์ละกี่วัน?", "สัปดาห์ละ 6 วัน จัดเต็ม 💪", "ฉันฝึกทุกวันเลย 😇", "หมอบอกฝึก 1 วัน พัก 2 วัน 👨‍⚕️", "เหนื่อยก็พัก ขี้เกียจก็พัก ฟังเสียงร่างกาย 🙂"],
+    ru: ["Сколько дней в неделю традиционно практикуют аштангисты?", "6 дней в неделю, на полную 💪", "Я практикую каждый день 😇", "Доктор сказал: день практики, два дня отдыха 👨‍⚕️", "Только когда тело попросит, я же его слушаю 🙂"] },
+  { answer: 1,
+    en: ["How many breaths in headstand half bend?", "When I do it I can barely breathe 🥵", "Long 10 breaths 😌", "I can't even do 1 breath! 😤", "25 breaths"],
+    zh: ["头倒立时双腿下放到与地面平行，要停留几个呼吸？", "做这个时我根本喘不过气 🥵", "长长的 10 个呼吸 😌", "我连 1 个呼吸都撑不住！😤", "25 个呼吸"],
+    th: ["Headstand ช่วงลดขาลงครึ่งทาง (half bend) ค้างกี่ลมหายใจ?", "ทำทีไรแทบไม่ได้หายใจ 🥵", "10 ลมหายใจยาวๆ 😌", "1 ลมหายใจยังไม่ไหวเลย! 😤", "25 ลมหายใจ"],
+    ru: ["Сколько дыханий в стойке на голове с ногами под прямым углом?", "Я в ней еле дышу 🥵", "10 долгих дыханий 😌", "Да я там и одного вдоха не простою! 😤", "25 дыханий"] },
+  { answer: 1,
+    en: ["What is bandha?", "Same as holding your poop 💩", "Lifting pelvic floor and feeling light 🪽", "Another type of scarf \"Bandana\" 👳", "It's slang for bandaid 🩹"],
+    zh: ["什么是 bandha（收束法）？", "就跟憋便便一样 💩", "提起骨盆底，感觉身体轻盈 🪽", "一种头巾，叫“Bandana” 👳", "是创可贴“Band-Aid”的简称 🩹"],
+    th: ["พันธะ (bandha) คืออะไร?", "เหมือนกลั้นอึ 💩", "ยกกล้ามเนื้ออุ้งเชิงกราน แล้วรู้สึกตัวเบา 🪽", "ผ้าโพกหัวอีกแบบ \"บันดาน่า\" 👳", "ย่อมาจาก \"ผ้าพันแผล\" 🩹"],
+    ru: ["Что такое бандха?", "Это когда терпишь до туалета 💩", "Подтянуть тазовое дно и почувствовать лёгкость 🪽", "Ещё один вид платка, «бандана» 👳", "Бандаж по-индийски 🩹"] },
+  { answer: 2,
+    en: ["What is the main idea of Ashtanga practice?", "Gain big muscles — yeah! 💪", "Handstand — I love it! 🤸", "Breathing, moving body and holding postures 🧘", "Nice photos to post on social media! 📸"],
+    zh: ["阿斯汤加练习的核心是什么？", "练出大肌肉，耶！💪", "倒立，我最爱！🤸", "呼吸、动作和保持体式 🧘", "拍美照发朋友圈！📸"],
+    th: ["หัวใจหลักของการฝึก Ashtanga คืออะไร?", "ปั้นกล้ามโตๆ เย้! 💪", "แฮนด์สแตนด์ รักเลย! 🤸", "หายใจ เคลื่อนไหวร่างกาย และค้างท่า 🧘", "ถ่ายรูปสวยๆ ลงโซเชียล! 📸"],
+    ru: ["В чём главная идея практики Аштанги?", "Накачать большие мышцы, о да! 💪", "Стойка на руках, обожаю её! 🤸", "Дыхание, движение тела и удержание поз 🧘", "Красивые фото для соцсетей! 📸"] },
+  { answer: 2,
+    en: ["How many times do we stand up and bend in Urdhva Dhanurasana during Mysore?", "What are you talking about?! I hate backbends! 🤯", "As many as I can for nice videos 🥰", "Three times or more 😎", "Why?! I only like handstand! 🤸"],
+    zh: ["Mysore 课上，Urdhva Dhanurasana 要下腰再站起来几次？", "你在说什么？！我讨厌后弯！🤯", "为了拍好看的视频，能做几次做几次 🥰", "三次或更多 😎", "问这干嘛？！我只喜欢倒立！🤸"],
+    th: ["ในคลาส Mysore เรายืนขึ้นจาก Urdhva Dhanurasana แล้วแอ่นกลับลงไป (drop back) กี่ครั้ง?", "พูดอะไรน่ะ?! ฉันเกลียดท่าแอ่นหลัง! 🤯", "ให้ได้มากที่สุด จะได้คลิปสวยๆ 🥰", "3 ครั้งขึ้นไป 😎", "ทำไมต้องทำ?! ฉันชอบแค่แฮนด์สแตนด์! 🤸"],
+    ru: ["Сколько раз на Майсоре мы встаём из Urdhva Dhanurasana и снова прогибаемся назад?", "О чём вы?! Я ненавижу прогибы! 🤯", "Сколько смогу, ради красивого видео 🥰", "Три раза или больше 😎", "Зачем?! Я люблю только стойку на руках! 🤸"] },
+  { answer: 3,
+    en: ["What is a Mysore class?", "Ashtanga practice at home", "My own \"Black Diamond\" sequence at a yoga studio 🤦", "Practice for nice photos with friends adjusting 📸", "Traditional Ashtanga at a sacred space with a teacher from parampara 🙏"],
+    zh: ["什么是 Mysore 课？", "在家练阿斯汤加", "在瑜伽馆练我自创的“地狱级”序列 🤦", "让朋友帮我调整，只为拍美照 📸", "在神圣的练习空间，跟随有传承（parampara）的老师练习传统阿斯汤加 🙏"],
+    th: ["คลาส Mysore คืออะไร?", "ฝึก Ashtanga ที่บ้าน", "ชุดท่า \"Black Diamond\" ที่คิดเอง ฝึกในสตูดิโอโยคะ 🤦", "ฝึกเพื่อถ่ายรูปสวยๆ โดยมีเพื่อนช่วยจัดท่า 📸", "Ashtanga แบบดั้งเดิม ในพื้นที่ฝึกอันศักดิ์สิทธิ์ กับครูในสายการสืบทอด (parampara) 🙏"],
+    ru: ["Что такое Майсор-класс?", "Практика Аштанги дома", "Моя авторская серия «Чёрный бриллиант» в йога-студии 🤦", "Практика ради красивых фото, друзья подправляют позы 📸", "Традиционная Аштанга в священном пространстве с учителем из парампары 🙏"] }
 ];
 
 // Select N unique random questions
@@ -2205,6 +2270,9 @@ let uploadedPhotos = [null, null, null, null]; // sparse array, indices 0-3
 let photoStepInited = false;
 
 function initPhotoStep() {
+  // Pick this entry's quiz question (the call was lost with the 4-slot photo step, 29 Apr 2026,
+  // and the quiz showed no question since).
+  initQuizSets();
   // Reset all slots
   uploadedPhotos = [null, null, null, null];
   const slots = document.querySelectorAll('.photo-slot');
@@ -2352,12 +2420,14 @@ function renderQuiz(containerId, questions, roundNum) {
   }
   
   let html = '';
+  const h = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   questions.forEach((q, qi) => {
+    const [text, ...options] = q[currentLang] || q.en;
     html += '<div style="margin-bottom:20px;padding:16px;background:var(--accent-light);border-radius:12px;">';
-    html += '<div style="font-size:15px;font-weight:600;margin-bottom:12px;color:var(--text);">' + (qi + 1) + '. ' + q.q + '</div>';
+    html += '<div style="font-size:15px;font-weight:600;margin-bottom:12px;color:var(--text);">' + (qi + 1) + '. ' + h(text) + '</div>';
     html += '<div style="display:flex;flex-direction:column;gap:8px;">';
-    q.options.forEach((opt, oi) => {
-      html += '<button class="quiz-opt" data-qi="' + qi + '" data-oi="' + oi + '" onclick="answerQuiz(this,' + qi + ',' + oi + ')" style="padding:12px 16px;border:2px solid var(--border);border-radius:10px;background:white;font-size:14px;text-align:left;cursor:pointer;transition:all 0.2s;color:var(--text);">' + opt + '</button>';
+    options.forEach((opt, oi) => {
+      html += '<button class="quiz-opt" data-qi="' + qi + '" data-oi="' + oi + '" onclick="answerQuiz(this,' + qi + ',' + oi + ')" style="padding:12px 16px;border:2px solid var(--border);border-radius:10px;background:white;font-size:14px;text-align:left;cursor:pointer;transition:all 0.2s;color:var(--text);">' + h(opt) + '</button>';
     });
     html += '</div>';
     html += '<div class="quiz-result hidden" id="qr' + qi + '" style="margin-top:10px;font-size:14px;font-weight:600;padding:10px;border-radius:8px;"></div>';
@@ -2365,7 +2435,8 @@ function renderQuiz(containerId, questions, roundNum) {
   });
   
   // Next button
-  html += '<button class="btn" id="quizNextBtn" onclick="nextQuizRound()">' + (roundNum === 2 ? (T[currentLang]?.quizComplete || 'Complete Quiz') : (T[currentLang]?.quizNext || 'Next →')) + '</button>';
+  // One question per entry: its button finishes.
+  html += '<button class="btn" id="quizNextBtn" onclick="nextQuizRound()">' + (T[currentLang]?.quizComplete || 'Complete Quiz') + '</button>';
   html += '<button class="btn-secondary" onclick="skipQuiz()">' + ((T[currentLang] || T.en).skipQuiz || 'Skip quiz') + '</button>';
   
   container.innerHTML = html;
