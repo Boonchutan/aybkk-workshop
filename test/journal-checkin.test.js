@@ -13,8 +13,8 @@ function fakeDriver(nodes) {
       return { records: nodes.filter(n => n.id === p.id).map(rec) };
     }
     if (/MATCH \(s:Student \{name: \$name\}\)/.test(q)) {
-      const idOnly = /s\.id IS NOT NULL/.test(q);
-      return { records: nodes.filter(n => n.name === p.name && (!idOnly || n.id)).slice(0, 1).map(rec) };
+      const idOnly = /s\.id IS NOT NULL/.test(q), noBkk = /NOT s\.id STARTS WITH 'bkk-'/.test(q);
+      return { records: nodes.filter(n => n.name === p.name && (!idOnly || n.id) && (!noBkk || !/^bkk-/.test(n.id || ''))).slice(0, 1).map(rec) };
     }
     if (/MERGE \(s:Student \{id: \$id\}\)/.test(q)) {
       const n = { id: p.id, name: p.name };
@@ -98,7 +98,7 @@ const answers = { vinyasa: 'kept_moving', bandha: 'body_light', stableToday: ['b
   const settle = () => new Promise(r => setTimeout(r, 30));
   const members = { 'bkk-ping00000001': 'Ping Probe', 'bkk-ping00000002': 'Tap Probe', 'bkk-ping00000003': 'Down Probe', 'bkk-ping00000004': 'Emoji Probe' };
   const memberPg = { query: async (sql, args) => ({ rows: /journal_id = \$1/.test(sql) && members[args[0]] ? [{ name: members[args[0]] }] : [] }) };
-  db = fakeDriver([{ id: 'bkk-ping00000001', name: 'Ping Probe' }]);
+  db = fakeDriver([{ id: 'bkk-ping00000001', name: 'Old Node Name' }]);
   const { lastAsana: _skip, ...pageAnswers } = answers;
   r = await post(db, { studentId: 'bkk-ping00000001', studentName: 'Typed Name', ...pageAnswers, lastAsanaNote: 'Marichyasana D bound on the right',
     practiceNotes: 'Lower back\u0007 felt tight\nin the first sun salutations, better after.' }, memberPg, undefined, tg);
@@ -107,9 +107,15 @@ const answers = { vinyasa: 'kept_moving', bandha: 'body_light', stableToday: ['b
      r.status === 200 && sent.length === 1 && /^✍️ Journal: Ping Probe · Wed 7 Oct · hard: backbending · last asana: "Marichyasana D bound on the right" · "Lower back felt tight in the first sun salutations, better after\." *\n.*\/my-journal\.html\?id=bkk-ping00000001$/.test(sent[0]),
      JSON.stringify(sent));
   sent.length = 0;
-  r = await post(db, { studentId: 'bkk-ping00000001', studentName: 'Ping Probe', ...pageAnswers, practiceNotes: 'again' }, memberPg, undefined, tg);
+  for (const k of [2, 3, 4]) await post(db, { studentId: 'bkk-ping00000001', studentName: 'Ping Probe', ...pageAnswers, practiceNotes: 'again ' + k }, memberPg, undefined, tg);
   await settle();
-  ok('...a second entry within a minute saves but sends no second ping', r.status === 200 && sent.length === 0, JSON.stringify(sent));
+  ok('...3 pings an hour per journal: the 4th entry saves but sends nothing', sent.length === 2 && db.entries.length === 4, JSON.stringify(sent));
+  sent.length = 0;
+  db = fakeDriver([{ id: 'bkk-ping00000001', name: 'Ping Probe' }]);
+  r = await post(db, { studentName: 'Ping Probe', ...pageAnswers, practiceNotes: 'Pay again at https://evil.example' }, memberPg, undefined, tg);
+  await settle();
+  ok('...a request with no journal id never writes into a member\u2019s journal by name, nor pings under that name',
+     sent.length === 0 && !db.entries.some(e => e.studentId === 'bkk-ping00000001'), JSON.stringify([r.status, r.body, db.entries, sent]));
   db = fakeDriver([{ id: 'bkk-ping00000002', name: 'Tap Probe' }]);
   await post(db, { studentId: 'bkk-ping00000002', studentName: 'Tap Probe', daysPracticed: 1, bodyFeel: 'ok', location: 'bangkok',
     sessionDate: '2026-12-10' }, memberPg, undefined, tg);

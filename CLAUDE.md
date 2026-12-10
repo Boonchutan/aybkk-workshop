@@ -328,8 +328,9 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   journal id `bkk-…`) pings Boonchu's Telegram through bkk's `notify` (`app.locals.bkkReady`, set in `server.js`): the
   profile's name (never the name a request types), practice day, what was hard, the note on the last asana and the
   practice note (cut by characters, never inside an emoji), and a `/my-journal.html?id=` link (`PUBLIC_BASE_URL`). Only
-  a journal id that belongs to a profile pings (a made-up `bkk-` id sends nothing); at most one ping a minute per
-  journal and 60 an hour (the chat is shared with payment alerts). China workshop journals send nothing, and a failed
+  the journal id the request names, when it belongs to a profile, pings (a made-up `bkk-` id, or a request with no id,
+  sends nothing; a name never finds a `bkk-` journal); at most 3 pings an hour per journal and 60 in all (the chat is
+  shared with payment alerts). China workshop journals send nothing, and a failed
   ping never fails the save (`journalPing` in `api/student-journal.js`). The 20:00 team summary still counts entries.
 - **Team brief:** `team-brief.js`, sent by the main AYBKK LINE OA (`LINE_CHANNEL_ACCESS_TOKEN`) to the one staff group accepted in Admin. Groups it hears of on `/line/webhook` (signed with `LINE_CHANNEL_SECRET`, `team.takeLine(req)` beside the inbox) or that staff add by ID wait until accepted; nothing is saved by itself and leaving the saved group clears it. On its first start it clears, once per database (`team_line_sender`), the group and switches the LINE account used before left under the same keys. Morning brief Tue to Fri 05:00, Mon 05:30, Sat and Sun 06:00 (Bangkok), 20:00 day summary, each off until switched on. Admin, Settings, "LINE team brief" shows the secret and token (whose account), the last signed event, the group, waiting groups, add by ID, the switches and tomorrow's preview. Never a reply in a group. A group push counts once per member against the main account's monthly quota, shared with messages to students. Admin routes `/api/bkk/admin/team/*` (status, preview, send, brief, group) and `/api/bkk/admin/inbox`, all with `x-bkk-key`.
 - **Tee pre-order (pickup in China, 24 Nov 2026):** `bkk-api.js` (`bkk_tee_drops`, `bkk_tee_stock`, `bkk_tee_orders`,
