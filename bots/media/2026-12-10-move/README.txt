@@ -6,3 +6,10 @@ MOVE YOUR BODY WITH REPETITION talking-head reel (10 Dec 2026). Same recipe as G
 - Title: one line, Liberation Sans Bold on the 50% white box, auto-fit to 1000 px (33 px).
 - B-roll picks came from a scout workflow (3 scouts + a picker that checked frames). Clean DJI room time is short (about 19 s) because of close faces, bare legs at the lens and a fixed camera; narrower crops help.
 Raw media and outputs stay in the chat scratchpad (scratchpad/move), never in this repo.
+
+v2 after the QA round (2 checkers + refuters, all confirmed real):
+- Whisper word starts run 0.4-0.6 s early after pauses: trim cuts and time captions from the voice energy, not Whisper (START 4.25 cut 1 s of dead air after the hook; two captions pinned to measured onsets).
+- Big heads need their own head position in push-up poses (hc) or they sink below the mat; keep jumps low enough that hair stays inside the canvas.
+- Fixed DJI camera = the same 2-3 students in every DJI shot. Use one long run per student, cut DJI-to-DJI only with a clear punch-in (1.3x+), and crop narrower to drop repeat faces.
+- Hook payoff: in the full last line the box shows the hook's shot again on the same words (the same source frame at 'with stretching').
+- oldmap.py keeps v1-timed drawing scenes and box offsets valid after the cut changed (map through talk time).

@@ -13,29 +13,32 @@ CANVY, CAPY = 145, 1380
 GR = {'dji': "curves=all='0/0 0.5/0.48 0.85/0.80 1/0.93',eq=saturation=1.04",
       'hlg': "zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:t=linear:npl=100,format=gbrpf32le,exposure=exposure=-0.8,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,curves=master='0/0 0.06/0.05 0.5/0.52 0.85/0.86 1/0.93'"}
 SRCW = {'dji.mov': 1728, 'IMG_9128.MOV': 2160, 'IMG_9130.MOV': 2160, 'IMG_9136.MOV': 2160}
-# (new-time start, file, source in-time, crop x, crop width, [(seconds into the piece, crop top), ...], what); crop height = width * 0.6
+# (v1 reel start, file, source in-time, crop x, crop width, [(seconds into the piece, crop top), ...], what); crop height = width * 0.6.
+# v1 times follow the v2 cut through talk time (oldmap). v2 changes from the QA round are marked.
+import oldmap
 DW, IW = 1728, 2160
+def N(old): return 0.0 if old <= 0 else bmap.m2n(oldmap.n2m(old))
+L7 = H0 + 38.29
+SIN7 = round(153.70 - (bmap.m2n(46.52) - N(L7)), 3)     # v2: 'with stretching' lands on the same frame as in the hook (153.7)
 BL = [
  (0.0,        'dji.mov',     153.60, 0, DW, [(0, 1098)], 'HOOK: red-tank teacher steadies a standing leg-behind-head (Durvasasana)'),
- (H0 + 0.00,  'dji.mov',       1.00, 0, DW, [(0, 1058)], 'L1 exercise: busy room, teacher among the students'),
+ (H0 + 0.00,  'dji.mov',       1.00, 0, 1150, [(0, 1058)], 'L1 exercise: busy room, teacher among the students (v2: tighter, no close face)'),
  (H0 + 4.27,  'IMG_9136.MOV',  3.90, 0, IW, [(0, 1373)], 'L2 weight: packed room, front-on'),
- (H0 + 5.77,  'IMG_9130.MOV',  6.70, 0, IW, [(0, 1323)], 'L2: full room under the mural'),
+ (H0 + 5.77,  'IMG_9130.MOV',  6.70, 0, 1600, [(0, 1491)], 'L2: full room under the mural (v2: crop away the close backside)'),
  (H0 + 7.07,  'IMG_9128.MOV',  5.00, 0, 1900, [(0, 1250)], 'L2: back corner, teacher hand-on'),
- (H0 + 8.98,  'IMG_9130.MOV', 10.20, 0, IW, [(0, 1413), (0.8, 1353), (1.8, 1263)], 'L3 non-stop: teacher supports a full wheel'),
- (H0 + 10.78, 'IMG_9136.MOV',  8.70, 0, IW, [(0, 1423)], 'L3: calm deep room'),
- (H0 + 12.08, 'dji.mov',       7.20, 120, 1450, [(0, 1010)], 'L3: kick-up into handstand with the teacher'),
- (H0 + 14.52, 'dji.mov',      18.70, 0, DW, [(0, 1078)], 'L4-L5 HIIT, body weight: held handstand, teacher at the hips'),
- (H0 + 26.22, 'dji.mov',      37.00, 0, DW, [(0, 1078)], 'L5-L6 flips and jumps: teacher takes the handstand over into a backbend'),
+ (H0 + 8.98,  'IMG_9136.MOV', 13.30, 150, 1700, [(0, 1000)], 'L3 non-stop: red-tank teacher opens a seated student\'s shoulder (v2: replaces the wheel close-up)'),
+ (H0 + 10.78, 'IMG_9136.MOV',  8.70, 0, IW, [(0, 1423)], 'L3: calm deep room (v2: ends before the stare)'),
+ (H0 + 11.48, 'dji.mov',       6.62, 0, DW, [(0, 1000)], 'L3-L4: kick-up into handstand, held by the teacher (v2: one run, no jump cut)'),
+ (H0 + 19.313,'dji.mov',      30.083, 150, 1300, [(0, 1180)], 'L4-L6: held handstand, then the teacher takes it over into a backbend (v2: one run, punched in)'),
  (H0 + 34.69, 'IMG_9128.MOV',  8.60, 0, IW, [(0, 1803), (0.5, 1873), (1.0, 1973), (2.4, 2093), (3.6, 2123)], 'L7 Ashtanga: leg-behind-head, then full Kapotasana'),
- (H0 + 38.29, 'dji.mov',     139.50, 0, DW, [(0, 1098)], 'L7: standing leg-behind-head hold'),
- (H0 + 43.40, 'dji.mov',     152.60, 0, DW, [(0, 1098)], 'L7: the teacher steps in to steady it'),
- (H0 + 44.40, 'dji.mov',     169.50, 0, DW, [(0, 1248)], 'CTA: full room, teacher assist, to the last frame'),
+ (L7,         'dji.mov',      SIN7, 0, DW, [(0, 1098)], 'L7: the hook shot returns on the same words (red-tank teacher, standing leg-behind-head)'),
+ (H0 + 44.40, 'dji.mov',     169.50, 400, 800, [(0, 1640)], 'CTA: teacher assist, full room, to the last frame (v2: tighter on the assist)'),
 ]
 def snap(t): return round(t * FPS) / FPS
 def pieces():
     out = []
     for i, b in enumerate(BL):
-        a = snap(b[0]); e = NF / FPS if i + 1 == len(BL) else snap(BL[i + 1][0])
+        a = snap(N(b[0])); e = NF / FPS if i + 1 == len(BL) else snap(N(BL[i + 1][0]))
         out.append(dict(i=i, a=a, b=e, n=round((e - a) * FPS), src=b[1], sin=b[2], x=b[3], w=b[4], keys=b[5], top=b[5][0][1], what=b[6]))
     return out
 os.makedirs(B + 'work/pc', exist_ok=True)

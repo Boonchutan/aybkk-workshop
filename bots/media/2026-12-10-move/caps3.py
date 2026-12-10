@@ -71,17 +71,27 @@ ONS = []
 for i in range(15, len(db) - 10):
     if db[i] > ON and db[i:i + 10].mean() > ON - 3 and np.median(db[i - 15:i]) < OFFDB and (not ONS or i / 100 - ONS[-1] > 0.3): ONS.append(i / 100)
 allw = [w for c in chunks for w in c]
+def quiet(x, d): return np.percentile(db[max(0, int((x - d) * 100)):int(x * 100)], 75) < OFFDB
 starts = []
 for k, c in enumerate(chunks):
     ws = bmap.m2n(c[0][0]); j = allw.index(c[0])
     gap = (c[0][0] - allw[j - 1][1]) if j else 9.0; dur = c[0][1] - c[0][0]
     o = None
-    if gap > 0.3 or dur > 0.6:
-        pe = bmap.m2n(allw[j - 1][1]) + 0.05 if j else 0.0
-        lim = ws + (1.8 if dur > 0.6 else 0.7)
-        cand = [x_ for x_ in ONS if x_ > pe and (not starts or x_ > starts[-1] + 0.3) and x_ <= lim]
+    i_ws = int(ws * 100); silent_ws = np.max(db[i_ws:i_ws + 12]) < ON - 6     # Whisper put the word start inside a pause
+    if gap > 0.3 or dur > 0.6 or silent_ws:
+        pe = bmap.m2n(allw[j - 1][1]) + 0.05 if j else bmap.H0
+        if silent_ws and gap <= 0.3: pe = max(pe, ws - 0.02)
+        lim = ws + (1.8 if dur > 0.6 else 0.8)
+        if gap <= 0.3 and not silent_ws: lim = min(lim, bmap.m2n(c[0][1]))   # length-only trigger: never search past the word itself
+        cand = [x_ for x_ in ONS if x_ > pe and (not starts or x_ > starts[-1] + 0.3) and x_ <= lim and (gap > 0.3 or silent_ws or quiet(x_, 0.23))]
         o = cand[0] if cand else None
     starts.append(max(0.0, (o if o is not None else ws) - 0.05))
+# measured voice onsets (QA v1, in v1 reel seconds -> talk time) where Whisper merged the pause into the first word
+import oldmap
+PIN = {'is calisthenics.': oldmap.n2m(30.28), 'with flips and jumps,': oldmap.n2m(35.32)}
+for k, c in enumerate(chunks):
+    tx = ' '.join(x[2] for x in c)
+    if tx in PIN: starts[k] = bmap.m2n(PIN[tx]) - 0.04
 caps = []
 for k, c in enumerate(chunks):
     a = starts[k]; nxt = starts[k + 1] if k + 1 < len(chunks) else bmap.END
@@ -95,9 +105,15 @@ def narrow(a, b): return any(a < y and b > x_ for x_, y in SQ_ON)
 HK = [w for w in words if 46.40 < w[0] < 50.20]
 hph = phrases(HK); hook_caps = []
 for k, ph in enumerate(hph):
-    a = max(0.0, bmap.m2n(ph[0][0], 'hook') - 0.05)
-    b = (bmap.m2n(hph[k + 1][0][0], 'hook') - 0.09) if k + 1 < len(hph) else bmap.H0 - 0.04
+    a = bmap.m2n(ph[0][0], 'hook')
+    if k:                                          # snap to the real voice onset (Whisper starts are early after pauses)
+        pe = bmap.m2n(hph[k - 1][-1][1], 'hook') + 0.05
+        cand = [x_ for x_ in ONS if pe < x_ <= a + 0.5]
+        a = cand[0] if cand else a
+    a = max(0.0, a - 0.05)
+    b = bmap.H0 - 0.04
     hook_caps.append((round(a, 3), round(b, 3), ' '.join(x[2] for x in ph).rstrip(',') + ('...' if k + 1 == len(hph) else '')))
+hook_caps = [(a, (hook_caps[i + 1][0] - 0.04) if i + 1 < len(hook_caps) else b, tx) for i, (a, b, tx) in enumerate(hook_caps)]
 caps = hook_caps + [(max(c[0], bmap.H0 + 0.04), c[1], c[2]) for c in caps if c[1] > bmap.H0 + 0.3]
 json.dump(caps, open(B + 'work/captions.json', 'w'), indent=1, ensure_ascii=False)
 f = ImageFont.truetype(B + 'fonts/Montserrat.ttf', SIZE); f.set_variation_by_axes([800])

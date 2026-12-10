@@ -20,12 +20,12 @@
  {
   "i": 1,
   "a": 3.4583333333333335,
-  "b": 7.75,
-  "n": 103,
+  "b": 7.083333333333333,
+  "n": 87,
   "src": "dji.mov",
   "sin": 1.0,
   "x": 0,
-  "w": 1728,
+  "w": 1150,
   "keys": [
    [
     0,
@@ -33,12 +33,12 @@
    ]
   ],
   "top": 1058,
-  "what": "L1 exercise: busy room, teacher among the students"
+  "what": "L1 exercise: busy room, teacher among the students (v2: tighter, no close face)"
  },
  {
   "i": 2,
-  "a": 7.75,
-  "b": 9.25,
+  "a": 7.083333333333333,
+  "b": 8.583333333333334,
   "n": 36,
   "src": "IMG_9136.MOV",
   "sin": 3.9,
@@ -55,27 +55,27 @@
  },
  {
   "i": 3,
-  "a": 9.25,
-  "b": 10.541666666666666,
-  "n": 31,
+  "a": 8.583333333333334,
+  "b": 9.916666666666666,
+  "n": 32,
   "src": "IMG_9130.MOV",
   "sin": 6.7,
   "x": 0,
-  "w": 2160,
+  "w": 1600,
   "keys": [
    [
     0,
-    1323
+    1491
    ]
   ],
-  "top": 1323,
-  "what": "L2: full room under the mural"
+  "top": 1491,
+  "what": "L2: full room under the mural (v2: crop away the close backside)"
  },
  {
   "i": 4,
-  "a": 10.541666666666666,
-  "b": 12.458333333333334,
-  "n": 46,
+  "a": 9.916666666666666,
+  "b": 11.791666666666666,
+  "n": 45,
   "src": "IMG_9128.MOV",
   "sin": 5.0,
   "x": 0,
@@ -91,35 +91,27 @@
  },
  {
   "i": 5,
-  "a": 12.458333333333334,
-  "b": 14.25,
-  "n": 43,
-  "src": "IMG_9130.MOV",
-  "sin": 10.2,
-  "x": 0,
-  "w": 2160,
+  "a": 11.791666666666666,
+  "b": 13.625,
+  "n": 44,
+  "src": "IMG_9136.MOV",
+  "sin": 13.3,
+  "x": 150,
+  "w": 1700,
   "keys": [
    [
     0,
-    1413
-   ],
-   [
-    0.8,
-    1353
-   ],
-   [
-    1.8,
-    1263
+    1000
    ]
   ],
-  "top": 1413,
-  "what": "L3 non-stop: teacher supports a full wheel"
+  "top": 1000,
+  "what": "L3 non-stop: red-tank teacher opens a seated student's shoulder (v2: replaces the wheel close-up)"
  },
  {
   "i": 6,
-  "a": 14.25,
-  "b": 15.541666666666666,
-  "n": 31,
+  "a": 13.625,
+  "b": 14.291666666666666,
+  "n": 16,
   "src": "IMG_9136.MOV",
   "sin": 8.7,
   "x": 0,
@@ -131,66 +123,48 @@
    ]
   ],
   "top": 1423,
-  "what": "L3: calm deep room"
+  "what": "L3: calm deep room (v2: ends before the stare)"
  },
  {
   "i": 7,
-  "a": 15.541666666666666,
-  "b": 18.0,
-  "n": 59,
+  "a": 14.291666666666666,
+  "b": 22.125,
+  "n": 188,
   "src": "dji.mov",
-  "sin": 7.2,
-  "x": 120,
-  "w": 1450,
+  "sin": 6.62,
+  "x": 0,
+  "w": 1728,
   "keys": [
    [
     0,
-    1010
+    1000
    ]
   ],
-  "top": 1010,
-  "what": "L3: kick-up into handstand with the teacher"
+  "top": 1000,
+  "what": "L3-L4: kick-up into handstand, held by the teacher (v2: one run, no jump cut)"
  },
  {
   "i": 8,
-  "a": 18.0,
-  "b": 29.708333333333332,
-  "n": 281,
+  "a": 22.125,
+  "b": 37.458333333333336,
+  "n": 368,
   "src": "dji.mov",
-  "sin": 18.7,
-  "x": 0,
-  "w": 1728,
+  "sin": 30.083,
+  "x": 150,
+  "w": 1300,
   "keys": [
    [
     0,
-    1078
+    1180
    ]
   ],
-  "top": 1078,
-  "what": "L4-L5 HIIT, body weight: held handstand, teacher at the hips"
+  "top": 1180,
+  "what": "L4-L6: held handstand, then the teacher takes it over into a backbend (v2: one run, punched in)"
  },
  {
   "i": 9,
-  "a": 29.708333333333332,
-  "b": 38.166666666666664,
-  "n": 203,
-  "src": "dji.mov",
-  "sin": 37.0,
-  "x": 0,
-  "w": 1728,
-  "keys": [
-   [
-    0,
-    1078
-   ]
-  ],
-  "top": 1078,
-  "what": "L5-L6 flips and jumps: teacher takes the handstand over into a backbend"
- },
- {
-  "i": 10,
-  "a": 38.166666666666664,
-  "b": 41.75,
+  "a": 37.458333333333336,
+  "b": 41.041666666666664,
   "n": 86,
   "src": "IMG_9128.MOV",
   "sin": 8.6,
@@ -222,57 +196,39 @@
   "what": "L7 Ashtanga: leg-behind-head, then full Kapotasana"
  },
  {
+  "i": 10,
+  "a": 41.041666666666664,
+  "b": 47.166666666666664,
+  "n": 147,
+  "src": "dji.mov",
+  "sin": 152.488,
+  "x": 0,
+  "w": 1728,
+  "keys": [
+   [
+    0,
+    1098
+   ]
+  ],
+  "top": 1098,
+  "what": "L7: the hook shot returns on the same words (red-tank teacher, standing leg-behind-head)"
+ },
+ {
   "i": 11,
-  "a": 41.75,
-  "b": 46.875,
-  "n": 123,
-  "src": "dji.mov",
-  "sin": 139.5,
-  "x": 0,
-  "w": 1728,
-  "keys": [
-   [
-    0,
-    1098
-   ]
-  ],
-  "top": 1098,
-  "what": "L7: standing leg-behind-head hold"
- },
- {
-  "i": 12,
-  "a": 46.875,
-  "b": 47.875,
-  "n": 24,
-  "src": "dji.mov",
-  "sin": 152.6,
-  "x": 0,
-  "w": 1728,
-  "keys": [
-   [
-    0,
-    1098
-   ]
-  ],
-  "top": 1098,
-  "what": "L7: the teacher steps in to steady it"
- },
- {
-  "i": 13,
-  "a": 47.875,
-  "b": 49.75,
+  "a": 47.166666666666664,
+  "b": 49.041666666666664,
   "n": 45,
   "src": "dji.mov",
   "sin": 169.5,
-  "x": 0,
-  "w": 1728,
+  "x": 400,
+  "w": 800,
   "keys": [
    [
     0,
-    1248
+    1640
    ]
   ],
-  "top": 1248,
-  "what": "CTA: full room, teacher assist, to the last frame"
+  "top": 1640,
+  "what": "CTA: teacher assist, full room, to the last frame (v2: tighter on the assist)"
  }
 ]

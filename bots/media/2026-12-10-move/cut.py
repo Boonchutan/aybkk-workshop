@@ -6,7 +6,7 @@ FPS = 24.0
 W = json.load(open(B + 'work/talk_tr.json')); ws = [w for s in W for w in s['words']]
 TGT = 0.42
 BEAT = {40.40: 0.62, 46.02: 0.5, 47.18: 0.55, 48.62: 0.5, 49.88: 0.55}
-START, END = 3.60, ws[-1]['e'] + 0.40
+START, END = 4.25, ws[-1]['e'] + 0.40      # v2: his voice starts at 4.44 (Whisper said 3.84): no dead air after the hook
 def snap(m): return round(m * FPS) / FPS
 HOOK = (46.40, 50.20)            # Boonchu: 'Open hook with the last line.. With stretching with bandha, Non-stop... Then cut to the first line'
 def trim(a0, a1):
@@ -28,6 +28,7 @@ for i in range(len(ws) - 1):
     tail = min(0.25, 0.55 * tg); head = tg - tail
     keep.append([snap(cur), snap(e + tail)]); cur = s - head
 keep.append([snap(cur), snap(END)])
+keep = [[a, (snap(40.583) if abs(b - 40.667) < 0.03 else b)] for a, b in keep]   # v2: end before a lip sound after 'gymnastics.'
 keep = hook + keep
 fr = [round((b - a) * FPS) for a, b in keep]
 json.dump({'fps': FPS, 'keep': keep, 'frames': fr, 'nhook': len(hook)}, open(B + 'work/cut.json', 'w'), indent=1)

@@ -7,6 +7,9 @@ def circ(cx, cy, r, a0=0, a1=360, n=None):
     n = n or max(10, int(abs(a1 - a0) / 10))
     return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
 def mix(a, b, k):
+    a, b = dict(a), dict(b)
+    if 'hc' in a or 'hc' in b:                     # blend head positions even when only one pose fixes its head
+        a.setdefault('hc', headc(a)[0]); b.setdefault('hc', headc(b)[0])
     return {j: (a[j][0] + (b[j][0] - a[j][0]) * k, a[j][1] + (b[j][1] - a[j][1]) * k) for j in a}
 def headc(P):
     if 'hc' in P:
@@ -64,6 +67,7 @@ RUN_A = dict(hip=(0, -27), neck=(5, -54), el=(14, -44), hl=(22, -52), er=(-6, -4
 RUN_B = dict(hip=(0, -27), neck=(5, -54), el=(-6, -44), hl=(-12, -36), er=(14, -44), hr=(22, -52), kl=(-6, -13), fl=(-16, -6), kr=(9, -18), fr=(5, -5))
 PLANK = dict(hip=(-16, -15), neck=(12, -24), el=(6, -11), hl=(5, 0), er=(7, -11), hr=(7, 0), kl=(-30, -8), fl=(-44, 0), kr=(-30, -8), fr=(-44, 0))
 PUSH_DN = dict(hip=(-16, -9), neck=(12, -12), el=(-4, -8), hl=(5, 0), er=(-3, -8), hr=(7, 0), kl=(-30, -5), fl=(-44, 0), kr=(-30, -5), fr=(-44, 0))
+PLANK = dict(PLANK, hc=(36, -32)); PUSH_DN = dict(PUSH_DN, hc=(32, -27))   # QA v1: the big head rests on the mat, never below it
 TUCK = dict(hip=(0, -30), neck=(0, -56), el=(10, -46), hl=(14, -36), er=(10, -46), hr=(14, -36), kl=(14, -40), fl=(6, -28), kr=(14, -40), fr=(6, -28))
 DOG = dict(hip=(-6, -46), neck=(14, -22), hc=(30, -30), el=(20, -11), hl=(25, 0), er=(21, -11), hr=(27, 0), kl=(-16, -23), fl=(-26, 0), kr=(-15, -23), fr=(-24, 0))
 HALF = dict(hip=(0, -28), neck=(24, -32), el=(16, -22), hl=(14, -12), er=(17, -22), hr=(15, -12), kl=(1, -14), fl=(0, 0), kr=(-1, -14), fr=(-2, 0))

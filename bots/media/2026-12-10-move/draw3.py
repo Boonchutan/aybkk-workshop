@@ -5,7 +5,7 @@ Times are NEW (edited) seconds. Usage: draw3.py out.mov [--frames t1,t2,...]"""
 import math, subprocess, sys, random, os, imageio_ffmpeg
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from chibi import *
-import bmap
+import bmap, oldmap
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 W, H = 1080, 300; FL = 272; FPS = 24.0; LW = 10; SC = 1.95; FX = 400
@@ -81,10 +81,10 @@ def intro(t, t0):
 
 @scene(0.0, 4.26)            # Move your body with repetition is exercise.
 def s1(t):
-    t0 = 0.0; L = intro(t, t0); T = []
-    P = mix(STAND_SIDE, SQUAT, osc(t - 0.6, 1.1)) if t > 0.6 else STAND_SIDE
-    L += fig(P, FX, FL, SC * pop(t, 0.1), 'puff_r' if t > 0.6 else 'smile_r')
-    if t > 1.2: T += count(t, 0.6, 1.1)
+    t0 = 0.62; L = intro(t, t0); T = []
+    P = mix(STAND_SIDE, SQUAT, osc(t - 1.0, 1.1)) if t > 1.0 else STAND_SIDE
+    L += fig(P, FX, FL, SC * pop(t, 0.64), 'puff_r' if t > 1.0 else 'smile_r')
+    if t > 1.5: T += count(t, 1.0, 1.1)
     if t > 3.2: T += [('EXERCISE', LX, LY, LS)]
     return L, T
 
@@ -103,14 +103,14 @@ def s3(t):
     t0 = 8.98; L = intro(t, t0); T = []
     if t < 12.05:
         P = mix(CURL_DN, CURL_UP, osc(t - t0 - 0.4, 0.9)); L += fig(P, FX, FL, SC * pop(t, t0 + 0.05), 'strain')
-        if t > 10.6: L += reveal(dumbbell(at(P, 'hl', FX, FL)) + dumbbell(at(P, 'hr', FX, FL)), seg(t, 10.6, 10.85))
+        if t > 11.25: L += reveal(dumbbell(at(P, 'hl', FX, FL)) + dumbbell(at(P, 'hr', FX, FL)), seg(t, 11.25, 11.5))
     else:
         k = ((t - 12.05) / 0.42) % 2; P = mix(RUN_A, RUN_B, ease(k if k < 1 else 2 - k))
         L += fig(P, FX, FL, SC, 'puff_r') + reveal(loop(FX, FL - 115, 175, 120), seg(t, 12.05, 12.5)) + motion(FX - 70, FL - 60)
     if t > 13.2: T += [('CIRCUIT TRAINING', LX + 30, LY, LS - 6)]
     return L, T
 
-@scene(14.53, 22.38)         # ... as hard as you can with short rest, it's high intensity interval training, HIIT.
+@scene(14.53, 22.75)         # ... as hard as you can with short rest, it's high intensity interval training, HIIT.
 def s4(t):
     t0 = 14.53; L = intro(t, t0); T = []
     if t < 16.95: P = bounce(t, t0); face = 'smile'; ph = 0
@@ -120,14 +120,14 @@ def s4(t):
     else:
         P = REST; face = 'o'; ph = 0; L += reveal(watch(FX + 150, FL - 160, 26, (t - 18.25) / 1.0), seg(t, 18.25, 18.45))
         T += [('REST', FX + 150, FL - 95, 30)]
-    lift = -22 * math.sin(math.pi * ((t - 16.95) / 0.45 % 1)) if (16.95 <= t < 18.25 or t > 19.25) else 0
-    L += fig(P, FX, FL + lift, SC * pop(t, t0 + 0.05), face)
+    lift = -14 * math.sin(math.pi * ((t - 16.95) / 0.45 % 1)) if (16.95 <= t < 18.25 or t > 19.25) else 0
+    L += fig(P, FX, FL + lift, SC * 0.93 * pop(t, t0 + 0.05), face)
     if t > 19.45: T += [('HIIT', LX, LY, LS + 10)]
     return L, T
 
-@scene(22.38, 27.86)         # ... with your body weight is calisthenics.
+@scene(22.75, 27.86)         # ... with your body weight is calisthenics.
 def s5(t):
-    t0 = 22.38; L = intro(t, t0); T = []
+    t0 = 22.75; L = intro(t, t0); T = []
     if t < 25.6: P = bounce(t, t0); L += fig(P, FX, FL, SC * pop(t, t0 + 0.05), 'smile')
     else:
         k = osc(t - 25.6, 0.9); P = mix(PLANK, PUSH_DN, k); L += fig(P, FX + 40, FL, SC, 'strain_r')
@@ -137,15 +137,15 @@ def s5(t):
 
 @scene(27.86, 34.67)         # ... with your body weight with flips and jumps, it's gymnastics.
 def s6(t):
+    SC = 1.95 * 0.92
     t0 = 27.86; L = intro(t, t0); T = []
     if t < 30.6: P = bounce(t, t0); L += fig(P, FX, FL, SC * pop(t, t0 + 0.05), 'smile')
     elif t < 31.9: k = osc(t - 30.6, 0.9); L += fig(mix(PLANK, PUSH_DN, k), FX + 40, FL, SC, 'strain_r')
     else:
         u = (t - 31.9) % 1.3
         if u < 0.85:
-            k = u / 0.85; h = -95 * math.sin(math.pi * k); P = mix(SQUAT_F, TUCK, ease(min(1, k * 3))) if k < 0.85 else mix(TUCK, STAND, ease((k - 0.85) / 0.15))
-            L += fig(P, FX, FL + h, SC, 'smile', rot=-360 * ease(k), piv=(0, -45))
-            L += [[(FX - 70 + 140 * i / 20, FL - 70 - 110 * math.sin(math.pi * i / 20)) for i in range(int(20 * k) + 1)]] if k > 0.05 else []
+            k = u / 0.85; h = -70 * math.sin(math.pi * k); P = mix(SQUAT_F, TUCK, ease(min(1, k * 3))) if k < 0.85 else mix(TUCK, STAND, ease((k - 0.85) / 0.15))
+            L += fig(P, FX, FL + h, SC, 'smile', rot=-360 * k, piv=(0, -45))
         else: L += fig(STAR, FX, FL, SC, 'smile')
     if t > 33.6: T += [('GYMNASTICS', LX, LY, LS - 2)]
     return L, T
@@ -211,7 +211,7 @@ def render(tn):
     if tn < bmap.H0:
         t0, t1, fn, tb = 0.0, bmap.H0, hook_scene, tn
     else:
-        tb = tn - bmap.H0; cur = [(a, b, f) for a, b, f in SCN if a <= tb < b]
+        tb = oldmap.m2n(bmap.n2m(tn)) - oldmap.H0; cur = [(a, b, f) for a, b, f in SCN if a <= tb < b]
         if not cur: return img
         t0, t1, fn = cur[0]
     lines, texts = fn(min(max(tb, t0), t1 - 0.001))
