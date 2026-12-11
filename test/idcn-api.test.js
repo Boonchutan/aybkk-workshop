@@ -204,6 +204,14 @@ const B_THB = 100; // satang per baht
        && prof.body.course.name_en === 'In-Depth Mysore: the development of the practice · Generation #3'
        && prof.body.course.confirmBy === '2026-12-10' && prof.body.consent === null
        && prof.body.course.facts.length === 3, JSON.stringify(prof.body.course));
+  ok('the course page shows arrival Mon 11 Jan and the first session Tue 12 Jan beside the terms (Boonchu, 27 Nov 2026)',
+     prof.body.course.arrive === '2027-01-11' && prof.body.course.start === '2027-01-12'
+       && prof.body.course.end === '2027-02-09', JSON.stringify(prof.body.course));
+  ok('...and the signed date line is left as it was: v4 and v1 to v3 still say 11 Jan to 9 Feb',
+     JSON.stringify(prof.body.course.sessions) === JSON.stringify(IDCN3_TERMS_V4.sessions)
+       && IDCN3_TERMS_V4.sessions[0].dates === '11 Jan to 9 Feb 2027 (30 days)'
+       && IDCN3_TERMS_V4.sessions[0].dates_zh === '2027年1月11日至2月9日（30天）'
+       && IDCN3_TERMS.sessions[0].dates === '11 Jan – 9 Feb 2027 (30 days)');
   ok('she is offered exactly options A and B at ฿192,600, no −3% though flagged attendee',
      JSON.stringify(prof.body.quotes) === JSON.stringify([qa, qb]) && prof.body.quote === null,
      JSON.stringify(prof.body.quotes));
@@ -384,11 +392,13 @@ const B_THB = 100; // satang per baht
      JSON.stringify(v3p.quote) === V3_QUOTES['3true'], JSON.stringify(v3p.quote));
   ok('her three v3 quotes are unchanged',
      JSON.stringify(v3p.quotes) === `[${V3_QUOTES['1true']},${V3_QUOTES['2true']},${V3_QUOTES['3true']}]`);
-  ok('she sees the same course card: name, dates, confirm-by, policy idcn3-v3, no v4 facts',
+  ok('she sees the same course card: name, dates, confirm-by, policy idcn3-v3, no v4 facts; '
+     + 'only the arrival and first session are added beside it',
      JSON.stringify(v3p.course) === JSON.stringify({ code: 'idcn3',
        name_en: 'AYBKK In-Depth Mysore Course for Chinese Generation #3',
        name_zh: 'AYBKK 深度迈索尔课程 · 中国第三期', sessions: IDCN3_TERMS.sessions,
-       confirmBy: '2026-09-10', policyVersion: 'idcn3-v3' }), JSON.stringify(v3p.course));
+       confirmBy: '2026-09-10', policyVersion: 'idcn3-v3',
+       arrive: '2027-01-11', start: '2027-01-12', end: '2027-02-09' }), JSON.stringify(v3p.course));
   ok('her signed record still says idcn3-v3, option 3, attendee',
      v3p.consent.policy_version === 'idcn3-v3' && v3p.consent.payment_option === 3
        && v3p.student.isAttendee === true && v3p.student.paymentOption === 3);
@@ -669,7 +679,8 @@ const B_THB = 100; // satang per baht
   ok('/mine lists her course: IDCN#3, her link and start date, nobody else',
      mineOne.status === 200 && /no-store/.test(mineOne.headers.get('cache-control') || '')
        && JSON.stringify(mineOne.body) === JSON.stringify({ courses: [{ course: 'idcn3', label: 'IDCN#3',
-         name_en: 'Test New One', name_zh: null, slug: 'test-new-one', link: '/idcn3/test-new-one', startDate: '2027-01-11' }] }),
+         name_en: 'Test New One', name_zh: null, slug: 'test-new-one', link: '/idcn3/test-new-one', startDate: '2027-01-11',
+         arrive: '2027-01-11', courseStart: '2027-01-12' }] }),
      JSON.stringify(mineOne.body));
   ok('/mine for an account on no course, and for a made-up code, is empty',
      JSON.stringify((await J2(`/api/idcn/mine/${mOut.code}`)).body) === '{"courses":[]}'
@@ -1124,6 +1135,289 @@ const B_THB = 100; // satang per baht
   const bn2 = await bnRows();
   ok('...the file sent once reaches every note of that send', bnr.status === 200 && bnr.body.updated === bn.body.sentTo
      && bn2.every(r => r.media_state === null && /^r2:idcn\/idcn3\/note\//.test(r.media_url) && r.media_url === bn2[0].media_url));
+
+  console.log('\n[an assignment video is for the course only]');
+  const DEMO = 'Test demo for all', DEMO3 = 'Test demo for session 3';
+  const as1 = await multi(B3, '/api/idcn/admin/idcn3/notes', { all: 'true', kind: 'assignment', body: DEMO },
+    { body: vid, type: 'video/mp4', name: 'demo.mp4' }, A);
+  const as3 = await multi(B3, '/api/idcn/admin/idcn3/notes', { studentId: String(AL), kind: 'assignment', body: DEMO3, sessionNo: '3' },
+    { body: vid.subarray(0, 8192), type: 'video/mp4', name: 'demo3.mp4' }, A);
+  ok('staff send an assignment video to everyone, and one to a session', as1.status === 200 && as1.body.sentTo > 1
+     && !('mediaFailed' in as1.body) && as3.status === 200 && as3.body.session === 3, JSON.stringify([as1.body, as3.body]));
+  const own = async h => (await J3('/api/idcn/idcn3/students/test-alum-a', {}, h)).body;
+  const pdm = await own(alumA);
+  const demo = pdm.notes.find(n => n.body === DEMO), demo3 = pdm.sessionsWork['3'].assignments.find(n => n.body === DEMO3);
+  const expOf = u => Number(String(u).split('/')[2].split('.')[0]) * 1000;
+  const NOTE_LINK = /^\/md\/[1-9]\d*\.[\w-]{22}\/idcn\/idcn3\/note\/[0-9a-f]{32}\.mp4$/;
+  ok('...the member’s links end within two days (each page load brings a fresh one)',
+     !!demo && !!demo3 && NOTE_LINK.test(demo.media_url) && NOTE_LINK.test(demo3.media_url)
+       && [demo, demo3].every(n => expOf(n.media_url) - Date.now() > 86400e3 - 60e3 && expOf(n.media_url) - Date.now() <= 2 * 86400e3),
+     JSON.stringify([demo, demo3]));
+  const dg = await fetch(B3 + demo.media_url, { headers: { Range: 'bytes=0-1' } });
+  ok('...it plays (206), kept privately for an hour at most', dg.status === 206 && dg.headers.get('cache-control') === 'private, max-age=3600'
+     && dg.headers.get('content-range') === `bytes 0-1/${vid.length}`);
+  const dkey = demo.media_url.split('/').slice(3).join('/');
+  const ever = await fetch(B3 + `/md/0.${require('../lib/r2').phSig('md0', dkey, 'm')}/${dkey}`);
+  ok('...a link of it that never ends (as handed out before) opens nothing: 403, reload the page',
+     ever.status === 403 && /ended/.test((await ever.json()).error));
+  const hand = pdm.sessionsWork['3'].submissions.find(n => n.media_url);
+  ok('...the member’s own hand-in keeps its link that never ends', !!hand && /^\/md\/0\./.test(hand.media_url)
+     && (await fetch(B3 + hand.media_url, { method: 'HEAD' })).status === 200);
+  const was = (await pool.query('SELECT status FROM idc_students WHERE id=$1', [AL])).rows[0].status;
+  await pool.query(`UPDATE idc_students SET status='withdrawn' WHERE id=$1`, [AL]);
+  const pw = await own(alumA);
+  const wd = pw.notes.find(n => n.body === DEMO), wd3 = pw.sessionsWork && pw.sessionsWork['3'].assignments.find(n => n.body === DEMO3);
+  ok('withdrawn: she keeps the words of each assignment, never its video',
+     !!wd && !!wd3 && [wd, wd3].every(n => n.media_url === null && n.media_type === null && !('media_failed' in n)), JSON.stringify([wd, wd3]));
+  ok('...her own hand-in stays hers', pw.sessionsWork['3'].submissions.some(n => n.media_url === hand.media_url));
+  const resign = await J3('/api/idcn/idcn3/students/test-alum-a/consent', { method: 'POST', body: JSON.stringify({ policyVersion: 'x' }) }, alumA);
+  ok('...signing the terms does not bring her place back (403, still withdrawn)', resign.status === 403
+     && (await pool.query('SELECT status FROM idc_students WHERE id=$1', [AL])).rows[0].status === 'withdrawn', JSON.stringify(resign.body));
+  const pa = await own(A);
+  ok('...staff still see the videos on her page', NOTE_LINK.test(pa.notes.find(n => n.body === DEMO).media_url)
+     && NOTE_LINK.test(pa.sessionsWork['3'].assignments.find(n => n.body === DEMO3).media_url));
+  await pool.query('UPDATE idc_students SET status=$2 WHERE id=$1', [AL, was]);
+
+  console.log('\n[an assignment with a deadline: the student hands it in, Telegram hears, staff see on time or late]');
+  const pingsQ = [];
+  const appDQ = express(); appDQ.use(express.json({ limit: '10mb' }));
+  r2On();
+  mountIdcn(appDQ, { pgPool: pool, r2Endpoint: fr2.url, cloudinary: fakeCloud, fetch: fakeFetch, autoCopy: false,
+    bkk: Promise.resolve({ notify: async t => { pingsQ.push(t); return { ok: true }; } }) });
+  r2Off();
+  // a phone on a slow line: half the upload, a pause, then the rest
+  const slowHandIn = (base, fields, file, headers, pauseMs) => new Promise((done, fail) => {
+    const bd = '----test' + crypto.randomBytes(8).toString('hex'), parts = [];
+    for (const [k, v] of Object.entries(fields)) parts.push(Buffer.from(`--${bd}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`));
+    parts.push(Buffer.from(`--${bd}\r\nContent-Disposition: form-data; name="file"; filename="${file.name}"\r\nContent-Type: ${file.type}\r\n\r\n`),
+      file.body, Buffer.from(`\r\n--${bd}--\r\n`));
+    const body = Buffer.concat(parts), half = Math.floor(body.length / 2), u = new URL(base + '/api/idcn/idcn3/submissions');
+    const rq = require('http').request({ hostname: u.hostname, port: u.port, path: u.pathname, method: 'POST',
+      headers: { ...headers, 'Content-Type': `multipart/form-data; boundary=${bd}`, 'Content-Length': body.length } }, rs => {
+      let d = ''; rs.on('data', c => { d += c; }); rs.on('end', () => done({ status: rs.statusCode, body: JSON.parse(d || '{}') }));
+    });
+    rq.on('error', fail);
+    rq.write(body.subarray(0, half));
+    setTimeout(() => rq.end(body.subarray(half)), pauseMs);
+  });
+  const srvDQ = appDQ.listen(0), BDQ = `http://127.0.0.1:${srvDQ.address().port}`, JDQ = Jx(BDQ);
+  const bkkLocalQ = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 16);
+  const dueSoonQ = bkkLocalQ(Date.now() + 86400e3), duePastQ = bkkLocalQ(Date.now() - 86400e3);
+  const NOTESD = '/api/idcn/admin/idcn3/notes';
+  ok('a deadline that is not a date and time is refused', (await multi(BDQ, NOTESD, { all: 'true', kind: 'assignment', body: 'Test x', dueAt: '3 Dec' }, null, A)).status === 400);
+  ok('...and a deadline on a note', (await multi(BDQ, NOTESD, { all: 'true', kind: 'note', body: 'Test x', dueAt: dueSoonQ }, null, A)).status === 400);
+  ok('...and on a session’s assignment (the deadline is for one outside the calendar)',
+     (await multi(BDQ, NOTESD, { all: 'true', kind: 'assignment', body: 'Test x', dueAt: dueSoonQ, sessionNo: '3' }, null, A)).status === 400);
+  const exQ = await multi(BDQ, NOTESD, { studentId: String(ID('test-new-one')), kind: 'assignment', body: 'Test exact deadline', dueAt: '2026-12-03T23:59' }, null, A);
+  ok('"23:59" on 3 Dec is Bangkok time, through the last second of that minute',
+     exQ.status === 200 && exQ.body.dueAt === '2026-12-03T16:59:59.999Z', JSON.stringify(exQ.body));
+  const saQ = await multi(BDQ, NOTESD, { all: 'true', kind: 'assignment', title: 'Test Assignment #1', body: 'Test count 1 to 30, film it', dueAt: dueSoonQ }, null, A);
+  const sbQ = await multi(BDQ, NOTESD, { all: 'true', kind: 'assignment', title: 'Test Assignment #0', body: 'Test already due', dueAt: duePastQ }, null, A);
+  ok('staff send two assignments with a deadline to everyone', saQ.status === 200 && sbQ.status === 200 && saQ.body.sentTo > 1
+     && saQ.body.dueAt === new Date(Date.parse(dueSoonQ + ':59.999+07:00')).toISOString(), JSON.stringify([saQ.body, sbQ.body]));
+  const PDQ = async () => (await JDQ('/api/idcn/idcn3/students/test-alum-a', {}, alumA)).body;
+  const d0Q = await PDQ();
+  const a1D = d0Q.notes.find(n => n.title === 'Test Assignment #1'), a0D = d0Q.notes.find(n => n.title === 'Test Assignment #0');
+  ok('...the student sees each with its deadline; a note with none keeps its shape',
+     !!a1D && !!a0D && a1D.due_at === saQ.body.dueAt && !('for_note' in a1D) && d0Q.notes.filter(n => !n.due_at && !n.for_note).every(n => !('due_at' in n)), JSON.stringify(a1D));
+  const SUBSQ = '/api/idcn/idcn3/submissions';
+  ok('words alone are not a hand-in to an assignment (400: attach your video)',
+     (await JDQ(SUBSQ, { method: 'POST', body: JSON.stringify({ slug: 'test-alum-a', forNote: a1D.id, body: 'Test words only' }) }, alumA)).body.needFile === true
+       && pingsQ.length === 0);
+  const tapAt = Date.now();
+  const h1dQ = await slowHandIn(BDQ, { slug: 'test-alum-a', forNote: String(a1D.id), body: 'Test my counting' }, clip, alumA, 1500);
+  const tookQ = Date.now() - tapAt;
+  await sleep(50);
+  ok('she hands in her video: the answer is tied to that assignment, the file arrived', h1dQ.status === 200 && h1dQ.body.note.for_note === a1D.id
+     && h1dQ.body.note.kind === 'submission' && h1dQ.body.note.session === null && h1dQ.body.note.media_type === 'video'
+     && /\/sub\//.test(h1dQ.body.note.media_url) && !('media_failed' in h1dQ.body.note), JSON.stringify(h1dQ.body));
+  ok('...dated when she tapped Hand in, not when the slow upload finished',
+     tookQ >= 1500 && Date.parse(h1dQ.body.note.created_at) - tapAt < 1000, `${tookQ} ms, stamped +${Date.parse(h1dQ.body.note.created_at) - tapAt} ms`);
+  ok('...Telegram hears who, what, when, that it was on time and came with a video',
+     pingsQ.length === 1 && /hand-in: .*Test Assignment #1 · \w{3} \d{1,2} \w{3} \d{2}:\d{2} Bangkok · on time ✓ · with a video$/.test(pingsQ[0]), JSON.stringify(pingsQ));
+  const h0dQ = await multi(BDQ, SUBSQ, { slug: 'test-alum-a', forNote: String(a0D.id), body: 'Test late one' }, clip, alumA);
+  await sleep(50);
+  ok('...one handed in after its deadline: Telegram says how late', h0dQ.status === 200 && pingsQ.length === 2 && /LATE by (1 d 0 h|23 h \d+ min) · with a video$/.test(pingsQ[1]), JSON.stringify(pingsQ));
+  const otherD = (await pool.query(`SELECT n.id FROM idc_notes n JOIN idc_students s ON s.id = n.student_id
+    WHERE n.title='Test Assignment #1' AND s.slug <> 'test-alum-a' LIMIT 1`)).rows[0].id;
+  const noteIdQ = d0Q.notes.find(n => n.kind === 'note' && n.session == null);
+  ok('another student\'s assignment is not hers to answer (404)',
+     (await multi(BDQ, SUBSQ, { slug: 'test-alum-a', forNote: String(otherD), body: 'Test x' }, clip, alumA)).status === 404);
+  ok('...nor a note', !!noteIdQ && (await multi(BDQ, SUBSQ, { slug: 'test-alum-a', forNote: String(noteIdQ.id), body: 'Test x' }, clip, alumA)).status === 404);
+  ok('...an assignment and a session at once is refused (400), and so is an id that is not one',
+     (await JDQ(SUBSQ, { method: 'POST', body: JSON.stringify({ slug: 'test-alum-a', forNote: a1D.id, sessionNo: 3, body: 'Test x' }) }, alumA)).status === 400
+       && (await JDQ(SUBSQ, { method: 'POST', body: JSON.stringify({ slug: 'test-alum-a', forNote: 'x', body: 'Test x' }) }, alumA)).status === 400);
+  ok('...an empty hand-in is refused (400)', (await JDQ(SUBSQ, { method: 'POST', body: JSON.stringify({ slug: 'test-alum-a', forNote: a1D.id }) }, alumA)).status === 400);
+  ok('...and nobody else can hand in for her (401)', (await multi(BDQ, SUBSQ, { slug: 'test-alum-a', forNote: String(a1D.id), body: 'Test x' }, clip)).status === 401);
+  ok('no ping for what was refused', pingsQ.length === 2, JSON.stringify(pingsQ));
+  await sleep(20);
+  await multi(BDQ, SUBSQ, { slug: 'test-alum-a', forNote: String(a1D.id), body: 'Test a better take' }, clip, alumA);
+  // a video that does not arrive: her words are kept, but it is not handed in yet
+  const sfQ = await multi(BDQ, NOTESD, { studentId: String(AL), kind: 'assignment', title: 'Test Assignment #F', body: 'Test file fails', dueAt: dueSoonQ }, null, A);
+  const afQ = (await PDQ()).notes.find(n => n.title === 'Test Assignment #F');
+  fr2.ctl.fail = (m, k) => (m === 'PUT' && k.includes('/sub/') ? 503 : null);
+  const hfQ = await multi(BDQ, SUBSQ, { slug: 'test-alum-a', forNote: String(afQ.id), body: 'Test my words' }, clip, alumA);
+  fr2.ctl.fail = null;
+  await sleep(50);
+  ok('a video that did not arrive: words kept, the student told to send the file again, Telegram told',
+     sfQ.status === 200 && hfQ.status === 200 && hfQ.body.mediaFailed === true && hfQ.body.note.media_failed === true
+       && / · the file did not upload \(words saved\)$/.test(pingsQ[pingsQ.length - 1]), JSON.stringify([hfQ.body, pingsQ.slice(-1)]));
+  const d1Q = await PDQ();
+  ok('her page has her hand-ins under the assignment they answer', d1Q.notes.filter(n => n.for_note === a1D.id).length === 2
+     && d1Q.notes.some(n => n.for_note === a0D.id && n.body === 'Test late one'));
+  ok('the list of hand-ins needs the admin key', (await JDQ('/api/idcn/admin/idcn3/due')).status === 401);
+  const duQ = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body;
+  const g1D = duQ.assignments.find(x => x.title === 'Test Assignment #1'), g0 = duQ.assignments.find(x => x.title === 'Test Assignment #0');
+  const herQ = g => g.students.find(t => t.slug === 'test-alum-a');
+  ok('staff see each send once, with who handed in, when, and on time or late',
+     !!g1D && !!g0 && g1D.students.length === saQ.body.sentTo && herQ(g1D).onTime === true && herQ(g1D).handIns === 2
+       && Date.parse(herQ(g1D).sentAt) === Date.parse(h1dQ.body.note.created_at) && herQ(g0).onTime === false
+       && g1D.counts.onTime === 1 && g1D.counts.late === 0 && g1D.counts.notYet === saQ.body.sentTo - 1 && g0.counts.late === 1, JSON.stringify(g1D));
+  ok('...and the send to one student is its own line', duQ.assignments.some(x => x.body === 'Test exact deadline' && x.students.length === 1));
+  ok('...a hand-in whose video did not arrive is "not yet"', herQ(duQ.assignments.find(x => x.title === 'Test Assignment #F')).sentAt === null);
+  const openIdsQ = new Set((await pool.query(`SELECT id FROM idc_students s WHERE course_code='idcn3'
+    AND (terms_arranged OR EXISTS (SELECT 1 FROM idc_consents c WHERE c.student_id = s.id))`)).rows.map(r => r.id));
+  ok('...each student says whether they can see it yet (signed or terms agreed directly)',
+     g1D.students.every(t => t.signed === openIdsQ.has(t.id)) && herQ(g1D).signed === true, JSON.stringify(g1D.students.map(t => [t.slug, t.signed])));
+  const idsQ = g1D.students.map(t => t.noteId), MOVE = '/api/idcn/admin/idcn3/due/move';
+  ok('moving a deadline needs the admin key, and a real date and time',
+     (await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: idsQ, dueAt: duePastQ }) })).status === 401
+       && (await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: idsQ, dueAt: 'tomorrow' }) }, A)).status === 400
+       && (await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: [], dueAt: duePastQ }) }, A)).status === 400);
+  const mvQ = await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: idsQ, dueAt: duePastQ }) }, A);
+  const g1mQ = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body.assignments.find(x => x.title === 'Test Assignment #1');
+  ok('...staff move it for the whole send at once, and hand-ins already in are judged again',
+     mvQ.status === 200 && mvQ.body.moved === idsQ.length && herQ(g1mQ).onTime === false
+       && Date.parse(g1mQ.due_at) === Date.parse(duePastQ + ':59.999+07:00'), JSON.stringify(mvQ.body));
+  await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: idsQ, dueAt: dueSoonQ }) }, A);
+  // one student, travelling: her deadline only; she stays on the same line, marked
+  const herNoteQ = herQ(g1D).noteId;
+  ok('one: a single student only (400 for two)', (await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: idsQ.slice(0, 2), dueAt: duePastQ, one: true }) }, A)).status === 400);
+  const oneQ = await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: [herNoteQ], dueAt: duePastQ, one: true }) }, A);
+  const listQ = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body.assignments.filter(x => x.title === 'Test Assignment #1');
+  const meQ = listQ[0] && herQ(listQ[0]);
+  ok('one student\u2019s deadline moves alone: the assignment stays one line, hers is marked and judged on her own deadline',
+     oneQ.status === 200 && oneQ.body.moved === 1 && listQ.length === 1 && meQ.ownDue === true && meQ.onTime === false
+       && Date.parse(meQ.due_at) === Date.parse(duePastQ + ':59.999+07:00')
+       && Date.parse(listQ[0].due_at) === Date.parse(dueSoonQ + ':59.999+07:00')
+       && listQ[0].students.filter(t => t.ownDue).length === 1, JSON.stringify(listQ));
+  ok('...her own page shows her deadline', Date.parse((await PDQ()).notes.find(n => n.id === herNoteQ).due_at) === Date.parse(duePastQ + ':59.999+07:00'));
+  // the others move as a line (the page sends only those without their own deadline): hers is kept
+  const restQ = listQ[0].students.filter(t => !t.ownDue).map(t => t.noteId), laterQ = bkkLocalQ(Date.now() + 2 * 86400e3);
+  await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: restQ, dueAt: laterQ }) }, A);
+  const list2Q = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body.assignments.filter(x => x.title === 'Test Assignment #1');
+  ok('...the line moves later: her own deadline stays, and she is still the one marked',
+     list2Q.length === 1 && herQ(list2Q[0]).ownDue === true && Date.parse(herQ(list2Q[0]).due_at) === Date.parse(duePastQ + ':59.999+07:00')
+       && Date.parse(list2Q[0].due_at) === Date.parse(laterQ + ':59.999+07:00') && list2Q[0].students.filter(t => t.ownDue).length === 1,
+     JSON.stringify(list2Q));
+  await JDQ(MOVE, { method: 'POST', body: JSON.stringify({ ids: [...restQ, herNoteQ], dueAt: dueSoonQ }) }, A);
+  ok('...moving her with the line puts her back on it', !herQ((await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body.assignments
+     .find(x => x.title === 'Test Assignment #1')).ownDue);
+  // the same words sent twice (a weekly task) are two lines, each student once
+  await multi(BDQ, NOTESD, { all: 'true', kind: 'assignment', title: 'Test Weekly', body: 'Test film your practice', dueAt: dueSoonQ }, null, A);
+  await multi(BDQ, NOTESD, { all: 'true', kind: 'assignment', title: 'Test Weekly', body: 'Test film your practice', dueAt: laterQ }, null, A);
+  const wkQ = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body.assignments.filter(x => x.title === 'Test Weekly');
+  ok('the same task sent twice is two lines, each student once, none marked',
+     wkQ.length === 2 && wkQ.every(x => new Set(x.students.map(t => t.id)).size === x.students.length && !x.students.some(t => t.ownDue))
+       && wkQ.map(x => Date.parse(x.due_at)).sort().join() === [dueSoonQ, laterQ].map(d => Date.parse(d + ':59.999+07:00')).sort().join(),
+     JSON.stringify(wkQ.map(x => [x.due_at, x.students.length])));
+  const wasOneQ = (await pool.query(`SELECT status FROM idc_students WHERE slug='test-new-one'`)).rows[0].status;
+  await pool.query(`UPDATE idc_students SET status='withdrawn' WHERE slug='test-new-one'`);
+  const du2Q = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body;
+  ok('...a withdrawn student is left out', du2Q.assignments.find(x => x.title === 'Test Assignment #1').students.length === saQ.body.sentTo - 1
+     && !du2Q.assignments.some(x => x.body === 'Test exact deadline'));
+  await pool.query(`UPDATE idc_students SET status='withdrawn' WHERE id=$1`, [AL]);
+  ok('a withdrawn student cannot hand in to an assignment (403)',
+     (await multi(BDQ, SUBSQ, { slug: 'test-alum-a', forNote: String(a1D.id), body: 'Test x' }, clip, alumA)).status === 403);
+  await pool.query('UPDATE idc_students SET status=$2 WHERE id=$1', [AL, was]);
+  await pool.query(`UPDATE idc_students SET status=$1 WHERE slug='test-new-one'`, [wasOneQ]);
+  const hsQ = await JDQ(SUBSQ, { method: 'POST', body: JSON.stringify({ slug: 'test-alum-a', sessionNo: 3, body: 'Test session answer' }) }, alumA);
+  await sleep(50);
+  ok('a session hand-in pings too, with its session', hsQ.status === 200 && / · Session #3 · .* Bangkok$/.test(pingsQ[pingsQ.length - 1]), JSON.stringify(pingsQ.slice(-1)));
+
+  console.log('\n[my homework: one dot per assignment, the same count for the student and for staff]');
+  const hwQ = (await PDQ()).homework;
+  const itemQ = key => hwQ.items.find(i => i.key === key);
+  ok('her page lists each assignment outside the calendar and each session with an assignment',
+     !!hwQ && !!itemQ('a' + a1D.id) && !!itemQ('a' + a0D.id) && !!itemQ('a' + afQ.id) && !!itemQ('s3'), JSON.stringify(hwQ));
+  ok('...in on time, in late, not in yet (her video did not arrive), and a session answered',
+     !!itemQ('a' + a1D.id).done_at && itemQ('a' + a1D.id).on_time === true
+       && itemQ('a' + a0D.id).on_time === false && itemQ('a' + afQ.id).done_at === null && itemQ('a' + afQ.id).on_time === null
+       && !!itemQ('s3').done_at, JSON.stringify(hwQ.items));
+  ok('...the count adds up', hwQ.total === hwQ.items.length && hwQ.done === hwQ.items.filter(i => i.done_at).length
+     && hwQ.late === hwQ.items.filter(i => i.on_time === false).length && hwQ.overdue === 0, JSON.stringify(hwQ));
+  const rowQ = (await JDQ('/api/idcn/admin/idcn3/students', {}, A)).body.students.find(x => x.slug === 'test-alum-a');
+  ok('staff see the same count on her card', JSON.stringify(rowQ.homework)
+     === JSON.stringify({ total: hwQ.total, done: hwQ.done, late: hwQ.late, overdue: hwQ.overdue, seen: hwQ.seen }), JSON.stringify(rowQ.homework));
+  // an alum starts later: a session on a day before her start is not hers (unless she answered it)
+  const [sEarlyQ] = (await pool.query(`SELECT ss.session_no AS no, d.date FROM idc_sessions ss JOIN idc_days d
+    ON d.course_code = ss.course_code AND d.day_no = ss.day_no WHERE ss.course_code='idcn3' AND d.date IS NOT NULL
+    AND ss.session_no NOT IN (3) ORDER BY d.date, ss.session_no LIMIT 1`)).rows;
+  const [sLateQ] = (await pool.query(`SELECT ss.session_no AS no, to_char(d.date, 'YYYY-MM-DD') AS date FROM idc_sessions ss
+    JOIN idc_days d ON d.course_code = ss.course_code AND d.day_no = ss.day_no WHERE ss.course_code='idcn3' AND d.date > $1
+    AND ss.session_no NOT IN (3) ORDER BY d.date, ss.session_no LIMIT 1`, [sEarlyQ.date])).rows;
+  const startWasQ = (await pool.query('SELECT start_date FROM idc_students WHERE id=$1', [AL])).rows[0].start_date;
+  await pool.query('UPDATE idc_students SET start_date=$2 WHERE id=$1', [AL, sLateQ.date]);
+  for (const sq of [sEarlyQ, sLateQ]) await multi(BDQ, NOTESD, { studentId: String(AL), kind: 'assignment', title: `Test drill s${sq.no}`, body: 'Test drill', sessionNo: String(sq.no) }, null, A);
+  await multi(BDQ, NOTESD, { studentId: String(AL), kind: 'assignment', title: 'Test Assignment #P', body: 'Test past', dueAt: duePastQ }, null, A);
+  const hw2Q = (await PDQ()).homework, it2Q = key => hw2Q.items.find(i => i.key === key);
+  ok('an alum: a session before her start is not hers; one from her start is, and not in yet',
+     !it2Q('s' + sEarlyQ.no) && !!it2Q('s' + sLateQ.no) && it2Q('s' + sLateQ.no).done_at === null, JSON.stringify(hw2Q.items.map(i => i.key)));
+  ok('...an assignment past its deadline with nothing in counts as past deadline', hw2Q.overdue === 1
+     && hw2Q.items.find(i => i.title === 'Test Assignment #P').done_at === null, JSON.stringify(hw2Q));
+  await JDQ(SUBSQ, { method: 'POST', body: JSON.stringify({ slug: 'test-alum-a', sessionNo: sLateQ.no, body: 'Test words for a session' }) }, alumA);
+  ok('...a written answer is enough for a session', !!(await PDQ()).homework.items.find(i => i.key === 's' + sLateQ.no).done_at);
+  await pool.query('UPDATE idc_students SET start_date=$2 WHERE id=$1', [AL, startWasQ]);
+  // weeks of daily notes: every assignment and its hand-ins stay on the page, the rest is the newest 100
+  await pool.query(`INSERT INTO idc_notes (student_id, kind, body) SELECT $1, 'note', 'Test filler ' || g FROM generate_series(1, 105) g`, [AL]);
+  const fullQ = await PDQ();
+  ok('with over 100 newer notes, every assignment and its hand-ins are still on her page',
+     fullQ.homework.items.filter(i => i.key[0] === 'a').every(i => fullQ.notes.some(n => n.id === i.id))
+       && fullQ.notes.some(n => n.for_note === a1D.id) && fullQ.notes.filter(n => /^Test filler/.test(n.body)).length === 100,
+     String(fullQ.notes.length));
+  await pool.query(`DELETE FROM idc_notes WHERE student_id=$1 AND body LIKE 'Test filler %'`, [AL]);
+  const totalNowQ = (await PDQ()).homework.total;
+  await pool.query(`UPDATE idc_students SET status='withdrawn' WHERE id=$1`, [AL]);
+  ok('a withdrawn student gets no homework dots; staff still see her record',
+     !('homework' in (await PDQ())) && (await JDQ('/api/idcn/idcn3/students/test-alum-a', {}, A)).body.homework.total === totalNowQ);
+  await pool.query('UPDATE idc_students SET status=$2 WHERE id=$1', [AL, was]);
+  console.log('\n[the teacher\u2019s word on a hand-in: a comment, or watched]');
+  const handInQ = (await PDQ()).notes.find(n => n.for_note === a1D.id && n.media_url);
+  const REPLY = id => `/api/idcn/admin/idcn3/submissions/${id}/reply`;
+  const PUTQ = (id, body, h = A) => JDQ(REPLY(id), { method: 'PUT', body: JSON.stringify(body) }, h);
+  ok('a comment needs the admin key (the student cannot write one)', (await PUTQ(handInQ.id, { text: 'Test x' }, alumA)).status === 401);
+  ok('...goes only on a hand-in (404 on an assignment), under 4000 characters (400)',
+     (await PUTQ(a1D.id, { text: 'Test x' })).status === 404 && (await PUTQ(handInQ.id, { text: 'x'.repeat(4001) })).status === 400);
+  ok('a hand-in with no word from the teacher keeps its shape', !!handInQ && !('seen_at' in handInQ) && !('reply' in handInQ));
+  const rpQ = await PUTQ(handInQ.id, { text: 'Test: good rhythm, open the chest more', by: 'Kru B' });
+  const seeQ = (await PDQ()).notes.find(n => n.id === handInQ.id);
+  ok('staff comment on her hand-in: she sees it, who wrote it, and that it was watched',
+     rpQ.status === 200 && seeQ.reply === 'Test: good rhythm, open the chest more' && seeQ.reply_by === 'Kru B' && !!seeQ.seen_at && !!seeQ.reply_at,
+     JSON.stringify(seeQ));
+  await sleep(20);
+  await PUTQ(handInQ.id, { text: 'Test: edited', by: 'Kru B' });
+  const see2Q = (await PDQ()).notes.find(n => n.id === handInQ.id);
+  ok('...saved again it is edited; the first watched time stays', see2Q.reply === 'Test: edited' && see2Q.seen_at === seeQ.seen_at);
+  await PUTQ(handInQ.id, { text: '', watched: true, by: 'Test other tab' });
+  const see3Q = (await PDQ()).notes.find(n => n.id === handInQ.id);
+  ok('"Watched" from an older tab keeps a comment already there, and who wrote it',
+     see3Q.reply === 'Test: edited' && see3Q.reply_by === 'Kru B' && see3Q.reply_at === see2Q.reply_at, JSON.stringify(see3Q));
+  ok('a hand-in whose video has not arrived cannot be marked watched (409)',
+     (await PUTQ(hfQ.body.note.id, { text: '', watched: true })).status === 409 && (await PUTQ(hfQ.body.note.id, { text: 'Test x' })).status === 409);
+  const hw3Q = (await PDQ()).homework;
+  ok('her homework card counts it as watched', hw3Q.items.find(i => i.key === 'a' + a1D.id).seen === true
+     && hw3Q.seen === hw3Q.items.filter(i => i.seen).length && hw3Q.seen >= 1, JSON.stringify(hw3Q));
+  const dueWQ = (await JDQ('/api/idcn/admin/idcn3/due', {}, A)).body.assignments.find(x => x.title === 'Test Assignment #1');
+  ok('staff\u2019s list marks her watched', herQ(dueWQ).seen === true && dueWQ.counts.seen >= 1);
+  const sesHandQ = (await PDQ()).sessionsWork['3'].submissions[0];
+  await PUTQ(sesHandQ.id, { text: '' });
+  const s3Q = (await PDQ()).sessionsWork['3'].submissions.find(n => n.id === sesHandQ.id);
+  ok('watched with nothing to add: seen, no comment (a session hand-in too)', !!s3Q.seen_at && s3Q.reply === null, JSON.stringify(s3Q));
+  await PUTQ(sesHandQ.id, { clear: true });
+  ok('...taken back: nothing shows', !('seen_at' in (await PDQ()).sessionsWork['3'].submissions.find(n => n.id === sesHandQ.id)));
+  ok('staff open her page as staff (the comment box); she does not',
+     (await JDQ('/api/idcn/idcn3/students/test-alum-a', {}, A)).body.staff === true && !('staff' in (await PDQ())));
+  srvDQ.close();
 
   console.log('\n[the copy of the course files still on Cloudinary]');
   const OLD = {

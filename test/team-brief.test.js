@@ -446,6 +446,24 @@ const fakeDriver = { session: () => ({
   }
   const off = await get('/api/bkk/admin/team/preview?kind=morning&date=2026-11-12');
   ok('every class cancelled: closed, with the reason', off.body.text === '☀️ บรีฟเช้า พฤ. 12 พ.ย.\nวันนี้ชาลาปิด ยกเลิกทุกคลาส (teacher training)', JSON.stringify(off.body.text));
+  // New Year 2026/27 (Boonchu, 30 Nov 2026): Led Primary on Wed 30 Dec 07:00 instead of Mysore; closed 31 Dec and 1 Jan.
+  const ny31 = (await get('/api/bkk/admin/team/preview?kind=morning&date=2026-12-31&lang=en')).body.text || '';
+  ok('New Year: 31 Dec with nobody booked is closed, with the reason', ny31 === '☀️ Teaching brief Thu 31 Dec\nThe shala is closed today: every class is cancelled (New Year).', JSON.stringify(ny31));
+  const ny30 = (await get('/api/bkk/admin/team/preview?kind=morning&date=2026-12-30&lang=en')).body.text || '';
+  ok('...30 Dec: the 07:00 Led Primary with Boonchu, the Mysore batches off with the reason',
+     ny30.includes('\n🧘 07:00 Led Primary series · Boonchu\n0 booked') && ny30.includes('05:30 Mysore (1st batch) · cancelled (led Primary at 7:00 instead)')
+       && ny30.includes('07:30 Mysore (2nd batch) · cancelled (led Primary at 7:00 instead)'), ny30);
+  const nyWho = (await pool.query('SELECT id FROM bkk_members ORDER BY id LIMIT 1')).rows[0].id;
+  const nyBk = (await pool.query(`INSERT INTO bkk_bookings (slot_id,class_date,start_at,member_id,cover,source)
+    VALUES ($1,'2027-01-01','2027-01-01T05:30:00+07:00',$2,'rezerv','student') RETURNING id`, [(await slot('my530_5')).id, nyWho])).rows[0].id;
+  const ny1 = (await get('/api/bkk/admin/team/preview?kind=morning&date=2027-01-01&lang=en')).body.text || '';
+  ok('...a closed class someone booked before stays listed with its seat and a line to close it in Admin; the empty one is off',
+     ny1.includes('\n🧘 05:30 Mysore (1st batch) · Boonchu\n1 booked') && ny1.includes('⚠️ Off the student timetable (New Year)')
+       && ny1.includes('07:30 Mysore (2nd batch) · cancelled (New Year)') && !ny1.includes('The shala is closed today'), ny1);
+  await pool.query('DELETE FROM bkk_bookings WHERE id=$1', [nyBk]);
+  const ny2 = (await get('/api/bkk/admin/team/preview?kind=morning&date=2027-01-02&lang=en')).body.text || '';
+  ok('...Sat 2 Jan: Led Primary with M, Led Intermediate off with the reason',
+     ny2.includes('\n🧘 07:00 Led Primary series · M\n0 booked') && ny2.includes('08:45 Led Intermediate series · cancelled (New Year: led Primary only)'), ny2);
   ok('preview refuses a bad kind, date or language', (await get('/api/bkk/admin/team/preview?kind=noon')).status === 400
      && (await get('/api/bkk/admin/team/preview?kind=morning&date=2026-02-30')).status === 400
      && (await get('/api/bkk/admin/team/preview?kind=morning&lang=fr')).status === 400);
@@ -554,6 +572,22 @@ const fakeDriver = { session: () => ({
      && ent.includes('12-week checks (1): Anna B.') && ent.includes('Practice journal entries: 2 (Anna B.)')
      && ent.includes('Start page: 3 views · 1 tapped Book · 1 finished') && ent.includes('LINE chats: 2 people (1 new) · hot: 1')
      && ent.trim().endsWith('Today: ฿20,317 in · 3 checked in · 2 booked for tomorrow'), ent);
+  // No-shows (2 Dec 2026): once the sweep marks Tom's seat a no-show after the class, he is still the one not checked in.
+  await pool.query(`UPDATE bkk_bookings SET status='noshow' WHERE member_id=$1 AND class_date=$2 AND status='booked' AND checked_in_at IS NULL`, [tom, D]);
+  const ens = (await get(`/api/bkk/admin/team/preview?kind=evening&date=${D}`)).body.text || '';
+  ok('...a seat the sweep marked a no-show stays in the day summary, by name', ens.includes('05:30 Mysore (1st batch): เช็กอิน 2/3 · ยังไม่เช็กอิน: Tom H.'),
+     (ens.match(/05:30 Mysore \(1st batch\): เช็กอิน.*/) || [])[0]);
+  await pool.query(`UPDATE bkk_bookings SET status='booked' WHERE member_id=$1 AND class_date=$2 AND status='noshow'`, [tom, D]);
+  // A mat Kim paid for at the desk after her online order (a bill, 2 Dec 2026): it shows in the day's money, and it
+  // does not settle the package order, which stays in both unpaid lists.
+  await pool.query(`INSERT INTO bkk_orders (refno,kind,member_id,base_thb,fee_thb,vat_thb,amount_thb,status,method,created_at,verified_at,item_name)
+    VALUES (990000000078,'bill',$1,200,0,14,214,'paid','cash','2026-11-09T22:00:00+07:00','2026-11-09T22:00:00+07:00','Mat rental')`, [kim]);
+  const mBill = (await get(`/api/bkk/admin/team/preview?kind=morning&date=${D}`)).body.text || '';
+  const eBill = (await get(`/api/bkk/admin/team/preview?kind=evening&date=${D}&lang=en`)).body.text || '';
+  ok('a bill paid since does not settle an unpaid package order: still in the morning list and the evening pending count; the bill is in the money',
+     mBill.includes('• Kim L. สั่ง 3 months unlimited ฿26,412') && eBill.includes('Still pending: 2 orders ฿52,824')
+     && eBill.includes('Mat rental ×1 ฿214') && eBill.includes('At the desk: cash 2 ฿1,819'), mBill + '\n---\n' + eBill);
+  await pool.query('DELETE FROM bkk_orders WHERE refno=990000000078');
   // The door tablet's key used from another internet today (17 Nov 2026): one line under the classes.
   ok('no door tablet line on a day nobody used its key from elsewhere', !/แท็บเล็ตหน้าประตู|door tablet/i.test(et + ent));
   const dev = (await pool.query(`INSERT INTO bkk_door_devices (name, key_hash, paired_ip, last_ip, last_seen_at, other_ip_at)

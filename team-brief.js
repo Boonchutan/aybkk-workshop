@@ -36,7 +36,7 @@
 // teacher name is written as stored, never transliterated (Boonchu, 7 Nov 2026).
 
 const crypto = require('crypto');
-const { moonDaysBetween, rotationTeacher } = require('./bkk-api');
+const { moonDaysBetween, rotationTeacher, closedFor, SLOT_ON_SQL } = require('./bkk-api');
 const { telegram } = require('./inbox');
 const { phPath } = require('./lib/r2');
 
@@ -175,6 +175,7 @@ const WORDS = {
     cWeek: (n, names) => `สัปดาห์แรก ${n}: ${names}`,
     cMats: (n, names) => `เช่าเสื่อ ${n} (${baht(MAT_THB)} รวม VAT จ่ายที่ชาลา): ${names}`,
     cOff: (time, title, note) => `${time} ${title} · ยกเลิก${note ? ` (${note})` : ''}`,
+    cShut: why => `⚠️ ไม่อยู่ในตารางของนักเรียนแล้ว (${why}) แต่ยังมีคนจองไว้ก่อน: กด "ปิดคลาสนี้" ใน Admin เพื่อคืนครั้งและส่งอีเมลแจ้ง`,
     onlineH: '💻 ออนไลน์ (Zoom)',
     oLine: (time, title, n) => `${time} ${title} · จอง ${n}`,
     boughtH: '🛒 ซื้อแล้ว ยังไม่เคยมา',
@@ -244,6 +245,7 @@ const WORDS = {
     cWeek: (n, names) => `First week ${n}: ${names}`,
     cMats: (n, names) => `Mat rental ${n} (${baht(MAT_THB)} incl. VAT, paid at the shala): ${names}`,
     cOff: (time, title, note) => `${time} ${title} · cancelled${note ? ` (${note})` : ''}`,
+    cShut: why => `⚠️ Off the student timetable (${why}), but people booked before still hold seats: "Close this class" in Admin gives the credit back and an email.`,
     onlineH: '💻 Online (Zoom)',
     oLine: (time, title, n) => `${time} ${title} · ${n} booked`,
     boughtH: '🛒 Bought, not here yet',
@@ -432,14 +434,19 @@ function mountTeam(app, opts = {}) {
     const moon = moonDaysBetween(date, date).get(date);
     if (moon) return { closed: { why: moon }, classes: [] };
     const wd = new Date(`${date}T12:00:00Z`).getUTCDay();
-    const [slots, ovs] = await Promise.all([
-      q('SELECT * FROM bkk_class_slots WHERE active AND weekday=$1 ORDER BY start_time, is_online, id', [wd]),
+    const [slots, ovs, held] = await Promise.all([
+      q(`SELECT * FROM bkk_class_slots WHERE active AND ${SLOT_ON_SQL()} ORDER BY start_time, is_online, id`, [wd, date]),
       q('SELECT slot_id, cancelled, note FROM bkk_class_overrides WHERE class_date=$1::date', [date]),
+      q(`SELECT DISTINCT slot_id FROM bkk_bookings WHERE class_date=$1::date AND status IN ('booked','noshow')`, [date]),
     ]);
+    // A class off the timetable by Boonchu's word (CLOSED_DAYS) is off while nobody holds a seat in it;
+    // with seats booked before it stays listed with its names, flagged (shut), until staff close it in Admin.
+    const seated = new Set(held.rows.map(r => r.slot_id));
     const classes = slots.rows.map(s => {
-      const ov = ovs.rows.find(o => o.slot_id === s.id);
+      const ov = ovs.rows.find(o => o.slot_id === s.id), why = closedFor(s.code, date), cut = !!(ov && ov.cancelled);
       return { id: s.id, time: s.start_time, title: s.title, online: s.is_online, duration: s.duration_min || 120,
-        teacher: rotationTeacher(s.code, date) || s.teachers || '', off: !!(ov && ov.cancelled), note: ov && ov.cancelled ? ov.note : null };
+        teacher: rotationTeacher(s.code, date) || s.teachers || '', off: cut || (!!why && !seated.has(s.id)),
+        note: cut ? ov.note : why, shut: !cut && why && seated.has(s.id) ? why : null };
     });
     if (!classes.length) return { closed: { why: 'none' }, classes };
     if (classes.every(c => c.off)) return { closed: { why: 'cancelled', note: classes.map(c => c.note).find(Boolean) }, classes };
@@ -478,14 +485,14 @@ function mountTeam(app, opts = {}) {
              AND coalesce(p.note,'') NOT LIKE $2)) AS dropin
          FROM bkk_bookings b JOIN bkk_members m ON m.id=b.member_id LEFT JOIN bkk_passes p ON p.id=b.pass_id
          LEFT JOIN bkk_products pr ON pr.id=p.product_id
-         WHERE b.class_date=$1::date AND b.status='booked' AND b.slot_id IS NOT NULL ORDER BY lower(m.name), b.id`, [date, CREDIT_BACK]),
+         WHERE b.class_date=$1::date AND b.status IN ('booked','noshow') AND b.slot_id IS NOT NULL ORDER BY lower(m.name), b.id`, [date, CREDIT_BACK]),
       // New to the shala, booked today. fresh: the first class ever is today
       // (joined in the last 7 days, or no join date). Otherwise the first week:
       // came before, and joined or first came in the last 7 days.
       q(`SELECT m.id AS member_id, fv.first IS NULL AS fresh FROM bkk_members m
          JOIN LATERAL (SELECT min(x.class_date) AS first FROM bkk_bookings x WHERE x.member_id=m.id AND x.status='booked'
            AND x.checked_in_at IS NOT NULL AND x.class_date < $1::date) fv ON true
-         WHERE EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.member_id=m.id AND b.class_date=$1::date AND b.status='booked')
+         WHERE EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.member_id=m.id AND b.class_date=$1::date AND b.status IN ('booked','noshow'))
            AND NOT ${FROM_REZERV}
            AND CASE WHEN fv.first IS NULL THEN m.joined_on IS NULL OR m.joined_on >= $1::date - 7
              ELSE m.joined_on >= $1::date - 7 OR fv.first >= $1::date - 7 END`, [date]),
@@ -499,7 +506,7 @@ function mountTeam(app, opts = {}) {
          WHERE fp.at >= ($1::date - 7)::timestamp AT TIME ZONE 'Asia/Bangkok'
            AND fp.at < ($1::date + 1)::timestamp AT TIME ZONE 'Asia/Bangkok' AND NOT ${FROM_REZERV}
            AND NOT EXISTS (SELECT 1 FROM bkk_bookings x WHERE x.member_id=m.id
-             AND ((x.status='booked' AND x.checked_in_at IS NOT NULL) OR (x.class_date=$1::date AND x.status='booked')))
+             AND ((x.status='booked' AND x.checked_in_at IS NOT NULL) OR (x.class_date=$1::date AND x.status IN ('booked','noshow'))))
          ORDER BY fp.at`, [date]),
       // Ends within 7 days, or 2 or fewer classes left, nothing after it, and came in the last 30 days.
       q(`SELECT * FROM (SELECT DISTINCT ON (p.member_id) m.name, p.kind, p.credits_total - p.credits_used AS left,
@@ -520,7 +527,7 @@ function mountTeam(app, opts = {}) {
          WHERE o.status='pending' AND o.source IS NULL AND o.method='online' AND o.kind='pass'
            AND o.created_at >= ($1::date - 3)::timestamp AT TIME ZONE 'Asia/Bangkok'
            AND o.created_at < ($1::date + 1)::timestamp AT TIME ZONE 'Asia/Bangkok'
-           AND NOT EXISTS (SELECT 1 FROM bkk_orders x WHERE x.member_id=o.member_id AND x.status='paid' AND x.created_at > o.created_at)
+           AND NOT EXISTS (SELECT 1 FROM bkk_orders x WHERE x.member_id=o.member_id AND x.kind='pass' AND x.status='paid' AND x.created_at > o.created_at)
          ORDER BY o.created_at, o.id`, [date]),
     ]);
     const where = new Map(classes.map(c => [c.id, c.online ? `${c.time} (Zoom)` : c.time]));
@@ -547,6 +554,7 @@ function mountTeam(app, opts = {}) {
       lines.push('', L.cHead(c.time, c.title, c.teacher), L.cBooked(here.length),
         ...[[L.cDrop, part.dropin], [L.cFirst, part.first], [L.cWeek, part.week], [L.cMats, part.mats]]
           .filter(([, rows]) => rows.length).map(([fn, rows]) => fn(rows.length, names(rows))));
+      if (c.shut) lines.push(L.cShut(c.shut));
     }
 
     // Online classes (Zoom) apart, a count each: nobody to welcome or hand a mat.
@@ -633,9 +641,10 @@ function mountTeam(app, opts = {}) {
     const tomorrow = addDays(date, 1);
     const one = async (sql, args = W) => (await q(sql, args)).rows[0];
     const all = async (sql, args = W) => (await q(sql, args)).rows;
-    // A tee pre-order's lapsed hold is no one to chase: unpaid lists are package orders only.
+    // A tee pre-order's lapsed hold is no one to chase: unpaid lists are package orders only, and only a package
+    // paid since settles one (a mat paid at the desk does not, bills 2 Dec 2026).
     const unpaidStill = `o.status='pending' AND o.source IS NULL AND o.kind='pass' AND o.created_at >= $1 AND o.created_at < $2
-      AND NOT EXISTS (SELECT 1 FROM bkk_orders x WHERE x.member_id=o.member_id AND x.status='paid' AND x.created_at > o.created_at)`;
+      AND NOT EXISTS (SELECT 1 FROM bkk_orders x WHERE x.member_id=o.member_id AND x.kind='pass' AND x.status='paid' AND x.created_at > o.created_at)`;
     const [paid, pending, mismatch, joined, started, ended, seats, made, today, next, nextSeats,
       photos, tagged, notes, checks, tokens, letter, start, journal] = await Promise.all([
       all(`SELECT o.method, o.amount_thb, o.vat_thb, o.product_id, coalesce(pr.name_en, o.item_name) AS item_en
@@ -653,11 +662,11 @@ function mountTeam(app, opts = {}) {
       all(`SELECT m.name, ${CARRIES_ON} AS renewed FROM bkk_passes p JOIN bkk_members m ON m.id=p.member_id
            WHERE p.status='active' AND (p.kind='unlimited' OR p.credits_total > 1)
              AND (p.valid_until=$1::date OR (p.kind='credits' AND p.credits_used >= p.credits_total
-               AND EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.pass_id=p.id AND b.status='booked' AND b.class_date=$1::date)
+               AND EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.pass_id=p.id AND b.status IN ('booked','noshow') AND b.class_date=$1::date)
                AND NOT EXISTS (SELECT 1 FROM bkk_bookings b WHERE b.pass_id=p.id AND b.status='booked' AND b.class_date>$1::date)))
            ORDER BY lower(m.name)`, [date]),
       all(`SELECT b.slot_id, b.checked_in_at, m.name FROM bkk_bookings b JOIN bkk_members m ON m.id=b.member_id
-           WHERE b.class_date=$1::date AND b.status='booked' AND b.slot_id IS NOT NULL ORDER BY lower(m.name)`, [date]),
+           WHERE b.class_date=$1::date AND b.status IN ('booked','noshow') AND b.slot_id IS NOT NULL ORDER BY lower(m.name)`, [date]),
       one(`SELECT count(*) FILTER (WHERE booked_at >= $1 AND booked_at < $2)::int AS made,
              count(*) FILTER (WHERE cancelled_at >= $1 AND cancelled_at < $2)::int AS off,
              count(*) FILTER (WHERE cancelled_at >= $1 AND cancelled_at < $2 AND cancel_reason LIKE 'class cancelled:%')::int AS by_shala
@@ -757,6 +766,7 @@ function mountTeam(app, opts = {}) {
         const n = nextSeats.find(s => s.slot_id === c.id) || { n: 0, mats: 0 };
         booked += n.n;
         lines.push(L.tLine(c.time, c.title, n.n, n.mats));
+        if (c.shut) lines.push(L.cShut(c.shut));
       }
     }
 

@@ -50,7 +50,13 @@
   #gate .lang button{color:var(--soft);border-color:var(--line)}
   #gate .lang button.on{background:var(--plum);color:var(--on-dark);border-color:var(--plum)}
   .attended,.active{background:#e6f6ec;color:#187a43}.upcoming{background:#fff3d6;color:#8a6a12}
-  .noshow{background:#fdeaea;color:#a33}.cancelled,.void,.past{background:#eeeaf0;color:#5d5463}
+  .noshow{background:#fdeaea;color:#a33}
+  .nsl{color:#a33;font-weight:600}
+  .cnts{border-collapse:collapse;margin:8px 0 4px;font-size:14px}
+  .cnts th,.cnts td{padding:3px 12px 3px 0;text-align:left;font-variant-numeric:tabular-nums}
+  .cnts tr:first-child th{font-weight:500;color:var(--soft);font-size:12.5px}
+  .cnts td{font-weight:700}
+  .cnts tr.hot th,.cnts tr.hot td{color:#a33}.cancelled,.void,.past{background:#eeeaf0;color:#5d5463}
   .refund,.frozen{background:#e3eefa;color:#2a5d8f}
   .btn[disabled]{opacity:.45;cursor:not-allowed}
   .btn.sm{padding:7px 11px;font-size:13px}
@@ -122,6 +128,7 @@
   .cal .cc{display:flex;flex-wrap:wrap;column-gap:4px;font-size:11px;line-height:1.25;font-variant-numeric:tabular-nums}
   .cal .cc b{font-weight:800;color:#FBF5F9;border-radius:3px}
   .cal .cc i{font-style:normal;font-weight:700;color:#C9AFCB}
+  .cal .cc i.ns{color:#FF9C94}
   .cal .full .cc b{background:#FF6FAE;color:#3E1442;padding:0 3px}
   .cal .off{opacity:.55}
   .cal .off .ct,.cal .off .cn,.cal .off .cc b{text-decoration:line-through}
@@ -349,6 +356,7 @@
   .qrlive{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .qrbtns{display:flex;gap:8px;margin-top:14px}
   .qrbtns .btn{flex:1 1 0;min-height:44px}
+  @media (prefers-color-scheme:dark){.nsl,.cnts tr.hot th,.cnts tr.hot td{color:#ff8f86}}
   @media (prefers-color-scheme:dark){.rr .in,.drow .in,td .in,.hit em.ok{color:#3ddc97}.now .no{color:#ff8f86}.now{border-left-color:#3ddc97}
     .onote.warn{color:#f2c94c}}
   @media (min-width:560px){
@@ -535,6 +543,25 @@
       giveTitle: 'Give a pass',
       giveHelp: 'Only for a free pass (a gift) or a student moving over from Rezerv. No money is recorded and no receipt is sent. If the student pays, use Sell a package.',
       giveBtn: 'Give a pass',
+      askPayBtn: 'Ask to pay', billsL: 'To pay',
+      billItemQ: 'What is the payment for? (for example: Mat rental, AYBKK tee)',
+      billAmountQ: 'Price in baht, before VAT, as on the price list:', billAmountBad: 'Type whole baht, for example 200.',
+      billConfirm: (name, b) => `Ask ${name} to pay for ${b.item}:\n`
+        + (b.online ? `฿${b.price.toLocaleString()} + online fee ฿${b.fee.toLocaleString()} + VAT ฿${b.vat.toLocaleString()} = ฿${b.total.toLocaleString()}\n\nFrom 2,000 baht the student pays online, from My account.`
+          : `Cash ฿${b.cash.toLocaleString()} (nothing added)\nTransfer or card ฿${b.total.toLocaleString()} (฿${b.price.toLocaleString()} + VAT ฿${b.vat.toLocaleString()})\n\nUnder 2,000 baht the student pays at the desk. Tap "Paid at the desk" when they pay.`),
+      billDone: name => `Done. ${name} sees it in My account. Send the sign-in link if they need to open it.`,
+      billOpenL: 'Open', billPaidL: 'Paid', billCancelledL: 'Cancelled',
+      billAtDesk: 'pay at the desk', billOnlineL: 'pays online, in My account', billCheckingL: 'a payment is being checked',
+      billTrCard: 'transfer or card',
+      billDeskBtn: 'Paid at the desk', billCancelBtn: 'Cancel',
+      billDeskConfirm: (name, item, total, how) => `${name} paid ${total} for ${item}, ${how}?`,
+      billCancelQ: 'Cancel this? The student will not see it any more.', billCancelWhy: 'Why? (you can leave this empty)',
+      billDeskDone: (total, how, ref) => `Recorded: ${total}, ${how}, ref ${ref}. A receipt goes to their email.`,
+      billDeskNoMail: (total, how, ref) => `Recorded: ${total}, ${how}, ref ${ref}. No email on this profile, so no receipt was sent.`,
+      billTwice: n => `Paid ${n} times: refund the ref shown here in PaySolutions, then tap Undo payment.`,
+      billUndoBtn: 'Undo payment', billUndoQ: (item, total) => `Undo the payment of ${total} for ${item}?\nOnly if the money was not received, or was given back. The bill is owed again.`,
+      billUndoWhy: 'Why? (for example: tapped by mistake, refunded)',
+      billLost: 'No answer from the server. Try again? Nothing is made twice.',
       twoLetters: 'Type at least two letters.', nobody: 'Nobody matches that.',
       noEmail: 'no email', upcoming: n => `${n} upcoming`,
       unlimited: 'unlimited', left: n => `${n} left`, until: d => ` · until ${d}`, notStarted: ' · not started',
@@ -572,6 +599,7 @@
       fee: 'fee', vat: 'VAT', activate: 'Activate', noOrders: 'no orders yet',
       ordersHelp: 'Each time a student taps Buy, a new line shows here, even if they never pay. A line that was not paid moves into Unpaid tries at the bottom when it is more than one day old, when the student tried again, or when they paid for the same thing. Check payment asks PaySolutions if the money came: if it did, the pass turns on. Activate turns the pass on by hand: press it only when you can see the money in PaySolutions. Every activation here is saved as manual.',
       qActivate: 'Activate this pass?\nOnly do this once you have seen the money arrive in PaySolutions.',
+      qActivateBill: 'Mark this bill paid?\nOnly do this once you have seen the money arrive in PaySolutions.', chkPaidBill: 'Paid: the bill is settled',
       activatedNoClass: e => `Activated. Could not book the class: ${e}. Book them by hand.`,
       bkTitle: 'Booking calendar',
       bkUntil: 'Students can book classes up to',
@@ -657,6 +685,25 @@
       giveTitle: 'ให้แพ็กเกจ',
       giveHelp: 'ใช้เฉพาะแพ็กเกจฟรี (ของขวัญ) หรือนักเรียนที่ย้ายมาจาก Rezerv ระบบจะไม่บันทึกยอดเงินและไม่ส่งใบเสร็จ ถ้านักเรียนจ่ายเงิน ให้ใช้ "ขายแพ็กเกจ"',
       giveBtn: 'ให้แพ็กเกจ',
+      askPayBtn: 'แจ้งให้ชำระ', billsL: 'รายการที่ต้องชำระ',
+      billItemQ: 'ชำระค่าอะไร? (เช่น ค่าเช่าเสื่อ, เสื้อ AYBKK)',
+      billAmountQ: 'ราคาเป็นบาท ก่อน VAT (เหมือนในรายการราคา):', billAmountBad: 'พิมพ์จำนวนบาทเต็ม เช่น 200',
+      billConfirm: (name, b) => `แจ้งให้ ${name} ชำระ ${b.item}:\n`
+        + (b.online ? `฿${b.price.toLocaleString()} + ค่าธรรมเนียมออนไลน์ ฿${b.fee.toLocaleString()} + VAT ฿${b.vat.toLocaleString()} = ฿${b.total.toLocaleString()}\n\nตั้งแต่ 2,000 บาท นักเรียนชำระออนไลน์ใน My account`
+          : `เงินสด ฿${b.cash.toLocaleString()} (ไม่บวกเพิ่ม)\nโอนหรือรูดบัตร ฿${b.total.toLocaleString()} (฿${b.price.toLocaleString()} + VAT ฿${b.vat.toLocaleString()})\n\nต่ำกว่า 2,000 บาท นักเรียนชำระที่เคาน์เตอร์ เมื่อชำระแล้วให้กด "ชำระที่เคาน์เตอร์แล้ว"`),
+      billDone: name => `เรียบร้อย ${name} จะเห็นรายการนี้ใน My account ส่งลิงก์เข้าโปรไฟล์ให้ถ้าต้องการ`,
+      billOpenL: 'รอชำระ', billPaidL: 'ชำระแล้ว', billCancelledL: 'ยกเลิกแล้ว',
+      billAtDesk: 'ชำระที่เคาน์เตอร์', billOnlineL: 'ชำระออนไลน์ใน My account', billCheckingL: 'กำลังตรวจสอบการชำระ',
+      billTrCard: 'โอนหรือรูดบัตร',
+      billDeskBtn: 'ชำระที่เคาน์เตอร์แล้ว', billCancelBtn: 'ยกเลิก',
+      billDeskConfirm: (name, item, total, how) => `${name} ชำระ ${item} ${total} (${how}) ใช่ไหม?`,
+      billCancelQ: 'ยกเลิกรายการนี้ไหม? นักเรียนจะไม่เห็นรายการนี้อีก', billCancelWhy: 'เหตุผล (เว้นว่างได้)',
+      billDeskDone: (total, how, ref) => `บันทึกแล้ว ${total} ${how} เลขอ้างอิง ${ref} ระบบส่งใบเสร็จทางอีเมล`,
+      billDeskNoMail: (total, how, ref) => `บันทึกแล้ว ${total} ${how} เลขอ้างอิง ${ref} โปรไฟล์นี้ไม่มีอีเมล จึงไม่ได้ส่งใบเสร็จ`,
+      billTwice: n => `ชำระซ้ำ ${n} ครั้ง: คืนเงินเลขอ้างอิงที่แสดงตรงนี้ใน PaySolutions แล้วกดยกเลิกการชำระ`,
+      billUndoBtn: 'ยกเลิกการชำระ', billUndoQ: (item, total) => `ยกเลิกการชำระ ${item} ${total}?\nทำเฉพาะเมื่อไม่ได้รับเงิน หรือคืนเงินแล้ว รายการจะกลับเป็นรอชำระ`,
+      billUndoWhy: 'เหตุผล (เช่น กดผิด, คืนเงินแล้ว)',
+      billLost: 'เซิร์ฟเวอร์ไม่ตอบ ลองอีกครั้งไหม? ระบบไม่สร้างซ้ำ',
       twoLetters: 'พิมพ์อย่างน้อยสองตัวอักษร', nobody: 'ไม่พบนักเรียน',
       noEmail: 'ไม่มีอีเมล', upcoming: n => `จองไว้ ${n} คลาส`,
       unlimited: 'ไม่จำกัด', left: n => `เหลือ ${n} ครั้ง`, until: d => ` · ถึง ${d}`, notStarted: ' · ยังไม่เริ่ม',
@@ -694,6 +741,7 @@
       fee: 'ค่าธรรมเนียม', vat: 'VAT', activate: 'เปิดใช้', noOrders: 'ยังไม่มีรายการ',
       ordersHelp: 'ทุกครั้งที่นักเรียนกดซื้อ จะมีรายการใหม่ที่นี่ แม้ยังไม่จ่าย รายการที่ไม่ได้จ่ายจะย้ายไปอยู่ใน "กดซื้อแต่ไม่ได้จ่าย" ด้านล่าง เมื่อเกิน 1 วัน เมื่อนักเรียนกดซื้อใหม่ หรือเมื่อนักเรียนจ่ายแพ็กเกจเดียวกันแล้ว ปุ่มตรวจการชำระจะถาม PaySolutions ถ้าเงินเข้าแล้ว แพ็กเกจจะเปิดเอง ปุ่มเปิดใช้คือเปิดแพ็กเกจด้วยมือ กดเมื่อเห็นเงินเข้าใน PaySolutions แล้วเท่านั้น ทุกครั้งที่เปิดใช้จากหน้านี้จะบันทึกว่าทำด้วยมือ',
       qActivate: 'เปิดใช้แพ็กเกจนี้?\nทำเมื่อเห็นเงินเข้าใน PaySolutions แล้วเท่านั้น',
+      qActivateBill: 'บันทึกว่ารายการนี้ชำระแล้ว?\nทำเมื่อเห็นเงินเข้าใน PaySolutions แล้วเท่านั้น', chkPaidBill: 'ชำระแล้ว: รายการนี้ชำระครบแล้ว',
       activatedNoClass: e => `เปิดใช้แล้ว แต่จองคลาสให้ไม่ได้ (${e}) กรุณาจองให้นักเรียนเอง`,
       bkTitle: 'ปฏิทินการจอง',
       bkUntil: 'นักเรียนจองคลาสได้ถึง',
@@ -962,13 +1010,15 @@
     nBooked: (b, c) => c == null ? `${b} booked` : `${b}/${c} booked`, nIn: n => `${n} in`, nMin: n => `${n} min`,
     nNoShows: n => `${n} no-show${n === 1 ? '' : 's'}`,
     closedNote: r => r ? `Closed: ${r}` : 'Closed', dayEmpty: 'No classes on this day.',
+    offNote: (r, n) => `Off the student timetable (${r}): nobody new can book.${n ? ` ${n} booked before: "Close this class" gives them the credit back and an email.` : ''}`,
     tBooked: 'Booked', tIn: 'Checked in', tLeft: 'Places left', full: 'Full', nOver: n => `${n} over`,
     slotless: 'Moved from Rezerv. You can look, not change.', ended: 'This class has ended.',
     noTime: 'Time not known', rCame: 'Came',
     rosterH: 'On the list', rosterNone: 'Nobody booked yet.', matPill: 'mat', tMats: 'Mats to rent',
     rIn: x => `In ${x}`, rNotYet: 'Not yet', rNoShow: 'No-show', covPass: 'aybkk.net pass', covDrop: 'Drop-in',
-    btnIn: 'Check in', btnUndo: 'Undo', btnCancelBk: 'Cancel booking',
+    btnIn: 'Check in', btnUndo: 'Undo', btnCancelBk: 'Cancel booking', btnExcuse: 'Excuse',
     qCancelBk: (n, title, when) => `Cancel ${n}'s booking?\n${title}, ${when}`,
+    qExcuse: (n, title, when) => `Excuse ${n}'s no-show?\n${title}, ${when}\nThe seat is cancelled and the no-show mark is closed. The class stays used.`,
     bkCancelled: (n, back, h, rezerv) => rezerv ? `${n}'s booking is cancelled.`
       : back ? `${n}'s booking is cancelled. The credit is back on their pass.`
       : `${n}'s booking is cancelled. It was too close to the class${h ? ` (less than ${h} hours)` : ''}, so the credit is used.`,
@@ -990,7 +1040,8 @@
     addWasDrop: n => `${n} was already on the list. No drop-in was sold, nothing to charge.`,
     addOver: 'Over capacity now.', addRef: r => `Receipt ref ${r}.`,
     addPaidNot: r => `Paid (ref ${r}), but not added to the class. Book them by hand.`,
-    addFail: 'Could not add them. Try again.',
+    addFail: 'Could not add them. Try again.', addFailCode: s => `Could not add them (the server answered ${s}). Try again.`,
+    addLost: 'No answer from the server: it may be restarting after an update (about a minute). Wait, then press Retry. They will not be added twice.',
     closeH: 'Close this class', closeHelp: 'Everyone booked gets their credit back and an email with the reason.',
     reopenH: 'Reopen this class', reopenHelp: 'Students who were booked are not put back. They book again, with their credit back.',
     reopened: 'Reopened. Students can book it again.',
@@ -1003,13 +1054,15 @@
     nBooked: (b, c) => c == null ? `จอง ${b}` : `จอง ${b}/${c}`, nIn: n => `เช็คอิน ${n}`, nMin: n => `${n} นาที`,
     nNoShows: n => `ไม่มา ${n} คน`,
     closedNote: r => r ? `ปิดคลาส: ${r}` : 'ปิดคลาส', dayEmpty: 'ไม่มีคลาสในวันที่เลือก',
+    offNote: (r, n) => `ไม่อยู่ในตารางของนักเรียนแล้ว (${r}) จองใหม่ไม่ได้${n ? ` มี ${n} คนจองไว้ก่อน: กด "ปิดคลาสนี้" เพื่อคืนครั้งและส่งอีเมลแจ้ง` : ''}`,
     tBooked: 'จองแล้ว', tIn: 'เช็คอินแล้ว', tLeft: 'ที่ว่าง', full: 'เต็ม', nOver: n => `เกิน ${n} คน`,
     slotless: 'ย้ายมาจาก Rezerv ดูได้อย่างเดียว', ended: 'คลาสนี้จบแล้ว',
     noTime: 'ไม่ทราบเวลา', rCame: 'มาเรียน',
     rosterH: 'รายชื่อ', rosterNone: 'ยังไม่มีคนจอง', matPill: 'เสื่อ', tMats: 'เช่าเสื่อ',
     rIn: x => `เช็คอิน ${x}`, rNotYet: 'ยังไม่มา', rNoShow: 'จองแล้วไม่มา', covPass: 'แพ็กเกจ aybkk.net', covDrop: 'Drop-in',
-    btnIn: 'เช็คอิน', btnUndo: 'ยกเลิกเช็คอิน', btnCancelBk: 'ยกเลิกการจอง',
+    btnIn: 'เช็คอิน', btnUndo: 'ยกเลิกเช็คอิน', btnCancelBk: 'ยกเลิกการจอง', btnExcuse: 'ยกเว้นการขาด',
     qCancelBk: (n, title, when) => `ยกเลิกการจองของ ${n}?\n${title} ${when}`,
+    qExcuse: (n, title, when) => `ยกเว้นการขาดของ ${n}?\n${title} ${when}\nที่นั่งจะถูกยกเลิก และไม่นับว่าขาด แต่คลาสนี้ยังนับว่าใช้แล้ว`,
     bkCancelled: (n, back, h, rezerv) => rezerv ? `ยกเลิกการจองของ ${n} แล้ว`
       : back ? `ยกเลิกการจองของ ${n} แล้ว คืนครั้งเข้าแพ็กเกจแล้ว`
       : `ยกเลิกการจองของ ${n} แล้ว ยกเลิกช้าเกินไป${h ? ` (น้อยกว่า ${h} ชั่วโมงก่อนคลาส)` : ''} จึงไม่คืนครั้ง`,
@@ -1031,7 +1084,8 @@
     addWasDrop: n => `${n} อยู่ในรายชื่อแล้ว ไม่ได้ขาย Drop-in ไม่ต้องเก็บเงิน`,
     addOver: 'ตอนนี้เกินจำนวนที่รับแล้ว', addRef: r => `เลขอ้างอิงใบเสร็จ ${r}`,
     addPaidNot: r => `จ่ายแล้ว (เลขอ้างอิง ${r}) แต่ยังไม่ได้เพิ่มเข้าคลาส กรุณาจองให้เอง`,
-    addFail: 'เพิ่มไม่สำเร็จ ลองอีกครั้ง',
+    addFail: 'เพิ่มไม่สำเร็จ ลองอีกครั้ง', addFailCode: s => `เพิ่มไม่สำเร็จ (เซิร์ฟเวอร์ตอบ ${s}) ลองอีกครั้ง`,
+    addLost: 'เซิร์ฟเวอร์ไม่ตอบ อาจกำลังรีสตาร์ทหลังอัปเดต (ประมาณ 1 นาที) รอสักครู่แล้วกด ลองอีกครั้ง จะไม่เพิ่มซ้ำ',
     closeH: 'ปิดคลาสนี้', closeHelp: 'นักเรียนที่จองไว้ทุกคนจะได้ครั้งคืน และได้รับอีเมลพร้อมเหตุผล',
     reopenH: 'เปิดคลาสนี้อีกครั้ง', reopenHelp: 'นักเรียนที่เคยจองจะไม่กลับเข้ามาเอง ต้องจองใหม่ (ได้ครั้งคืนไปแล้ว)',
     reopened: 'เปิดคลาสแล้ว นักเรียนจองได้อีกครั้ง',
@@ -1335,9 +1389,10 @@
     lwHelp: 'Monday to Sunday, Bangkok time, the last 8 weeks. Counts only, no names. Tap a week to split it by source (?\u2060src=) and by headline (?\u2060for=).',
     lwHow: 'Opens and steps count page openings, not people: a reload or a return counts again, so Step 3 can be higher than Sent. Sent counts each person\u2019s first application, Real fit their first one that fits; either can come from a visit in an earlier week. A return without ?\u2060src= keeps the first visit\u2019s source.',
     lwPage: { 'in-depth-zh': ['In-Depth, Chinese page', 'cn.aybkk.net/in-depth'], 'in-depth-en': ['In-Depth, English page', 'aybkk.net/in-depth'],
-      start: ['Start page', 'aybkk.net/start'], book: ['Student agreement, buying and booking', 'aybkk.net/book'] },
+      start: ['Start page', 'aybkk.net/start'], book: ['Student agreement, buying and booking', 'aybkk.net/book'],
+      theme: ["This month's theme (Reel link)", 'aybkk.net/theme, aybkk.net/bandha (source bandha), cn.aybkk.net/bandha (source bandha-zh)'] },
     lwCol: { view: 'Opens', views: 'Views', step2: 'Step 2', step3: 'Step 3', sent: 'Sent', fit: 'Real fit',
-      tap: 'Tapped book', q1: 'Q1', q2: 'Q2', q3: 'Q3', done: 'Done', 'consent-shown': 'Shown', 'consent-agreed': 'Agreed' },
+      tap: 'Tapped book', q1: 'Q1', q2: 'Q2', q3: 'Q3', done: 'Done', 'consent-shown': 'Shown', 'consent-agreed': 'Agreed', pkgs: 'To packages', book: 'To booking' },
     lwWeek: 'Week of', lwBySrc: 'By source (?\u2060src=)', lwByTag: 'By headline (?\u2060for=)', lwNone: '(none)', lwOther: 'All the others',
     lwRule: 'Real fit', lwRuleK: { primary: 'Primary by heart', rooms: 'Mysore and led classes', dates: 'All 30 days (Chinese page)',
       mornings: 'Mornings a week', years: 'Years of Ashtanga' },
@@ -1349,14 +1404,40 @@
     lwHelp: 'จันทร์ถึงอาทิตย์ เวลากรุงเทพฯ 8 สัปดาห์ล่าสุด นับจำนวนอย่างเดียว ไม่มีชื่อ แตะที่สัปดาห์เพื่อดูแยกตามที่มา (?\u2060src=) และตามพาดหัว (?\u2060for=)',
     lwHow: 'เปิดดูและขั้นต่าง ๆ นับตามครั้งที่เปิดหน้า ไม่ได้นับคน รีโหลดหรือกลับมาเปิดอีกก็นับเพิ่ม ขั้น 3 จึงอาจสูงกว่าส่งแล้ว ส่งแล้วนับใบสมัครใบแรกของแต่ละคน ตรงเกณฑ์นับใบแรกที่ตรงเกณฑ์ ทั้งสองอย่างอาจมาจากการเข้าชมในสัปดาห์ก่อน ถ้ากลับมาโดยไม่มี ?\u2060src= จะนับตามที่มาของครั้งแรก',
     lwPage: { 'in-depth-zh': ['In-Depth หน้าภาษาจีน', 'cn.aybkk.net/in-depth'], 'in-depth-en': ['In-Depth หน้าภาษาอังกฤษ', 'aybkk.net/in-depth'],
-      start: ['หน้า Start', 'aybkk.net/start'], book: ['ข้อตกลงนักเรียน ตอนซื้อและตอนจอง', 'aybkk.net/book'] },
+      start: ['หน้า Start', 'aybkk.net/start'], book: ['ข้อตกลงนักเรียน ตอนซื้อและตอนจอง', 'aybkk.net/book'],
+      theme: ['ธีมประจำเดือน (ลิงก์จาก Reel)', 'aybkk.net/theme, aybkk.net/bandha (ที่มา bandha), cn.aybkk.net/bandha (ที่มา bandha-zh)'] },
     lwCol: { view: 'เปิดดู', views: 'เข้าชม', step2: 'ถึงขั้น 2', step3: 'ถึงขั้น 3', sent: 'ส่งแล้ว', fit: 'ตรงเกณฑ์',
-      tap: 'กดจอง', q1: 'ข้อ 1', q2: 'ข้อ 2', q3: 'ข้อ 3', done: 'จบ', 'consent-shown': 'แสดง', 'consent-agreed': 'ยอมรับ' },
+      tap: 'กดจอง', q1: 'ข้อ 1', q2: 'ข้อ 2', q3: 'ข้อ 3', done: 'จบ', 'consent-shown': 'แสดง', 'consent-agreed': 'ยอมรับ', pkgs: 'ไปดูแพ็กเกจ', book: 'ไปจองคลาส' },
     lwWeek: 'สัปดาห์เริ่ม', lwBySrc: 'แยกตามที่มา (?\u2060src=)', lwByTag: 'แยกตามพาดหัว (?\u2060for=)', lwNone: '(ไม่มี)', lwOther: 'ที่มาอื่น ๆ รวมกัน',
     lwRule: 'ตรงเกณฑ์', lwRuleK: { primary: 'จำ Primary ได้ทั้งชุด', rooms: 'เคยฝึกคลาสมายซอร์และคลาส Led', dates: 'มาได้ครบ 30 วัน (หน้าภาษาจีน)',
       mornings: 'เช้าต่อสัปดาห์', years: 'ปีที่ฝึกอัษฎางค์' },
     lwRuleV: { yes: 'ใช่' }, lwOrMore: n => `${n} ขึ้นไป`, lwRuleEnd: ' การสอนและวิดีโอไม่นับในเกณฑ์นี้',
     lwOlder: 'สัปดาห์ที่มี * นับตรงเกณฑ์ด้วยเกณฑ์ก่อนหน้า',
+  });
+  // No-shows (Boonchu, 2 Dec 2026): marked by the server after each class, staff only.
+  Object.assign(STR.en, {
+    ns30: (n, d) => `No-shows: ${n} in the last 30 days · last ${d}`,
+    nsAt: (d, t) => `no-show recorded ${d} ${t}`,
+    nsUndone: (via, by) => `was a no-show, then ${via}${by ? ` (${by})` : ''}`,
+    nsVia: { tablet: 'checked in on the door tablet', teacher: 'checked in on /teach', door: 'checked in on the door page',
+      admin: 'checked in in Admin', rezerv: 'Rezerv says they came', staff: 'checked in by staff', cancelled: 'excused (seat cancelled)',
+      closed: 'the class was closed', merged: 'a double seat, merged' },
+    nsExcused: n => `${n}'s no-show is excused. The class stays used.`,
+    calNs: n => `✗${n}`, calNsT: n => `${n} no-show${n === 1 ? '' : 's'}`,
+    cAll: 'All', c30: 'Last 30 days', cCame: 'Came', cCxl: 'Cancelled', cNs: 'No-show',
+    cMore: (first, n90, ph) => [first ? `first class ${first}` : '', `last 90 days: came ${n90}`, ph ? `${ph} photos` : ''].filter(Boolean).join(' · '),
+  });
+  Object.assign(STR.th, {
+    ns30: (n, d) => `จองแล้วไม่มา ${n} ครั้งใน 30 วันที่ผ่านมา · ครั้งล่าสุด ${d}`,
+    nsAt: (d, t) => `บันทึกว่าไม่มา ${d} ${t}`,
+    nsUndone: (via, by) => `เคยบันทึกว่าไม่มา แล้ว ${via}${by ? ` (${by})` : ''}`,
+    nsVia: { tablet: 'เช็คอินที่แท็บเล็ตหน้าประตู', teacher: 'เช็คอินใน /teach', door: 'เช็คอินที่หน้าประตู',
+      admin: 'เช็คอินในแอดมิน', rezerv: 'ใน Rezerv บอกว่ามา', staff: 'ทีมงานเช็คอินให้', cancelled: 'ยกเว้นการขาด (ยกเลิกที่นั่ง)',
+      closed: 'คลาสถูกปิด', merged: 'ที่นั่งซ้ำ รวมโปรไฟล์แล้ว' },
+    nsExcused: n => `ยกเว้นการขาดของ ${n} แล้ว คลาสนี้ยังนับว่าใช้แล้ว`,
+    calNs: n => `✗${n}`, calNsT: n => `จองแล้วไม่มา ${n} คน`,
+    cAll: 'ทั้งหมด', c30: '30 วันที่ผ่านมา', cCame: 'มาเรียน', cCxl: 'ยกเลิก', cNs: 'จองแล้วไม่มา',
+    cMore: (first, n90, ph) => [first ? `ครั้งแรก ${first}` : '', `90 วันที่ผ่านมา มาเรียน ${n90}`, ph ? `รูป ${ph} รูป` : ''].filter(Boolean).join(' · '),
   });
   // The student agreement (20 Nov 2026): the profile line, the lists, the switch.
   Object.assign(STR.en, {
@@ -1816,6 +1897,11 @@
     const ms = d.members || [];
     paintFound(ms, `<p class="muted"><b>${esc(T('agMissing'))}</b> · ${ms.length} · ${esc(T('agMissingHelp'))}</p>`);
   };
+  // Came, cancelled, no-show: all and the last 30 days, the numbers the student also sees in My account.
+  const countsBox = c => !c ? '' : `<table class="cnts"><tr><th></th><th>${esc(T('cAll'))}</th><th>${esc(T('c30'))}</th></tr>
+    <tr><th>${esc(T('cCame'))}</th><td>${c.came.all}</td><td>${c.came.d30}</td></tr>
+    <tr><th>${esc(T('cCxl'))}</th><td>${c.cancelled.all}</td><td>${c.cancelled.d30}</td></tr>
+    <tr${c.noShows.d30 ? ' class="hot"' : ''}><th>${esc(T('cNs'))}</th><td>${c.noShows.all}</td><td>${c.noShows.d30}</td></tr></table>`;
   function paintFound(ms, head) {
     FOUND = Object.fromEntries(ms.map(m => [m.code, m]));
     if (!ms.length) { $('#results').innerHTML = head + `<p class="muted">${T('nobody')}</p>`; return; }
@@ -1826,7 +1912,8 @@
       <span class="muted">${esc(m.email || T('noEmail'))}${m.phone ? ' · ' + esc(m.phone) : ''}
         · ${T('upcoming', m.booked)}${m.source === 'rezerv' ? ' · Rezerv' + (m.rezerv_id ? ' ' + esc(m.rezerv_id) : '') : ''}${
           (m.former_names || []).length ? ' · ' + esc(T('wasL')) + ' ' + m.former_names.map((n, i) => `${esc(n)} <button class="btn sm gray"
-            title="${esc(T('forgetBtn'))}" aria-label="${esc(T('forgetBtn'))}" onclick="forgetName('${esc(m.code)}',${i})">×</button>`).join(', ') : ''}</span>
+            title="${esc(T('forgetBtn'))}" aria-label="${esc(T('forgetBtn'))}" onclick="forgetName('${esc(m.code)}',${i})">×</button>`).join(', ') : ''}</span>${
+        countsBox(m.counts)}
       ${(m.passes || []).map(p => `<div style="margin-top:8px">
         <span class="pill ${p.status === 'active' ? 'paid' : 'pending'}">${esc(W(p.status))}</span>
         ${esc(pkgName(p))} —
@@ -1839,7 +1926,9 @@
         <button class="btn red" onclick="passAct(${p.id},'void')">${T('void')}</button>
         ${p.source === 'rezerv' && !p.twin_of ? `<button class="btn gray" onclick="rezervFix(${p.id})">${T('rzFix')}</button>` : ''}
       </div>`).join('') || `<p class="muted">${T('noPass')}</p>`}
+      ${billLines(m)}
       <p style="margin-top:8px"><button class="btn" onclick="bookFor('${esc(m.code)}')">${T('bookBtn')}</button>
+        <button class="btn pink" onclick="askPay('${esc(m.code)}')">${T('askPayBtn')}</button>
         <button class="btn pink" onclick="signinLink('${esc(m.code)}')">${T('linkBtn')}</button>
         <button class="btn pink" onclick="showQr('${esc(m.code)}', this)">${T('qrBtn')}</button>
         <button class="btn gray" onclick="changeName('${esc(m.code)}')">${T('nameBtn')}</button>
@@ -1859,6 +1948,64 @@
 
   let FOUND = {};
   const noteWhen = iso => `${day(iso)} ${time(iso)}`;
+  // Bills (2 Dec 2026): what staff asked this student to pay. Under 2,000 baht paid at the desk, from it online.
+  const thbTxt = n => '฿' + Number(n || 0).toLocaleString();
+  const billLines = m => !(m.bills || []).length ? '' : `<div style="margin-top:10px"><b>${esc(T('billsL'))}</b>${m.bills.map(b => {
+    const pill = b.status === 'paid' ? `<span class="pill paid">${esc(T('billPaidL'))}</span>`
+      : b.status === 'cancelled' ? `<span class="pill">${esc(T('billCancelledL'))}</span>` : `<span class="pill pending">${esc(T('billOpenL'))}</span>`;
+    const what = b.status === 'paid' && b.paid ? `${thbTxt(b.paid.amount)} · ${esc(W(b.paid.method))} · ref ${esc(b.paid.refno)}`
+      : `${b.online || b.cash == null ? thbTxt(b.total) : `${thbTxt(b.cash)} ${esc(W('cash'))} · ${thbTxt(b.total)} ${esc(T('billTrCard'))}`}${b.status === 'open'
+        ? ` · ${esc(T(b.online ? 'billOnlineL' : 'billAtDesk'))}${b.checking ? ` · ${esc(T('billCheckingL'))}` : ''}` : ''}`;
+    const twice = b.paidTimes > 1 ? `<br><b style="color:var(--red,#b3261e)">⚠ ${esc(T('billTwice', b.paidTimes))}</b>` : '';
+    const undo = b.status === 'paid' && b.paid && b.paid.orderId ? ` <button class="btn sm gray" onclick="billUndo(${Number(b.paid.orderId)},'${esc(m.code)}',${Number(b.id)})">${esc(T('billUndoBtn'))}</button>` : '';
+    return `<div style="margin-top:6px">${pill} ${esc(b.item)} — ${what}${undo}${twice}${b.status !== 'open' ? '' : `<br>
+      ${b.online ? '' : `<button class="btn" onclick="billDesk(${Number(b.id)},'${esc(m.code)}')">${esc(T('billDeskBtn'))}</button>`}
+      <button class="btn gray" onclick="billCancel(${Number(b.id)})">${esc(T('billCancelBtn'))}</button>`}</div>`;
+  }).join('')}</div>`;
+  // A reply that never comes: ask to send the same request again (the server makes nothing twice).
+  async function billSend(url, body) {
+    for (;;) {
+      let r = null;
+      try { r = await apiWait(url, { method: 'POST', body: JSON.stringify(body) }, SALE_WAIT); } catch (_) {}
+      if (r && r.status < 500) return shout(r);
+      if (!confirm(T('billLost'))) return null;
+    }
+  }
+  window.askPay = async code => {
+    const m = FOUND[code]; if (!m) return;
+    const item = ask(T('billItemQ')); if (!item) return;
+    const raw = ask(T('billAmountQ')); if (raw === null) return;
+    const amount = Number(raw.replace(/[\s,฿]/g, ''));
+    if (!Number.isInteger(amount) || amount < 1) return alert(T('billAmountBad'));
+    const url = `/api/bkk/admin/members/${encodeURIComponent(code)}/bills`;
+    const pv = await shout(await api(url, { method: 'POST', body: JSON.stringify({ item, amount, preview: true }) }));
+    if (!pv || !confirm(T('billConfirm', m.name, pv.bill))) return;
+    const j = await billSend(url, { item, amount, requestId: newId() });
+    if (j) { alert(T('billDone', m.name)); findStudents(); }
+  };
+  window.billDesk = async (id, code) => {
+    const m = FOUND[code], b = m && (m.bills || []).find(x => x.id === id); if (!b) return;
+    const k = ask(T('qPaidHow'), '1'); if (!k) return;
+    const method = { 1: 'cash', 2: 'transfer', 3: 'card' }[k];
+    if (!method) return alert(T('pick123'));
+    if (!confirm(T('billDeskConfirm', m.name, b.item, thbTxt(method === 'cash' ? b.cash : b.total), W(method)))) return;
+    const j = await billSend(`/api/bkk/admin/bills/${id}/desk`, { method });
+    if (j) { if (j.order) alert(T(m.email ? 'billDeskDone' : 'billDeskNoMail', thbTxt(j.order.amount), W(j.order.method), j.order.refno)); findStudents(); }
+  };
+  // Paid at the desk by mistake, or the money went back: the payment is voided and the bill is owed again.
+  window.billUndo = async (orderId, code, id) => {
+    const m = FOUND[code], b = m && (m.bills || []).find(x => x.id === id); if (!b || !b.paid) return;
+    if (!confirm(T('billUndoQ', b.item, thbTxt(b.paid.amount)))) return;
+    const reason = ask(T('billUndoWhy'), ''); if (!reason) return;
+    const j = await billSend(`/api/bkk/admin/orders/${orderId}/void`, { reason });
+    if (j) findStudents();
+  };
+  window.billCancel = async id => {
+    if (!confirm(T('billCancelQ'))) return;
+    const reason = ask(T('billCancelWhy'), ''); if (reason === null) return;
+    const j = await billSend(`/api/bkk/admin/bills/${id}/cancel`, { reason });
+    if (j) findStudents();
+  };
   // The desk's note: saved with the time the box last saw, so a colleague's save meanwhile is never lost.
   window.saveNote = async (code, btn) => {
     const ta = document.getElementById('dn_' + code), st = document.getElementById('dns_' + code);
@@ -2249,8 +2396,11 @@
   const kindCls = k => KIND_SHORT[k] ? k : 'other';
   const plainTitle = c => cls(String(c.title || '').replace(/^\[Online\]\s*/i, ''));
   const shortName = c => KIND_SHORT[c.kind] || plainTitle(c);
-  const isFull = c => c.capacity != null && c.booked >= c.capacity;
-  const countTxt = c => c.capacity != null ? `${c.booked}/${c.capacity}` : String(c.booked);
+  const isFull = c => c.capacity != null && seatsOf(c) >= c.capacity;
+  // A seat the server marked a no-show after its class was still a seat taken: booked counts it, as before the sweep.
+  const seatsOf = c => c.booked + (c.swept || 0);
+  const countTxt = c => c.capacity != null ? `${seatsOf(c)}/${c.capacity}` : String(seatsOf(c));
+  const nsTag = (c, today) => shows(c, today) && c.noShows ? `<i class="ns" title="${esc(T('calNsT', c.noShows))}">${esc(T('calNs', c.noShows))}</i>` : '';
   const shows = (c, today) => c.date <= today && !c.cancelled;      // checked-in counts: today and past only
 
   const calView0 = store.get('aybkk_admin_calview');
@@ -2314,8 +2464,8 @@
     return `<span class="ch moon ${k === 'new' ? 'new' : 'full'}" title="${w}"><b>${w}</b>&nbsp;</span>`; };
   const olTag = c => c.isOnline ? `<b class="ol">${esc(T('lgOnline'))}</b>` : '';
   const lineTitle = (c, today) => [noTime(c) ? T('noTime') : hm(c.startAt), plainTitle(c), c.isOnline ? T('lgOnline') : '', c.teachers,
-    T('nBooked', c.booked, c.capacity), shows(c, today) ? T('nIn', c.checkedIn) : '',
-    c.cancelled ? T('closedNote', c.note) : ''].filter(Boolean).join(' · ');
+    T('nBooked', seatsOf(c), c.capacity), shows(c, today) ? T('nIn', c.checkedIn) : '', shows(c, today) && c.noShows ? T('calNsT', c.noShows) : '',
+    c.cancelled ? T('closedNote', c.note) : c.offTimetable ? T('closedNote', c.offTimetable) : ''].filter(Boolean).join(' · ');
   const kindLegend = () => ['mysore', 'led_primary', 'led_inter'].map(k =>
     `<span class="cl ${k}"><em class="cn">${KIND_LONG[k]}</em></span>`).join('');
 
@@ -2328,7 +2478,7 @@
       return `<button class="cl ${kindCls(c.kind)}${isFull(c) ? ' full' : ''}${c.cancelled ? ' off' : ''}"
         onclick="calOpen(event,${i})" title="${esc(lineTitle(c, today))}"><span class="ct">${calHm(c)}</span><em
         class="cn">${esc(shortName(c))}</em>${olTag(c)}<span class="cc"><b>${esc(countTxt(c))}</b>${shows(c, today)
-          ? `<i>✓${esc(c.checkedIn)}</i>` : ''}</span></button>`; };
+          ? `<i>✓${esc(c.checkedIn)}</i>` : ''}${nsTag(c, today)}</span></button>`; };
     let cells = T('wdShort').map(w => `<div class="wd">${esc(w)}</div>`).join('');
     for (let i = 0; i < dowOf(d.from); i++) cells += '<span></span>';
     for (let iso = d.from, n = 1; iso <= d.to; iso = addDays(iso, 1), n++) {
@@ -2361,9 +2511,9 @@
     const block = (c, i) => `<button class="wb ${kindCls(c.kind)}${isFull(c) ? ' full' : ''}${c.cancelled ? ' off' : ''}"
         onclick="calOpen(event,${i})"><span class="ct">${calHm(c)}</span><em class="cn">${esc(plainTitle(c))}</em>${olTag(c)}
         ${c.teachers ? `<span class="tc">${esc(c.teachers)}</span>` : ''}
-        <span class="cc"><b>${esc(T('nBooked', c.booked, c.capacity))}</b></span>
-        ${shows(c, today) ? `<span class="ci">${esc(T('nIn', c.checkedIn))}</span>` : ''}
-        ${c.cancelled ? `<span class="tc">${esc(T('closedNote', c.note))}</span>` : ''}</button>`;
+        <span class="cc"><b>${esc(T('nBooked', seatsOf(c), c.capacity))}</b></span>
+        ${shows(c, today) ? `<span class="ci">${esc(T('nIn', c.checkedIn))}${c.noShows ? ` · ${esc(T('calNsT', c.noShows))}` : ''}</span>` : ''}
+        ${c.cancelled ? `<span class="tc">${esc(T('closedNote', c.note))}</span>` : c.offTimetable ? `<span class="tc">${esc(T('closedNote', c.offTimetable))}</span>` : ''}</button>`;
     const cols = [0, 1, 2, 3, 4, 5, 6].map(k => {
       const iso = addDays(a, k), moon = d.moonDays[iso];
       const list = d.classes.map((c, i) => [c, i]).filter(([c]) => c.date === iso);
@@ -2384,9 +2534,10 @@
         <span class="tm">${noTime(c) ? '--:--' : time(c.startAt)}</span>
         <span class="bd"><b>${esc(plainTitle(c))}${c.isOnline ? ` <span class="pill onl">${esc(T('lgOnline'))}</span>` : ''}</b>
           <span class="muted">${esc([noTime(c) ? T('noTime') : '', c.teachers, c.durationMin ? T('nMin', c.durationMin) : '',
-            c.cancelled ? T('closedNote', c.note) : ''].filter(Boolean).join(' · '))}</span></span>
+            c.cancelled ? T('closedNote', c.note) : c.offTimetable ? T('closedNote', c.offTimetable) : ''].filter(Boolean).join(' · '))}</span></span>
         <span class="cnt"><b>${esc(countTxt(c))}</b><span class="muted">${esc(T('lgBookedWord'))}</span>${shows(c, today)
-          ? `<span class="in">${esc(T('nIn', c.checkedIn))}</span>` : ''}</span>
+          ? `<span class="in">${esc(T('nIn', c.checkedIn))}</span>` : ''}${shows(c, today) && c.noShows
+          ? `<span class="nsl">${esc(T('calNsT', c.noShows))}</span>` : ''}</span>
         <span class="go" aria-hidden="true">›</span></button>`).join('');
     return `<div class="box"><div class="dayhead">
         <button class="dnav" onclick="calNav(-1)" aria-label="${esc(T('prev'))}">‹</button>
@@ -2461,17 +2612,18 @@
     const today = bkkYmd(), canIn = c.date <= today;
     const end = c.endAt || (c.durationMin ? new Date(Date.parse(c.startAt) + c.durationMin * 60000).toISOString() : null);
     const moon = CAL.data && CAL.data.moonDays && CAL.data.moonDays[c.date];
-    const left = c.capacity != null ? c.capacity - c.booked : null;
+    const left = c.capacity != null ? c.capacity - seatsOf(c) : null;
     const head = `<div class="box hhead"><p style="margin:0">${calBackBtn()}${c.canAdd
         ? ` <button class="btn pink sm" onclick="addJump()">${T('addJump')}</button>` : ''}</p>
       <h2>${esc(plainTitle(c))}${c.isOnline ? ` <span class="pill onl">${esc(T('lgOnline'))}</span>` : ''}</h2>
       <div class="muted">${esc([ymdLong(c.date, true), noTime(c) ? T('noTime')
         : end ? T('rRange', time(c.startAt), time(end)) : time(c.startAt), c.teachers].filter(Boolean).join(' · '))}</div>
       ${c.cancelled ? `<p class="warnline">${esc(T('closedNote', c.note))}</p>` : ''}
+      ${c.offTimetable ? `<p class="warnline">${esc(T('offNote', c.offTimetable, c.booked))}</p>` : ''}
       ${moon ? `<p class="warnline">${esc(T('moonShut'))}</p>` : ''}
       ${c.slotId == null ? `<p class="muted">${esc(T('slotless'))}</p>` : c.ended ? `<p class="muted">${esc(T('ended'))}</p>` : ''}
       <div class="tiles">
-        ${tile(T('tBooked'), c.capacity != null ? `${c.booked} / ${c.capacity}` : String(c.booked), c.noShows ? T('nNoShows', c.noShows) : '')}
+        ${tile(T('tBooked'), c.capacity != null ? `${seatsOf(c)} / ${c.capacity}` : String(seatsOf(c)), c.noShows ? T('nNoShows', c.noShows) : '')}
         ${tile(T('tIn'), String(c.checkedIn))}
         ${c.mats ? tile(T('tMats'), String(c.mats)) : ''}
         ${left != null ? `<div class="tile${left <= 0 ? ' hot' : ''}"><span>${esc(T('tLeft'))}</span><b>${esc(left > 0 ? String(left)
@@ -2493,6 +2645,7 @@
         !fixed && canIn && !b.checkedInAt ? `<button class="btn sm" onclick="cvCheck(${id},false)">${T('btnIn')}</button>` : '',
         !fixed && b.checkedInAt ? `<button class="btn gray sm" onclick="cvCheck(${id},true)">${T('btnUndo')}</button>` : '',
         !fixed && b.status === 'booked' && !b.checkedInAt ? `<button class="btn red sm" onclick="cvCancel(${id})">${T('btnCancelBk')}</button>` : '',
+        !fixed && b.status === 'noshow' ? `<button class="btn gray sm" onclick="cvCancel(${id},true)">${T('btnExcuse')}</button>` : '',
         histBtn(b.code)].filter(Boolean).join('');
       return `<div class="rr${b.status === 'noshow' ? ' miss' : ''}">${face(b)}
         <div class="rm">${whoBtn(b.code, b.name, 'who-r-' + id)}${b.needMat && b.status === 'booked'
@@ -2546,9 +2699,9 @@
     if (!r) { alert(T('addNoNet')); return; }
     if (await shout(r)) { CV.flash = null; loadClass(); }
   };
-  window.cvCancel = async id => {
+  window.cvCancel = async (id, excuse) => {
     const c = CV.data && CV.data.class, b = c && CV.data.roster.find(x => Number(x.bookingId) === id);
-    if (!b || !confirm(T('qCancelBk', b.name, plainTitle(c), `${ymdLong(c.date, true)} ${time(c.startAt)}`))) return;
+    if (!b || !confirm(T(excuse ? 'qExcuse' : 'qCancelBk', b.name, plainTitle(c), `${ymdLong(c.date, true)} ${time(c.startAt)}`))) return;
     const r = await api(`/api/bkk/bookings/${id}/cancel`, { method: 'POST', body: '{}' }).catch(() => null);
     if (!r) { alert(T('addNoNet')); return; }
     const j = await shout(r);
@@ -2556,6 +2709,7 @@
     // The server's rule decides the credit, and says its number of hours.
     const hrs = j.cutoffHours ?? (String(j.message || '').match(/(\d+)\s*h/) || [])[1];
     const rezerv = b.cover === 'rezerv' && !b.passName;
+    if (excuse && !j.creditReturned) { CV.flash = { kind: 'ok', fresh: true, text: T('nsExcused', b.name) }; loadClass(); return; }
     CV.flash = { kind: j.creditReturned || rezerv ? 'ok' : 'warn', fresh: true,
       text: T('bkCancelled', b.name, !!j.creditReturned, hrs, rezerv || !!j.carried) + (j.carried ? ' ' + T('ontoCarried', j.carried.classes, ymdLong(j.carried.on)) : '') };
     loadClass();
@@ -2651,7 +2805,9 @@
     $('#adChange').onclick = () => { AD.member = null; AD.err = ''; paintAdd(); $('#adQ').focus(); };
     document.querySelectorAll('#adCovers .opt').forEach(b => b.onclick = () => { AD.cover = b.dataset.cover; AD.err = ''; paintAdd(); });
     document.querySelectorAll('#adMethods .opt').forEach(b => b.onclick = () => { AD.method = b.dataset.method; AD.err = ''; paintAdd(); });
-    $('#adHere').onchange = e => { AD.here = e.target.checked; paintAdd(); };
+    // A new box is a new add (a new requestId): the Retry promise no longer holds. A drop-in
+    // whose sale had no answer keeps its "check Payments" warning.
+    $('#adHere').onchange = e => { AD.here = e.target.checked; if (!(AD.lost && AD.cover === 'dropin')) AD.err = ''; paintAdd(); };
     $('#adGo').onclick = addGo;
     paintHits();
     paintAdd();
@@ -2726,22 +2882,26 @@
     const what = JSON.stringify(body);
     if (!AD.sent || AD.sent.what !== what) AD.sent = { what, id: newId() };
     body.requestId = AD.sent.id;
-    AD.busy = true; AD.err = ''; paintAdd();
+    // the box stays as sent, so the clock cannot change it under a Retry
+    AD.busy = true; AD.err = ''; if (!isOver(c)) AD.here = checkIn; paintAdd();
     let r = null, d = {};
     try {
       r = await apiWait('/api/bkk/admin/walkin', { method: 'POST', body: JSON.stringify(body) }, SALE_WAIT);
-      d = await r.json().catch(() => ({}));
+      d = (await r.json().catch(() => ({}))) || {};
     } catch (_) { d = { error: T('addNoNet') }; }
     AD.busy = false;
     if (SUB !== 'class' || CV.ref !== ref) return;
     // A sale with no answer may have gone through: say so, and keep its id for Retry.
-    AD.lost = body.cover === 'dropin' && (!r || r.status >= 500);
-    if (AD.lost) { AD.err = T('sellLost'); paintAdd(); return; }
+    // Any other add the app never answered (a deploy restarts the server, about a minute
+    // with Railway's own error page, 28 Nov 2026): Retry sends the same id, never a second seat.
+    AD.lost = body.cover === 'dropin' ? (!r || r.status >= 500) : !!r && r.status >= 500 && !d.error;
+    if (AD.lost) { AD.err = T(body.cover === 'dropin' ? 'sellLost' : 'addLost'); paintAdd(); return; }
     // The drop-in is sold but they are not on the list: the money stays,
     // and someone books them by hand.
     if (d.paid) { resetAdd(AD.key); alert(d.error || T('addPaidNot', d.refno)); loadClass(); return; }
     if (!r || !r.ok || !d.success) {
-      AD.err = d.noPass && AD.member ? T('hNoPassOn', AD.member.name, ymdLong(d.date || c.date, true)) : d.error || T('addFail');
+      AD.err = d.noPass && AD.member ? T('hNoPassOn', AD.member.name, ymdLong(d.date || c.date, true))
+        : d.error || (r && !r.ok ? T('addFailCode', r.status) : T('addFail'));
       paintAdd(); return;
     }
     // The server checks in anyone added to a class that is over, whatever the box said.
@@ -2847,7 +3007,8 @@
           <td class="nm">${whoBtn(b.code, b.name, `who-t-${g.slotId}-${b.code}`)}${b.need_mat ? ` <span class="pill mat">${esc(T('matPill'))}</span>` : ''}${
             b.consent === false ? `<br><span class="agno">${esc(T('agNot'))}</span>` : ''}</td>
           <td class="muted">${esc(b.code)}</td>
-          <td>${b.checked_in_at ? `<span class="in">${T('checkedIn')}</span>` : `<span class="muted">${T('notYet')}</span>`}</td>
+          <td>${b.checked_in_at ? `<span class="in">${T('checkedIn')}</span>` : b.status === 'noshow'
+            ? `<span class="pill noshow">${esc(T('rNoShow'))}</span>` : `<span class="muted">${T('notYet')}</span>`}</td>
         </tr>`).join('')}</table>` : `<p class="muted">${T('rosterNone')}</p>`}</div>`;
     }).join('');
     $('#view').innerHTML = prog + moneyBox
@@ -2994,7 +3155,7 @@
       <td>${tee ? `<b>${esc(o.tee_name || T('tpPurged'))}</b> <span class="pill tee">${esc(T('tpPill', o.tee_drop || ''))}</span>`
         : `${o.member_code ? whoBtn(o.member_code, o.member_name, 'who-' + o.id) : `<b>${esc(o.member_name || '–')}</b>`}<br><span class="muted">${esc(o.email || '')}<br>${esc(o.member_code)}</span>`}
         ${notes.map(([n, w]) => `<span class="onote${w ? ' warn' : ''}">${esc(n)}</span>`).join('')}</td>
-      <td>${esc(tee ? T('tpItem', o.tee_drop || '') : pkgName(o))}${cl ? `<span class="onote">${esc(cl)}</span>` : '<br>'}<b${o.status === 'void' ? ' class="gone"' : ''}>฿${o.amount_thb.toLocaleString()}</b>
+      <td>${esc(tee ? T('tpItem', o.tee_drop || '') : pkgName(o))}${o.promo ? ` <span class="pill">${esc(o.promo)}</span>` : ''}${cl ? `<span class="onote">${esc(cl)}</span>` : '<br>'}<b${o.status === 'void' ? ' class="gone"' : ''}>฿${o.amount_thb.toLocaleString()}</b>
         <br><span class="muted">${o.base_thb.toLocaleString()} + ${T('fee')} ${o.fee_thb.toLocaleString()} + ${T('vat')} ${(o.vat_thb || 0).toLocaleString()}</span></td>
       <td><span class="pill ${zero ? 'zero' : esc(o.status)}">${esc(ordPill(o))}</span> <span class="muted">${esc(W(o.method || 'online'))}</span>${isRz(o) ? ' <span class="badge">Rezerv</span>' : ''}<br>
         <span class="muted">${o.created_at ? ordWhen(o) : ''}</span>
@@ -3063,7 +3224,7 @@
     const st = r && r.ok ? j.status : null, note = String(j.note || '');
     const over = j.kind === 'tee' && j.tee && j.tee.status === 'oversold';
     const c = CHK[o.id] = !st ? { text: T('chkErr'), raw: j.error || (r ? `http ${r.status}` : '') }
-      : st === 'paid' ? { text: T(over ? 'tpForcedOver' : j.kind === 'tee' ? 'tpChkPaid' : 'chkPaid'), kind: over ? 'warn' : 'ok' }
+      : st === 'paid' ? { text: T(over ? 'tpForcedOver' : j.kind === 'tee' ? 'tpChkPaid' : j.kind === 'bill' ? 'chkPaidBill' : 'chkPaid'), kind: over ? 'warn' : 'ok' }
       : st === 'mismatch' ? { text: T('chkMismatch'), kind: 'warn' }
       : st === 'unknown' ? { text: T('chkUnknown') }
       : note === 'gateway not configured' ? { text: T('chkNoGw') }
@@ -3111,8 +3272,8 @@
   // A try whose package the student already paid for: the server names that payment, and staff say yes once more.
   const whenPaid = at => at ? `${dayShort(bkkYmd(Date.parse(at)))} ${time(at)}` : '';
   window.force = async (id) => {
-    const tee = (ORD.find(x => x.id === id) || {}).kind === 'tee';
-    if (!confirm(T(tee ? 'tpQActivate' : 'qActivate'))) return;
+    const kind = (ORD.find(x => x.id === id) || {}).kind, tee = kind === 'tee';
+    if (!confirm(T(tee ? 'tpQActivate' : kind === 'bill' ? 'qActivateBill' : 'qActivate'))) return;
     let r = await api(`/api/bkk/admin/orders/${id}/force-activate`, { method: 'POST', body: '{}' });
     let j = await r.json().catch(() => ({}));
     if (r.status === 409 && j.paidAlready) {
@@ -3965,8 +4126,10 @@
     // The coming days need no year, so when and class fit side by side on a phone.
     const row = v => `<span>${esc([ymdLong(v.date, true, true), v.time].filter(Boolean).join(' · '))}</span><span>${esc(cls(v.class || ''))}${
       v.onNow ? ` <span class="pill upcoming">${esc(T('nowOn'))}</span>` : ''}${v.cover === 'rezerv' ? ' <span class="muted">Rezerv</span>' : ''}</span>`;
+    const s = h.summary || {};
     return `<div class="now${none ? ' none' : ''}"><h3>${esc(T('nowH'))}</h3>${list.map(pass).join('')}
       ${none ? `<p class="no">${esc(T('nowNone'))}</p><p class="muted">${esc(T('nowNoneHint'))}</p>` : ''}
+      ${s.noShowsLast30 > 0 ? `<p class="nsl">${esc(T('ns30', s.noShowsLast30, ymdLong(s.lastNoShow, true)))}</p>` : ''}
       <h3>${esc(T('nowNextH'))}</h3>${next.length ? `<div class="nbs">${next.map(row).join('')}</div>`
         : `<p class="muted">${esc(T('nowNoBook'))}</p>`}
       ${h.nextBookingsMore ? `<p class="muted">${esc(T('nowMoreBook', h.nextBookingsMore))}</p>` : ''}</div>`;
@@ -4008,12 +4171,11 @@
       ${agreeLine(h)}
       ${nowBox(h)}
       <div class="muted">${about.filter(Boolean).map(esc).join(' · ')}</div>
+      ${countsBox(s.counts)}
+      <p class="muted" style="margin:6px 0 0">${esc(T('cMore', s.firstVisit ? ymdLong(s.firstVisit) : '', s.visitsLast90, h.photos))}</p>
       <div class="tiles">
-        ${tile(T('tCame'), s.visits.toLocaleString(), s.firstVisit ? T('tFirst', ymdLong(s.firstVisit)) : '')}
         ${tile(T('tLastVisit'), s.lastVisit ? ymdLong(s.lastVisit, true) : T('tNever'))}
-        ${tile(T('tLast30'), String(s.visitsLast30), T('tLast90', s.visitsLast90))}
         ${tile(T('tPaid'), baht(s.totalPaid), T('tPayN', s.payments))}
-        ${tile(T('tMissed'), `${s.noShows} · ${s.cancellations}`, T('tPhotos', h.photos))}
       </div>
       <p>${['visits', 'payments'].map(w => `<button class="btn gray sm" onclick="histCsv('${w}')">${T('csv_' + w)}</button>`).join(' ')}</p>
     </div>`;
@@ -4030,6 +4192,9 @@
         <td>${esc(cls(v.class || ''))}</td>
         <td><span class="pill ${st}">${esc(W(st === 'upcoming' ? 'booked' : st))}</span>
           ${st === 'attended' && v.checkedInAt && v.source !== 'rezerv' ? `<br><span class="muted">${esc(T('inAt', time(v.checkedInAt)))}</span>` : ''}
+          ${v.noShow ? `<br><span class="muted">${esc(v.noShow.undoneAt
+            ? T('nsUndone', (T('nsVia') || {})[v.noShow.via] || v.noShow.via || '', v.noShow.by)
+            : T('nsAt', ymdLong(bkkYmd(Date.parse(v.noShow.at)), true), time(v.noShow.at)))}</span>` : ''}
           ${v.cancelReason ? `<br><span class="muted">${esc(v.cancelReason)}</span>` : ''}</td>
         <td class="muted">${esc([W(v.source || 'aybkk'), v.cover === 'rezerv' && v.source !== 'rezerv' ? 'Rezerv' : '',
           v.moved ? T('ontoMoved') : ''].filter(Boolean).join(' · '))}${

@@ -31,6 +31,24 @@
     font-size:14px;font-weight:600}
   .okbox{background:#e6f6ec;color:var(--good);border-radius:8px;padding:12px;
     font-size:14px;font-weight:600}
+  /* a deadline: big and red until the work is handed in (Boonchu, 2 Dec 2026) */
+  .due{background:#c62828;color:#fff;border-radius:10px;padding:14px 16px;margin:10px 0;line-height:1.45}
+  .due b{display:block;font-size:13px;letter-spacing:.06em}
+  .due .dw{display:block;font-size:19px;font-weight:700;margin:2px 0}
+  .due .dl{display:block;font-size:15px;font-weight:600}
+  .dueTop{display:block;width:100%;text-align:left;border:0;cursor:pointer;font:inherit;
+    background:#c62828;color:#fff;border-radius:10px;padding:14px 16px;margin:0 0 10px;line-height:1.45}
+  .dueTop b{display:block;font-size:17px}
+  /* my homework: one dot per assignment, a check once it is in (Boonchu, 3 Dec 2026) */
+  .hwrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+  .hwd{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:#fff;color:#fff;
+    font-family:inherit;font-size:16px;font-weight:700;line-height:1;cursor:pointer;padding:0}
+  .hwd.ok{background:var(--good);border-color:var(--good)}
+  .hwd.late{background:#c77700;border-color:#c77700}
+  .hwd.over{background:#fdecea;border-color:#c62828}
+  .hwkey{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 3px 0 8px;vertical-align:0}
+  .hsteps{margin:6px 0 10px;padding-left:20px;font-size:14px}
+  .hsteps li{margin:3px 0}
   .opt{border:1.5px solid var(--line);border-radius:10px;padding:13px;margin-top:8px;cursor:pointer}
   .opt.sel{border-color:var(--pink);background:#fdf3f8}
   .price{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -271,12 +289,20 @@
     const step = !open ? 1 : ((P.payments || []).length ? 3 : 2);
     let html = `<div class="steps"><span class="${step >= 1 ? 'on' : ''}"></span>
       <span class="${step >= 2 ? 'on' : ''}"></span><span class="${step >= 3 ? 'on' : ''}"></span></div>`;
+    if (s.status !== 'withdrawn') html += pendingDue().map(a => `<button type="button" class="dueTop"${open ? ` onclick="toAsg(${a.id})"` : ''}>
+      <b>${T2('作业截止', 'Assignment due')}${a.title ? ' · ' + esc(a.title) : ''}</b>
+      ${whenText(a.due_at)}<br><span data-due="${Date.parse(a.due_at)}">${leftText(Date.parse(a.due_at))}</span>
+      · ${open ? T2('点这里提交 ↓', 'Tap here to hand it in ↓')
+        : T2('请先在下面确认你的名额，作业就会出现在这个页面。', 'Confirm your spot below first: then the assignment opens on this page.')}</button>`).join('');
+    if (open) html += renderHomework();
 
     html += `<div class="card"><b class="h">${T('课程安排', 'Course schedule')}</b>
       ${c.sessions.map((x, i) => `<div style="padding:6px 0">
-        <b>${c.sessions.length === 1 ? T('课程时间', 'Course dates')
+        <b>${c.sessions.length === 1 ? (c.arrive && c.start && !lateStart() ? T('课程时间（含抵达日）', 'Course dates (arrival day included)') : T('课程时间', 'Course dates'))
           : T('第' + '一二'[i] + '阶段', 'Session ' + (i + 1))}</b> · ${esc(LANG === 'zh' && x.dates_zh ? x.dates_zh : x.dates)}<br>
-        <span class="muted">${esc(LANG === 'zh' ? x.place_zh : x.place_en)}</span></div>`).join('')}${(c.facts || []).map(f =>
+        <span class="muted">${esc(LANG === 'zh' ? x.place_zh : x.place_en)}</span></div>`).join('')}${c.arrive && c.start && !lateStart()
+          ? `<div style="padding:0 0 6px"><b>${T('抵达', 'Arrival')}</b> · ${dayFull(c.arrive)} · ${T2('只有上午练习，没有课', 'morning practice only, no session')}<br>
+        <b>${T('开课', 'Course starts')}</b> · ${dayFull(c.start)}</div>` : ''}${(c.facts || []).map(f =>
           `<div class="muted" style="padding:2px 0">${esc(LANG === 'zh' ? f.zh : f.en)}</div>`).join('')}
     </div>`;
 
@@ -305,6 +331,12 @@
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const dateEn = d => { const [y, m, dd] = String(d).split('-').map(Number); return `${dd} ${MON[m - 1]} ${y}`; };
   const dateZh = d => { const [y, m, dd] = String(d).split('-').map(Number); return `${y}年${m}月${dd}日`; };
+  const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const wdOf = d => { const [y, m, dd] = String(d).split('-').map(Number); return WD[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]; };
+  // "Mon 11 Jan 2027" / "2027年1月11日（周一）"; short drops the year
+  const dayFull = d => LANG === 'zh' ? `${dateZh(d)}（${WD_ZH[wdOf(d)]}）` : `${wdOf(d)} ${dateEn(d)}`;
+  const dayShort = d => { const [, m, dd] = String(d).split('-').map(Number);
+    return LANG === 'zh' ? `${m}月${dd}日（${WD_ZH[wdOf(d)]}）` : `${wdOf(d)} ${dd} ${MON[m - 1]}`; };
   const byDate = d => LANG === 'zh' ? dateZh(d) + '前' : 'by ' + dateEn(d);
 
   // one price with its VAT, and the dated payments of an option
@@ -401,6 +433,9 @@
       : `${d.weekday ? esc(d.weekday) + ' ' : ''}${dd} ${MON[m - 1]}`;
   };
   const startOf = () => (P.cohort && P.cohort.startDate) || '';
+  // a start date on or before the first session is "with the course from the start" (arrival
+  // day included); only a later one (an alum joining at session #13) is the student's own start
+  const lateStart = () => { const st = startOf(), cs = (P.course || {}).start; return cs && st && st <= cs ? '' : st; };
   // "Day N of 30" in the header: the day whose date is today in Bangkok
   function dayCount() {
     const days = P.days || [];
@@ -408,6 +443,11 @@
     const today = bkkToday(), d = days.find(x => x.date === today);
     if (d) return LANG === 'zh' ? `第 ${d.day} 天 / 共 ${days.length} 天` : `Day ${d.day} of ${days.length}`;
     if (days[0].date && today < days[0].date) {
+      // on the course from the start: the arrival day and the first session (Boonchu, 27 Nov 2026)
+      const c = P.course || {};
+      if (c.arrive && c.start && !lateStart())
+        return LANG === 'zh' ? `${dayShort(c.arrive)}抵达 · ${dayShort(c.start)}开课`
+          : `Arrive ${dayShort(c.arrive)} · course starts ${dayShort(c.start)}`;
       const first = days.find(x => !startOf() || x.date >= startOf()) || days[0];
       return LANG === 'zh' ? '开始：' + dateZh(first.date) : 'Starts ' + dateEn(first.date);
     }
@@ -415,10 +455,12 @@
   }
   const FOLD = new Map();    // day → open, as the student left it
   const DRAFT = {};          // session → an answer typed but not handed in yet
+  const RDRAFT = {};         // hand-in id → a teacher's comment typed but not saved yet
   const FLASH = {};          // session → the line shown once after a hand-in
   let SCROLLED = false;
   function keepDrafts() {
     document.querySelectorAll('textarea[data-sess]').forEach(t => { DRAFT[t.dataset.sess] = t.value; });
+    document.querySelectorAll('textarea[data-rp]').forEach(t => { RDRAFT[t.dataset.rp] = t.value; });
   }
   const WORK_BADGE = { assignment: ['作业', 'ASSIGNMENT', 'var(--pink)'], note: ['留言', 'NOTE', 'var(--soft)'],
     submission: ['已提交', 'HANDED IN', 'var(--good)'] };
@@ -427,13 +469,50 @@
       ${n.title ? `<b style="display:block">${esc(n.title)}</b>` : ''}
       ${n.body ? `<span style="white-space:pre-wrap;display:block">${esc(n.body)}</span>` : ''}
       ${MEDIA(n)}
-      <span class="muted" style="display:block">${esc(bkkDay(n.created_at))}${n.kind === 'submission' ? '' : ' · ' + esc(n.created_by || 'AYBKK')}</span></div>`; };
-  const handForm = no => `<div class="hand">
+      <span class="muted" style="display:block">${esc(bkkDay(n.created_at))}${n.kind === 'submission' ? '' : ' · ' + esc(n.created_by || 'AYBKK')}</span>
+      ${n.kind === 'submission' ? replyBox(n) : ''}</div>`; };
+  // ── the teacher's word on a hand-in (Boonchu, 3 Dec 2026): the student sees it; staff write it here ──
+  const replyView = n => !n.seen_at ? '' : n.reply
+    ? `<div class="cmt"><b style="display:block">${T('老师的点评', 'Teacher’s comment')}</b>
+        <span style="white-space:pre-wrap;display:block">${esc(n.reply)}</span>
+        <span class="muted">${esc(bkkDay(n.reply_at || n.seen_at))}${n.reply_by ? ' · ' + esc(n.reply_by) : ''}</span></div>`
+    : `<div class="okbox" style="margin-top:8px">${T2('老师已看过你的作业 ✓', 'Your teacher has watched this ✓')}</div>`;
+  const staffName = () => { try { return localStorage.getItem('idcn_staff_name') || ''; } catch (_) { return ''; } };
+  const replyBox = n => `<div id="rv-${n.id}">${replyView(n)}</div>${!P.staff || n.media_failed ? '' : `<div class="hand" style="margin-top:8px">
+      <textarea id="rp-${n.id}" data-rp="${n.id}" maxlength="4000" placeholder="${esc(T2('写点评：做得好的地方，需要改进的地方…', 'Your comment: what is good, what to improve…'))}">${esc(n.id in RDRAFT ? RDRAFT[n.id] : (n.reply || ''))}</textarea>
+      <input id="rpn-${n.id}" maxlength="40" placeholder="${esc(T2('你的名字', 'Your name'))}" value="${esc(staffName())}" style="margin-top:6px">
+      <div class="hrow"><button type="button" class="btn pink" onclick="saveReply(${n.id})">${T2('保存点评', 'Save comment')}</button>
+        ${n.seen_at ? `<button type="button" class="btn ghost" onclick="saveReply(${n.id}, true)">${T2('撤回', 'Take back')}</button>`
+          : `<button type="button" class="btn ghost" onclick="saveReply(${n.id}, false, true)">${T2('已看过 ✓ 无点评', 'Watched ✓, no comment')}</button>`}</div>
+      <p class="muted" id="rpm-${n.id}" role="status" style="margin:6px 0 0"></p></div>`}`;
+  // clear: take the word back; watched: no comment, just seen
+  window.saveReply = async (id, clear, watched) => {
+    const msg = $('#rpm-' + id), text = watched ? '' : ($('#rp-' + id).value || '').trim(), by = ($('#rpn-' + id).value || '').trim();
+    try { if (by) localStorage.setItem('idcn_staff_name', by); } catch (_) {}
+    msg.textContent = T2('保存中…', 'Saving…');
+    try {
+      const r = await api(`/api/idcn/admin/${COURSE}/submissions/${id}/reply`,
+        { method: 'PUT', body: JSON.stringify({ text, by, ...(clear ? { clear: true } : {}), ...(watched ? { watched: true } : {}) }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { msg.textContent = j.error || T2('没有保存，请重试', 'Not saved. Try again.'); return; }
+      // this box shows what was saved; every other box keeps what was typed in it
+      const ta = $('#rp-' + id);
+      if (ta) ta.removeAttribute('data-rp');
+      delete RDRAFT[id];
+      await load();
+    } catch (_) { msg.textContent = T2('网络中断，请重试', 'Connection dropped. Try again.'); }
+  };
+  // no: a session number, or 'a<id>' for one of the student's own assignments outside the calendar
+  const handForm = (no, video) => `<div class="hand">
+      ${video ? `<ol class="hsteps"><li>${T2('用手机录好你的视频：30到40秒就够了。相机请用 720p 或 1080p，不要用 4K。',
+          'Record your video on your phone: 30 to 40 seconds is enough. Set the camera to 720p or 1080p, not 4K.')}</li>
+        <li>${T2('点「选择你的视频」。', 'Tap “Choose your video”.')}</li>
+        <li>${T2('点「提交」，等到显示「已提交 ✓」再离开这个页面。', 'Tap “Hand in”, and stay on this page until it says “Handed in ✓”.')}</li></ol>` : ''}
       <textarea data-sess="${no}" id="ans-${no}" maxlength="4000"
-        placeholder="${esc(T2('写下你的回答…', 'Write your answer…'))}">${esc(DRAFT[no] || '')}</textarea>
+        placeholder="${esc(video ? T2('写几句话（可选）', 'A few words (optional)') : T2('写下你的回答…', 'Write your answer…'))}">${esc(DRAFT[no] || '')}</textarea>
       <input type="file" id="ansf-${no}" accept="video/*,image/*" hidden>
-      <div class="hrow"><button type="button" class="btn ghost" onclick="pickAns(${no})">${T2('加视频（可选）', 'Add a video (optional)')}</button>
-        <button type="button" class="btn pink" id="ansb-${no}" onclick="handIn(${no})">${T2('提交', 'Hand in')}</button></div>
+      <div class="hrow"><button type="button" class="btn ghost" onclick="pickAns('${no}')">${video ? T2('选择你的视频', 'Choose your video') : T2('加视频（可选）', 'Add a video (optional)')}</button>
+        <button type="button" class="btn pink" id="ansb-${no}" onclick="handIn('${no}')">${T2('提交', 'Hand in')}</button></div>
       <p class="muted" id="ansm-${no}" role="status" style="margin:6px 0 0">${esc(FLASH[no] || '')}</p></div>`;
   function sessBlock(sn, hand) {
     const w = (P.sessionsWork || {})[sn.no] || {}, as = w.assignments || [], subs = w.submissions || [];
@@ -448,6 +527,7 @@
     const handOk = !before && !!d.date && d.date <= today;
     const slots = P.slots || {}, ss = d.sessions || [], work = P.sessionsWork || {};
     const cm = (P.comments || {})[d.day];
+    const arrival = !before && !!d.date && d.date === (P.course || {}).arrive && !ss.length;
     const nAs = ss.reduce((n, x) => n + ((work[x.no] || {}).assignments || []).length, 0);
     const nSub = ss.reduce((n, x) => n + ((work[x.no] || {}).submissions || []).length, 0);
     const open = FOLD.has(d.day) ? FOLD.get(d.day) : !!focus && focus.day === d.day;
@@ -458,7 +538,8 @@
     const short = [d.slotA, d.slotB].filter(Boolean).join(' · ') || d.morning || '';
     const tags = [isToday ? `<span class="tag now">${T2('今天', 'Today')}</span>` : '',
       before ? `<span class="tag">${T2('你加入之前', 'before your start')}</span>` : '',
-      start && d.date === start ? `<span class="tag now">${T2('你的第一天', 'your first day')}</span>` : '',
+      arrival ? `<span class="tag now">${T2('抵达日 · 只有上午练习', 'arrival day · morning practice only')}</span>` : '',
+      start && d.date === start && !arrival ? `<span class="tag now">${T2('你的第一天', 'your first day')}</span>` : '',
       nAs ? `<span class="tag">${T2('作业 ' + nAs, nAs === 1 ? '1 assignment' : nAs + ' assignments')}</span>` : '',
       nSub ? `<span class="tag ok">${T2('已提交 ' + nSub + ' ✓', nSub + ' handed in ✓')}</span>` : '',
       cm ? `<span class="tag ok">${T2('老师点评', 'teacher’s comment')}</span>` : ''].join('');
@@ -477,7 +558,7 @@
   function renderDays() {
     const days = P.days || [];
     if (!days.length) return '';
-    const today = bkkToday(), start = startOf(), slots = P.slots || {};
+    const today = bkkToday(), start = lateStart(), slots = P.slots || {};
     // open on load: today, or before the course the student's next day
     const focus = days.find(d => d.date && d.date >= today && !(start && d.date < start));
     const first = start && days.find(d => d.date >= start);
@@ -509,7 +590,7 @@
     f.onchange = () => {
       const file = f.files && f.files[0];
       if (file && file.size > 100 * 1024 * 1024) {
-        $('#ansm-' + no).textContent = T2('视频太大了，请控制在100MB以内（1-2分钟足够）。', 'That file is over 100MB. A 1 to 2 minute clip is enough.');
+        $('#ansm-' + no).textContent = T2('视频超过 100MB 了。请录短一点，或把相机设为 720p 再录。', 'That video is over 100 MB. Record it shorter, or set the camera to 720p.');
         f.value = ''; return;
       }
       $('#ansm-' + no).textContent = file ? T2('已选：', 'Added: ') + file.name : '';
@@ -536,9 +617,11 @@
   });
   const photoWhy = j => j.photoType ? T2('这种照片格式不能用。请发一张 JPEG 照片或截图。', 'This photo type cannot be used. Send a JPEG, or a screenshot of the photo.')
     : j.photoBig ? T2('这张照片太大了。请发一张小一点的照片或截图。', 'This photo is too large. Send a smaller one, or a screenshot of it.') : '';
+  const target = no => /^a\d+$/.test(String(no)) ? ['forNote', String(no).slice(1)] : ['sessionNo', String(no)];
   window.handIn = async no => {
     const ta = $('#ans-' + no), f = $('#ansf-' + no), msg = $('#ansm-' + no), btn = $('#ansb-' + no);
     const body = ta.value.trim(), file = await asJpeg(f.files && f.files[0]);
+    if (target(no)[0] === 'forNote' && !file) { msg.textContent = T2('请先点「选择你的视频」。', 'Tap “Choose your video” first.'); return; }
     if (!body && !file) { msg.textContent = T2('请写下你的回答，或加一个视频。', 'Write your answer, or add a video.'); return; }
     if (body.length > 4000) { msg.textContent = T2('回答请控制在4000字以内。', 'Keep the answer under 4000 characters.'); return; }
     msg.textContent = file ? T2('上传中… 视频较大时需要一点时间，请不要关闭页面。', 'Uploading… a video can take a while, keep the page open.')
@@ -548,11 +631,11 @@
       let r;
       if (file) {
         const fd = new FormData();
-        fd.append('slug', SLUG); fd.append('sessionNo', String(no)); fd.append('body', body); fd.append('file', file);
+        fd.append('slug', SLUG); fd.append(...target(no)); fd.append('body', body); fd.append('file', file);
         r = await fetch(`/api/idcn/${COURSE}/submissions`, { method: 'POST', headers: keys(), body: fd });
       } else {
         r = await api(`/api/idcn/${COURSE}/submissions`, { method: 'POST',
-          body: JSON.stringify({ slug: SLUG, sessionNo: no, body }) });
+          body: JSON.stringify({ slug: SLUG, [target(no)[0]]: target(no)[1], body }) });
       }
       const j = await r.json().catch(() => ({}));
       if (!r.ok) {
@@ -582,11 +665,36 @@
       <input type="file" id="rf-${n.id}" accept="video/*,image/*" hidden>
       <p style="margin:8px 0 0"><button type="button" class="btn ghost" id="rb-${n.id}" onclick="resend(${n.id})">${T2('重新上传文件', 'Send the file again')}</button></p>
       <p class="muted" id="rm-${n.id}" role="status" style="margin:6px 0 0"></p></div>`)
-    : !n.media_url ? '' : (n.media_type === 'video'
+    : !n.media_url ? '' : (n.media_type === 'video' ? (n.kind === 'submission'
     ? `<video controls playsinline preload="metadata" style="width:100%;border-radius:8px;margin:6px 0"
          src="${esc(n.media_url)}"></video>`
+    // the teaching team's video: watch here only (Boonchu, 2 Dec 2026); its link ends within two days
+    : `<video controls playsinline preload="metadata" controlslist="nodownload noremoteplayback" disablepictureinpicture
+         disableremoteplayback x-webkit-airplay="deny" oncontextmenu="return false" onerror="vidAgain(this)" data-note="${n.id}"
+         style="width:100%;border-radius:8px;margin:6px 0 2px" src="${esc(n.media_url)}"></video>
+       <span class="muted" style="display:block;font-size:13px;margin:0 0 6px">${T2('仅供本课程学员观看，请勿下载、录制或分享。',
+         'For course members only. Please do not download, record or share.')}</span>`)
     : `<img src="${esc(n.media_url)}" style="max-width:100%;border-radius:8px;margin:6px 0"
          onclick="lightbox('${esc(n.media_url)}')" alt="">`);
+
+  // a page left open past its video's link: fresh links for the teaching team's videos, put in
+  // place without drawing the page again (an answer being typed or uploaded stays as it is);
+  // at most once a minute, and a video that fails for any other reason is left as it is
+  window.vidAgain = async v => {
+    const m = /\/md\/(\d+)\./.exec(v.getAttribute('src') || '');
+    if (!m || +m[1] * 1000 > Date.now() || Date.now() - (vidAgain.at || 0) < 60e3) return;
+    vidAgain.at = Date.now();
+    try {
+      const r = await api(`/api/idcn/${COURSE}/students/${SLUG}`);
+      if (!r.ok) return;
+      const fresh = await r.json();
+      const all = [...(fresh.notes || []), ...Object.values(fresh.sessionsWork || {}).flatMap(w => w.assignments || [])];
+      document.querySelectorAll('video[data-note]').forEach(el => {
+        const n = all.find(x => String(x.id) === el.dataset.note);
+        if (n && n.media_url && n.media_url !== el.getAttribute('src')) el.setAttribute('src', n.media_url);
+      });
+    } catch (_) {}
+  };
 
   window.resend = id => {
     const f = $('#rf-' + id), msg = $('#rm-' + id), btn = $('#rb-' + id);
@@ -616,20 +724,100 @@
     f.click();
   };
 
+  // ── deadlines (Boonchu, 2 Dec 2026): Bangkok time, China time beside it ──
+  const WDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], WDAY_ZH = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const zoned = (ts, h) => { const d = new Date(Date.parse(ts) + h * 3600e3);
+    return { m: d.getUTCMonth(), d: d.getUTCDate(), w: d.getUTCDay(),
+      hm: String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') }; };
+  const whenText = ts => { const b = zoned(ts, 7), c = zoned(ts, 8), same = b.d === c.d;
+    return T2(`${b.m + 1}月${b.d}日（${WDAY_ZH[b.w]}）${b.hm} 曼谷时间 · 北京时间 ${same ? '' : (c.m + 1) + '月' + c.d + '日 '}${c.hm}`,
+      `${WDAY[b.w]} ${b.d} ${MON[b.m]}, ${b.hm} Bangkok time (${c.hm}${same ? '' : ' ' + WDAY[c.w] + ' ' + c.d + ' ' + MON[c.m]} China time)`); };
+  const leftText = due => { const ms = due - Date.now();
+    if (!(ms > 0)) return T2('截止时间已过', 'The deadline has passed');
+    const m = Math.ceil(ms / 60e3), h = Math.floor(m / 60), d = Math.floor(h / 24);
+    return T2('还剩 ' + (d ? d + ' 天 ' + h % 24 + ' 小时' : h ? h + ' 小时 ' + m % 60 + ' 分钟' : m + ' 分钟'),
+      (d ? d + ' d ' + h % 24 + ' h' : h ? h + ' h ' + m % 60 + ' min' : m + ' min') + ' left'); };
+  setInterval(() => document.querySelectorAll('[data-due]').forEach(e => { e.textContent = leftText(+e.dataset.due); }), 30e3);
+  // the student's own hand-ins for an assignment outside the calendar, oldest first
+  const answersTo = id => (P.notes || []).filter(n => n.kind === 'submission' && n.for_note === id).reverse();
+  // a hand-in counts once its file arrived (one that did not shows "Send the file again")
+  const arrived = n => !!n.media_url && !n.media_failed;
+  const pendingDue = () => (P.notes || []).filter(n => n.kind === 'assignment' && n.due_at && !answersTo(n.id).some(arrived))
+    .sort((a, b) => Date.parse(a.due_at) - Date.parse(b.due_at));
+  function renderHomework() {
+    const h = P.homework;
+    if (!h || !h.total || P.student.status === 'withdrawn') return '';
+    const dot = it => {
+      const over = !it.done_at && it.due_at && Date.parse(it.due_at) < Date.now();
+      const cls = it.done_at ? (it.on_time === false ? 'late' : 'ok') : over ? 'over' : 'todo';
+      const name = it.title || (it.session ? T2('第' + it.session + '课', 'Session #' + it.session) : T2('作业', 'Assignment'));
+      const state = cls === 'ok' ? T2('已交 ✓', 'handed in ✓') : cls === 'late' ? T2('已交（迟交）', 'handed in late')
+        : cls === 'over' ? T2('已过截止时间，还没交', 'deadline passed, not in yet') : T2('还没交', 'not in yet');
+      return `<button type="button" class="hwd ${cls}" onclick="toHw('${it.key}')" title="${esc(name + ' · ' + state)}"
+        aria-label="${esc(name + ' · ' + state)}">${it.done_at ? '✓' : ''}</button>`;
+    };
+    return `<div class="card"><b class="h">${T('我的作业', 'My homework')} · ${h.done} / ${h.total} ${T2('已交', 'handed in')}</b>
+      <div class="hwrow">${h.items.map(dot).join('')}</div>
+      <p class="muted" style="margin:4px 0 0">${T2('每交一份作业，这里就会亮起一个 ✓。我们都收到了。',
+        'Each assignment you hand in lights up here with a ✓. It means we have it.')}</p>
+      ${h.seen ? `<p style="margin:6px 0 0;font-weight:600;color:var(--good)">${T2('老师已经看过你的 ' + h.seen + ' 份作业，点评就在每份作业下面。',
+        'Your teacher has watched ' + h.seen + ' of your assignments. Any comment is under that assignment.')}</p>` : ''}
+      <p class="muted" style="margin:4px 0 0"><span class="hwkey" style="background:var(--good);margin-left:0"></span>${T2('按时', 'on time')}
+        <span class="hwkey" style="background:#c77700"></span>${T2('迟交', 'late')}
+        <span class="hwkey" style="border:2px solid var(--line)"></span>${T2('还没交', 'not yet')}
+        <span class="hwkey" style="background:#fdecea;border:2px solid #c62828"></span>${T2('已过截止', 'past deadline')}</p></div>`;
+  }
+  // a dot opens its assignment, or the session's day card
+  window.toHw = key => {
+    if (key[0] === 'a') return toAsg(key.slice(1));
+    const e = document.getElementById('sess-' + key.slice(1));
+    if (!e) return;
+    const d = e.closest('details');
+    if (d) d.open = true;
+    e.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  window.toAsg = id => { const e = document.getElementById('asg-' + id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  function dueBox(a, answers) {
+    if (!a.due_at) return '';
+    const due = Date.parse(a.due_at), first = answers.find(arrived);
+    if (!first && answers.length) return `<div class="warn" style="margin:10px 0">${T2('你的视频没有上传成功。请在下面点「重新上传文件」。',
+      'Your video did not upload. Tap “Send the file again” below.')}</div><div class="due"><b>${T2('截止时间 · DEADLINE', 'DEADLINE')}</b>
+      <span class="dw">${whenText(a.due_at)}</span><span class="dl" data-due="${due}">${leftText(due)}</span></div>`;
+    if (first) {
+      const on = Date.parse(first.created_at) <= due;
+      return `<div class="${on ? 'okbox' : 'warn'}" style="margin:10px 0">${on ? T2('已按时提交 ✓', 'Handed in on time ✓') : T2('已提交（迟交）', 'Handed in late')}
+        · ${whenText(first.created_at)}</div>`;
+    }
+    return `<div class="due"><b>${T2('截止时间 · DEADLINE', 'DEADLINE')}</b><span class="dw">${whenText(a.due_at)}</span>
+      <span class="dl" data-due="${due}">${leftText(due)}</span>
+      ${due <= Date.now() ? `<span class="dl">${T2('现在提交仍会记录，但会标为迟交。', 'You can still hand it in: it will show as late.')}</span>` : ''}</div>`;
+  }
   function renderNotes() {
     const notes = P.notes || [];
     if (!notes.length) return '';
     const BADGE = { assignment: ['作业', 'ASSIGNMENT', 'var(--pink)'],
       submission: ['已提交', 'SUBMITTED', 'var(--good)'],
       note: ['留言', 'NOTE', 'var(--soft)'] };
+    const asg = new Set(notes.filter(n => n.kind === 'assignment').map(n => n.id));
+    const handed = n => { const a = notes.find(x => x.id === n.for_note), late = a && a.due_at && Date.parse(n.created_at) > Date.parse(a.due_at);
+      return `<div class="wk"><span class="save" style="color:var(--good)">${T2('已提交', 'HANDED IN')}</span>
+        ${n.body ? `<span style="white-space:pre-wrap;display:block">${esc(n.body)}</span>` : ''}${MEDIA(n)}
+        <span class="muted" style="display:block">${whenText(n.created_at)}${a && a.due_at ? ' · ' + (late ? T2('迟交', 'late') : T2('按时', 'on time')) : ''}</span>
+        ${replyBox(n)}</div>`; };
     return `<div class="card"><b class="h">${T('作业与留言', 'Assignments & notes')}</b>
-      ${notes.map(n => { const bd = BADGE[n.kind] || BADGE.note;
-        return `<div class="clause" style="cursor:default">
+      ${notes.filter(n => !(n.kind === 'submission' && asg.has(n.for_note))).map(n => { const bd = BADGE[n.kind] || BADGE.note;
+        const mine = n.kind === 'assignment' ? answersTo(n.id) : [];
+        return `<div class="clause" style="cursor:default"${n.kind === 'assignment' ? ` id="asg-${n.id}"` : ''}>
         <span class="save" style="color:${bd[2]}">${T2(bd[0], bd[1])}</span>
         ${n.title ? `<b style="display:block">${esc(n.title)}</b>` : ''}
+        ${n.kind === 'assignment' ? dueBox(n, mine) : ''}
         ${n.body ? `<span style="white-space:pre-wrap">${esc(n.body)}</span>` : ''}
         ${MEDIA(n)}
         <span class="muted">${esc(String(n.created_at).slice(0, 10))} · ${esc(n.created_by || 'AYBKK')}</span>
+        ${n.kind === 'submission' ? replyBox(n) : ''}
+        ${n.kind !== 'assignment' ? '' : mine.map(handed).join('') + (P.student.status === 'withdrawn' ? '' : mine.some(arrived)
+          ? `<details style="margin-top:8px"><summary class="muted">${T2('再交一个', 'Hand in another one')}</summary>${handForm('a' + n.id, true)}</details>`
+          : handForm('a' + n.id, true))}
       </div>`; }).join('')}</div>`;
   }
 

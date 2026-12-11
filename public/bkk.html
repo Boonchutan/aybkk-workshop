@@ -316,28 +316,6 @@
     .facts li:nth-child(3){grid-column:5/8}
   }
 
-  /* ── #habits */
-  .habsub{margin:0 0 var(--grp);font:700 var(--fs-l)/1.3 var(--f-text);letter-spacing:-.01em}
-  .habs{display:grid;grid-template-columns:minmax(0,1fr);column-gap:var(--g)}
-  .hab{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:baseline;border-top:2px solid var(--line);padding:14px 0 28px}
-  .hab .hn{font:700 max(24px,var(--fs-l))/1 var(--f-text);font-variant-numeric:tabular-nums;color:var(--ink)}
-  .hab b{display:block;font-weight:700}
-  .hab p{margin:0}
-  .habs > .xm{display:contents}
-  @media (min-width:700px){
-    .habs{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(5,auto)}
-    /* Folded, 3 habits read across: 1 2, then 3. */
-    #habits.shut .habs{grid-auto-flow:row;grid-template-rows:none}
-    .hab{grid-template-columns:56px minmax(0,1fr)}
-  }
-  @media (min-width:1100px){
-    #habits .habsub{grid-column:c 1/c 5;grid-row:3;padding-right:var(--g)}
-    #habits .habs{grid-row:3}
-    #habits .rm{grid-row:4}
-    #habits .act{grid-row:5}
-    #habits .accrm{grid-row:6}
-  }
-
   /* ── #theme: the monthly theme, on a fixed aubergine field */
   #themeMonth{margin:0 0 28px;font:600 var(--fs-s)/20px var(--f-text);color:var(--aub-muted)}
   .vs{display:block;width:100%;border-collapse:collapse;margin:0}
@@ -357,6 +335,15 @@
   .vs.hl-a thead .a{font-weight:700}
   .vs.hl-a thead .b{font-weight:400}
   #themeStakes{margin:var(--grp) 0 0;font:500 var(--fs-l)/1.3 var(--f-text)}
+  /* A theme written as an article (body): its parts, each with a heading or none */
+  #themeBody{max-width:62ch}
+  #themeBody h3{margin:var(--grp) 0 14px;font:700 var(--fs-l)/1.2 var(--f-text);letter-spacing:-.01em;text-wrap:balance}
+  #themeBody p{margin:0 0 14px}
+  #themeBody > :first-child{margin-top:0}
+  #themeCtaLead{margin:var(--grp) 0 0;font-weight:700}
+  #themeCtaLead + .act{margin-top:16px}
+  #theme .btn.ghost{color:var(--aub-ink)}
+  @media (hover:hover){ #theme .btn.ghost:hover{background:var(--aub-ink);color:var(--aub);border-color:var(--aub-ink)} }
   .tq{margin:var(--grp) 0 0}
   .tq blockquote{margin:0;font:500 var(--fs-l)/1.3 var(--f-quote);font-size-adjust:.5}
   .tq blockquote p{margin:0}
@@ -380,6 +367,8 @@
     .vs .a{grid-column:5/9}
     .vs .b{grid-column:9/13}
     #themeStakes{grid-column:c 5/c 11}
+    #themeBody{grid-column:c 5/c 11}
+    #themeCtaLead{grid-column:c 5/c 11}
     #theme .tq{grid-column:c 5/c 12}
     #theme .note{grid-column:c 5/c 11}
   }
@@ -692,7 +681,7 @@
 
   /* ── Thai: the Plex Thai file has one weight, so a bold run showed bold digits and Latin beside
      regular Thai letters. Medium for both, with no fake bold. (No :is(): older WeChat kernels.) */
-  :lang(th) .sec::after,:lang(th) .habsub,:lang(th) .hab b,:lang(th) .hab .hn,:lang(th) .vs thead th,:lang(th) .teacher .auth,
+  :lang(th) .sec::after,:lang(th) .vs thead th,:lang(th) #themeBody h3,:lang(th) .teacher .auth,
   :lang(th) .plan h3,:lang(th) .mnotes h3,:lang(th) .rows .pn > span,:lang(th) .fair,:lang(th) .tee h3,:lang(th) .tee .tp,
   :lang(th) .nlq,:lang(th) #find .addr,:lang(th) #find h3,:lang(th) .btn,:lang(th) .readmore,:lang(th) nav.tabs button,
   :lang(th) .day,:lang(th) .pkg h3,:lang(th) dialog h3,:lang(th) .phh,:lang(th) .phday > summary b{font-weight:500;font-synthesis:none}
@@ -826,6 +815,11 @@
   .cal .wb .st.full,.cal .wb .st.last{color:#FF8DC0}
   .cal .wb.mine{background:rgba(231,195,141,.16);box-shadow:inset 0 0 0 1.5px var(--promo-hi)}
   .cal .wb.isfull,.cal .wb.isshut{opacity:.6}
+  /* The online class, hung under its shala class: a small button, not a class of its own. */
+  .cal .wol{align-self:flex-start;max-width:100%;margin:-2px 0 0;min-height:32px;padding:5px 9px;border:1px solid rgba(251,245,249,.5);border-radius:8px;
+    background:none;color:var(--aub-ink);font:inherit;font-size:10.5px;font-weight:700;line-height:1.25;letter-spacing:.04em;text-align:left;text-transform:uppercase;cursor:pointer}
+  .cal .wol.mine{border-color:var(--promo-hi);color:var(--promo-hi);background:rgba(231,195,141,.16)}
+  .cal .wol.shut{opacity:.6}
   @media (min-width:560px){ .cal .head b.wkl{font-size:30px} .cal .head b.wkl small{font-size:18px} }
   @media (min-width:600px){ .cal .wkgrid{grid-template-columns:repeat(7,minmax(74px,1fr))} }
   .calsw{display:flex;gap:0;margin:0 0 14px}
@@ -899,6 +893,12 @@
   /* pink is for scarcity; an empty class is just information */
   .cls .seats.quiet{color:var(--soft);font-weight:400}
   .cls.full,.cls.shut{opacity:.45}
+  .olrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:-4px;padding:0 0 14px 76px}
+  .cls.mine + .olrow{margin-top:0;padding-left:88px}
+  .olb{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:6px 14px;border:1.5px solid var(--plum);border-radius:999px;background:transparent;
+    color:var(--plum);font:700 13px/1 var(--f-text);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  .olb.mine{background:var(--promo-soft);border-color:var(--promo);color:var(--promo-deep)}
+  .olb.shut{opacity:.45}
   .cls .closes,.clsv .closes{font-size:14px;font-weight:600;color:var(--plum);margin-top:2px}
   .cls.came{padding:11px 0}
   .cls.came .t{font-size:17px;color:var(--soft)}
@@ -906,6 +906,13 @@
   .pkg.habit .hn{font-family:'Patrick Hand','Plex',cursive;font-size:54px;line-height:1;color:var(--plum);
     min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
   .pkg.habit b{font-size:17px}
+  /* My classes: came, cancelled, no-show (2 Dec 2026). */
+  .mycnt h3{margin:0 0 6px}
+  .mycnt table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .mycnt th,.mycnt td{padding:4px 18px 4px 0;text-align:left}
+  .mycnt tr:first-child th{font-weight:500;color:var(--soft);font-size:var(--fs-s)}
+  .mycnt td{font-weight:700;font-size:20px}
+  .mycnt .note{margin:10px 0 0}
   .pill{display:inline-block;font:600 var(--fs-s)/20px var(--f-text);background:var(--blush);color:var(--plum);padding:0 8px;margin-left:8px}
   /* My account, top: the photo card while there is none, then a small row with the face. The
      circle is the account button's own gold circle, so the student sees where the face will go. */
@@ -970,6 +977,9 @@
   .pp-nm{grid-area:nm;align-self:start;overflow-wrap:break-word}
   .pp-nm h5{display:flex;margin:0;flex-wrap:wrap;align-items:center;gap:6px 10px;font:800 var(--fs-l)/1.1 var(--f-text);letter-spacing:-.025em}
   .pp-nm p{margin:6px 0 0;font-size:var(--fs-s);line-height:1.4;color:var(--soft);text-wrap:balance}
+  .pp-bday{display:block;width:fit-content;margin:8px 0 0;padding:6px 10px;background:var(--promo);color:var(--aub);font-weight:700;line-height:1.35}
+  .codebox{display:flex;gap:8px;align-items:stretch}
+  .codebox input{flex:1;min-width:0;text-transform:uppercase}
   .pp-tag{padding:5px 8px 4px;background:var(--promo);color:var(--aub);font:800 12px/1 var(--f-text);letter-spacing:.08em;
     text-transform:uppercase;white-space:nowrap}
   .pp-pr{grid-area:pr;align-self:start;text-align:right;white-space:nowrap}
@@ -1099,6 +1109,20 @@
   .msg.ok{background:var(--blush);color:var(--plum)}
   .msg.bad{background:#fdeaea;color:#a33}
   .msg .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  /* Paying inside LINE, Instagram, Facebook or WeChat: the note before Pay. */
+  .msg.inapp{background:var(--promo-soft);color:var(--ink);border-left:4px solid var(--promo)}
+  .msg.inapp p{margin:0}
+  .msg.inapp p + p{margin-top:10px}
+  /* After paying: the box that stays until this phone is signed in (1 Dec 2026). */
+  #afterPay{padding-bottom:28px}
+  #afterPay .apin{position:relative;padding:18px 20px 20px;background:var(--promo-soft);border-left:4px solid var(--promo);color:var(--ink)}
+  #afterPay h3{margin:0 40px 8px 0;font:700 var(--fs-l)/1.2 var(--f-text);letter-spacing:-.01em}
+  #afterPay p{margin:0 0 10px}
+  #afterPay .apmail{font-weight:700;overflow-wrap:anywhere}
+  #afterPay .note{font-size:var(--fs-s);line-height:1.45;color:var(--soft)}
+  #afterPay .act{margin:14px 0 0}
+  #afterPay .apx{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:var(--ink);font:400 28px/1 var(--f-text);cursor:pointer}
+  @media (min-width:1100px){ #afterPay .apin{grid-column:c 5/c 11} }
   /* The student agreement: step 2 of buying, the booking and My account dialog, and the page sections. */
   .agree .terms{margin:10px 0 0}
   .agree #cHead:focus{outline:none}
@@ -1118,6 +1142,13 @@
   .agreebar .linkbtn{min-height:44px;color:var(--plum);font-weight:700;text-decoration:underline;text-underline-offset:.18em}
   .agreecard{border-left:4px solid var(--plum)}
   p.agreed{margin:0 0 14px}
+  .billcard{border-left:4px solid var(--gold)}
+  .billrow{padding:12px 0;border-top:1px solid var(--blush-line)}
+  .billrow:first-of-type{border-top:0;padding-top:6px}
+  .billrow .bt{display:flex;justify-content:space-between;gap:12px;align-items:baseline;overflow-wrap:anywhere}
+  .billrow .bt b:last-child{white-space:nowrap}
+  .billrow .bp{margin:10px 0 0}
+  .billrow .bd{margin:6px 0 0;font-weight:600;color:var(--plum)}
   .terms .tbody{max-width:70ch}
   @media (min-width:1100px){ .sec.terms > .card > .tbody{grid-column:c 1/c 9} }
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1162,6 +1193,7 @@
      ends the sticky tabs here, so they do not follow the reader down the rest of the page. -->
 <div class="booking">
   <div class="sec sgrid bookhead"><h2 data-i18n="bookH">Book a class</h2></div>
+  <div class="sgrid" id="afterPay" hidden aria-live="polite"></div>
   <nav class="tabs sgrid" id="book">
     <button id="t-schedule" class="on" onclick="tab('schedule')" data-i18n="tabSchedule">Timetable</button>
     <button id="t-packages" onclick="tab('packages')" data-i18n="tabPackages">Packages</button>
@@ -1239,37 +1271,18 @@
     <figure><img id="partyImg" alt="Boonchu in the horse head at last year's AYBKK New Year Party" decoding="async"></figure>
   </section>
 
-  <section id="habits" class="sec sgrid" data-fold>
-    <h2 data-i18n="habH">10 things people do to stay healthy.</h2>
-    <p class="habsub" data-i18n="habSub">Ashtanga does all 10, in one morning.</p>
-    <div class="habs">
-      <div class="hab"><span class="hn">1</span><div><b data-i18n="hab1t">Track</b><p data-i18n="hab1d">Real proof: mornings practised, resting heart rate, sleep. Checked at week 0, 6 and 12.</p></div></div>
-      <div class="hab"><span class="hn">2</span><div><b data-i18n="hab2t">Get stronger</b><p data-i18n="hab2d">Strength from your own body weight, built at 30 and kept at 70.</p></div></div>
-      <div class="hab"><span class="hn">3</span><div><b data-i18n="hab3t">Partners</b><p data-i18n="hab3d">Like-minded people beside you. We struggle together and progress together.</p></div></div>
-      <div class="xm" id="habMore">
-        <div class="hab"><span class="hn">4</span><div><b data-i18n="hab4t">Sleep</b><p data-i18n="hab4d">Early practice, slow breath, early nights. Students tell us sleep changes first.</p></div></div>
-        <div class="hab"><span class="hn">5</span><div><b data-i18n="hab5t">Eat with purpose</b><p data-i18n="hab5d">No diet. You eat lighter because you want to feel light on the mat tomorrow.</p></div></div>
-        <div class="hab"><span class="hn">6</span><div><b data-i18n="hab6t">Calm the mind</b><p data-i18n="hab6d">90 minutes, no phone, only your breath. Calm you train, not buy.</p></div></div>
-        <div class="hab"><span class="hn">7</span><div><b data-i18n="hab7t">Hot and cold</b><p data-i18n="hab7d">Heat from inside, cooled by your breath. Your own warmth, no machine.</p></div></div>
-        <div class="hab"><span class="hn">8</span><div><b data-i18n="hab8t">Mind-body movement</b><p data-i18n="hab8d">Core, balance and breath with movement. The original, 100 years old.</p></div></div>
-        <div class="hab"><span class="hn">9</span><div><b data-i18n="hab9t">Together</b><p data-i18n="hab9d">A quiet room of people who show up. Belonging without noise.</p></div></div>
-        <div class="hab"><span class="hn">10</span><div><b data-i18n="hab10t">Traditional</b><p data-i18n="hab10d">A 100-year-old method, taught by an Authorized teacher.</p></div></div>
-      </div>
-    </div>
-    <p class="rm" hidden><button type="button" class="readmore" aria-expanded="true" aria-controls="habMore">Read more</button></p>
-    <p class="act"><a class="btn pink" href="#mysore" data-i18n="habCta" data-acc-keep>Start with one morning</a></p>
-  </section>
-
   <!-- The monthly theme: public/themes/<YYYY-MM>.json, picked by the Bangkok month. Hidden when there is none. -->
   <section id="theme" class="sec sgrid field-aub" hidden aria-labelledby="themeH" data-fold>
     <h2 id="themeH"></h2>
     <p class="side" id="themeMonth"></p>
     <p class="lead" id="themeLead"></p>
+    <div class="xm" id="themeBody"></div>
     <table class="vs xm" id="themeTable" role="table" aria-labelledby="themeH"></table>
     <p class="xm" id="themeStakes"></p>
     <figure class="tq xm" id="themeQ" hidden><blockquote lang="en"><p></p></blockquote><figcaption></figcaption><p class="qm"></p></figure>
-    <p class="rm" hidden><button type="button" class="readmore" aria-expanded="true" aria-controls="themeTable themeStakes themeQ themeNote">Read more</button></p>
-    <p class="act"><a class="btn pink" id="themeCta" href="#mysore" data-acc-keep></a></p>
+    <p class="rm" hidden><button type="button" class="readmore" aria-expanded="true" aria-controls="themeBody themeTable themeStakes themeQ themeNote">Read more</button></p>
+    <p id="themeCtaLead" hidden></p>
+    <p class="act"><a class="btn pink" id="themeCta" href="#mysore" data-acc-keep></a><a class="btn ghost" id="themeMore" href="#book" hidden></a></p>
     <p class="note xm" id="themeNote"></p>
   </section>
 
@@ -1428,6 +1441,10 @@
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
   const baht = n => '฿' + Number(n).toLocaleString('en-US');
   let MOON = {}, CLASSES = [], PRODUCTS = [], SURCHARGE = 0, VAT = 0, LOADED = false;
+  // The birthday code (6 Dec 2026): { product, pct, from, until, startFrom }, never the code itself, sent from a day
+  // before. promoOn() is it only between from and until, by the page's clock (set by the server's).
+  let PROMO = null, PROMO_DRAWN = null;
+  const promoOn = () => PROMO && clock() >= Date.parse(PROMO.from) && clock() < Date.parse(PROMO.until) ? PROMO : null;
   let POSTERS = {};                     // { 'YYYY-MM': ['en','th'] } from /img/timetable/posters.json
   const POSTER_MAPS = {};               // '<YYYY-MM>-<lang>' -> where each date box sits, or null
   // Storage can be blocked (privacy settings, some in-app browsers): then nobody is signed in.
@@ -1442,6 +1459,10 @@
   // view: 'pick' → 'details' → 'confirm' (the order exists, its link shown) → PaySolutions; 'status' for one order.
   const TEE = { p: null, lang: '', drop: null, view: 'pick', sel: {}, cart: [], form: {}, err: {}, msg: null,
     made: null, busy: false, token: '', st: null, stErr: '', poll: null, pollEnd: 0, land: false };
+  // The box after paying (drawAfter): declared up here because applyLang() and drawAcct() redraw it.
+  // state: 'wait' (the payment is still being checked), 'paid' (a returning student's pass is on their profile,
+  // which this phone is not signed in to), or ''. land: scroll to it once the page is drawn.
+  const AFTER = { state: '', email: '', land: false };
   // A tee order's status link (/book#tee=<token>): the token is read, then taken out of the address bar at
   // once, before the ads tag or a copied address can see it.
   const TEE_AT = (() => {
@@ -1804,10 +1825,115 @@
   Object.assign(STR.ru, {"letterH": "Письмо по понедельникам", "letterLead": "Короткое письмо из шалы каждый понедельник и одно небольшое задание на коврик на эту неделю. Бесплатно. Отписаться можно в любой момент.", "letterQ": "Куда его присылать?", "letterEmail": "Email", "letterLine": "Добавьте LINE @aybkk в друзья. Письмо будет приходить туда каждый понедельник.", "letterLineBtn": "Добавить LINE @aybkk", "letterWx": "Добавьте aybkkwechat в WeChat и отправьте слово: letter", "letterTg": "Подпишитесь на наш канал в Telegram. Письмо будет приходить туда каждый понедельник.", "letterTgBtn": "Открыть канал в Telegram", "letterEmailL": "Ваш email", "letterConsent": "Присылайте мне письмо AYBKK по понедельникам. Я могу отписаться в любой момент.", "letterBtn": "Подписаться", "letterPrivacy": "Мы используем ваш email только для этого письма и никогда не продаём и не передаём его другим компаниям.", "letterBadEmail": "Пожалуйста, проверьте адрес email.", "letterNeedOk": "Пожалуйста, сначала поставьте галочку.", "letterSent": "Почти готово: откройте письмо, которое мы только что отправили, и нажмите «Да, присылайте письмо».", "letterFail": "Сейчас не получилось. Попробуйте позже или выберите другой способ выше.", "letterMoreH": "Подробнее", "letterMore": "AYBKK (Ashtanga Yoga Center of Bangkok) хранит ваш email, язык и даты подписки, подтверждения и отписки. Неподтверждённая подписка удаляется через 7 дней. Чтобы бороться со спамом, мы храним IP-адрес, с которого вы подписались, 1 день. Письма отправляются через наш почтовый сервис Resend (США). В каждом письме есть ссылка для отписки. Чтобы посмотреть или удалить свои данные, напишите в LINE @aybkk."});
   const HTML_LANG = { en: 'en', th: 'th', zh: 'zh-Hans', ru: 'ru' };
   let LANG = (() => {
-    try { const s = localStorage.getItem('aybkk_lang'); if (STR[s]) return s; } catch (_) {}
+    // ?lang= (a link that names its language, such as /bandha's ไทย and RU) wins, and is kept as the button's choice is.
+    const isLang = v => Object.prototype.hasOwnProperty.call(HTML_LANG, v);
+    const q = new URLSearchParams(location.search).get('lang');
+    if (isLang(q)) { try { localStorage.setItem('aybkk_lang', q); } catch (_) {} return q; }
+    try { const s = localStorage.getItem('aybkk_lang'); if (isLang(s)) return s; } catch (_) {}
     const n = (navigator.language || 'en').slice(0, 2).toLowerCase();
     return STR[n] ? n : 'en';
   })();
+  // After paying, and paying inside an app (Boonchu, 1 Dec 2026). ZH and RU need a native check.
+  Object.assign(STR.en, { paidOk: 'Payment confirmed 🙏 Your pass is active.',
+    apPendH: 'Payment not confirmed yet', apPend: 'If you paid, this can take a few minutes. This page checks again by itself for about 6 minutes.',
+    apPendMail: 'When it is confirmed, your pass goes on your AYBKK profile, and we email a sign-in link to:',
+    apPaidH: 'Payment received 🙏', apPaid: 'Your pass is on your AYBKK profile. To see it on this phone, open the sign-in link we emailed to:',
+    apTip: 'Look for the email “Your AYBKK pass” and open its link on this phone, in Safari or Chrome. Not there? Check spam, or get a new link here.', apClose: 'Close',
+    inappNote: 'You opened this page inside an app. Open it in Safari or Chrome before you pay. After you pay, the bank sends you back there, and that page shows your payment and what to do next.',
+    inappHow: 'Tap ⋯ at the top, then "Open in browser".', inappBtn: 'Open in my browser',
+    apStop: 'Stopped before paying? Close this, and choose your package again when you are ready.',
+    apLate: 'Still not confirmed. If you paid, your pass comes on by itself, and we email you. Open this page again later.',
+    apSent: 'A new link is on its way to this email. It works once and expires in 30 minutes. Check spam before you ask again.',
+    apMax: 'That is all the links one email can get this hour. Check spam, or message the shala.' });
+  Object.assign(STR.th, { paidOk: 'ชำระเงินเรียบร้อย 🙏 แพ็กเกจของคุณใช้งานได้แล้ว',
+    apPendH: 'ยังไม่ได้รับการยืนยันการชำระเงิน', apPend: 'ถ้าชำระแล้ว อาจใช้เวลาสักครู่ หน้านี้จะตรวจสอบให้เองอีกประมาณ 6 นาที',
+    apPendMail: 'เมื่อยืนยันแล้ว แพ็กเกจจะอยู่ในโปรไฟล์ AYBKK ของคุณ และเราจะส่งลิงก์เข้าสู่ระบบไปที่:',
+    apPaidH: 'ชำระเงินเรียบร้อย 🙏', apPaid: 'แพ็กเกจอยู่ในโปรไฟล์ AYBKK ของคุณแล้ว หากต้องการดูบนมือถือเครื่องนี้ ให้เปิดลิงก์เข้าสู่ระบบที่เราส่งไปที่:',
+    apTip: 'หาอีเมลหัวข้อ “Your AYBKK pass” แล้วเปิดลิงก์บนมือถือเครื่องนี้ ใน Safari หรือ Chrome ไม่เจอ? ดูในโฟลเดอร์สแปม หรือขอลิงก์ใหม่ที่นี่', apClose: 'ปิด',
+    inappNote: 'คุณเปิดหน้านี้อยู่ในแอป กรุณาเปิดใน Safari หรือ Chrome ก่อนชำระเงิน หลังชำระเงิน ธนาคารจะพากลับไปที่ Safari หรือ Chrome และหน้านั้นจะแสดงผลการชำระเงินและขั้นตอนต่อไป',
+    inappHow: 'แตะ ⋯ ด้านบน แล้วเลือก "เปิดในเบราว์เซอร์"', inappBtn: 'เปิดในเบราว์เซอร์ของฉัน',
+    apStop: 'ยังไม่ได้ชำระ? ปิดข้อความนี้ แล้วเลือกแพ็กเกจใหม่เมื่อพร้อม',
+    apLate: 'ยังไม่ได้รับการยืนยัน ถ้าชำระแล้ว แพ็กเกจจะเปิดใช้งานเอง และเราจะส่งอีเมลแจ้ง เปิดหน้านี้อีกครั้งภายหลัง',
+    apSent: 'เราส่งลิงก์ใหม่ไปที่อีเมลนี้แล้ว ลิงก์ใช้ได้ครั้งเดียว และหมดอายุใน 30 นาที ดูในโฟลเดอร์สแปมก่อนขอใหม่',
+    apMax: 'อีเมลนี้ขอลิงก์ครบจำนวนของชั่วโมงนี้แล้ว ดูในโฟลเดอร์สแปม หรือติดต่อชาลา' });
+  Object.assign(STR.zh, { paidOk: '付款成功 🙏 你的课程卡已生效。',
+    apPendH: '付款还未确认', apPend: '如果你已付款，确认可能需要几分钟。这个页面会在约 6 分钟内自己再查几次。',
+    apPendMail: '确认后，课程卡会加到你的 AYBKK 个人主页，我们会把登录链接发到：',
+    apPaidH: '付款成功 🙏', apPaid: '课程卡已在你的 AYBKK 个人主页上。要在这部手机上查看，请打开我们发到这个邮箱的登录链接：',
+    apTip: '找标题为“Your AYBKK pass”的邮件，在这部手机的浏览器（如 Safari）中打开里面的链接。没找到？看看垃圾邮件，或在这里获取新链接。', apClose: '关闭',
+    inappNote: '你是在 App 里打开这个页面的。付款前，请先在手机浏览器（如 Safari）中打开。付款后，银行会把你带回浏览器，付款结果和下一步也会显示在那里。',
+    inappHow: '点右上角「···」，选择「在浏览器打开」。', inappBtn: '用浏览器打开',
+    apStop: '还没付款？关掉这条提示，准备好后再选课程卡。',
+    apLate: '还未确认。如果你已付款，课程卡会自动生效，我们也会发邮件通知你。请稍后再打开这个页面。',
+    apSent: '新链接已发到这个邮箱。链接只能用一次，30分钟内有效。再要之前请先看看垃圾邮件。',
+    apMax: '这个邮箱这一小时能收到的链接已经用完。请看看垃圾邮件，或联系道场。' });
+  Object.assign(STR.ru, { paidOk: 'Оплата получена 🙏 Абонемент активен.',
+    apPendH: 'Оплата ещё не подтверждена', apPend: 'Если вы оплатили, это может занять несколько минут. Страница сама проверит ещё несколько раз в течение примерно 6 минут.',
+    apPendMail: 'Когда оплата подтвердится, абонемент появится в вашем профиле AYBKK, а ссылку для входа мы отправим на:',
+    apPaidH: 'Оплата получена 🙏', apPaid: 'Абонемент уже в вашем профиле AYBKK. Чтобы увидеть его на этом телефоне, откройте ссылку для входа, которую мы отправили на:',
+    apTip: 'Найдите письмо «Your AYBKK pass» и откройте ссылку на этом телефоне, в Safari или Chrome. Нет письма? Проверьте «Спам» или получите новую ссылку здесь.', apClose: 'Закрыть',
+    inappNote: 'Вы открыли эту страницу внутри приложения. Перед оплатой откройте её в Safari или Chrome. После оплаты банк вернёт вас туда, и там будет видно, прошла ли оплата и что делать дальше.',
+    inappHow: 'Нажмите ⋯ вверху, затем «Открыть в браузере».', inappBtn: 'Открыть в браузере',
+    apStop: 'Не завершили оплату? Закройте это сообщение и выберите абонемент снова, когда будете готовы.',
+    apLate: 'Пока не подтверждено. Если вы оплатили, абонемент активируется сам, и мы пришлём письмо. Откройте эту страницу позже.',
+    apSent: 'Новая ссылка отправлена на этот email. Она работает один раз и действует 30 минут. Прежде чем просить снова, проверьте «Спам».',
+    apMax: 'На этот email больше нельзя отправить ссылку в этот час. Проверьте «Спам» или напишите в шалу.' });
+  // The birthday code (6 Dec 2026, Boonchu's 53rd): a line on its package and a code box in its buy dialog.
+  // ZH and RU NEED A NATIVE CHECK.
+  Object.assign(STR.en, { bdayLine: pct => `🎂 Today only, 6 December: ${pct}% off with the birthday code.`,
+    codeL: 'Birthday code', codeApply: 'Apply', codeOk: (pct, x) => `${pct}% off: you pay ${x}.`,
+    codeStart: d => `Your month starts on ${d}. If your membership is still running on that day, it starts the day after your membership ends. With a class pack, or a membership not started yet, it starts the day after that one ends.`,
+    codeErr_wrong: 'That code does not work.', codeErr_closed: 'This code works on 6 December only.',
+    codeErr_product: 'This code is for 1 month unlimited only.', codeErr_used: 'This code was already used with this email: one per person.',
+    codeErr_retry: 'Could not check the code just now. Please try again.' });
+  Object.assign(STR.th, { bdayLine: pct => `🎂 วันนี้วันเดียว 6 ธันวาคม: ลด ${pct}% ด้วยโค้ดวันเกิด`,
+    codeL: 'โค้ดวันเกิด', codeApply: 'ใช้โค้ด', codeOk: (pct, x) => `ลด ${pct}%: ชำระ ${x}`,
+    codeStart: d => `แพ็กเกจเริ่ม ${d} ถ้าสมาชิกเดิมยังใช้ได้ในวันนั้น จะเริ่มวันถัดจากวันที่สมาชิกเดิมหมดอายุ ถ้ามีแพ็กเกจแบบนับครั้ง หรือสมาชิกที่ยังไม่เริ่มใช้ จะเริ่มวันถัดจากวันที่แพ็กเกจนั้นหมด`,
+    codeErr_wrong: 'โค้ดนี้ใช้ไม่ได้', codeErr_closed: 'โค้ดนี้ใช้ได้เฉพาะวันที่ 6 ธันวาคม',
+    codeErr_product: 'โค้ดนี้ใช้กับแพ็กเกจ 1 เดือน ไม่จำกัด เท่านั้น', codeErr_used: 'อีเมลนี้ใช้โค้ดนี้ไปแล้ว ใช้ได้คนละครั้ง',
+    codeErr_retry: 'ตรวจโค้ดไม่สำเร็จ กรุณาลองอีกครั้ง' });
+  Object.assign(STR.zh, { bdayLine: pct => `🎂 仅限今天（12月6日）：使用生日优惠码立减 ${pct}%`,
+    codeL: '生日优惠码', codeApply: '使用', codeOk: (pct, x) => `立减 ${pct}%：需付 ${x}`,
+    codeStart: d => `从 ${d} 开始。如果你现在的会员在那天还有效，则从会员到期的第二天开始；如果是次卡，或还没开始使用的会员，则从它结束后的第二天开始。`,
+    codeErr_wrong: '这个优惠码无效。', codeErr_closed: '这个优惠码仅限 12 月 6 日使用。',
+    codeErr_product: '这个优惠码仅适用于 1 个月无限次。', codeErr_used: '这个邮箱已经用过这个优惠码：每人限用一次。',
+    codeErr_retry: '暂时无法验证优惠码，请再试一次。' });
+  Object.assign(STR.ru, { bdayLine: pct => `🎂 Только сегодня, 6 декабря: скидка ${pct}% по коду дня рождения`,
+    codeL: 'Код дня рождения', codeApply: 'Применить', codeOk: (pct, x) => `Скидка ${pct}%: к оплате ${x}`,
+    codeStart: d => `Абонемент начнётся ${d}. Если ваш текущий абонемент ещё действует в этот день, новый начнётся на следующий день после его окончания. При пакете занятий или абонементе, который ещё не начался: на следующий день после его окончания.`,
+    codeErr_wrong: 'Этот код не подходит.', codeErr_closed: 'Этот код действует только 6 декабря.',
+    codeErr_product: 'Этот код только для абонемента на 1 месяц.', codeErr_used: 'Этот код уже использован с этим email: один раз на человека.',
+    codeErr_retry: 'Не удалось проверить код. Попробуйте ещё раз.' });
+  // My account's "To pay" card (2 Dec 2026): what the shala asked this student to pay. Under 2,000 baht at the
+  // desk (cash: the price, nothing added; a transfer or card adds VAT), from 2,000 online. ZH and RU NEED A NATIVE CHECK.
+  Object.assign(STR.en, { billH: 'To pay', billDeskSum: (c, x, v) => `Cash ${c} · transfer or card ${x} (+ VAT ${v})`,
+    billOnlineSum: (p, f, v) => `${p} + ${f} online fee + VAT ${v}`,
+    billDesk: 'Please pay at the shala desk: cash, bank transfer or card.', billPay: x => `Pay ${x} online`,
+    billChecking: 'We are checking a payment for this. It can take a few minutes. If you stopped before paying, you can pay again.',
+    billPaid: 'Payment received 🙏 Thank you.',
+    billGone: 'This payment is no longer needed.', billErr: 'Could not open the payment page. Please try again in a few minutes, or message the shala.',
+    billRef: r => `Reference #${r}`, billLinkNote: 'Keep this reference. The shala confirms the payment by hand, usually the same day.' });
+  Object.assign(STR.th, { billH: 'รายการที่ต้องชำระ', billDeskSum: (c, x, v) => `เงินสด ${c} · โอนหรือบัตร ${x} (+ VAT ${v})`,
+    billOnlineSum: (p, f, v) => `${p} + ค่าธรรมเนียมออนไลน์ ${f} + VAT ${v}`,
+    billDesk: 'กรุณาชำระที่เคาน์เตอร์ชาลา: เงินสด โอนเงิน หรือบัตร', billPay: x => `ชำระออนไลน์ ${x}`,
+    billChecking: 'กำลังตรวจสอบการชำระเงินรายการนี้ อาจใช้เวลาสักครู่ ถ้ายังไม่ได้ชำระ กดชำระใหม่ได้',
+    billPaid: 'ได้รับการชำระเงินแล้ว 🙏 ขอบคุณ',
+    billGone: 'รายการนี้ไม่ต้องชำระแล้ว', billErr: 'เปิดหน้าชำระเงินไม่ได้ กรุณาลองใหม่อีกครั้งในอีกสักครู่ หรือติดต่อชาลา',
+    billRef: r => `เลขอ้างอิง #${r}`, billLinkNote: 'กรุณาเก็บเลขอ้างอิงนี้ไว้ ชาลาจะยืนยันการชำระเงินให้ ปกติภายในวันเดียวกัน' });
+  Object.assign(STR.zh, { billH: '待付款', billDeskSum: (c, x, v) => `现金 ${c} · 转账或刷卡 ${x}（另加增值税 ${v}）`,
+    billOnlineSum: (p, f, v) => `${p} + 在线手续费 ${f} + 增值税 ${v}`,
+    billDesk: '请在道场前台付款：现金、银行转账或刷卡。', billPay: x => `在线支付 ${x}`,
+    billChecking: '我们正在确认这笔付款，可能需要几分钟。如果你还没有付款，可以再付一次。',
+    billPaid: '已收到付款 🙏 谢谢！',
+    billGone: '这笔款项已不需要支付。', billErr: '无法打开付款页面。请过几分钟再试，或联系道场。',
+    billRef: r => `参考编号 #${r}`, billLinkNote: '请保留这个参考编号。道场会人工确认付款，通常在当天。' });
+  Object.assign(STR.ru, { billH: 'К оплате', billDeskSum: (c, x, v) => `Наличными ${c} · переводом или картой ${x} (+ НДС ${v})`,
+    billOnlineSum: (p, f, v) => `${p} + онлайн-комиссия ${f} + НДС ${v}`,
+    billDesk: 'Пожалуйста, оплатите на стойке в шале: наличными, переводом или картой.', billPay: x => `Оплатить онлайн ${x}`,
+    billChecking: 'Мы проверяем оплату. Это может занять несколько минут. Если вы не завершили оплату, можно оплатить снова.',
+    billPaid: 'Оплата получена 🙏 Спасибо!',
+    billGone: 'Эту сумму больше не нужно оплачивать.', billErr: 'Не удалось открыть страницу оплаты. Попробуйте через несколько минут или напишите в шалу.',
+    billRef: r => `Номер #${r}`, billLinkNote: 'Сохраните этот номер. Шала подтвердит оплату вручную, обычно в тот же день.' });
   // My account's section 2: upcoming events (Boonchu, 25 Nov 2026: no promo, sale, discount or price anywhere).
   Object.assign(STR.en, { seeEvents: 'Upcoming events',
     evBday: 'Shala ceremony + Teacher Boonchu’s 53rd birthday', evParty: 'AYBKK New Year Party, G.O.A.T theme' });
@@ -1841,6 +1967,7 @@
   };
   function drawAcct() {
     const code = myCode(), who = code && ACCT_WHO.code === code ? ACCT_WHO : null;
+    if (code) signedAfter();
     const live = !!who && !who.gone;
     const ini = live ? initials(who.name) : '';
     const face = live && who.photo !== ACCT_BAD ? who.photo : '';
@@ -1862,11 +1989,11 @@
     ACCT.title = t('tabMe');
   }
 
-  // The 10 health habits frame (Boonchu, 4 Oct 2026): what people do to stay healthy, all inside one practice.
-  Object.assign(STR.en, { habH: "10 things people do to stay healthy.", habSub: "Ashtanga does all 10, in one morning.", habCta: "Start with one morning", hab1t: "Track", hab1d: "Real proof: mornings practised, resting heart rate, sleep. Checked at week 0, 6 and 12.", hab2t: "Get stronger", hab2d: "Strength from your own body weight, built at 30 and kept at 70.", hab3t: "Partners", hab3d: "Like-minded people beside you. We struggle together and progress together.", hab4t: "Sleep", hab4d: "Early practice, slow breath, early nights. Students tell us sleep changes first.", hab5t: "Eat with purpose", hab5d: "No diet. You eat lighter because you want to feel light on the mat tomorrow.", hab6t: "Calm the mind", hab6d: "90 minutes, no phone, only your breath. Calm you train, not buy.", hab7t: "Hot and cold", hab7d: "Heat from inside, cooled by your breath. Your own warmth, no machine.", hab8t: "Mind-body movement", hab8d: "Core, balance and breath with movement. The original, 100 years old.", hab9t: "Together", hab9d: "A quiet room of people who show up. Belonging without noise.", hab10t: "Traditional", hab10d: "A 100-year-old method, taught by an Authorized teacher." });
-  Object.assign(STR.th, { habH: "10 สิ่งที่คนทำเพื่อสุขภาพ", habSub: "อัษฎางคโยคะทำครบทั้ง 10 ในเช้าเดียว", habCta: "เริ่มจากเช้าแรก", hab1t: "วัดผลได้", hab1d: "หลักฐานจริง: จำนวนเช้าที่ฝึก ชีพจรขณะพัก และการนอน เช็กสัปดาห์ที่ 0, 6 และ 12", hab2t: "แข็งแรงขึ้น", hab2d: "ความแข็งแรงจากน้ำหนักตัวเอง สร้างตอนอายุ 30 และยังอยู่ถึง 70", hab3t: "มีเพื่อนร่วมทาง", hab3d: "คนที่คิดเหมือนกันฝึกอยู่ข้างๆ เหนื่อยด้วยกัน ก้าวหน้าไปด้วยกัน", hab4t: "นอนหลับดีขึ้น", hab4d: "ฝึกแต่เช้า หายใจช้า เข้านอนเร็ว นักเรียนบอกว่าการนอนเปลี่ยนเป็นอย่างแรก", hab5t: "กินอย่างมีเป้าหมาย", hab5d: "ไม่ต้องไดเอต คุณจะกินเบาลงเองเพราะอยากตัวเบาบนเสื่อพรุ่งนี้", hab6t: "ใจสงบ", hab6d: "90 นาที ไม่มีมือถือ มีแต่ลมหายใจ ความสงบที่ฝึกได้ ไม่ต้องซื้อ", hab7t: "ร้อนและเย็น", hab7d: "ความร้อนจากข้างใน ลมหายใจช่วยให้เย็น ความอุ่นของคุณเอง ไม่ต้องใช้เครื่อง", hab8t: "กายและใจไปด้วยกัน", hab8d: "แกนกลาง การทรงตัว และลมหายใจกับการเคลื่อนไหว ต้นฉบับอายุ 100 ปี", hab9t: "ฝึกร่วมกัน", hab9d: "ห้องที่เงียบสงบของคนที่มาฝึกจริง อบอุ่นโดยไม่ต้องวุ่นวาย", hab10t: "ศาสตร์ดั้งเดิม", hab10d: "วิธีฝึกอายุกว่า 100 ปี สอนโดยครูที่ได้รับ Authorization" });
-  Object.assign(STR.zh, { habH: "人们为健康做的10件事。", habSub: "阿斯汤加一个早上就做到全部10件。", habCta: "从一个早上开始", hab1t: "记录数据", hab1d: "真实的证据：练习次数、静息心率、睡眠。第0、6、12周各检查一次。", hab2t: "变强壮", hab2d: "用自己的体重练出的力量，30岁练成，70岁还在。", hab3t: "有伙伴", hab3d: "志同道合的人在你身边。一起坚持，一起进步。", hab4t: "睡得好", hab4d: "早起练习，慢慢呼吸，早早入睡。学生说最先改变的是睡眠。", hab5t: "有目的地吃", hab5d: "不用节食。你会自然吃得更轻，因为想在明天的垫子上更轻盈。", hab6t: "让心安静", hab6d: "90分钟，没有手机，只有呼吸。安静是练出来的，不是买来的。", hab7t: "冷与热", hab7d: "身体由内发热，呼吸让它降温。自己产生的温暖，不需要机器。", hab8t: "身心合一", hab8d: "核心、平衡、呼吸与动作结合。百年的原版。", hab9t: "一起练", hab9d: "一间安静的房间，大家都认真来练习。有归属感，没有喧闹。", hab10t: "传统", hab10d: "有百年历史的方法，由获得授权的老师教授。" });
-  Object.assign(STR.ru, { habH: "10 вещей, которые люди делают ради здоровья.", habSub: "Аштанга делает все 10 за одно утро.", habCta: "Начните с одного утра", hab1t: "Отслеживать", hab1d: "Реальные данные: сколько утр вы практиковали, пульс в покое, сон. Проверка на 0, 6 и 12 неделе.", hab2t: "Сила", hab2d: "Сила на собственном весе: наберёте в 30 и сохраните в 70.", hab3t: "Партнёры", hab3d: "Единомышленники рядом. Вместе трудно, вместе растём.", hab4t: "Сон", hab4d: "Ранняя практика, медленное дыхание, ранний отбой. Ученики говорят: первым меняется сон.", hab5t: "Осознанное питание", hab5d: "Без диет. Вы едите легче, потому что хотите лёгкости на коврике завтра.", hab6t: "Спокойный ум", hab6d: "90 минут без телефона, только дыхание. Спокойствие тренируют, а не покупают.", hab7t: "Жар и прохлада", hab7d: "Тепло изнутри, дыхание охлаждает. Собственное тепло, без машин.", hab8t: "Тело и ум", hab8d: "Кор, баланс, дыхание с движением. Оригинал, которому 100 лет.", hab9t: "Вместе", hab9d: "Тихий зал людей, которые приходят. Принадлежность без шума.", hab10t: "Традиция", hab10d: "Метод возрастом 100 лет, его ведёт авторизованный учитель." });
+  // The button under the monthly theme when its file names none, and My account's one "start" button.
+  Object.assign(STR.en, { habCta: "Start with one morning" });
+  Object.assign(STR.th, { habCta: "เริ่มจากเช้าแรก" });
+  Object.assign(STR.zh, { habCta: "从一个早上开始" });
+  Object.assign(STR.ru, { habCta: "Начните с одного утра" });
 
   // Jamsai's facts come from "Boonchu & JAMSAI bio.md" in Boonchu's Drive.
   Object.assign(STR.en, {
@@ -1874,7 +2001,7 @@
     checkH: 'My 12-week check · Habit #1', chkWhy: 'Three numbers from your watch or phone, at week 0, 6 and 12. Proof, not promises.', chkStartH: 'Week 0: your starting point', chkDueH: 'Your next check is due', chkHrL: 'Resting heart rate (beats per minute)', chkSleepL: 'Average sleep last week (hours)', chkFeelL: 'How do you feel? (1 = tired, 5 = great)', chkNoteL: 'One line (optional)', chkSave: 'Save my check', chkWeek: 'Week', chkHr: 'Heart rate', chkSleep: 'Sleep', chkFeel: 'Feel', chkChange: (hr, sl) => `Since week 0: heart rate ${hr}, sleep ${sl}`, chkNext: d => `Next check: ${d}`, chkAll: 'All 3 checks done. Look how far you came.',
     fromTeachers: 'From your teachers', workOn: 'Work on',
     faceH: 'Add your photo, so your teachers know your face', faceWho: 'Your photo is shown on the check-in screen, so teachers and staff can recognise you.', faceBtn: 'Add my photo', faceMine: 'My photo', faceChange: 'Change photo', faceRemove: 'Remove photo', faceRemoveQ: 'Remove your photo?', faceYes: 'Yes, remove', faceNo: 'No, keep it', faceDel: 'Removing…', faceReady: 'Getting your photo ready…', faceUp: 'Uploading…', faceSave: 'Saving…', faceDone: 'Saved. Your teachers will know your face.', faceGone: 'Photo removed.', faceBig: 'This photo is too big. Please choose a smaller one.', faceNot: 'This file is not a photo. Please choose a photo.', faceHeic: 'We cannot read HEIC photos. Please choose a JPEG photo, or take a screenshot of this one and choose that.', faceLater: 'That did not work. Please try again later.', faceMany: 'Too many tries today. Please try again tomorrow.',
-    myPhotos: 'My class photos', phN: n => n === 1 ? '1 photo' : `${n} photos`, phAll: n => `See all ${n} photos`, noPhotos: 'No photos yet. After class, your photos appear here, only for you.', photoSave: 'Only you can see this photo.', paidMail: 'Payment confirmed 🙏 Your pass is active. Open the link in your receipt email to see it on this phone.', haveProfile: 'This email already has an AYBKK profile. After you pay, open the link in your receipt email to see your pass.', codeNotFound: 'We could not find that member code. Check it, or ask for an email link above.', notYou: n => `Not ${n}? Sign out`, emailWho: n => `This is ${n}’s profile. Add your email only if you are ${n}.`, meGone: 'This sign-in has ended. Ask the shala for a new link on LINE @aybkk.', photoDl: 'Save photo', h12H: 'Give yourself one month.', h12Sp: 'Get stronger and calmer: the same practice at the same time, every morning you can, with a teacher who notices when you are not there.', h12Btn: d => `Start with 1 month · ${d}\u00a0+VAT`, jrnAsk: 'How was this practice?', jrnDone: 'My journal ✓', jrnWho: 'A few taps about this practice, then a note if you like. Your teachers read it.', jrnWrite: 'Write my journal', jrnAgain: 'Write again', jrnAll: 'See my whole journal', teeH: 'AYBKK tees', teeLead: 'Order on LINE, then pick up your tee at the shala.', teeSizes: 'Sizes',
+    myPhotos: 'My class photos', phN: n => n === 1 ? '1 photo' : `${n} photos`, phAll: n => `See all ${n} photos`, noPhotos: 'No photos yet. After class, your photos appear here, only for you.', photoSave: 'Only you can see this photo.', paidMail: 'Payment confirmed 🙏 Your pass is active. Open the link in your receipt email to see it on this phone.', haveProfile: 'This email already has an AYBKK profile. After you pay, open the link in your receipt email to see your pass.', codeNotFound: 'We could not find that member code. Check it, or ask for an email link above.', notYou: n => `Not ${n}? Sign out`, emailWho: n => `This is ${n}’s profile. Add your email only if you are ${n}.`, meGone: 'This sign-in has ended. Ask the shala for a new link on LINE @aybkk.', photoDl: 'Save photo', h12H: 'Light, Not Tight', h12Sp: 'This month at AYBKK: the bandha feeling.', h12Btn: d => `Start with 1 month · ${d}\u00a0+VAT`, jrnAsk: 'How was this practice?', jrnDone: 'My journal ✓', jrnWho: 'A few taps about this practice, then a note if you like. Your teachers read it.', jrnWrite: 'Write my journal', jrnAgain: 'Write again', jrnAll: 'See my whole journal', teeH: 'AYBKK tees', teeLead: 'Order on LINE, then pick up your tee at the shala.', teeSizes: 'Sizes',
     teacherH: 'Your teachers', readMore: 'Read more ▾', readLess: 'Show less ▴',
     jbio1: 'Jamsai was a tax consultant. She found Ashtanga in 2015, during chemotherapy for breast cancer, with Boonchu as her teacher.',
     jbio2: 'The practice gave her strength back, so she left her job to study with Sharath Jois in Mysore. She received Authorization Level 2 from him in the 2018 to 2019 season.',
@@ -1893,7 +2020,7 @@
     checkH: 'เช็กผล 12 สัปดาห์ของฉัน · นิสัยที่ 1', chkWhy: 'ตัวเลข 3 ค่าจากนาฬิกาหรือมือถือ สัปดาห์ที่ 0, 6 และ 12 หลักฐานจริง ไม่ใช่คำสัญญา', chkStartH: 'สัปดาห์ที่ 0: จุดเริ่มต้นของคุณ', chkDueH: 'ถึงเวลาเช็กครั้งต่อไปแล้ว', chkHrL: 'ชีพจรขณะพัก (ครั้งต่อนาที)', chkSleepL: 'นอนเฉลี่ยสัปดาห์ที่แล้ว (ชั่วโมง)', chkFeelL: 'รู้สึกอย่างไร (1 = เหนื่อย, 5 = ดีมาก)', chkNoteL: 'หนึ่งบรรทัด (ไม่บังคับ)', chkSave: 'บันทึกผล', chkWeek: 'สัปดาห์', chkHr: 'ชีพจร', chkSleep: 'นอน', chkFeel: 'ความรู้สึก', chkChange: (hr, sl) => `ตั้งแต่สัปดาห์ที่ 0: ชีพจร ${hr} การนอน ${sl}`, chkNext: d => `เช็กครั้งต่อไป: ${d}`, chkAll: 'ครบ 3 ครั้งแล้ว ดูสิว่าคุณมาไกลแค่ไหน',
     fromTeachers: 'จากครูของคุณ', workOn: 'ฝึกต่อ',
     faceH: 'เพิ่มรูปของคุณ ให้ครูจำหน้าคุณได้', faceWho: 'รูปของคุณจะแสดงบนหน้าจอเช็กอิน เพื่อให้ครูและทีมงานจำคุณได้', faceBtn: 'เพิ่มรูปของฉัน', faceMine: 'รูปของฉัน', faceChange: 'เปลี่ยนรูป', faceRemove: 'ลบรูป', faceRemoveQ: 'ลบรูปของคุณใช่ไหม', faceYes: 'ใช่ ลบรูป', faceNo: 'ไม่ เก็บไว้', faceDel: 'กำลังลบรูป…', faceReady: 'กำลังเตรียมรูป…', faceUp: 'กำลังอัปโหลด…', faceSave: 'กำลังบันทึก…', faceDone: 'บันทึกแล้ว ครูจะจำหน้าคุณได้', faceGone: 'ลบรูปแล้ว', faceBig: 'รูปนี้ใหญ่เกินไป กรุณาเลือกรูปที่เล็กกว่านี้', faceNot: 'ไฟล์นี้ไม่ใช่รูปภาพ กรุณาเลือกรูปภาพ', faceHeic: 'เราอ่านไฟล์รูป HEIC ไม่ได้ กรุณาเลือกรูปที่เป็นไฟล์ JPEG หรือแคปหน้าจอรูปนี้ แล้วเลือกรูปที่แคปไว้', faceLater: 'ยังไม่สำเร็จ กรุณาลองใหม่ภายหลัง', faceMany: 'วันนี้ลองหลายครั้งเกินไปแล้ว กรุณาลองใหม่พรุ่งนี้',
-    myPhotos: 'รูปการฝึกของฉัน', phN: n => `${n} รูป`, phAll: n => `ดูทั้งหมด ${n} รูป`, noPhotos: 'ยังไม่มีรูป หลังเลิกคลาส รูปของคุณจะขึ้นที่นี่ เห็นได้เฉพาะคุณ', photoSave: 'รูปนี้เห็นได้เฉพาะคุณ', paidMail: 'ชำระเงินเรียบร้อย 🙏 แพ็กเกจของคุณใช้งานได้แล้ว เปิดลิงก์ในอีเมลใบเสร็จเพื่อดูบนมือถือเครื่องนี้', haveProfile: 'อีเมลนี้มีโปรไฟล์ AYBKK อยู่แล้ว หลังชำระเงิน เปิดลิงก์ในอีเมลใบเสร็จเพื่อดูแพ็กเกจของคุณ', codeNotFound: 'ไม่พบรหัสสมาชิกนี้ ลองตรวจสอบอีกครั้ง หรือขอลิงก์ทางอีเมลด้านบน', notYou: n => `ไม่ใช่คุณ${n}? ออกจากระบบ`, emailWho: n => `นี่คือโปรไฟล์ของคุณ${n} ใส่อีเมลเฉพาะเมื่อคุณคือคุณ${n}`, meGone: 'การเข้าสู่ระบบนี้หมดอายุแล้ว ขอลิงก์ใหม่ได้ทาง LINE @aybkk', photoDl: 'บันทึกรูป', h12H: 'ให้เวลากับตัว\u2060เอง 1\u00a0เดือน', h12Sp: 'แข็งแรงขึ้น ใจสงบขึ้น ด้วยการฝึกชุดเดิม เวลาเดิม ทุกเช้าที่สะดวก กับครู\u2060ที่\u2060สังเกต\u2060เห็นเมื่อคุณหายไป', h12Btn: d => `เริ่มจาก 1\u00a0เดือน · ${d}\u00a0+VAT`, jrnAsk: 'การฝึกวันนี้เป็นอย่างไร', jrnDone: 'บันทึกของฉัน ✓', jrnWho: 'แตะตอบไม่กี่ข้อเกี่ยวกับการฝึกครั้งนี้ แล้วเขียนโน้ตถ้าอยาก ครูจะได้อ่าน', jrnWrite: 'เขียนบันทึก', jrnAgain: 'เขียนอีกครั้ง', jrnAll: 'ดูบันทึกทั้งหมดของฉัน', teeH: 'เสื้อ AYBKK', teeLead: 'สั่งทาง LINE แล้วมารับเสื้อที่ชาลา', teeSizes: 'ไซซ์',
+    myPhotos: 'รูปการฝึกของฉัน', phN: n => `${n} รูป`, phAll: n => `ดูทั้งหมด ${n} รูป`, noPhotos: 'ยังไม่มีรูป หลังเลิกคลาส รูปของคุณจะขึ้นที่นี่ เห็นได้เฉพาะคุณ', photoSave: 'รูปนี้เห็นได้เฉพาะคุณ', paidMail: 'ชำระเงินเรียบร้อย 🙏 แพ็กเกจของคุณใช้งานได้แล้ว เปิดลิงก์ในอีเมลใบเสร็จเพื่อดูบนมือถือเครื่องนี้', haveProfile: 'อีเมลนี้มีโปรไฟล์ AYBKK อยู่แล้ว หลังชำระเงิน เปิดลิงก์ในอีเมลใบเสร็จเพื่อดูแพ็กเกจของคุณ', codeNotFound: 'ไม่พบรหัสสมาชิกนี้ ลองตรวจสอบอีกครั้ง หรือขอลิงก์ทางอีเมลด้านบน', notYou: n => `ไม่ใช่คุณ${n}? ออกจากระบบ`, emailWho: n => `นี่คือโปรไฟล์ของคุณ${n} ใส่อีเมลเฉพาะเมื่อคุณคือคุณ${n}`, meGone: 'การเข้าสู่ระบบนี้หมดอายุแล้ว ขอลิงก์ใหม่ได้ทาง LINE @aybkk', photoDl: 'บันทึกรูป', h12H: 'เบา ไม่เกร็ง', h12Sp: 'เดือนนี้ที่ AYBKK: ความรู้สึกของพันธะ', h12Btn: d => `เริ่มจาก 1\u00a0เดือน · ${d}\u00a0+VAT`, jrnAsk: 'การฝึกวันนี้เป็นอย่างไร', jrnDone: 'บันทึกของฉัน ✓', jrnWho: 'แตะตอบไม่กี่ข้อเกี่ยวกับการฝึกครั้งนี้ แล้วเขียนโน้ตถ้าอยาก ครูจะได้อ่าน', jrnWrite: 'เขียนบันทึก', jrnAgain: 'เขียนอีกครั้ง', jrnAll: 'ดูบันทึกทั้งหมดของฉัน', teeH: 'เสื้อ AYBKK', teeLead: 'สั่งทาง LINE แล้วมารับเสื้อที่ชาลา', teeSizes: 'ไซซ์',
     teacherH: 'ครูของคุณ', readMore: 'อ่านต่อ ▾', readLess: 'ย่อ ▴',
     jbio1: 'Jamsai เคยเป็นที่ปรึกษาด้านภาษี เธอเริ่มฝึกอัษฎางคโยคะในปี 2015 ระหว่างรับเคมีบำบัดรักษามะเร็งเต้านม โดยมี Boonchu เป็นครู',
     jbio2: 'การฝึกทำให้เธอกลับมาแข็งแรง เธอจึงลาออกจากงานไปเรียนกับ Sharath Jois ที่มายซอร์ และได้รับ Authorization Level 2 จากท่านในฤดูกาล 2018 ถึง 2019',
@@ -1911,7 +2038,7 @@
     checkH: '我的12周检查 · 习惯1', chkWhy: '手表或手机上的3个数字，第0、6、12周各记录一次。是证据，不是承诺。', chkStartH: '第0周：你的起点', chkDueH: '该做下一次检查了', chkHrL: '静息心率（次/分钟）', chkSleepL: '上周平均睡眠（小时）', chkFeelL: '感觉如何？（1 = 很累，5 = 很好）', chkNoteL: '一句话（可选）', chkSave: '保存', chkWeek: '周', chkHr: '心率', chkSleep: '睡眠', chkFeel: '感觉', chkChange: (hr, sl) => `从第0周起：心率 ${hr}，睡眠 ${sl}`, chkNext: d => `下次检查：${d}`, chkAll: '3次检查都完成了。看看你走了多远。',
     fromTeachers: '老师给你的话', workOn: '要练习的',
     faceH: '添加你的照片，让老师认得你', faceWho: '你的照片会显示在签到屏幕上，方便老师和工作人员认出你。', faceBtn: '添加我的照片', faceMine: '我的照片', faceChange: '更换照片', faceRemove: '删除照片', faceRemoveQ: '要删除你的照片吗？', faceYes: '是的，删除', faceNo: '不，保留', faceDel: '正在删除…', faceReady: '正在准备照片…', faceUp: '正在上传…', faceSave: '正在保存…', faceDone: '已保存。老师会认得你。', faceGone: '照片已删除。', faceBig: '这张照片太大了，请选一张小一点的。', faceNot: '这个文件不是照片，请选一张照片。', faceHeic: '我们无法读取 HEIC 格式的照片。请选一张 JPEG 照片，或者把这张照片截屏后选择截图。', faceLater: '没有成功，请稍后再试。', faceMany: '今天尝试次数太多了，请明天再试。',
-    myPhotos: '我的练习照片', phN: n => `${n} 张`, phAll: n => `查看全部 ${n} 张`, noPhotos: '还没有照片。下课后你的照片会出现在这里，只有你能看到。', photoSave: '只有你能看到这张照片。', paidMail: '付款成功 🙏 你的课程卡已生效。打开收据邮件里的链接，即可在这部手机上查看。', haveProfile: '这个邮箱已有 AYBKK 个人主页。付款后，打开收据邮件里的链接即可查看你的课程卡。', codeNotFound: '找不到这个会员编号。请检查，或在上方用邮箱获取链接。', notYou: n => `不是${n}？退出`, emailWho: n => `这是${n}的个人主页。只有你是${n}本人时才添加邮箱。`, meGone: '此登录已失效。请在 LINE @aybkk 向道场索取新链接。', photoDl: '保存照片', h12H: '给自己一个月。', h12Sp: '练出力量，也练出平静。能来的每个早上，同一个时间，同样的练习。哪天你没来，老师会注意到。', h12Btn: d => `先练1个月 · ${d}\u00a0+VAT`, jrnAsk: '这次练习怎么样？', jrnDone: '我的日记 ✓', jrnWho: '点几下记录这次练习，想写的话再写一句。老师会看到。', jrnWrite: '写练习日记', jrnAgain: '再写一次', jrnAll: '查看我的全部日记', teeH: 'AYBKK T恤', teeLead: '通过 LINE 订购，然后到道场自取。', teeSizes: '尺码',
+    myPhotos: '我的练习照片', phN: n => `${n} 张`, phAll: n => `查看全部 ${n} 张`, noPhotos: '还没有照片。下课后你的照片会出现在这里，只有你能看到。', photoSave: '只有你能看到这张照片。', paidMail: '付款成功 🙏 你的课程卡已生效。打开收据邮件里的链接，即可在这部手机上查看。', haveProfile: '这个邮箱已有 AYBKK 个人主页。付款后，打开收据邮件里的链接即可查看你的课程卡。', codeNotFound: '找不到这个会员编号。请检查，或在上方用邮箱获取链接。', notYou: n => `不是${n}？退出`, emailWho: n => `这是${n}的个人主页。只有你是${n}本人时才添加邮箱。`, meGone: '此登录已失效。请在 LINE @aybkk 向道场索取新链接。', photoDl: '保存照片', h12H: '轻盈，不紧绷', h12Sp: '本月在 AYBKK：收束的感觉。', h12Btn: d => `先练1个月 · ${d}\u00a0+VAT`, jrnAsk: '这次练习怎么样？', jrnDone: '我的日记 ✓', jrnWho: '点几下记录这次练习，想写的话再写一句。老师会看到。', jrnWrite: '写练习日记', jrnAgain: '再写一次', jrnAll: '查看我的全部日记', teeH: 'AYBKK T恤', teeLead: '通过 LINE 订购，然后到道场自取。', teeSizes: '尺码',
     teacherH: '你的老师', readMore: '展开 ▾', readLess: '收起 ▴',
     jbio1: 'Jamsai 曾是一名税务顾问。2015年她在接受乳腺癌化疗期间开始练习阿斯汤加，老师是 Boonchu。',
     jbio2: '练习让她重新找回力量，于是她辞去工作，去迈索尔跟随 Sharath Jois 学习，并在2018至2019季获得他授予的 Level 2 授权。',
@@ -1929,7 +2056,7 @@
     checkH: 'Моя 12-недельная проверка · Привычка №1', chkWhy: 'Три числа с часов или телефона, на 0, 6 и 12 неделе. Доказательства, а не обещания.', chkStartH: 'Неделя 0: ваша отправная точка', chkDueH: 'Пора следующей проверки', chkHrL: 'Пульс в покое (уд/мин)', chkSleepL: 'Средний сон за неделю (часы)', chkFeelL: 'Как вы себя чувствуете? (1 = устал, 5 = отлично)', chkNoteL: 'Одна строка (по желанию)', chkSave: 'Сохранить', chkWeek: 'Неделя', chkHr: 'Пульс', chkSleep: 'Сон', chkFeel: 'Самочувствие', chkChange: (hr, sl) => `С недели 0: пульс ${hr}, сон ${sl}`, chkNext: d => `Следующая проверка: ${d}`, chkAll: 'Все 3 проверки готовы. Посмотрите, какой путь вы прошли.',
     fromTeachers: 'От ваших учителей', workOn: 'Над чем работать',
     faceH: 'Добавьте своё фото, чтобы учителя знали вас в лицо', faceWho: 'Ваше фото видно на экране отметки, чтобы учителя и сотрудники могли вас узнать.', faceBtn: 'Добавить фото', faceMine: 'Моё фото', faceChange: 'Сменить фото', faceRemove: 'Удалить фото', faceRemoveQ: 'Удалить ваше фото?', faceYes: 'Да, удалить', faceNo: 'Нет, оставить', faceDel: 'Удаляем…', faceReady: 'Готовим фото…', faceUp: 'Загружаем…', faceSave: 'Сохраняем…', faceDone: 'Сохранено. Учителя будут знать вас в лицо.', faceGone: 'Фото удалено.', faceBig: 'Это фото слишком большое. Выберите фото поменьше.', faceNot: 'Этот файл не фото. Выберите фото.', faceHeic: 'Мы не можем прочитать фото в формате HEIC. Выберите фото в JPEG или сделайте скриншот этого фото и выберите его.', faceLater: 'Не получилось. Попробуйте позже.', faceMany: 'Сегодня слишком много попыток. Попробуйте завтра.',
-    myPhotos: 'Мои фото с практики', phN: n => `${n} фото`, phAll: n => `Все фото (${n})`, noPhotos: 'Фото пока нет. После занятия ваши фото появятся здесь, только для вас.', photoSave: 'Это фото видите только вы.', paidMail: 'Оплата получена 🙏 Абонемент активен. Откройте ссылку в письме с чеком, чтобы увидеть его на этом телефоне.', haveProfile: 'У этого email уже есть профиль AYBKK. После оплаты откройте ссылку в письме с чеком, чтобы увидеть абонемент.', codeNotFound: 'Такой код участника не найден. Проверьте его или запросите ссылку по email выше.', notYou: n => `Не ${n}? Выйти`, emailWho: n => `Это профиль: ${n}. Добавляйте email, только если вы ${n}.`, meGone: 'Этот вход больше не действует. Попросите новую ссылку в LINE @aybkk.', photoDl: 'Сохранить фото', h12H: 'Дайте себе один месяц.', h12Sp: 'Сила и\u00a0спокойствие: одна и\u00a0та же практика в\u00a0одно и\u00a0то же время, каждое утро, когда получается. И\u00a0учитель, который замечает, если вас нет.', h12Btn: d => `Начать с 1\u00a0месяца · ${d}\u00a0+НДС`, jrnAsk: 'Как прошла практика?', jrnDone: 'Мой дневник ✓', jrnWho: 'Несколько касаний о практике, потом заметка, если хотите. Учителя это читают.', jrnWrite: 'Написать в дневник', jrnAgain: 'Написать ещё раз', jrnAll: 'Весь мой дневник', teeH: 'Футболки AYBKK', teeLead: 'Закажите в LINE и заберите футболку в шале.', teeSizes: 'Размеры',
+    myPhotos: 'Мои фото с практики', phN: n => `${n} фото`, phAll: n => `Все фото (${n})`, noPhotos: 'Фото пока нет. После занятия ваши фото появятся здесь, только для вас.', photoSave: 'Это фото видите только вы.', paidMail: 'Оплата получена 🙏 Абонемент активен. Откройте ссылку в письме с чеком, чтобы увидеть его на этом телефоне.', haveProfile: 'У этого email уже есть профиль AYBKK. После оплаты откройте ссылку в письме с чеком, чтобы увидеть абонемент.', codeNotFound: 'Такой код участника не найден. Проверьте его или запросите ссылку по email выше.', notYou: n => `Не ${n}? Выйти`, emailWho: n => `Это профиль: ${n}. Добавляйте email, только если вы ${n}.`, meGone: 'Этот вход больше не действует. Попросите новую ссылку в LINE @aybkk.', photoDl: 'Сохранить фото', h12H: 'Лёгкость, а не зажим', h12Sp: 'В этом месяце в AYBKK: ощущение бандхи.', h12Btn: d => `Начать с 1\u00a0месяца · ${d}\u00a0+НДС`, jrnAsk: 'Как прошла практика?', jrnDone: 'Мой дневник ✓', jrnWho: 'Несколько касаний о практике, потом заметка, если хотите. Учителя это читают.', jrnWrite: 'Написать в дневник', jrnAgain: 'Написать ещё раз', jrnAll: 'Весь мой дневник', teeH: 'Футболки AYBKK', teeLead: 'Закажите в LINE и заберите футболку в шале.', teeSizes: 'Размеры',
     teacherH: 'Ваши учителя', readMore: 'Читать дальше ▾', readLess: 'Свернуть ▴',
     jbio1: 'Jamsai работала налоговым консультантом. Она начала заниматься аштангой в 2015 году, во время химиотерапии от рака груди, и её учителем был Boonchu.',
     jbio2: 'Практика вернула ей силы, и она ушла с работы, чтобы учиться у Шарата Джойса в Майсуре. В сезоне 2018–2019 она получила от него авторизацию Level 2.',
@@ -2160,6 +2287,16 @@
     teeMineH: '我的T恤订单', teeOpen: '查看', teeRefShort: r => `订单号 ${r}`,
     teeRetMail: '已收到付款 🙏 打开收据邮件里的链接即可查看你的T恤订单。',
   });
+  // My account's class counts (Boonchu, 2 Dec 2026): came, cancelled and no-show, all and the last 30 days,
+  // the numbers staff see too, shown as a reminder each time My account opens. ZH and RU need a native check.
+  Object.assign(STR.en, { clsH: 'My classes', clsAll: 'All', cls30: 'Last 30 days', clsCame: 'Classes came', clsCxl: 'Cancelled',
+    clsNs: 'No-show', clsNote: 'No-show: a class you booked and did not check in for. Came but forgot to check in? Tell your teacher and we\u2019ll fix it. Can\u2019t come? Cancel here first, so your seat goes to someone else.' });
+  Object.assign(STR.th, { clsH: 'คลาสของฉัน', clsAll: 'ทั้งหมด', cls30: '30 วันที่ผ่านมา', clsCame: 'คลาสที่มาเรียน', clsCxl: 'ยกเลิก',
+    clsNs: 'จองแล้วไม่มา', clsNote: 'จองแล้วไม่มา คือคลาสที่จองไว้แต่ไม่ได้เช็กอิน มาเรียนแล้วแต่ลืมเช็กอิน? บอกครูได้เลย เราจะแก้ให้ ถ้ามาไม่ได้ กดยกเลิกที่นี่ก่อน เพื่อให้คนอื่นได้ที่นั่ง' });
+  Object.assign(STR.zh, { clsH: '我的课程', clsAll: '全部', cls30: '最近30天', clsCame: '上过的课', clsCxl: '取消',
+    clsNs: '预约未到', clsNote: '预约未到：预约了课程却没有签到。来上课了但忘了签到？告诉老师，我们会帮你更正。来不了？请先在这里取消，把位置让给别人。' });
+  Object.assign(STR.ru, { clsH: 'Мои занятия', clsAll: 'Всего', cls30: 'За 30 дней', clsCame: 'Посещено', clsCxl: 'Отменено',
+    clsNs: 'Неявка', clsNote: '«Неявка»: занятие, на которое вы записались, но на котором не отметились. Пришли, но забыли отметиться? Скажите учителю, и мы исправим. Не можете прийти? Сначала отмените запись здесь, чтобы место досталось другому.' });
   // My account keeps the habit proof: every class they came to, the ones moved over
   // from Rezerv included (28 Oct 2026).
   Object.assign(STR.en, {
@@ -2171,6 +2308,7 @@
     validRange: (a, b) => `Valid ${a} to ${b}`, passEnded: d => `Ended ${d}`, pastPasses: n => `Past passes (${n})`,
     noLivePass: 'No current pass.',
     startsFirst: 'Starts when you book your first class', noPassYet: 'No pass yet.',
+    startsAfter: 'Starts the day after the pass you hold now ends',
     noUpcoming: 'No upcoming classes booked.', member: 'Member', cancelBk: 'Cancel',
   });
   Object.assign(STR.th, {
@@ -2182,6 +2320,7 @@
     validRange: (a, b) => `ใช้ได้ ${a} ถึง ${b}`, passEnded: d => `หมดอายุเมื่อ ${d}`, pastPasses: n => `แพ็กเกจที่หมดอายุแล้ว (${n})`,
     noLivePass: 'ตอนนี้ยังไม่มีแพ็กเกจที่ใช้ได้',
     startsFirst: 'เริ่มนับเมื่อคุณจองคลาสแรก', noPassYet: 'ยังไม่มีแพ็กเกจ',
+    startsAfter: 'เริ่มวันถัดจากวันที่แพ็กเกจที่ใช้อยู่หมด',
     noUpcoming: 'ยังไม่มีคลาสที่จองไว้', member: 'สมาชิก', cancelBk: 'ยกเลิก',
   });
   Object.assign(STR.zh, {
@@ -2193,6 +2332,7 @@
     validRange: (a, b) => `有效期 ${a} 至 ${b}`, passEnded: d => `已于 ${d} 结束`, pastPasses: n => `已结束的会员卡（${n}）`,
     noLivePass: '目前没有有效的会员卡。',
     startsFirst: '从你预约第一节课开始计算', noPassYet: '还没有会员卡。',
+    startsAfter: '从你现在这张卡结束后的第二天开始',
     noUpcoming: '还没有预约的课程。', member: '会员', cancelBk: '取消预约',
   });
   Object.assign(STR.ru, {
@@ -2204,6 +2344,7 @@
     validRange: (a, b) => `Действует с ${a} по ${b}`, passEnded: d => `Закончился ${d}`, pastPasses: n => `Прошлые абонементы (${n})`,
     noLivePass: 'Сейчас нет действующего абонемента.',
     startsFirst: 'Начнётся, когда вы запишетесь на первое занятие', noPassYet: 'Абонемента пока нет.',
+    startsAfter: 'Начнётся на следующий день после окончания вашего текущего абонемента',
     noUpcoming: 'Нет записей на ближайшие занятия.', member: 'Участник', cancelBk: 'Отменить',
   });
   // My account, signed out (9 Nov 2026: it was English only), and the alert that points there.
@@ -2248,11 +2389,11 @@
     calView: 'Calendar view', viewMonth: 'Month', viewWeek: 'Week', prev: 'Previous', next: 'Next',
     posterSave: 'Save the poster', posterAlt: m => `AYBKK timetable, ${m}`,
     posterBook: 'Book a class', posterBuy: 'Buy a pass', posterTap: 'Tap a date to book it', posterDay: d => `Classes on ${d}`,
-    booked: 'Booked', bookedByYou: 'Booked by you', youBooked: 'You are booked', notBooked: 'Not booked yet',
+    booked: 'Booked', bookedByYou: 'Booked by you', olBooked: 'Booked by you', youBooked: 'You are booked', notBooked: 'Not booked yet',
     cancelRule: h => `Cancel at least ${h} hours before class to get your credit back.`,
     back: 'Back', teacherL: 'Teacher', online: 'online', mins: n => `${n} min`,
     timeRange: (a, b) => `${a} to ${b}`, dateRange: (a, b) => `${a} to ${b}`,
-    bookOk: 'Booked. See you in the shala 🙏', cancelAsk: 'Cancel this booking?',
+    bookOk: 'Booked. See you in the shala 🙏', bookOkOnline: 'Booked online. You practise from home 🙏', cancelAsk: 'Cancel this booking?',
     cancelBack: 'Cancelled. Your credit is back.',
     cancelLate: h => `Cancelled. It was less than ${h} hours before class, so the credit is used.`,
   });
@@ -2260,11 +2401,11 @@
     calView: 'มุมมองปฏิทิน', viewMonth: 'เดือน', viewWeek: 'สัปดาห์', prev: 'ก่อนหน้า', next: 'ถัดไป',
     posterSave: 'บันทึกโปสเตอร์', posterAlt: m => `ตารางเรียน AYBKK ${m}`,
     posterBook: 'จองคลาส', posterBuy: 'ซื้อแพ็กเกจ', posterTap: 'แตะวันที่เพื่อจอง', posterDay: d => `คลาสวัน${d}`,
-    booked: 'จองแล้ว', bookedByYou: 'คลาสที่คุณจอง', youBooked: 'คุณจองคลาสนี้แล้ว', notBooked: 'ยังไม่ได้จอง',
+    booked: 'จองแล้ว', bookedByYou: 'คลาสที่คุณจอง', olBooked: 'จองแล้ว', youBooked: 'คุณจองคลาสนี้แล้ว', notBooked: 'ยังไม่ได้จอง',
     cancelRule: h => `ยกเลิกล่วงหน้าอย่างน้อย ${h} ชั่วโมงก่อนคลาส เพื่อไม่เสียสิทธิ์`,
     back: 'กลับ', teacherL: 'ครู', online: 'ออนไลน์', mins: n => `${n} นาที`,
     timeRange: (a, b) => `${a} ถึง ${b}`, dateRange: (a, b) => `${a} ถึง ${b}`,
-    bookOk: 'จองแล้ว แล้วเจอกันที่ชาลา 🙏', cancelAsk: 'ยกเลิกการจองนี้ใช่ไหม',
+    bookOk: 'จองแล้ว แล้วเจอกันที่ชาลา 🙏', bookOkOnline: 'จองคลาสออนไลน์แล้วค่า ฝึกที่บ้านได้เลย 🙏', cancelAsk: 'ยกเลิกการจองนี้ใช่ไหม',
     cancelBack: 'ยกเลิกแล้ว ได้สิทธิ์คืนแล้ว',
     cancelLate: h => `ยกเลิกแล้ว เหลือเวลาน้อยกว่า ${h} ชั่วโมงก่อนคลาส จึงไม่ได้สิทธิ์คืน`,
   });
@@ -2272,11 +2413,11 @@
     calView: '日历视图', viewMonth: '月', viewWeek: '周', prev: '往前', next: '往后',
     posterSave: '保存海报', posterAlt: m => `AYBKK 课程表，${m}`,
     posterBook: '预约课程', posterBuy: '购买课程卡', posterTap: '点日期即可预约', posterDay: d => `${d}的课程`,
-    booked: '已预约', bookedByYou: '你已预约', youBooked: '你已预约这节课', notBooked: '还没有预约',
+    booked: '已预约', bookedByYou: '你已预约', olBooked: '你已预约', youBooked: '你已预约这节课', notBooked: '还没有预约',
     cancelRule: h => `至少提前${h}小时取消，课时才会退回。`,
     back: '返回', teacherL: '老师', online: '线上', mins: n => `${n} 分钟`,
     timeRange: (a, b) => `${a} 至 ${b}`, dateRange: (a, b) => `${a} 至 ${b}`,
-    bookOk: '预约成功，道场见 🙏', cancelAsk: '要取消这个预约吗？',
+    bookOk: '预约成功，道场见 🙏', bookOkOnline: '线上课预约成功，在家练习 🙏', cancelAsk: '要取消这个预约吗？',
     cancelBack: '已取消，课时已退回。',
     cancelLate: h => `已取消。距离上课不到${h}小时，这次课时已扣除。`,
   });
@@ -2284,11 +2425,11 @@
     calView: 'Вид календаря', viewMonth: 'Месяц', viewWeek: 'Неделя', prev: 'Раньше', next: 'Дальше',
     posterSave: 'Сохранить постер', posterAlt: m => `Расписание AYBKK, ${m}`,
     posterBook: 'Записаться', posterBuy: 'Купить абонемент', posterTap: 'Нажмите на дату, чтобы записаться', posterDay: d => `Занятия: ${d}`,
-    booked: 'Вы записаны', bookedByYou: 'Ваши записи', youBooked: 'Вы записаны', notBooked: 'Вы ещё не записаны',
+    booked: 'Вы записаны', bookedByYou: 'Ваши записи', olBooked: 'Вы записаны', youBooked: 'Вы записаны', notBooked: 'Вы ещё не записаны',
     cancelRule: h => `Отмените запись минимум за ${h} ч до начала, чтобы сохранить занятие.`,
     back: 'Назад', teacherL: 'Учитель', online: 'онлайн', mins: n => `${n} мин`,
     timeRange: (a, b) => `с ${a} до ${b}`, dateRange: (a, b) => `с ${a} по ${b}`,
-    bookOk: 'Вы записаны. До встречи в шале 🙏', cancelAsk: 'Отменить эту запись?',
+    bookOk: 'Вы записаны. До встречи в шале 🙏', bookOkOnline: 'Вы записаны на онлайн-занятие. Практикуйте дома 🙏', cancelAsk: 'Отменить эту запись?',
     cancelBack: 'Запись отменена. Занятие вернулось на абонемент.',
     cancelLate: h => `Запись отменена. До занятия было меньше ${h} ч, поэтому занятие списано.`,
   });
@@ -2303,10 +2444,14 @@
 
   // My account, for a student on an In-Depth course (IDCN#3, 24 Nov 2026): a card that opens
   // their course page. Nothing shows for anyone else.
-  Object.assign(STR.en, { idcnH: l => `${l} · In-Depth course`, idcnOpen: 'Open my course page', idcnStart: d => `Your first day: ${d}` });
-  Object.assign(STR.th, { idcnH: l => `${l} · คอร์ส In-Depth`, idcnOpen: 'เปิดหน้าคอร์สของฉัน', idcnStart: d => `วันแรกของคุณ: ${d}` });
-  Object.assign(STR.zh, { idcnH: l => `${l} · 深度迈索尔课程`, idcnOpen: '打开我的课程页面', idcnStart: d => `你的第一天：${d}` });
-  Object.assign(STR.ru, { idcnH: l => `${l} · курс In-Depth`, idcnOpen: 'Открыть страницу курса', idcnStart: d => `Ваш первый день: ${d}` });
+  Object.assign(STR.en, { idcnH: l => `${l} · In-Depth course`, idcnOpen: 'Open my course page', idcnStart: d => `Your first day: ${d}`,
+    idcnArrive: d => `Arrive: ${d} (morning practice only)`, idcnFirst: d => `Course starts: ${d}` });
+  Object.assign(STR.th, { idcnH: l => `${l} · คอร์ส In-Depth`, idcnOpen: 'เปิดหน้าคอร์สของฉัน', idcnStart: d => `วันแรกของคุณ: ${d}`,
+    idcnArrive: d => `วันมาถึง: ${d} (ฝึกช่วงเช้าเท่านั้น)`, idcnFirst: d => `เริ่มคอร์ส: ${d}` });
+  Object.assign(STR.zh, { idcnH: l => `${l} · 深度迈索尔课程`, idcnOpen: '打开我的课程页面', idcnStart: d => `你的第一天：${d}`,
+    idcnArrive: d => `抵达：${d}（只有上午练习）`, idcnFirst: d => `开课：${d}` });
+  Object.assign(STR.ru, { idcnH: l => `${l} · курс In-Depth`, idcnOpen: 'Открыть страницу курса', idcnStart: d => `Ваш первый день: ${d}`,
+    idcnArrive: d => `Приезд: ${d} (только утренняя практика)`, idcnFirst: d => `Начало курса: ${d}` });
 
   // Booking closes a while after the class starts, at the class's bookUntil from the server
   // (Boonchu, 16 Nov 2026). closesAt takes the Bangkok time.
@@ -2445,6 +2590,22 @@
   // are still loading, the form opens as soon as they are in (unless the visitor has gone to another tab).
   let HERO_BUY = false;
   const heroBuy = () => PRODUCTS.some(x => x.code === HERO_CODE) ? (buy(HERO_CODE), true) : false;
+  // The monthly theme's Reel link (/theme: /book?src=…#theme): counts only, by the link's ?src=
+  // (a channel or post, never a person): who came to read, and who went on to the packages.
+  const THEME_SRC = new URLSearchParams(location.search).get('src') || '';
+  const themeEvent = kind => {
+    try { fetch('/api/bkk/start-event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ page: 'theme', kind, src: THEME_SRC, lang: LANG }) }).catch(() => {}); } catch (_) {}
+  };
+  if (location.hash === '#theme') themeEvent('view');
+  ['#themeCta', '#themeMore'].forEach(sel => $(sel).addEventListener('click', e => {
+    const go = e.currentTarget.dataset.go;
+    if (!go) return;
+    e.preventDefault();
+    themeEvent(go === 'packages' ? 'pkgs' : 'book');
+    tab(go);
+    toBook();
+  }));
   document.querySelectorAll('#h12Btn, #newPkgs, #seePkgs').forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
     tab('packages');
@@ -2475,6 +2636,7 @@
     renderTheme();
     if (typeof nlDefault === 'function') nlDefault();
     drawAcct();
+    drawAfter(AFTER.state, AFTER.email);
     if (EVENTS_OPEN) drawEvents(true);
   }
   document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => {
@@ -2501,7 +2663,7 @@
   function unfoldTo(id) {
     let el = null;
     try { el = id && document.getElementById(decodeURIComponent(id)); } catch (_) {}
-    const sec = el && el.closest('.xm') && el.closest('[data-fold]');
+    const sec = el && (el.id === 'theme' ? el : el.closest('.xm') && el.closest('[data-fold]'));
     if (sec && sec.classList.contains('shut')) setFold(sec, true);
     const acc = el && el.closest('.acc');
     if (acc && acc.querySelector('.accrm')) accOpen(acc, true);
@@ -2673,7 +2835,8 @@
     // /tees, a tee order's status link, or back from paying for tees: the tee section.
     if (!id && (TEE.land || /^\/tees\/?$/.test(location.pathname))) id = 'tees';
     // Landing on My account (a sign-in link, a payment coming back): it sits under the hero, a screen down.
-    if (!id && current === 'me') id = 'book';
+    // So does a payment still being checked, whose box sits there.
+    if (!id && (current === 'me' || AFTER.land)) id = 'book';
     const el = id && !moved && (id === 'book' ? $('.bookhead') : document.getElementById(id));
     if (!el) return;
     // Instant, then again on the next two frames: the browser's own smooth scroll can still add one step.
@@ -2715,7 +2878,8 @@
     { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' });
 
   // A sign-in link lands on /book?me=1: open the student's profile straight away.
-  let current = new URLSearchParams(location.search).has('me') ? 'me' : 'schedule';
+  // ?me opens My account; a link ending #packages (a Reel's, 2 Dec 2026) opens the Packages tab.
+  let current = new URLSearchParams(location.search).has('me') ? 'me' : location.hash === '#packages' ? 'packages' : 'schedule';
   window.tab = t => {
     if (t !== current) OPEN = null;
     current = t;
@@ -2761,6 +2925,7 @@
       takeSchedule(s);
       LOADED_AT = LOAD_TRY = Date.now();
       PRODUCTS = p.products || [];
+      PROMO = p.promo || null;
       SURCHARGE = p.surchargePct || 0;
       VAT = p.vatPct || 0;
       applyLang();
@@ -2793,7 +2958,7 @@
   // closed since the last draw is drawn again, and the schedule is fetched again every 15
   // minutes on screen, or on coming back to the tab after 5. A redraw never happens under a
   // student's fingers (a form, a box with focus) and keeps their scroll and open class.
-  let LOADED_AT = 0, LOAD_TRY = 0, REFETCH = null, DRAWN = '', DIRTY = false;
+  let LOADED_AT = 0, LOAD_TRY = 0, REFETCH = null, DRAWN = '', DIRTY = false, LISTED = false;
   const phases = () => CLASSES.map(c => isClosed(c) ? 2 : isStarted(c) ? 1 : 0).join('');
   const focusSel = el => {
     const d = el.dataset || {}, k = ['act', 'cls', 'day', 'id', 'slot', 'date', 'v', 'dir', 'mat', 'matbk'].filter(x => d[x] != null);
@@ -2818,23 +2983,36 @@
   function refetch() {
     if (REFETCH) return REFETCH;
     LOAD_TRY = Date.now();
-    REFETCH = Promise.all([getSchedule(), loadMine()]).then(([s]) => {
+    REFETCH = Promise.all([getSchedule(), loadMine(), getJSON('/api/bkk/products').catch(() => null)]).then(([s, , p]) => {
+      // Prices and the birthday code too, so a tab left open picks them up.
+      if (p && Array.isArray(p.products)) { PRODUCTS = p.products; PROMO = p.promo || null; SURCHARGE = p.surchargePct || 0; VAT = p.vatPct || 0; }
       if (!Array.isArray(s.classes)) return;
       takeSchedule(s); LOADED_AT = Date.now(); DIRTY = true; rollDay();
       refreshFar().then(ok => { if (ok) { DIRTY = true; tick(); } });
     }).catch(() => {}).finally(() => { REFETCH = null; tick(); });
     return REFETCH;
   }
-  // A tab still open after Bangkok midnight moves to the new day (the old one has left the list).
-  const rollDay = () => { if (selDate && selDate < bkkToday()) { selDate = bkkToday(); DIRTY = true; } };
-  // Besides the 30 second check, one timer for the next start or bookUntil, so a class grays on the minute.
+  // A tab still open after Bangkok midnight, or after today's last class, moves on to the first day that still has a class,
+  // and the week or month on screen with it if it showed the day that went. A today the student picked while it was
+  // already empty (LISTED: the day list last drawn had classes) stays picked until midnight.
+  const rollDay = () => {
+    const today = bkkToday();
+    if (selDate && (selDate < today || (selDate === today && LISTED && !CLASSES.some(c => c.date === today)))) {
+      const d = firstDay();
+      if (d !== selDate) {
+        if (calWeek && selDate >= calWeek && selDate <= addDays(calWeek, 6)) calWeek = weekOf(d);
+        if (calMonth === selDate.slice(0, 7)) calMonth = d.slice(0, 7);
+        selDate = d; DIRTY = true;
+      }
+    }
+  };
+  // Besides the 30 second check, one timer for the next start, bookUntil or end, so a class grays or goes on the minute.
   let EDGE = null;
   function armEdge() {
     clearTimeout(EDGE);
     const now = clock();
     let next = Infinity;
-    for (const c of CLASSES) for (const iso of [c.startAt, c.bookUntil]) {
-      const ms = iso ? Date.parse(iso) : NaN;
+    for (const c of CLASSES) for (const ms of [Date.parse(c.startAt), c.bookUntil ? Date.parse(c.bookUntil) : NaN, clsEnd(c)]) {
       if (ms > now && ms < next) next = ms;
     }
     if (next < Infinity) EDGE = setTimeout(tick, Math.min(next - now + 50, 864e5));
@@ -2847,8 +3025,11 @@
       const c = o.value && CLASSES.find(x => clsKey(x) === o.value);
       if (c && isClosed(c)) o.disabled = true;
     }
+    if (dropEnded()) DIRTY = true;
     rollDay();
     if (DIRTY || phases() !== DRAWN) quietRedraw();
+    // The birthday code starting or ending while the Packages tab is open (not mid-purchase): its line comes or goes.
+    if (current === 'packages' && !$('#dlg').open && !!promoOn() !== PROMO_DRAWN) renderPackages();
     armEdge();
     if (Date.now() - LOAD_TRY >= 15 * 60e3) refetch();
   }
@@ -2889,11 +3070,27 @@
     if (LOAD_TO && LOAD_TO > u) LOAD_TO = u;
     if (selDate && selDate > u) selDate = null;
   }
+  // A class leaves the timetable when it ends (Boonchu, 4 Dec 2026: at 9 pm the morning's classes still showed),
+  // an online twin with the shala class it hangs under, so it never stands as a row of its own.
+  const clsEnd = c => Date.parse(c.startAt) + (Number(c.durationMin) || 120) * 60e3;
+  function dropEnded() {
+    const now = clock(), over = c => now >= clsEnd(c), gone = new Set();
+    for (const d of new Set(CLASSES.filter(over).map(c => c.date))) {
+      const day = CLASSES.filter(c => c.date === d), tw = twins(day);
+      for (const c of day.filter(over)) for (const x of [c, ...(tw.under.get(clsKey(c)) || [])]) gone.add(clsKey(x));
+    }
+    if (!gone.size) return false;
+    CLASSES = CLASSES.filter(c => !gone.has(clsKey(c)));
+    return true;
+  }
+  // The day list opens on the first day that still has a class.
+  const firstDay = () => { const today = bkkToday(); return (CLASSES.find(c => c.date >= today) || {}).date || today; };
   function takeSchedule(s) {
     if (Number(s.cutoffHours) > 0) CANCEL_HOURS = Number(s.cutoffHours);
     const to = isDay(s.to) ? s.to : null;
     NEAR_TO = to;
     CLASSES = (s.classes || []).concat(to ? FAR.filter(c => c.date > to) : []);
+    dropEnded();
     MOON = Object.assign({}, FAR_MOON, s.moonDays || {});
     LOAD_TO = FAR_TO && to && FAR_TO > to ? FAR_TO : to;
     setOpen(s.openUntil);
@@ -3148,6 +3345,29 @@
       if (first) selDate = first.date;
     }
   }
+  // An online class hangs under its shala class as one small "online" button (Boonchu, 30 Nov 2026):
+  // as a row of its own beside it, students who meant to come booked it by mistake. Its shala class
+  // is the one of its kind that day nearest in time; with none it keeps its own row.
+  function twins(list) {
+    const under = new Map(), hung = new Set(), gap = (a, b) => Math.abs(Date.parse(a.startAt) - Date.parse(b.startAt));
+    for (const o of list) {
+      if (!o.isOnline || !o.kind) continue;
+      let best = null;
+      for (const c of list) if (!c.isOnline && c.kind === o.kind && c.date === o.date && (!best || gap(c, o) < gap(best, o))) best = c;
+      if (!best) continue;
+      const k = clsKey(best);
+      under.set(k, [...(under.get(k) || []), o]);
+      hung.add(clsKey(o));
+    }
+    return { under, hung };
+  }
+  const onlineBtn = (o, c, my, cls) => {
+    const b = my.map.has(clsKey(o)), shut = !b && (isClosed(o) || o.seatsLeft < 1);
+    const at = fmtTime(o.startAt) === fmtTime(c.startAt) ? '' : ' ' + fmtTime(o.startAt);
+    return `<button type="button" class="${cls}${b ? ' mine' : shut ? ' shut' : ''}" data-cls="${esc(clsKey(o))}" aria-label="${
+      esc(t('online') + ' ' + fmtTime(o.startAt) + ', ' + clsName(o.title) + (b ? ', ' + t('olBooked') : isClosed(o) ? ', ' + t('bookClosed') : o.seatsLeft < 1 ? ', ' + t('full') : ''))}">${
+      b ? '<span aria-hidden="true">✓</span> ' : ''}${esc(t('online') + at)}</button>`;
+  };
   function weekBlock(c, my) {
     const booked = my.map.has(clsKey(c)), full = c.seatsLeft < 1, shut = !booked && isClosed(c);
     const who = teacherList(c);
@@ -3171,8 +3391,10 @@
         ? `<button type="button" class="${cls}" data-act="day" data-day="${iso}" aria-pressed="${iso === selDate}" aria-label="${
             esc(fmtDay(iso + 'T12:00:00+07:00'))}">${head}</button>`
         : `<div class="${cls}">${head}</div>`;
+      const day = CLASSES.filter(c => c.date === iso), tw = twins(day);
       return `<div class="wcol${moon ? ' moonday' : ''}" data-col="${iso}">${hd}${
-        CLASSES.filter(c => c.date === iso).map(c => weekBlock(c, my)).join('')}</div>`;
+        day.filter(c => !tw.hung.has(clsKey(c))).map(c => weekBlock(c, my)
+          + (tw.under.get(clsKey(c)) || []).map(o => onlineBtn(o, c, my, 'wol')).join('')).join('')}</div>`;
     }).join('');
     return `<div class="cal wk">
       <div class="head">
@@ -3189,10 +3411,12 @@
     // Label from the Bangkok class date itself, never from the timestamp — in a
     // viewer's local timezone a 05:30 class can fall on the previous calendar day.
     const dayLabel = fmtDay(selDate + 'T12:00:00+07:00');
-    const dayClasses = CLASSES.filter(c => c.date === selDate);
+    const dayClasses = CLASSES.filter(c => c.date === selDate), tw = twins(dayClasses);
+    LISTED = dayClasses.length > 0;
     let html = `<div class="day" id="dayList">${esc(dayLabel)}</div>`;
     if (!dayClasses.length) html += `<p class="note">${esc(t('noDay'))}</p>`;
     for (const c of dayClasses) {
+      if (tw.hung.has(clsKey(c))) continue;
       // A seat already booked keeps its look; Cancel and the mat go at the start (a started seat
       // may already be a visit checked in at the door). A class nobody here booked grays out at bookUntil.
       const key = clsKey(c), b = my.map.get(key), full = c.seatsLeft < 1, shut = isClosed(c), begun = isStarted(c);
@@ -3210,6 +3434,8 @@
           : shut ? '' : `<button type="button" class="btn" ${full ? 'disabled' : ''} data-act="book" data-slot="${Number(c.slotId)}" data-date="${esc(c.date)}">${esc(t('book'))}</button>`}
         ${b ? (begun ? '' : matRow(c, b)) : full || shut ? '' : matRow(c, b)}
       </div>`;
+      const ol = tw.under.get(key);
+      if (ol) html += `<div class="olrow">${ol.map(o => onlineBtn(o, c, my, 'olb')).join('')}</div>`;
     }
     return html;
   }
@@ -3217,7 +3443,11 @@
   // Inside a class: the class itself, then this student's state, big and clear.
   function renderClass() {
     const c = CLASSES.find(x => clsKey(x) === OPEN);
-    if (!c) { OPEN = null; return renderSchedule(); }   // cancelled since, or a new day
+    // Cancelled since, ended, or a new day: back to the list, its Back entry taken off so the phone's Back still works.
+    if (!c) {
+      if (history.state && history.state.aybkkCls === OPEN) history.back();
+      OPEN = null; return renderSchedule();
+    }
     const b = mine().map.get(OPEN), full = c.seatsLeft < 1, shut = isClosed(c), begun = isStarted(c);
     const end = new Date(Date.parse(c.startAt) + (Number(c.durationMin) || 0) * 60e3).toISOString();
     const state = b ? `<div class="mystate yes"><div class="big">✓ ${esc(t('youBooked'))}</div>
@@ -3248,7 +3478,7 @@
     if (!CLASSES.length) { $('#view').innerHTML = `<p class="note">${esc(t('noClasses'))}</p>`; return; }
     const has = new Set(CLASSES.map(c => c.date));
     const today = bkkToday();
-    if (!selDate) selDate = today;
+    if (!selDate) selDate = firstDay();
     const my = mine();
     const sw = `<div class="calsw" role="group" aria-label="${esc(t('calView'))}">${['month', 'week'].map(v =>
       `<button type="button" data-act="view" data-v="${v}" aria-pressed="${CALVIEW === v}">${esc(t(v === 'month' ? 'viewMonth' : 'viewWeek'))}</button>`).join('')}</div>`;
@@ -3482,8 +3712,10 @@
     } else note = t('valid', p.valid_days);
     const tag = !k ? '' : k[2] ? t(k[2]) : !unl && n > 1 && mo ? t('ppValid', mo) : '';
     const per = unl ? mo && t('ppPerMo', ppNum(p.price_thb / mo)) : n > 1 && t('ppPerCls', ppNum(p.price_thb / n));
+    // Inside the note, so the narrow layouts (one grid area for the note) keep it under the words.
+    const bday = promoOn() && promoOn().product === p.code ? `<span class="pp-bday">${esc(t('bdayLine', promoOn().pct))}</span>` : '';
     return `<li class="pp-row${k && k[2] ? ' pick' : ''}">
-      <div class="pp-nm"><h5>${esc(name)}${tag ? ` <span class="pp-tag">${esc(tag)}</span>` : ''}</h5>${note ? `<p>${ppTxt(note, true)}</p>` : ''}</div>
+      <div class="pp-nm"><h5>${esc(name)}${tag ? ` <span class="pp-tag">${esc(tag)}</span>` : ''}</h5>${note || bday ? `<p>${note ? ppTxt(note, true) : ''}${bday}</p>` : ''}</div>
       <div class="pp-pr"><b><i>฿</i>${ppNum(p.price_thb)}</b><small>+VAT</small>${per ? `<span>${esc(per)}</span>` : ''}</div>
       <p class="pp-tot"><span>${esc(t('ppPay'))} <b>${baht(p.total_thb)}</b></span> <span>${esc(t('ppIncl', SURCHARGE, VAT))}</span></p>
       <button class="btn pink" aria-label="${esc(t('buy') + ' ' + name)}" onclick="buy('${esc(p.code)}')">${esc(t('buy'))}</button>
@@ -3492,6 +3724,7 @@
   function renderPackages() {
     // Until the products are in, the page's own loading rows (or its load error with Try again) stay up.
     if (!LOADED) return;
+    PROMO_DRAWN = !!promoOn();
     if (PP_NOTES === null) PP_NOTES = matchMedia('(min-width:1100px)').matches;
     const mem = PRODUCTS.filter(p => p.kind === 'unlimited').sort((a, b) => b.valid_days - a.valid_days);
     const packs = PRODUCTS.filter(p => p.kind !== 'unlimited');
@@ -3520,6 +3753,41 @@
   // Only the latest renderMe may draw: a slow answer for a code that was just
   // signed out must not paint that profile back.
   let ME_SEQ = 0;
+  // What the shala asked this student to pay (2 Dec 2026): at the desk under 2,000 baht, online from it.
+  const billCard = bills => !bills || !bills.length ? '' : `<div class="pkg billcard"><h3>${esc(t('billH'))}</h3>
+    ${bills.map(b => `<div class="billrow"><div class="bt"><b>${esc(b.item)}</b><b>${baht(b.online ? b.total : b.cash ?? b.price)}</b></div>
+      <div class="note">${esc(b.online ? t('billOnlineSum', baht(b.price), baht(b.fee), baht(b.vat)) : t('billDeskSum', baht(b.cash ?? b.price), baht(b.total), baht(b.vat)))}</div>
+      ${b.online ? `${b.checking ? `<p class="note">${esc(t('billChecking'))}</p>` : ''}
+        <p class="bp"><button type="button" class="btn pink" data-bill="${Number(b.id)}">${esc(t('billPay', baht(b.total)))}</button></p>`
+        : `<p class="note bd">${esc(t('billDesk'))}</p>`}</div>`).join('')}<div id="billMsg" role="status"></div></div>`;
+  async function payBill(code, id, btn) {
+    const say = h => { const m = $('#billMsg'); if (m) m.innerHTML = h; };
+    btn.disabled = true; say('');
+    try {
+      const r = await fetch(`/api/bkk/me/${encodeURIComponent(code)}/bills/${id}/pay`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const j = await r.json().catch(() => ({}));
+      if (j.status === 'paid') { alert(t('billPaid')); return renderMe(); }
+      if (j.cancelled || j.status === 'cancelled') { alert(t('billGone')); return renderMe(); }
+      if (j.desk) { btn.disabled = false; return say(`<p class="msg">${esc(t('billDesk'))}</p>`); }
+      if (!r.ok) throw new Error('pay');
+      if (j.pay) {
+        // PaySolutions appends nothing to the return URL: the page remembers which payment it was.
+        localStorage.setItem('aybkk_pending', JSON.stringify({ refno: j.pay.refno || j.order.refno, at: Date.now(), kind: 'bill' }));
+        const f = document.createElement('form');
+        f.method = 'POST'; f.action = j.pay.action;
+        for (const [k, v] of Object.entries(j.pay.fields)) {
+          const i = document.createElement('input');
+          i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i);
+        }
+        document.body.appendChild(f);
+        return f.submit();
+      }
+      if (j.payLink) return say(`<p class="msg">${esc(t('billRef', j.payLink.refno))}<br>${esc(t('billLinkNote'))}</p>
+        <p><a class="btn pink" href="${esc(j.payLink.url)}" target="_blank" rel="noopener">${esc(t('billPay', baht(j.payLink.amount)))}</a></p>`);
+      throw new Error('pay');
+    } catch (_) { btn.disabled = false; say(`<p class="msg bad">${esc(t('billErr'))}</p>`); }
+  }
   async function renderMe(gone) {
     const seq = ++ME_SEQ;
     const code = myCode();
@@ -3560,7 +3828,7 @@
           : t('passLeft', p.creditsLeft ?? 0))}</div>`}
         <div class="note">${esc(p.ended ? t('passEnded', pday(p.validUntil))
           : p.validUntil ? (p.validFrom ? t('validRange', pday(p.validFrom), pday(p.validUntil)) : t('validUntil', pday(p.validUntil)))
-          : t('startsFirst'))}</div>
+          : t(p.afterPass ? 'startsAfter' : 'startsFirst'))}</div>
       </div>`;
       const held = (d.passes || []).filter(p => p.status !== 'void'), live = held.filter(p => !p.ended), past = held.filter(p => p.ended);
       const passes = (live.map(pkg).join('') || `<p class="note">${esc(t(past.length ? 'noLivePass' : 'noPassYet'))}</p>`)
@@ -3577,6 +3845,13 @@
       const habit = `<div class="pkg habit"><div class="hn">${Number(h.days) || 0}</div>
         <div><b>${esc(t('practisedL'))}</b>
           <div class="note">${esc(h.days ? t('practisedMonth', h.thisMonth || 0) : t('practisedZero'))}</div></div></div>`;
+      // Came, cancelled, no-show, all and the last 30 days: once there is anything to count.
+      const cc = d.classes;
+      const counts = !cc || !(cc.came.all + cc.cancelled.all + cc.noShows.all) ? '' : `<div class="pkg mycnt"><h3>${esc(t('clsH'))}</h3>
+        <table><tr><th></th><th>${esc(t('clsAll'))}</th><th>${esc(t('cls30'))}</th></tr>
+        ${[['clsCame', cc.came], ['clsCxl', cc.cancelled], ['clsNs', cc.noShows]].map(([k, v]) =>
+          `<tr><th>${esc(t(k))}</th><td>${Number(v.all) || 0}</td><td>${Number(v.d30) || 0}</td></tr>`).join('')}</table>
+        <p class="note">${esc(t('clsNote'))}</p></div>`;
       const came = (h.recent || []).map(v => `<div class="cls came">
         <div class="t">${esc(v.time || '✓')}</div>
         <div class="b"><div class="n">${esc(v.class ? clsName(v.class) : fmtDay(v.date + 'T12:00:00+07:00'))}</div>
@@ -3599,8 +3874,10 @@
       $('#view').innerHTML = `<p class="note">${esc(t('member'))} <b>${esc(d.member.code)}</b> · ${esc(d.member.name)}
         · <button type="button" class="signout" style="min-height:0;padding:0" onclick="signOutMe()">${esc(t('notYou', d.member.name))}</button></p>
         ${agree}
+        ${billCard(d.bills)}
         <div id="faceBox"></div>
         ${habit}
+        ${counts}
         ${CN_HOST ? '' : '<div id="revBox"></div>'}
         ${askEmail}
         ${(d.notes || []).length ? `<div class="day">${esc(t('fromTeachers'))}</div>${d.notes.map(n => `<div class="pkg">
@@ -3614,6 +3891,7 @@
         <div class="day">${esc(t('upcoming'))}</div>${bookings}
         <div class="day">${esc(t('cameH'))}</div>${came}
         ${CN_HOST ? '' : `<p class="revlink"><a href="/review" target="_blank" rel="noopener" id="revLink">${esc(t('revBtn'))}</a></p>`}`;
+      $('#view').querySelectorAll('[data-bill]').forEach(b => { b.onclick = () => payBill(code, Number(b.dataset.bill), b); });
       drawFace(code);
       drawReview(code);
       // Google, like Facebook, does not open in China: cn.aybkk.net has no review card or link.
@@ -3626,6 +3904,15 @@
     }
   }
 
+  // On the course from the start: the arrival day and the first session (Boonchu, 27 Nov 2026).
+  // Joining later (an alum's start date after the first session): their own first day.
+  const idcnWhen = c => {
+    const wd = ymd => { try { return new Date(ymd + 'T12:00:00+07:00').toLocaleDateString(LOCALE[LANG] || 'en-GB',
+      { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return ymd; } };
+    if (c.arrive && c.courseStart && !(c.startDate && c.startDate > c.courseStart))
+      return [t('idcnArrive', wd(c.arrive)), t('idcnFirst', wd(c.courseStart))];
+    return c.startDate ? [t('idcnStart', wd(c.startDate))] : [];
+  };
   // The In-Depth course this account is on (idcn-api.js /api/idcn/mine), drawn after My account
   // and never in its way: no course, a slow answer or an error leaves the box empty.
   async function renderIdcn(code) {
@@ -3638,7 +3925,7 @@
     if (!box || !box.isConnected || code !== myCode()) return;
     box.innerHTML = courses.filter(c => /^\/idcn\d+\/[a-z0-9-]+$/.test(c.link || '')).map(c => `<div class="pkg idcn">
         <h3>${esc(t('idcnH', c.label || c.course))}</h3>
-        ${c.startDate ? `<div class="note">${esc(t('idcnStart', dayLong(c.startDate)))}</div>` : ''}
+        ${idcnWhen(c).map(line => `<div class="note">${esc(line)}</div>`).join('')}
         <p style="margin-top:12px"><a class="btn pink" href="${esc(c.link)}">${esc(t('idcnOpen'))}</a></p></div>`).join('');
   }
 
@@ -4530,12 +4817,14 @@
   // show:false falls back to the one before it. It changes by itself on the 1st, also on a page
   // left open past midnight. Nothing to show, or the index cannot be read: the section stays hidden.
   async function loadTheme() {
-    const now = bkkTodayP().slice(0, 7);
-    if (THEME.checked === now) return;
-    THEME.checked = now;
+    const today = bkkTodayP(), now = today.slice(0, 7);
+    if (THEME.checked === today) return;
+    THEME.checked = today;
     const months = await fetch('/themes/index.json').then(r => r.ok ? r.json() : []).catch(() => null);
     if (months === null) THEME.checked = null;   // offline: try again when the tab comes back
-    const cands = (Array.isArray(months) ? months : []).filter(m => /^\d{4}-\d{2}$/.test(m) && m <= now).sort().reverse().slice(0, 6);
+    // Next month's theme shows early from its own "from" day (YYYY-MM-DD), the day its Reel goes out.
+    const next = addDays(now + '-28', 7).slice(0, 7);
+    const cands = (Array.isArray(months) ? months : []).filter(m => /^\d{4}-\d{2}$/.test(m) && m <= next).sort().reverse().slice(0, 6);
     let month = null, data = null;
     for (const m of cands) {
       if (!THEME.files[m]) {
@@ -4543,6 +4832,7 @@
         if (f) THEME.files[m] = f;
       }
       const f = THEME.files[m];
+      if (m > now && !(f && /^\d{4}-\d{2}-\d{2}$/.test(f.from || '') && f.from <= today)) continue;
       if (f && f.show !== false && f.title) { month = m; data = f; break; }
     }
     Object.assign(THEME, { now, month, data });
@@ -4559,6 +4849,10 @@
     $('#themeMonth').textContent = cur ? [L(d.eyebrow), L(d.monthName)].filter(Boolean).join(' · ') : '';
     $('#themeMonth').hidden = !$('#themeMonth').textContent;
     $('#themeLead').textContent = L(d.lead);
+    const body = Array.isArray(d.body) ? d.body : [];
+    $('#themeBody').hidden = !body.length;
+    $('#themeBody').innerHTML = body.map(part => (part && part.h ? `<h3>${esc(L(part.h))}</h3>` : '')
+      + (part && Array.isArray(part.p) ? part.p : []).map(x => `<p>${esc(L(x))}</p>`).join('')).join('');
     const c = d.columns || {}, rows = Array.isArray(d.rows) ? d.rows : [];
     const tb = $('#themeTable');
     tb.classList.toggle('hl-a', c.highlight === 'a');
@@ -4582,7 +4876,18 @@
       fig.querySelector('.qm').hidden = !L(q.meaning);
     }
     const cta = d.cta || {}, href = String(cta.href || '#mysore');
-    $('#themeCta').href = /^(#[\w-]+|\/[\w./?=&#-]*)$/.test(href) ? href : '#mysore';
+    // "#packages": the Packages tab, as See packages opens it; "#book": the timetable, to book a class
+    const tabOf = h => h === '#packages' ? 'packages' : h === '#book' ? 'schedule' : '';
+    const aim = (a, h) => {
+      a.href = tabOf(h) ? '#book' : /^(#[\w-]+|\/[\w./?=&#-]*)$/.test(h) ? h : '#mysore';
+      a.dataset.go = tabOf(h);
+    };
+    aim($('#themeCta'), href);
+    const more = cta.more && L(cta.more.label) ? cta.more : null;
+    $('#themeMore').hidden = !more;
+    if (more) { aim($('#themeMore'), String(more.href || '')); $('#themeMore').textContent = L(more.label); }
+    $('#themeCtaLead').textContent = L(cta.lead);
+    $('#themeCtaLead').hidden = !L(cta.lead);
     $('#themeCta').textContent = L(cta.label) || t('habCta');
     // My account keeps one "Start with one morning": the theme's button hides there while it says the same
     $('#theme .act').classList.toggle('acdup', $('#themeCta').textContent === t('habCta') && $('#themeCta').getAttribute('href') === '#mysore');
@@ -4854,8 +5159,18 @@
     // The price as every price list shows it, before VAT, then what is paid online and why it is more.
     const name = PP[p.code] ? t(PP[p.code][0]) : pkgName(p);
     // Step 1 is the form; step 2 (bs2) the agreement, before the gateway. Back keeps the form as typed.
+    // The birthday code: a box on its package's dialog while it runs; Apply shows the price with it.
+    const promo = promoOn() && promoOn().product === p.code ? promoOn() : null;
+    let applied = null;
+    const priceLine = () => applied ? `${esc(t('ppPay'))} <s>${baht(p.total_thb)}</s> <b>${baht(applied.total)}</b> ${esc(t('ppIncl', SURCHARGE, VAT))}`
+      : `${esc(t('ppPay'))} <b>${baht(p.total_thb)}</b> ${esc(t('ppIncl', SURCHARGE, VAT))}`;
     $('#dlgIn').innerHTML = `<div id="bs1"><h3>${esc(name)} · ${baht(p.price_thb)} +VAT</h3>
-      <p class="note" style="margin:0 0 4px">${esc(t('ppPay'))} <b>${baht(p.total_thb)}</b> ${esc(t('ppIncl', SURCHARGE, VAT))}</p>
+      <p class="note" id="btot" style="margin:0 0 4px">${priceLine()}</p>
+      ${promo ? `<p class="pp-bday">${esc(t('bdayLine', promo.pct))}</p>
+        <label for="bcode">${esc(t('codeL'))}</label><div class="codebox"><input id="bcode" autocomplete="off" autocapitalize="characters"
+          spellcheck="false" maxlength="40"><button type="button" class="btn ghost" id="bcodeGo">${esc(t('codeApply'))}</button></div>
+        <div id="bcodeMsg" role="status"></div>` : ''}
+      ${inappNote()}
       ${intro ? `<p class="note" style="margin:0 0 4px">${esc(intro)}</p>` : ''}
       ${picker}
       ${single && opts.length ? `<label class="mat"><input type="checkbox" id="bmat"${MAT_WANT.has(preKey) ? ' checked' : ''}>${esc(t('needMat'))}</label>` : ''}
@@ -4875,6 +5190,31 @@
     if ($('#bc')) $('#bc').addEventListener('change', syncMat);
     syncMat();
     if ($('#bhave')) $('#bhave').onclick = () => { $('#dlg').close(); tab('me'); };
+    const codeTyped = () => ($('#bcode') ? $('#bcode').value.trim() : '');
+    const codeSay = (kind, txt) => { $('#bcodeMsg').innerHTML = txt ? `<p class="msg ${kind}">${txt}</p>` : ''; };
+    const codeErr = k => { applied = null; $('#btot').innerHTML = priceLine(); codeSay('bad', esc(t('codeErr_' + (k || 'wrong')))); };
+    let apply = async () => {};
+    if (promo) {
+      apply = async () => {
+        applied = null; $('#btot').innerHTML = priceLine(); $('#bmsg').innerHTML = '';
+        const c = codeTyped();
+        if (!c) return codeSay('', '');
+        try {
+          const r = await fetch('/api/bkk/promo/check', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: c, productCode: code }) });
+          const j = await r.json().catch(() => ({}));
+          if (codeTyped() !== c) return;
+          // Only a refusal of the code says the code is wrong: a server or line that failed asks to try again.
+          if (!r.ok || !j.ok) return j.promoError ? codeErr(j.promoError) : codeErr('retry');
+          applied = j;
+          $('#btot').innerHTML = priceLine();
+          codeSay('ok', `${esc(t('codeOk', j.pct, baht(j.total)))}<br>${esc(t('codeStart', dayLong(j.startFrom)))}`);
+        } catch (_) { codeErr('retry'); }
+      };
+      $('#bcodeGo').onclick = apply;
+      $('#bcode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+      $('#bcode').addEventListener('input', () => { $('#bmsg').innerHTML = ''; if (applied) { applied = null; $('#btot').innerHTML = priceLine(); codeSay('', ''); } });
+    }
     const onStep2 = () => !$('#bs2').hidden;
     const toStep1 = () => { $('#bs2').hidden = true; $('#bs1').hidden = false; };
     const say = html => { (onStep2() && $('#cMsg') ? $('#cMsg') : $('#bmsg')).innerHTML = html; };
@@ -4889,7 +5229,7 @@
       const email = $('#be').value.trim(), me = held(email);
       $('#bs1').hidden = true;
       $('#bs2').hidden = false;
-      $('#bs2').innerHTML = agreementForm('buy', { total: p.total_thb, practised: !!(me && me.history && me.history.practised > 0) });
+      $('#bs2').innerHTML = agreementForm('buy', { total: applied ? applied.total : p.total_thb, practised: !!(me && me.history && me.history.practised > 0) });
       const read = wireAgreement($('#bs2'), 'buy', () => $('#bn').value, !shown);
       shown = true;
       if (note) $('#cMsg').innerHTML = `<div class="msg bad">${esc(note)}</div>`;
@@ -4915,9 +5255,17 @@
         const r = await fetch('/api/bkk/orders', { method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ productCode: code, name, email, phone, memberCode: myCode(), ...(consent ? { consent } : {}),
+            ...(promo && codeTyped() ? { promoCode: applied ? applied.code : codeTyped() } : {}),
             ...(single ? { slotId: Number(slotId), date, needMat: !!($('#bmat') && $('#bmat').checked) && !onlinePick() } : {}) }) });
         const j = await r.json();
         if (!r.ok && CLOSED_RE.test(j.error || '')) { busy(false); return shut(); }
+        // The code refused (a typo, past midnight, this email used it already): back to the form, which says why.
+        if (r.status === 409 && j.promoError && $('#bcodeMsg')) {
+          busy(false); toStep1(); codeErr(j.promoError);
+          $('#bmsg').innerHTML = `<div class="msg bad">${esc(t('codeErr_' + j.promoError))}</div>`;
+          $('#bcode').scrollIntoView({ block: 'center' });
+          return;
+        }
         // The agreement the server asks for (or a newer version of it): step 2, with the text as it is now.
         // A page opened while the switch was off loads the text now; if it cannot, it says so plainly.
         if (r.status === 409 && j.error === 'consent') {
@@ -4938,8 +5286,9 @@
         if (j.pay) {
           // PaySolutions appends nothing to the return URL, so the only way to
           // know which order came back is to remember it before leaving.
+          // A returning student's email too: the box after paying names it and sends a fresh link to it.
           localStorage.setItem('aybkk_pending',
-            JSON.stringify({ refno: j.pay.refno || j.order.refno, at: Date.now(), existing: !known }));
+            JSON.stringify({ refno: j.pay.refno || j.order.refno, at: Date.now(), existing: !known, ...(known ? {} : { email }) }));
           // hand off to the gateway's hosted page
           const f = document.createElement('form');
           f.method = 'POST'; f.action = j.pay.action;
@@ -4978,6 +5327,11 @@
       if (picked && isClosed(picked)) return send(null);
       if (!name || !email) { $('#bmsg').innerHTML = '<div class="msg bad">Name and email are required.</div>'; return; }
       $('#bmsg').innerHTML = '';
+      // A birthday code typed but not applied is checked first: the price shown is the price paid.
+      if (promo && codeTyped() && !applied) {
+        busy(true); await apply(); busy(false);
+        if (!applied) { $('#bmsg').innerHTML = $('#bcodeMsg').innerHTML; $('#bcode').scrollIntoView({ block: 'center' }); return; }
+      }
       // The agreement always comes before the gateway: on the way back the page knows the order only from this browser.
       // Known text is used as it is; a switch changed since is the server's 409, which loads it again.
       if (!CONSENT) { busy(true); await loadConsent(); busy(false); }
@@ -5048,7 +5402,7 @@
       BUSY = false;
       // Said at once; the new seats and marks come in behind the message.
       refreshSchedule();
-      alert(t('bookOk'));
+      alert(t(c && c.isOnline ? 'bookOkOnline' : 'bookOk'));
     } catch (e) { alert(e.message); }
     finally { BUSY = false; }
   };
@@ -5084,9 +5438,165 @@
     } catch (_) { return null; }
   }
   // Paid for a profile this phone is not signed in to: the receipt email opens it.
-  const pendingForExisting = () => {
-    try { return !!(JSON.parse(localStorage.getItem('aybkk_pending') || 'null') || {}).existing; } catch (_) { return false; }
+  const pendingInfo = () => { try { return JSON.parse(localStorage.getItem('aybkk_pending') || 'null') || {}; } catch (_) { return {}; } };
+
+  // After paying (Boonchu, 1 Dec 2026): one popup was easy to miss, then the page went quiet. Now a box under
+  // "Book a class" stays: while the payment is checked, and for a returning student (whose email already had a
+  // profile, so this phone was not signed in) until this phone is signed in, they close it, or 2 days pass.
+  // Its button sends a fresh sign-in link to the email they paid with (the same request as My account's).
+  const AFTER_DAYS = 2;
+  function drawAfter(state, email) {
+    AFTER.state = state || ''; AFTER.email = email || '';
+    const box = document.getElementById('afterPay');
+    if (!box) return;
+    if (!AFTER.state) { box.hidden = true; box.innerHTML = ''; return; }
+    // A redraw (the language buttons, the first paint of the page) keeps the heading's focus.
+    const kept = !!document.activeElement && document.activeElement.matches('#afterPay h3');
+    const mail = AFTER.email ? `<p class="apmail">${esc(AFTER.email)}</p>` : '';
+    const x = `<button type="button" class="apx" id="apX" aria-label="${esc(t('apClose'))}">×</button>`;
+    box.innerHTML = AFTER.state === 'paid'
+      ? `<div class="apin"><h3 tabindex="-1">${esc(t('apPaidH'))}</h3>${x}<p>${esc(t('apPaid'))}</p>${mail}<p class="note">${esc(t('apTip'))}</p>
+          <p class="act"><button type="button" class="btn pink" id="apGo">${esc(t('meMailBtn'))}</button></p><div id="apMsg"></div></div>`
+      : `<div class="apin"><h3 tabindex="-1">${esc(t('apPendH'))}</h3>${x}<p>${esc(t(AFTER.state === 'late' ? 'apLate' : 'apPend'))}</p>
+          ${AFTER.email ? `<p>${esc(t('apPendMail'))}</p>${mail}` : ''}<p class="note">${esc(t('apStop'))}</p></div>`;
+    box.hidden = false;
+    // Closing a paid box forgets it; closing a waiting one only hides it: the page still asks, and a payment
+    // that comes through still shows.
+    $('#apX').onclick = () => {
+      if (AFTER.state === 'paid') { try { localStorage.removeItem('aybkk_after'); } catch (_) {} }
+      else { try { localStorage.setItem('aybkk_pending', JSON.stringify({ ...pendingInfo(), closed: true })); } catch (_) {} }
+      drawAfter('');
+      const on = document.querySelector('nav.tabs button.on');
+      if (on) on.focus();
+    };
+    if (AFTER.state === 'paid') $('#apGo').onclick = afterLink;
+    if (kept) box.querySelector('h3').focus({ preventScroll: true });
+  }
+  // Drawn on coming back from the bank: a screen reader hears it (there is no popup now).
+  // Never from a field the student is using (a payment can come through minutes later, mid-typing).
+  const focusAfter = () => setTimeout(() => {
+    const a = document.activeElement, h = document.querySelector('#afterPay h3');
+    if (h && (!a || a === document.body || a.closest('#afterPay'))) h.focus({ preventScroll: true });
+  }, 0);
+  // The server sends one email at most 3 sign-in links an hour, the receipt's included, and answers the same
+  // when it sends none. So the box allows 2 taps an hour (kept in aybkk_after) and then says so, never "on its way".
+  const AFTER_TAPS = 2;
+  const afterTaps = () => {
+    try { const a = JSON.parse(localStorage.getItem('aybkk_after') || 'null') || {};
+      return (a.taps || []).filter(x => Date.now() - x < 3600e3); } catch (_) { return []; }
   };
+  async function afterLink() {
+    const go = $('#apGo'), msg = $('#apMsg');
+    const taps = afterTaps();
+    if (taps.length >= AFTER_TAPS) { go.disabled = true; msg.innerHTML = `<div class="msg bad">${esc(t('apMax'))}</div>`; return; }
+    go.disabled = true;
+    try {
+      const r = await fetch('/api/bkk/login/request', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: AFTER.email, lang: LANG }) });
+      if (!(await r.json()).ok) throw new Error('not sent');
+      try {
+        const a = JSON.parse(localStorage.getItem('aybkk_after') || 'null');
+        if (a) localStorage.setItem('aybkk_after', JSON.stringify({ ...a, taps: [...taps, Date.now()] }));
+      } catch (_) {}
+      msg.innerHTML = `<div class="msg ok">${esc(t('apSent'))}</div>`;
+      // A minute between taps; after the last one allowed, the button stays off.
+      if (taps.length + 1 < AFTER_TAPS) setTimeout(() => { if (document.body.contains(go)) go.disabled = false; }, 60e3);
+    } catch (_) {
+      msg.innerHTML = `<div class="msg bad">${esc(t('lnkFail'))}</div>`;
+      go.disabled = false;
+    }
+  }
+  // Signed in on this phone (the receipt link, a staff link, a member code): the box has done its job.
+  function signedAfter() {
+    try { localStorage.removeItem('aybkk_after'); } catch (_) {}
+    if (AFTER.state === 'paid') drawAfter('');
+  }
+  // A returning student's paid box, kept for later visits until one of the above.
+  function keptAfter() {
+    try {
+      const a = JSON.parse(localStorage.getItem('aybkk_after') || 'null');
+      if (!a || !a.email) return;
+      if (myCode() || Date.now() - a.at > AFTER_DAYS * 864e5) { localStorage.removeItem('aybkk_after'); return; }
+      drawAfter('paid', a.email);
+    } catch (_) {}
+  }
+  // Paying inside LINE, Instagram, Facebook or WeChat: the bank's app often sends the student back to Safari or
+  // Chrome, which holds neither this order nor their sign-in, so the pass seems lost. A note before Pay says so.
+  // LINE opens a page in the phone's own browser when the address has ?openExternalBrowser=1.
+  const UA = navigator.userAgent || '';
+  const IN_LINE = /\bLine\//.test(UA);
+  const IN_APP = IN_LINE || /FBAN|FBAV|FB_IAB|Instagram|MicroMessenger/.test(UA);
+  function inappNote() {
+    if (!IN_APP) return '';
+    const u = new URL(location.href);
+    u.searchParams.set('openExternalBrowser', '1');
+    u.hash = 'prices';
+    return `<div class="msg inapp"><p>${esc(t('inappNote'))}</p>${IN_LINE
+      ? `<p><a class="btn ghost" href="${esc(u.href)}">${esc(t('inappBtn'))}</a></p>` : `<p>${esc(t('inappHow'))}</p>`}</div>`;
+  }
+
+  // What came back from pay/check. Paid: the pass is on. A returning student gets the box (no popup for the plain
+  // case); a signed-in buyer the popup as before, and a booked class keeps its popup in every case.
+  function onPaid(j) {
+    const pend = pendingInfo();
+    const viaMail = !!pend.existing && !myCode();
+    localStorage.removeItem('aybkk_pending');
+    if (viaMail && pend.email) {
+      try { localStorage.setItem('aybkk_after', JSON.stringify({ email: pend.email, at: Date.now() })); } catch (_) {}
+      drawAfter('paid', pend.email);
+      focusAfter();
+    } else drawAfter('');
+    if (j.booking) alert(t('paidBooked', clsName(j.booking.title), clsWhen(j.booking.startAt))
+      + (viaMail ? '\n\n' + t('paidBookedMail') : ''));
+    // The class they picked was cancelled or over by the time the payment
+    // came through: they must not travel to it.
+    else if (j.notBooked) alert(t('paidNotBooked', clsName(j.notBooked.title), clsWhen(j.notBooked.startAt))
+      + (viaMail ? '\n\n' + t('paidBookedMail') : ''));
+    else if (!viaMail || !pend.email) alert(viaMail ? t('paidMail') : t('paidOk'));
+  }
+  const MISMATCH = 'The amount received does not match this order. Please contact the shala.';
+  // Back from paying a bill: paid says so; still being checked, the page asks a few more times
+  // (My account says it is being checked meanwhile); the payment watch settles it in any case.
+  function billReturn(m, j, n) {
+    if (j.status === 'paid') {
+      localStorage.removeItem('aybkk_pending');
+      alert(t('billPaid'));
+      if (n && current === 'me') renderMe();
+      return;
+    }
+    if (j.status === 'mismatch') { localStorage.removeItem('aybkk_pending'); return alert(MISMATCH); }
+    if (n >= AGAIN_S.length) return;
+    setTimeout(async () => {
+      if (pendingRefno() !== m) return;
+      let k = { status: 'pending' };
+      try { k = await fetch('/api/bkk/pay/check/' + encodeURIComponent(m)).then(r => r.json()); } catch (_) {}
+      billReturn(m, k, n + 1);
+    }, AGAIN_S[n] * 1000);
+  }
+  // Still being checked: the box says so, and the page asks again a few times (about 6 minutes in all),
+  // then on the next visit, as before. The payment watch on the server turns it on in any case.
+  const AGAIN_S = [30, 60, 90, 180];
+  const WAIT_MIN = 20;
+  function waitPaid(m, n) {
+    if (n >= AGAIN_S.length) { if (AFTER.state === 'wait') drawAfter('late', AFTER.email); return; }
+    setTimeout(async () => {
+      if (pendingRefno() !== m) { if (AFTER.state === 'wait') drawAfter(''); return; }
+      try {
+        const j = await fetch('/api/bkk/pay/check/' + encodeURIComponent(m)).then(r => r.json());
+        if (j.kind === 'tee') { drawAfter(''); return teeReturn(m, j); }
+        if (j.kind === 'bill') { drawAfter(''); return billReturn(m, j, n + 1); }
+        if (j.status === 'paid') {
+          const signed = !!myCode();
+          onPaid(j);
+          if (signed && current === 'me') renderMe();
+          refreshSchedule();
+          return;
+        }
+        if (j.status === 'mismatch') { localStorage.removeItem('aybkk_pending'); drawAfter(''); return alert(MISMATCH); }
+      } catch (_) {}
+      waitPaid(m, n + 1);
+    }, AGAIN_S[n] * 1000);
+  }
 
   (async () => {
     const m = pendingRefno();
@@ -5095,26 +5605,46 @@
         const j = await fetch('/api/bkk/pay/check/' + encodeURIComponent(m)).then(r => r.json());
         history.replaceState({}, '', location.pathname);
         if (j.kind === 'tee') teeReturn(m, j);
-        else if (j.status === 'paid') {
-          const viaMail = pendingForExisting();
-          localStorage.removeItem('aybkk_pending');
-          current = 'me';
-          if (j.booking) alert(t('paidBooked', clsName(j.booking.title), clsWhen(j.booking.startAt))
-            + (viaMail ? '\n\n' + t('paidBookedMail') : ''));
-          // The class they picked was cancelled or over by the time the payment
-          // came through: they must not travel to it.
-          else if (j.notBooked) alert(t('paidNotBooked', clsName(j.notBooked.title), clsWhen(j.notBooked.startAt))
-            + (viaMail ? '\n\n' + t('paidBookedMail') : ''));
-          else alert(viaMail ? t('paidMail') : 'Payment confirmed — your pass is active 🙏');
-        } else if (j.status === 'mismatch') {
-          localStorage.removeItem('aybkk_pending');
-          alert('The amount received does not match this order. Please contact the shala.');
+        else if (j.kind === 'bill') {
+          // Settled, or paid within WAIT_MIN: My account says so. An older unfinished try leaves the timetable alone.
+          const p = pendingInfo();
+          if (j.status === 'paid' || j.status === 'mismatch' || (p.refno === m && Date.now() - p.at < WAIT_MIN * 60e3)) { current = 'me'; billReturn(m, j, 0); }
         }
-        // otherwise: leave it pending and check again next visit
-      } catch (_) {}
+        else if (j.status === 'paid') { current = 'me'; onPaid(j); }
+        else if (j.status === 'mismatch') {
+          localStorage.removeItem('aybkk_pending');
+          alert(MISMATCH);
+        } else if (j.status === 'pending' || !j.status) waitBox(m);
+      } catch (_) { waitBox(m); }
     }
+    if (!AFTER.state) keptAfter();
     load();
   })();
+  // Not confirmed yet: just paid and PaySolutions not sure yet, or stopped before paying (the order reads the
+  // same), or the first check did not get through (a weak line on the way back from the bank). Only a pass order
+  // within WAIT_MIN of Pay. The box says both cases, can be closed (for this payment), and the page asks a few
+  // more times. It jumps to the box only the first time back; later visits within WAIT_MIN show it in place.
+  function waitBox(m) {
+    const pend = pendingInfo();
+    // A bill's first check did not get through: its own checks, never the package box ("your pass is on").
+    if (pend.refno === m && pend.kind === 'bill') {
+      if (Date.now() - pend.at < WAIT_MIN * 60e3) { current = 'me'; billReturn(m, { status: 'pending' }, 0); }
+      return;
+    }
+    if (pend.refno !== m || pend.kind === 'tee' || !(Date.now() - pend.at < WAIT_MIN * 60e3)) return;
+    if (!pend.closed) drawAfter('wait', pend.existing ? pend.email : '');
+    if (!pend.seen && !pend.closed) {
+      AFTER.land = true;
+      focusAfter();
+      try { localStorage.setItem('aybkk_pending', JSON.stringify({ ...pend, seen: true })); } catch (_) {}
+    }
+    waitPaid(m, 0);
+  }
+  // Another tab settled the payment (or this phone signed in there): this one's box follows.
+  addEventListener('storage', e => {
+    if (e.key === 'aybkk_pending' && !e.newValue && (AFTER.state === 'wait' || AFTER.state === 'late')) drawAfter('');
+    if (e.key === 'aybkk_after' && !e.newValue && AFTER.state === 'paid') drawAfter('');
+  });
 })();
 </script>
 <div id="ckbar" hidden><div class="ckt"><p id="ckTxt"></p><button type="button" id="ckMore" aria-expanded="false"></button><p id="ckInfo" hidden></p></div><div class="ckb"><button type="button" id="ckNo"></button><button type="button" id="ckOk"></button></div></div>

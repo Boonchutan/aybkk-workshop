@@ -285,6 +285,18 @@ app.get('/in-depth', (req, res) => {
 });
 // Clean tracking links for Reels and bios: aybkk.net/start/sleep instead of ?src=sleep.
 app.get('/start/:tag', (req, res) => res.sendFile(path.join(__dirname, 'public', 'start.html')));
+// The monthly theme's Reel link: /theme always opens the theme of the moment on /book.
+// The ?src= names the channel or post the reader came from, never a person.
+app.get('/theme', (req, res) => {
+  const src = String(req.query.src || 'theme').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || 'theme';
+  res.redirect(302, `/book?src=${src}#theme`);
+});
+// December 2026's theme as an article page of its own (Boonchu, 1 Dec 2026): English on aybkk.net,
+// Chinese on cn.aybkk.net. Each page counts its view and its Book tap as the theme's.
+app.get('/bandha', (req, res) => {
+  const cn = String(req.headers.host || '').toLowerCase().startsWith('cn.');
+  res.sendFile(path.join(__dirname, 'public', cn ? 'bandha-zh.html' : 'bandha.html'));
+});
 for (const [slug, file] of Object.entries({ ...ORIENTATION_SHORTCUTS, ...PAGE_SHORTCUTS })) {
   app.get('/' + slug, (req, res) => {
     if (fs.existsSync(path.join(__dirname, 'public', file))) {
@@ -606,6 +618,8 @@ mountShop(app);
 // Not awaited: the routes are mounted at once and the schema boots behind them. The
 // course admin waits on it only to make an AYBKK profile or a sign-in link.
 const bkkReady = mountBkk(app, { pgPool, cloudinary });
+// The practice journal (api/student-journal.js) pings Boonchu through bkk's Telegram notify.
+app.locals.bkkReady = bkkReady;
 mountPartner(app, { pgPool });
 mountIdcn(app, { pgPool, bkk: bkkReady });
 wsPhotos.start();
@@ -2652,7 +2666,8 @@ app.get('/robots.txt', (req, res) => {
     'Sitemap: https://aybkk.net/sitemap.xml\n');
 });
 app.get('/sitemap.xml', (req, res) => {
-  const urls = ['https://aybkk.net/', 'https://aybkk.net/start', 'https://aybkk.net/in-depth'];
+  const urls = ['https://aybkk.net/', 'https://aybkk.net/start', 'https://aybkk.net/in-depth',
+    'https://aybkk.net/bandha', 'https://cn.aybkk.net/bandha'];
   res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n') + '\n</urlset>\n');
 });
@@ -3680,22 +3695,23 @@ app.get('/api/china-url', (req, res) => {
 });
 
 // Start server
+const servers = [];
 async function start() {
   await testNeo4j();
   await initSchema();
 
-  app.listen(PORT, () => {
+  servers.push(app.listen(PORT, () => {
     console.log(`✓ Mission Control running on http://localhost:${PORT}`);
-  });
+  }));
 
   // Compatibility listener: Railway's custom-domain target port was created
   // against the old default (3000). Until the domain's target port is moved
   // to 8080 in the dashboard, serve both so my.aybkk.com stays up.
   const LEGACY_PORT = process.env.MISSION_CONTROL_PORT || 3000;
   if (String(LEGACY_PORT) !== String(PORT)) {
-    app.listen(LEGACY_PORT, () => {
+    servers.push(app.listen(LEGACY_PORT, () => {
       console.log(`✓ Compatibility listener on http://localhost:${LEGACY_PORT}`);
-    });
+    }));
   }
 
   // Start China tunnel in production (Railway) or when explicitly requested.
@@ -3735,8 +3751,24 @@ function startBot() {
 
 start();
 
-// Graceful shutdown
-process.on('SIGINT', async () => {
-  await driver.close();
+// Graceful shutdown. A deploy stops this server with SIGTERM (the volume means the old one
+// stops before the new one starts): take no new connections, let the requests already in
+// finish (an add at the desk, a payment postback, 28 Nov 2026), then stop. Railway waits
+// RAILWAY_DEPLOYMENT_DRAINING_SECONDS before SIGKILL, so the wait here stays a second under it.
+let stopping = false;
+async function shutdown(sig) {
+  if (stopping) return;
+  stopping = true;
+  const waitMs = Math.max(1, (Number(process.env.RAILWAY_DEPLOYMENT_DRAINING_SECONDS) || 10) - 1) * 1000;
+  console.log(`${sig}: finishing the requests in flight (up to ${waitMs / 1000} s), then stopping`);
+  const closed = Promise.all(servers.map(srv => new Promise(done => srv.close(() => done()))));
+  // a connection whose request has just been answered is idle: close it, so the wait ends with the work
+  const idle = setInterval(() => servers.forEach(srv => srv.closeIdleConnections()), 200);
+  servers.forEach(srv => srv.closeIdleConnections());
+  await Promise.race([closed, new Promise(done => setTimeout(done, waitMs))]);
+  clearInterval(idle);
+  await driver.close().catch(() => {});
   process.exit(0);
-});
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

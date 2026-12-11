@@ -7,7 +7,7 @@ process.env.TELEGRAM_API_BASE = 'http://127.0.0.1:9';
 const crypto = require('crypto');
 const express = require('express');
 const { Pool } = require('pg');
-const { mountBkk, moonDaysBetween, parseWhen, CANCEL_CUTOFF_HOURS } = require('../bkk-api.js');
+const { mountBkk, moonDaysBetween, parseWhen, CANCEL_CUTOFF_HOURS, closedFor, slotOn } = require('../bkk-api.js');
 
 const pool = new Pool({ connectionString: process.env.TEST_DATABASE_URL ||
   'postgres://test:test@127.0.0.1:5432/bkktest' });
@@ -319,6 +319,33 @@ const ok = (name, cond, extra = '') => {
       ok('...back on a near month, a refresh drops the later days and asks for nothing', srv.calls.length === 0 && pg.st().FAR_TO === null
          && pg.st().CLASSES.every(c => c.date <= '2027-01-17'));
     }
+  }
+
+  console.log('\n- the booking page drops a class when it ends: run from the page itself (4 Dec 2026) -');
+  {
+    const fs = require('fs'), vm = require('vm'), path = require('path');
+    const page = fs.readFileSync(path.join(__dirname, '../public/bkk.html'), 'utf8');
+    const seg = page.slice(page.indexOf('  const bkkToday = () =>'), page.indexOf('  const MONTHS = ['));
+    const pageDays = page.match(/  const addDays = .*\n/)[0], keyLine = page.match(/  const clsKey = .*\n/)[0];
+    const tw0 = page.indexOf('  function twins(list) {'), twinsFn = page.slice(tw0, page.indexOf('\n  }\n', tw0) + 5);
+    let now = Date.parse('2026-12-12T10:44:00+07:00');
+    const ctx = { clock: () => now, t: k => k, esc: s => String(s), noteClock: x => x, getJSON: async () => ({}) };
+    vm.createContext(ctx);
+    vm.runInContext(`let CLASSES = [], MOON = {};\n${pageDays}${keyLine}${twinsFn}${seg}
+      ;this.pg = { takeSchedule, dropEnded, firstDay, keys: () => CLASSES.map(c => c.slotId + ' ' + c.date).join(',') };`, ctx);
+    const C = (slotId, date, time, mins, kind, isOnline = false) => ({ slotId, date, kind, isOnline, durationMin: mins,
+      startAt: `${date}T${time}:00+07:00`, seatsLeft: 4 });
+    const sat = '2026-12-12', sun = '2026-12-13', pg = ctx.pg;
+    pg.takeSchedule({ classes: [C(1, sat, '07:00', 90, 'led_primary'), C(2, sat, '07:00', 90, 'led_primary', true),
+      C(3, sat, '08:45', 120, 'led_inter'), C(4, sat, '09:00', 120, 'led_inter', true), C(5, sun, '07:00', 150, 'mysore')],
+      moonDays: {}, from: sat, to: sun, openUntil: '2027-12-31' });
+    ok('on load, a class that has ended is gone with its online twin; the ones still running stay, and the list opens on today',
+      pg.keys() === `3 ${sat},4 ${sat},5 ${sun}` && pg.firstDay() === sat, pg.keys());
+    now = Date.parse('2026-12-12T10:45:00+07:00');
+    const went = pg.dropEnded();
+    ok('when the shala class ends, its online twin goes with it (never a row of its own), and the list opens on the next day with a class',
+      went === true && pg.keys() === `5 ${sun}` && pg.firstDay() === sun, pg.keys());
+    ok('...with nothing more to drop, no redraw is asked', pg.dropEnded() === false);
   }
 
   console.log('\n— staff change a student\'s name; the old one still finds her (20 Nov 2026) —');
@@ -4861,11 +4888,11 @@ const ok = (name, cond, extra = '') => {
     const order = c => c.date + (c.timeKnown ? '0' : '1') + c.startAt;
     ok('...classes in time order, each once', list.every((c, i) => !i || order(list[i - 1]) <= order(c))
        && new Set(list.map(c => c.key)).size === list.length);
-    const active = (await pool.query('SELECT id, weekday FROM bkk_class_slots WHERE active')).rows;
+    const active = (await pool.query('SELECT id, weekday, only_date FROM bkk_class_slots WHERE active')).rows;
     const missing = [];
     for (let d = from; d <= to; d = addD(d, 1)) {
       if (isMoon(d)) continue;
-      for (const s of active) if (s.weekday === wdOf(d) && !byKey(`s:${s.id}:${d}`)) missing.push(`${s.id}:${d}`);
+      for (const s of active) if (slotOn(s, d) && !byKey(`s:${s.id}:${d}`)) missing.push(`${s.id}:${d}`);
     }
     ok('every class the timetable runs is there, past days included', !missing.length && list.some(c => c.date < todayB && c.slotId),
        missing.slice(0, 5).join(' '));
@@ -7996,6 +8023,105 @@ const ok = (name, cond, extra = '') => {
     }
   }
 
+  console.log('\n-- New Year 2026/27: one led Primary on Wed 30 Dec 7:00, closed 31 Dec and 1 Jan (Boonchu, 30 Nov 2026) --');
+  {
+    // Its own server on a class clock fixed at 1 Dec 2026, so this reads the same any day it runs.
+    let cc = Date.parse('2026-12-01T08:00:00+07:00');
+    const appY = express();
+    appY.use(express.json());
+    await mountBkk(appY, { pgPool: pool, now, clock: () => cc });
+    const srvY = appY.listen(0);
+    const BY = `http://127.0.0.1:${srvY.address().port}`;
+    const JY = async (path, o) => { const r = await fetch(BY + path, o); return { status: r.status, body: await r.json().catch(() => ({})) }; };
+    const postY = (p, body, headers = {}) => JY(p, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+    const codeOf = new Map((await pool.query('SELECT id, code FROM bkk_class_slots')).rows.map(r => [r.id, r.code]));
+    const base = c => String(codeOf.get(c.slotId) || '').replace(/_\d$/, '');
+    const pub = (await JY('/api/bkk/schedule?from=2026-12-21&days=17')).body;
+    const staff = (await JY('/api/bkk/schedule?from=2026-12-21&days=17', { headers: ADMIN })).body;
+    const on = (s, d) => (s.classes || []).filter(c => c.date === d && /^(my|lp|li|olp|oli)/.test(base(c)));
+    const lp30 = on(pub, '2026-12-30');
+    ok('Wed 30 Dec: the one class is Led Primary at 07:00 with Boonchu, the Mysore batches are off',
+      lp30.length === 1 && lp30[0].kind === 'led_primary' && lp30[0].startAt === '2026-12-30T07:00:00+07:00'
+        && lp30[0].teachers === 'Boonchu' && !lp30[0].isOnline, JSON.stringify(lp30));
+    ok('Thu 31 Dec and Fri 1 Jan: no class on the timetable, and both named as closed days',
+      !on(pub, '2026-12-31').length && !on(pub, '2027-01-01').length && !on(staff, '2026-12-31').length
+        && pub.closedDays['2026-12-31'] === 'New Year' && pub.closedDays['2027-01-01'] === 'New Year'
+        && !('2026-12-30' in pub.closedDays), JSON.stringify(pub.closedDays));
+    const sat2 = on(staff, '2027-01-02');
+    ok('Sat 2 Jan: Led Primary at 07:00 with M (the Saturday turn), at the shala and online, and no Led Intermediate that day',
+      sat2.some(c => base(c) === 'lp_sat' && c.teachers === 'M' && c.startAt === '2027-01-02T07:00:00+07:00')
+        && sat2.some(c => base(c) === 'olp_sat' && c.teachers === 'M') && !sat2.some(c => c.kind === 'led_inter'),
+      JSON.stringify(sat2.map(c => [base(c), c.teachers])));
+    const sat9 = on((await JY('/api/bkk/schedule?from=2027-01-09&days=1', { headers: ADMIN })).body, '2027-01-09');
+    ok('...and the Saturday after has Led Intermediate again (unless it is a moon day)',
+      moonDaysBetween('2027-01-09', '2027-01-09').size ? !sat9.length : sat9.some(c => base(c) === 'li_sat'), JSON.stringify(sat9.map(base)));
+    ok('a normal Wednesday keeps both Mysore batches and has no 07:00 Led Primary',
+      ['2026-12-23', '2027-01-06'].every(d => on(pub, d).filter(c => c.kind === 'mysore').length === 2 && !on(pub, d).some(c => c.kind === 'led_primary')),
+      JSON.stringify(['2026-12-23', '2027-01-06'].map(d => on(pub, d).map(base))));
+    ok('Mon 28 Dec Led Primary 06:30 and Tue 29 Dec Mysore are as usual',
+      on(pub, '2026-12-28').some(c => base(c) === 'lp_mon') && on(pub, '2026-12-29').filter(c => c.kind === 'mysore').length === 2);
+
+    const ids = Object.fromEntries((await pool.query(`SELECT code, id FROM bkk_class_slots
+      WHERE code IN ('lp_20261230','my530_3','my530_4','my530_5','li_sat_6','lp_sat_6')`)).rows.map(r => [r.code, r.id]));
+    const holder = async n => (await post('/api/bkk/admin/passes',
+      { name: `Nia Newyear${n}`, email: `nia.newyear${n}@example.com`, productCode: 'pack8' }, ADMIN)).body.member.code;
+    const h1 = await holder(1), h2 = await holder(2), h3 = await holder(3);
+    const b30 = await postY('/api/bkk/bookings', { memberCode: h1, slotId: ids.lp_20261230, date: '2026-12-30' });
+    const bMy30 = await postY('/api/bkk/bookings', { memberCode: h2, slotId: ids.my530_3, date: '2026-12-30' });
+    const b31 = await postY('/api/bkk/bookings', { memberCode: h2, slotId: ids.my530_4, date: '2026-12-31' });
+    const b1 = await postY('/api/bkk/bookings', { memberCode: h3, slotId: ids.my530_5, date: '2027-01-01' });
+    const bWrong = await postY('/api/bkk/bookings', { memberCode: h3, slotId: ids.lp_20261230, date: '2027-01-06' });
+    const bLi2 = await postY('/api/bkk/bookings', { memberCode: h3, slotId: ids.li_sat_6, date: '2027-01-02' });
+    const bLp2 = await postY('/api/bkk/bookings', { memberCode: h3, slotId: ids.lp_sat_6, date: '2027-01-02' });
+    ok('a student can book the 30 Dec Led Primary', b30.status === 200 && !!b30.body.booking, JSON.stringify(b30.body));
+    ok('...but not the 30 Dec Mysore, nor any class on 31 Dec or 1 Jan: the shala is closed that day',
+      [bMy30, b31, b1].every(r => r.status !== 200 && r.body.error === 'the shala is closed that day'), JSON.stringify([bMy30.body, b31.body, b1.body]));
+    ok('...and the one-day class is not on any other Wednesday', bWrong.status !== 200 && bWrong.body.error === 'that class is not on that day', JSON.stringify(bWrong.body));
+    ok('Sat 2 Jan: Led Intermediate cannot be booked, Led Primary can',
+      bLi2.status !== 200 && bLi2.body.error === 'the shala is closed that day' && bLp2.status === 200 && !!bLp2.body.booking, JSON.stringify([bLi2.body, bLp2.body]));
+
+    // A seat booked before the closed days were set: it stays booked until staff close the class in Admin.
+    const member = (await pool.query('SELECT id FROM bkk_members WHERE code=$1', [h2])).rows[0].id;
+    const early = (await pool.query(`INSERT INTO bkk_bookings (slot_id, class_date, start_at, member_id, status, source)
+      VALUES ($1, '2026-12-31', '2026-12-31T05:30:00+07:00', $2, 'booked', 'student') RETURNING id`, [ids.my530_4, member])).rows[0].id;
+    await JY('/api/bkk/schedule?from=2026-12-28&days=7');
+    const still = (await pool.query('SELECT status FROM bkk_bookings WHERE id=$1', [early])).rows[0].status;
+    const cal = (await JY('/api/bkk/admin/calendar?from=2026-12-31&to=2026-12-31', { headers: ADMIN })).body;
+    const my31 = (cal.classes || []).find(c => c.slotId === ids.my530_4);
+    ok('a seat booked before stays booked: closing the day cancels nothing by itself', still === 'booked', still);
+    ok('...and Admin still shows that class with its seat, marked off the student timetable, so staff can close it there',
+      !!my31 && my31.booked === 1 && my31.offTimetable === 'New Year' && my31.cancelled === false, JSON.stringify(my31));
+    const lp30cal = ((await JY('/api/bkk/admin/calendar?from=2026-12-30&to=2026-12-30', { headers: ADMIN })).body.classes || [])
+      .find(c => c.slotId === ids.lp_20261230);
+    ok('Admin shows the 30 Dec Led Primary as a normal class', !!lp30cal && !lp30cal.offTimetable && lp30cal.booked === 1, JSON.stringify(lp30cal));
+
+    // Admin Today and the staff door page: the one-day class only on its day; a closed class only while a seat is held.
+    const todayAt = async iso => { cc = Date.parse(iso); return ((await JY('/api/bkk/admin/today', { headers: ADMIN })).body.classes || []).map(c => codeOf.get(c.slotId) || c.slotId); };
+    const t23 = await todayAt('2026-12-23T06:50:00+07:00'), t30 = await todayAt('2026-12-30T06:30:00+07:00'), t31 = await todayAt('2026-12-31T03:00:00+07:00');
+    ok('Admin Today on a normal Wednesday: both Mysore batches, no 07:00 Led Primary',
+      t23.includes('my530_3') && t23.includes('my730_3') && !t23.includes('lp_20261230'), JSON.stringify(t23));
+    ok('...on 30 Dec: the Led Primary, and no Mysore batch (nobody holds a seat in them)',
+      t30.includes('lp_20261230') && !t30.includes('my530_3') && !t30.includes('my730_3'), JSON.stringify(t30));
+    ok('...on 31 Dec: only the class someone booked before still holds a seat in', t31.includes('my530_4') && !t31.includes('my730_4'), JSON.stringify(t31));
+    const late = await postY(`/api/bkk/bookings/${early}/cancel`, { memberCode: h2 });
+    ok('a student cancelling a seat in a closed class 2.5 h before its start still gets the credit back',
+      late.status === 200 && late.body.creditReturned === true, JSON.stringify(late.body));
+
+    ok('closedFor: the whole day, or only the classes named that day',
+      closedFor('my530_4', '2026-12-31') === 'New Year' && closedFor('lp_20261230', '2026-12-30') === null
+        && closedFor('my730_3', '2026-12-30') === 'led Primary at 7:00 instead' && closedFor('my530_3', '2026-12-23') === null
+        && closedFor('li_sat_6', '2027-01-02') === 'New Year: led Primary only' && closedFor('oli_sat_6', '2027-01-02') === 'New Year: led Primary only'
+        && closedFor('lp_sat_6', '2027-01-02') === null && closedFor('olp_sat_6', '2027-01-02') === null && closedFor('li_sat_6', '2027-01-09') === null);
+    ok('slotOn: a one-day slot runs on its date only, read from a database DATE as node-pg gives it',
+      slotOn({ weekday: 7, only_date: new Date(2026, 11, 30) }, '2026-12-30') && !slotOn({ weekday: 7, only_date: new Date(2026, 11, 30) }, '2026-12-23')
+        && slotOn({ weekday: 3, only_date: null }, '2026-12-23') && !slotOn({ weekday: 3, only_date: null }, '2026-12-24'));
+    ok('...stored with weekday 7, which no code from before this change matches',
+      (await pool.query(`SELECT weekday, to_char(only_date,'YYYY-MM-DD') AS d FROM bkk_class_slots WHERE code='lp_20261230'`)).rows[0].weekday === 7);
+
+    await pool.query('DELETE FROM bkk_bookings WHERE member_id IN (SELECT id FROM bkk_members WHERE email LIKE $1)', ['nia.newyear%@example.com']);
+    srvY.close();
+  }
+
   console.log('\n-- the booking window to the millisecond, on a class clock the test sets --');
   {
     // A second server on its own class clock (opts.clock), so this runs at any hour: the exact
@@ -8085,6 +8211,8 @@ const ok = (name, cond, extra = '') => {
     const month1 = await post('/api/bkk/admin/passes', { name: 'Month Far', email: 'month.far@example.com', productCode: 'unlim1' }, ADMIN);
     const farBook = await postC('/api/bkk/bookings', { memberCode: month1.body.member.code, slotId: far1.slotId, date: far1.date });
     ok('...a 1-month pass still books a class 40 days off', far1 && farBook.status === 200, JSON.stringify(farBook.body));
+    // Its seat is on a fixed date that the door test's day (3 weeks out, a Tuesday) can land on.
+    await pool.query(`DELETE FROM bkk_bookings WHERE member_id=(SELECT id FROM bkk_members WHERE code=$1)`, [month1.body.member.code]);
 
     // The teacher-names reminder on real days, with nothing confirmed yet.
     await pool.query(`DELETE FROM bkk_settings WHERE key='teachers_shown_through'`);
@@ -8975,8 +9103,10 @@ const ok = (name, cond, extra = '') => {
     const AT = (d, t) => Date.parse(`${d}T${t}+07:00`);
     const plus = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 86400000).toISOString().slice(0, 10);
     // A Tuesday three weeks or more ahead, not a moon day: Mysore 05:30 and 07:30 from the seed.
+    // Nor a day another test already booked (a class 40 days off can fall on it): the lists here are exact.
     let D = plus(new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), 21);
-    while (new Date(D + 'T12:00:00Z').getUTCDay() !== 2 || moonDaysBetween(D, D).size) D = plus(D, 1);
+    const takenD = async d => (await pool.query(`SELECT 1 FROM bkk_bookings WHERE class_date=$1::date AND status IN ('booked','noshow') LIMIT 1`, [d])).rows.length > 0;
+    while (new Date(D + 'T12:00:00Z').getUTCDay() !== 2 || moonDaysBetween(D, D).size || closedFor('my530', D) || await takenD(D)) D = plus(D, 1);
     const slotOf = async code => (await one('SELECT id FROM bkk_class_slots WHERE code=$1', [code])).id;
     const my530 = await slotOf('my530_2'), my730 = await slotOf('my730_2');
     // Only the two Mysore classes are on this Tuesday (other tests leave slots behind).
@@ -9362,7 +9492,7 @@ const ok = (name, cond, extra = '') => {
       ok("/teach today: each seat carries the student's small face link (not the tablet's), null with no photo", tdF.status === 200 && rowsF.length === 6
          && tFaye.length === 2 && tFaye.every(x => (LINK.exec(x.photo || '') || [])[1] === faceOf.FA1 && LINK.exec(x.photo)[2] === 's') && tFaye[0].photo === tFaye[1].photo
          && (LINK.exec(tFinn.photo || '') || [])[1] === faceOf.FA2 && tFran.photo === null && 'photo' in tFran, JSON.stringify(rowsF.map(x => [x.name, x.photo])));
-      const TEACH_ROW = 'added,alsoAt,bookingId,checkPass,checked_in_at,checkinBy,checkinVia,cover,isOnline,last_main,last_main_days,name,notes,photo,ref,rezerv,slotId,start_at,title';
+      const TEACH_ROW = 'added,alsoAt,bookingId,checkPass,checked_in_at,checkinBy,checkinVia,cover,isOnline,last_main,last_main_days,name,noShow,notes,photo,ref,rezerv,slotId,start_at,title';
       ok('...each row is exactly the keys it had plus photo, with no member code, email, phone or photo id, and no-store',
          tdF.body.students.every(x => Object.keys(x).sort().join() === TEACH_ROW) && !fCodes.some(c => tdF.raw.includes(c))
            && !/@|example\.com|0899\d|aybkk-profile|photo_id|"code"|"email"|"phone"/.test(tdF.raw)
@@ -10207,7 +10337,7 @@ const ok = (name, cond, extra = '') => {
       const col = await one(`SELECT column_default, is_nullable FROM information_schema.columns WHERE table_name='bkk_orders' AND column_name='kind'`);
       let badKind = null;
       try { await pool.query(`INSERT INTO bkk_orders (refno,base_thb,amount_thb,kind) VALUES (990800000009,1,1,'shirt')`); } catch (e) { badKind = e.message; }
-      ok("bkk_orders.kind: 'pass' by default, never empty, every order so far a pass, and only 'pass' or 'tee'", /'pass'/.test(col.column_default || '')
+      ok("bkk_orders.kind: 'pass' by default, never empty, every order so far a pass, and only 'pass', 'tee' or 'bill'", /'pass'/.test(col.column_default || '')
          && col.is_nullable === 'NO' && (await one(`SELECT count(*)::int AS n FROM bkk_orders WHERE kind <> 'pass'`)).n === 0
          && /check constraint/.test(badKind || ''), JSON.stringify([col, badKind]));
       const TEE_PINNED = { en: '32c23c3e2fb00fbfb255b77eb545929258dfbe41fe5d91605226621d9dc48312', zh: '9c13d47e785b8162820ae3962e50e3727d28fe0bd6d4c53e07d6c449380e90c1' };
@@ -10832,6 +10962,804 @@ const ok = (name, cond, extra = '') => {
       await pool.query('DELETE FROM bkk_settings WHERE key = ANY($1::text[])', [KEYS]);
       for (const r of keysWas) await pool.query('INSERT INTO bkk_settings (key,value) VALUES ($1,$2)', [r.key, JSON.stringify(r.value)]);
       stub.close(); tgStub.close();
+    }
+  }
+
+  // ── No-shows (Boonchu, 2 Dec 2026) ─────────────────────────────────────────
+  // A server on its own class clock: after a class (and 15 minutes), a booked seat never checked in becomes
+  // 'noshow' with one mark in bkk_noshows; every way back (Admin, /teach, an excuse, Close this class) closes it.
+  console.log('\n-- no-shows --');
+  {
+    let cc = Date.now();
+    const appN = express();
+    appN.use(express.json());
+    const nsApi = await mountBkk(appN, { pgPool: pool, now, clock: () => cc });
+    const srvN = appN.listen(0);
+    const BN = `http://127.0.0.1:${srvN.address().port}`;
+    const JN = async (path, o = {}) => {
+      const r = await fetch(BN + path, o);
+      const raw = await r.text();
+      let body = {};
+      try { body = JSON.parse(raw); } catch (_) {}
+      return { status: r.status, body, raw };
+    };
+    const getN = (p, h = {}) => JN(p, { headers: h });
+    const postN = (p, body, h = {}) => JN(p, { method: 'POST', headers: { 'Content-Type': 'application/json', ...h }, body: JSON.stringify(body) });
+    const one = async (sql, args = []) => (await pool.query(sql, args)).rows[0] || {};
+    const AT = (d, t) => Date.parse(`${d}T${t}+07:00`);
+    const plus = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 86400000).toISOString().slice(0, 10);
+    // A plain day well ahead: no moon, not a closed day, and no other test's seats on it or the day before
+    // (the sweep looks at every class of those days).
+    const seatsOn = async d => (await pool.query(`SELECT 1 FROM bkk_bookings WHERE class_date BETWEEN ($1::date - 2) AND $1::date
+      AND status IN ('booked','noshow') LIMIT 1`, [d])).rows.length > 0;
+    let D = plus(new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), 45);
+    while (moonDaysBetween(D, D).size || moonDaysBetween(plus(D, -7), plus(D, -7)).size || closedFor('my530', D) || await seatsOn(D)) D = plus(D, 1);
+    const wd = new Date(`${D}T12:00:00Z`).getUTCDay();
+    const fromWas = (await one(`SELECT value FROM bkk_settings WHERE key='noshow_from'`)).value;
+    await pool.query(`UPDATE bkk_settings SET value=$1 WHERE key='noshow_from'`, [JSON.stringify(plus(D, -1))]);
+    const slot = async (code, online, start = '06:00') => (await one(`INSERT INTO bkk_class_slots (code,title,kind,weekday,start_time,duration_min,capacity,is_online)
+      VALUES ($1,'NS Test','test',$2,$3,60,10,$4) RETURNING id`, [code, wd, start, online])).id;
+    const sIn = await slot('test_ns_in', false), sOn = await slot('test_ns_online', true), sOff = await slot('test_ns_off', false, '08:00'),
+      sShut = await slot('test_ns_shut', false, '09:00');
+    await pool.query(`INSERT INTO bkk_class_overrides (slot_id,class_date,cancelled) VALUES ($1,$2,true)`, [sOff, D]);
+    const mem = {};
+    for (const k of ['came', 'miss', 'back', 'teach', 'online', 'rz', 'paused', 'off', 'old', 'shut', 'keep']) {
+      mem[k] = (await one(`INSERT INTO bkk_members (code,name,email) VALUES ($1,$2,$3) RETURNING id, code`,
+        [`BTESTNS${k.toUpperCase()}`.slice(0, 20), `NS ${k}`, `ns.${k}@example.com`]));
+    }
+    const pausedPass = (await one(`INSERT INTO bkk_passes (member_id,product_id,kind,credits_total,valid_days,status,valid_from,valid_until,frozen_from,frozen_until)
+      VALUES ($1,(SELECT id FROM bkk_products WHERE code='unlim1'),'unlimited',NULL,30,'frozen',$2,$3,$4,NULL) RETURNING id`,
+      [mem.paused.id, plus(D, -10), plus(D, 20), plus(D, -2)])).id;
+    const bk = async (slotId, d, m, o = {}) => (await one(`INSERT INTO bkk_bookings (slot_id,class_date,start_at,member_id,status,booked_at,checked_in_at,cover,source,pass_id)
+      VALUES ($1,$2,$3,$4,'booked',$5,$6,$7,$8,$9) RETURNING id`, [slotId, d, new Date(AT(d, o.start || '06:00')), m.id,
+      new Date(AT(d, '00:00') - 86400e3), o.ci || null, o.cover || 'rezerv', o.source || 'student', o.pass || null])).id;
+    const B = {
+      came: await bk(sIn, D, mem.came, { ci: new Date(AT(D, '06:02')) }),
+      miss: await bk(sIn, D, mem.miss), back: await bk(sIn, D, mem.back), teach: await bk(sIn, D, mem.teach),
+      online: await bk(sOn, D, mem.online), rz: await bk(sIn, D, mem.rz, { source: 'rezerv' }),
+      paused: await bk(sIn, D, mem.paused, { cover: 'pass', pass: pausedPass }),
+      off: await bk(sOff, D, mem.off, { start: '08:00' }), old: await bk(sIn, plus(D, -7), mem.old),
+      shut: await bk(sShut, D, mem.shut, { start: '09:00' }),
+    };
+    const st = id => one(`SELECT b.status, b.checked_in_at, n.marked_at, n.marked_via, n.undone_at, n.undone_via, n.undone_by,
+      (SELECT count(*)::int FROM bkk_noshows x WHERE x.booking_id=b.id) AS marks FROM bkk_bookings b LEFT JOIN bkk_noshows n ON n.booking_id=b.id WHERE b.id=$1`, [id]);
+    try {
+      cc = AT(D, '07:10');   // the 06:00 class ended at 07:00: still inside the 15 minutes
+      const early = await nsApi.noShowSweep();
+      ok('no-shows: nothing is marked within 15 minutes of the class end', early.ran === true
+         && (await Promise.all(Object.values(B).map(st))).every(x => x.status === 'booked' && x.marks === 0), JSON.stringify(early));
+      cc = AT(D, '07:16');
+      const s1 = await nsApi.noShowSweep();
+      const [miss, came, online, rz, paused, off, old] = await Promise.all([B.miss, B.came, B.online, B.rz, B.paused, B.off, B.old].map(st));
+      ok('after the class, a booked seat never checked in becomes a no-show with one mark', s1.marked >= 3 && miss.status === 'noshow'
+         && (await st(B.back)).status === 'noshow' && (await st(B.teach)).status === 'noshow'
+         && miss.marks === 1 && miss.marked_via === 'sweep' && !miss.undone_at && came.status === 'booked' && came.marks === 0, JSON.stringify([s1, miss, came]));
+      ok('...never an online class, a Rezerv seat, a paused pass, a cancelled class, or a day before the start day',
+         online.status === 'booked' && rz.status === 'booked' && paused.status === 'booked' && off.status === 'booked' && old.status === 'booked'
+         && [online, rz, paused, off, old].every(x => x.marks === 0), JSON.stringify([online, rz, paused, off, old].map(x => x.status)));
+      ok('...and a class still running is left alone', (await st(B.shut)).status === 'booked');
+      cc = AT(D, '07:30');
+      const s2 = await nsApi.noShowSweep();
+      const miss2 = await st(B.miss);
+      ok('a second run marks nothing twice (the mark keeps its first time)', s2.ran === true && miss2.marks === 1
+         && miss2.marked_at.getTime() === AT(D, '07:16') && !miss2.undone_at, JSON.stringify([s2, miss2]));
+      const stuNs = await postN(`/api/bkk/bookings/${B.miss}/cancel`, { memberCode: mem.miss.code });
+      ok('a student who taps Cancel on a swept seat reads that the class is over, never the mark', stuNs.status === 409
+         && stuNs.body.error === 'that class is over' && !/noshow|no-show/i.test(stuNs.raw), stuNs.raw);
+
+      // Admin's In: came, at the class start; the mark is closed, saying how.
+      const ain = await postN(`/api/bkk/admin/bookings/${B.back}/checkin`, {}, ADMIN);
+      const back1 = await st(B.back);
+      ok('Admin checks a no-show in: came, and the mark is closed (via Admin)', ain.status === 200 && back1.status === 'booked'
+         && !!back1.checked_in_at && !!back1.undone_at && back1.undone_via === 'admin' && back1.marks === 1, JSON.stringify([ain.body, back1]));
+      await postN(`/api/bkk/admin/bookings/${B.back}/checkin`, { undo: true }, ADMIN);
+      await nsApi.noShowSweep();
+      const back2 = await st(B.back);
+      ok('...an undone check-in on a class that is over is marked again on the next run, in the same one row', back2.status === 'noshow'
+         && back2.marks === 1 && !back2.undone_at, JSON.stringify(back2));
+
+      // /teach: the list keeps the no-show, and a teacher's tap turns it into came.
+      const nsT = await postN('/api/bkk/admin/teachers', { name: 'NS Teacher' }, ADMIN);
+      const NKEY = { 'x-teacher-key': nsT.body.passcode };
+      const tl = await getN('/api/bkk/teacher/today', NKEY);
+      const tRow = (tl.body.students || []).find(x => x.bookingId === B.teach);
+      ok('/teach still lists a no-show of today, marked as one', tl.status === 200 && !!tRow && tRow.noShow === true, JSON.stringify(tRow));
+      const tin = await postN(`/api/bkk/teacher/bookings/${B.teach}/checkin`, {}, NKEY);
+      const teach = await st(B.teach);
+      ok('...and a teacher checks them in: came, the mark closed with the teacher\'s name', tin.status === 200 && teach.status === 'booked'
+         && !!teach.checked_in_at && teach.undone_via === 'teacher' && teach.undone_by === 'NS Teacher', JSON.stringify([tin.body, teach]));
+
+      // Admin Today, the Students card, History and the calendar show it.
+      const td = await getN('/api/bkk/admin/today', ADMIN);
+      ok('Admin Today lists the no-show of today with its status', !!(td.body.bookings || []).find(b => b.id === B.miss && b.status === 'noshow'), td.raw.slice(0, 200));
+      const found = (await getN('/api/bkk/admin/members?q=' + encodeURIComponent('NS miss'), ADMIN)).body.members || [];
+      const fm = found.find(m => m.code === mem.miss.code) || {};
+      const cz = fm.counts || {};
+      ok('the Students card has the three counts: came, cancelled, no-show, all and the last 30 days', cz.noShows && cz.noShows.all === 1
+         && cz.noShows.d30 === 1 && cz.came.all === 0 && cz.cancelled.all === 0, JSON.stringify(fm.counts));
+      const meMiss = await getN(`/api/bkk/me/${mem.miss.code}`);
+      ok('...and the student sees the same numbers in My account, never a mark\'s detail', meMiss.status === 200
+         && JSON.stringify(meMiss.body.classes) === JSON.stringify(fm.counts) && !/marked_?at|marked_?via|undone/i.test(meMiss.raw),
+         JSON.stringify(meMiss.body.classes));
+      const meCame = (await getN(`/api/bkk/me/${mem.came.code}`)).body.classes || {};
+      ok('...came counts a checked-in class, all and in the last 30 days', meCame.came && meCame.came.all === 1 && meCame.came.d30 === 1
+         && meCame.noShows.all === 0, JSON.stringify(meCame));
+      const h = (await getN(`/api/bkk/admin/members/${mem.miss.code}/history`, ADMIN)).body;
+      const hv = (h.visits || []).find(v => v.id === B.miss) || {};
+      ok('History: the visit is a no-show with when it was recorded, and the summary counts it', hv.status === 'noshow' && !!hv.noShow
+         && Date.parse(hv.noShow.at) === AT(D, '07:16') && !hv.noShow.undoneAt && h.summary.noShowsLast30 === 1 && h.summary.lastNoShow === D,
+         JSON.stringify([hv, h.summary && h.summary.noShowsLast30]));
+      const ccWas = cc;
+      cc = AT(plus(D, 1), '07:00');   // the next day: a past online seat
+      const hOn = (await getN(`/api/bkk/admin/members/${mem.online.code}/history`, ADMIN)).body;
+      cc = ccWas;
+      ok('...an online class nobody checked in at home is no no-show', hOn.summary.noShows === 0, JSON.stringify(hOn.summary));
+      const cal = (await getN(`/api/bkk/admin/calendar?from=${D}&to=${D}`, ADMIN)).body.classes || [];
+      const cIn = cal.find(c => c.slotId === sIn) || {};
+      ok('the calendar counts them: no-shows, and still seats that were booked', cIn.noShows === 2 && cIn.swept === 2 && cIn.checkedIn === 2
+         && cIn.booked === 4, JSON.stringify(cIn));
+
+      // A student cannot cancel a class that is over; staff can excuse a no-show.
+      const stuCx = await postN(`/api/bkk/bookings/${B.rz}/cancel`, { memberCode: mem.rz.code });
+      ok('a student cannot cancel a seat never checked in on a class that is over', stuCx.status === 409 && stuCx.body.error === 'that class is over'
+         && (await st(B.rz)).status === 'booked', stuCx.raw);
+      const exc = await postN(`/api/bkk/bookings/${B.back}/cancel`, {}, ADMIN);
+      const back3 = await st(B.back);
+      ok('staff excuse a no-show: the seat is cancelled and the mark closed (cancelled)', exc.status === 200 && back3.status === 'cancelled'
+         && back3.undone_via === 'cancelled' && !!back3.undone_at, JSON.stringify([exc.body, back3]));
+
+      // Close this class after the fact: the no-show is released with the others, its mark closed.
+      cc = AT(D, '10:20');
+      const keep = await bk(sShut, D, mem.keep, { start: '09:00' });
+      await nsApi.noShowSweep();
+      ok('the 09:00 class is swept once over', (await st(B.shut)).status === 'noshow' && (await st(keep)).status === 'noshow');
+      const cls = await postN('/api/bkk/admin/classes/cancel', { slotId: sShut, date: D, reason: 'did not run' }, ADMIN);
+      const [shut, kept] = [await st(B.shut), await st(keep)];
+      const cntOf = async code => ((await getN(`/api/bkk/admin/members/${code}/history`, ADMIN)).body.summary || {}).counts || {};
+      const [cBack, cShut] = [await cntOf(mem.back.code), await cntOf(mem.shut.code)];
+      ok('History counts: an excused no-show is a cancel; a class the shala closed is no cancel of theirs, nor a no-show',
+         cBack.cancelled && cBack.cancelled.all === 1 && cBack.noShows.all === 0 && cShut.cancelled.all === 0 && cShut.noShows.all === 0,
+         JSON.stringify([cBack, cShut]));
+      ok('Close this class releases seats already marked no-show and closes their marks (closed, not excused)', cls.status === 200
+         && shut.status === 'cancelled' && kept.status === 'cancelled' && shut.undone_via === 'closed' && kept.undone_via === 'closed',
+         JSON.stringify([cls.body, shut, kept]));
+
+      // An older seat is never judged again: 3 days on, a seat of D still unchecked stays as it is.
+      cc = AT(plus(D, 3), '12:00');
+      const late = await bk(sIn, D, mem.old);
+      const s3 = await nsApi.noShowSweep();
+      ok('a seat more than 2 days old is left alone (a later pause or slot change never marks it)', s3.ran === true
+         && (await st(late)).status === 'booked' && (await st(late)).marks === 0, JSON.stringify(s3));
+
+      // The counts' edges (2 Dec 2026): what is not the student's own cancel or no-show, and the 30 days.
+      const meCounts = async code => (await getN(`/api/bkk/me/${code}`)).body.classes || {};
+      const closedSlot = (await one(`SELECT id FROM bkk_class_slots WHERE code LIKE 'my530%' AND weekday=3 AND active ORDER BY id LIMIT 1`)).id;
+      const shutSeat = closedSlot && closedFor('my530', '2026-12-30') ? await bk(closedSlot, '2026-12-30', mem.old, { start: '05:30' }) : null;
+      const shutCx = shutSeat ? await postN(`/api/bkk/bookings/${shutSeat}/cancel`, { memberCode: mem.old.code }) : { status: 0 };
+      const shutRow = shutSeat ? await one('SELECT cancel_reason FROM bkk_bookings WHERE id=$1', [shutSeat]) : {};
+      ok('a student who cancels a seat on a day the shala closed: the credit back, and no cancel of theirs on the count',
+         !shutSeat || (shutCx.status === 200 && /^closed day:/.test(shutRow.cancel_reason || '') && (await meCounts(mem.old.code)).cancelled.all === 0),
+         JSON.stringify([shutCx.body, shutRow]));
+      if (shutSeat) await pool.query('DELETE FROM bkk_bookings WHERE id=$1', [shutSeat]);
+      const mLate = await one(`INSERT INTO bkk_members (code,name,email) VALUES ('BTESTNSLATEADD','NS late add','ns.lateadd@example.com') RETURNING id, code`);
+      const wrong = (await one(`INSERT INTO bkk_bookings (slot_id,class_date,start_at,member_id,status,booked_at,checked_in_at,cover,source)
+        VALUES ($1,$2,$3,$4,'booked',$5,$3,'rezerv','staff') RETURNING id`, [sIn, D, new Date(AT(D, '06:00')), mLate.id, new Date(AT(D, '09:00'))])).id;
+      const wrongCx = await postN(`/api/bkk/bookings/${wrong}/cancel`, {}, ADMIN);
+      ok('a name staff added after the class and took off again is no cancel of that student\'s', wrongCx.status === 200
+         && (await one('SELECT cancel_reason FROM bkk_bookings WHERE id=$1', [wrong])).cancel_reason === 'added by staff by mistake'
+         && (await meCounts(mLate.code)).cancelled.all === 0, wrongCx.raw);
+      // mem.keep: Rezerv's own no-show is not counted; a cancel 40 days back counts in All only, one made on D in both.
+      await pool.query(`INSERT INTO bkk_bookings (slot_id,class_date,start_at,member_id,status,booked_at,cover,source) VALUES
+        ($1,$2,$3,$4,'noshow',$3,'rezerv','rezerv')`, [sIn, plus(D, -1), new Date(AT(plus(D, -1), '06:00')), mem.keep.id]);
+      await pool.query(`INSERT INTO bkk_bookings (slot_id,class_date,start_at,member_id,status,booked_at,cancelled_at,cover,source) VALUES
+        ($1,$2,$3,$4,'cancelled',$3,$3,'rezerv','student'), ($1,$5,$6,$4,'cancelled',$7,$7,'rezerv','student')`,
+        [sIn, plus(D, -40), new Date(AT(plus(D, -40), '05:00')), mem.keep.id, plus(D, 5), new Date(AT(plus(D, 5), '06:00')), new Date(AT(D, '05:00'))]);
+      const kc = await meCounts(mem.keep.code);
+      ok('counts: Rezerv\'s own no-show is left out; a cancel counts in the last 30 days by the day it was made', kc.noShows && kc.noShows.all === 0
+         && kc.cancelled.all === 2 && kc.cancelled.d30 === 1, JSON.stringify(kc));
+      await pool.query('DELETE FROM bkk_bookings WHERE member_id=$1', [mLate.id]);
+    } finally {
+      const ids = (await pool.query(`SELECT id FROM bkk_bookings WHERE slot_id = ANY($1::int[])`, [[sIn, sOn, sOff, sShut]])).rows.map(r => r.id);
+      await pool.query('DELETE FROM bkk_noshows WHERE booking_id = ANY($1::int[])', [ids]);
+      await pool.query('DELETE FROM bkk_bookings WHERE id = ANY($1::int[])', [ids]);
+      await pool.query('DELETE FROM bkk_class_overrides WHERE slot_id = ANY($1::int[])', [[sIn, sOn, sOff, sShut]]);
+      await pool.query('DELETE FROM bkk_passes WHERE id=$1', [pausedPass]);
+      await pool.query('UPDATE bkk_class_slots SET active=false WHERE id = ANY($1::int[])', [[sIn, sOn, sOff, sShut]]);
+      if (fromWas != null) await pool.query(`UPDATE bkk_settings SET value=$1 WHERE key='noshow_from'`, [JSON.stringify(fromWas)]);
+      srvN.close();
+    }
+  }
+
+  console.log('\n— bills: Ask to pay, To pay in My account, paid at the desk or online (2 Dec 2026) —');
+  {
+    const http = require('http');
+    const one = async (sql, args = []) => (await pool.query(sql, args)).rows[0] || {};
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const until = async (cond, ms = 3000) => { const end = Date.now() + ms; while (!(await cond()) && Date.now() < end) await wait(20); return cond(); };
+    const mail = require('../mailer.js').outbox;
+    const clockWas = clock; clock = Date.now();
+    // PaySolutions on 127.0.0.1: an answer per 12-digit ref.
+    const answers = {};
+    const stub = http.createServer((req, res) => {
+      let body = ''; req.on('data', c => { body += c; });
+      req.on('end', () => {
+        let ref = null; try { ref = JSON.parse(body).refno; } catch (_) {}
+        res.setHeader('Content-Type', 'application/json');
+        res.end(answers[ref] == null ? '' : JSON.stringify(answers[ref]));
+      });
+    });
+    const tg = [];
+    const tgStub = http.createServer((req, res) => {
+      let body = ''; req.on('data', c => { body += c; });
+      req.on('end', () => { let j = {}; try { j = JSON.parse(body); } catch (_) {}
+        tg.push(String(j.text || '')); res.setHeader('Content-Type', 'application/json'); res.end('{"ok":true,"result":{}}'); });
+    });
+    await new Promise(r => stub.listen(0, '127.0.0.1', r));
+    await new Promise(r => tgStub.listen(0, '127.0.0.1', r));
+    const env = { PAYSO_MERCHANT_ID: '00012345', PAYSO_SECRET_KEY: 'test-only', PAYSO_API_KEY: 'test-only',
+      PAYSO_INQUIRY_BASE: `http://127.0.0.1:${stub.address().port}`, TELEGRAM_BOT_TOKEN: 'tg-test-token', BOONCHU_CHAT_ID: '4242',
+      TELEGRAM_API_BASE: `http://127.0.0.1:${tgStub.address().port}` };
+    const envWas = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
+    Object.assign(process.env, env);
+    const KEYS = ['ping_each_sale'];
+    const keysWas = (await pool.query('SELECT key, value FROM bkk_settings WHERE key = ANY($1::text[])', [KEYS])).rows;
+    const setKey = (k, v) => pool.query(`INSERT INTO bkk_settings (key,value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=$2`, [k, JSON.stringify(v)]);
+    await setKey('ping_each_sale', 'off');
+    const r12 = refno => String(refno).padStart(12, '0');
+    const paid = (refno, amount) => { answers[r12(refno)] = [{ ReferenceNo: r12(refno), Total: amount, Status: 'Y', StatusName: 'Paid' }]; };
+    const AB = (p, body) => post('/api/bkk/admin/' + p, body, ADMIN);
+    const url = c => `members/${c}/bills`;
+    const billRow = id => one('SELECT * FROM bkk_bills WHERE id=$1', [id]);
+    const meBills = async c => (await J('/api/bkk/me/' + c)).body.bills || [];
+    try {
+      const pct = (await J('/api/bkk/products')).body.surchargePct;
+      const ana = await one(`INSERT INTO bkk_members (code,name,email) VALUES ('BBILLTEST001','Bill Ana','bill.ana@example.com') RETURNING id, code`);
+      const ben = await one(`INSERT INTO bkk_members (code,name,email) VALUES ('BBILLTEST002','Bill Ben','bill.ben@example.com') RETURNING id, code`);
+
+      const noKey = await Promise.all([post(`/api/bkk/admin/members/${ana.code}/bills`, { item: 'Mat', amount: 200 }),
+        J(`/api/bkk/admin/members/${ana.code}/bills`), post('/api/bkk/admin/bills/1/desk', { method: 'cash' }), post('/api/bkk/admin/bills/1/cancel', {})]);
+      ok('every staff bill route needs the staff key', noKey.every(r => r.status === 401), noKey.map(r => r.status).join());
+      const bad = await Promise.all([AB(url(ana.code), { item: ' ', amount: 200 }), AB(url(ana.code), { item: 'Mat', amount: 0 }),
+        AB(url(ana.code), { item: 'Mat', amount: 199.5 }), AB(url(ana.code), { item: 'Mat', amount: 250001 }),
+        AB(url(ana.code), { item: 'x'.repeat(81), amount: 200 }), AB(url(ana.code), { item: 'Mat', amount: 200, requestId: 'no' }),
+        AB(url('BNOSUCHCODE01'), { item: 'Mat', amount: 200 })]);
+      ok('a bill needs what it is for (up to 80 characters) and whole baht from 1 to 250,000, for a student who exists',
+         bad.slice(0, 6).every(r => r.status === 400) && bad[6].status === 404, bad.map(r => r.status).join());
+      const n0 = (await one('SELECT count(*)::int AS n FROM bkk_bills')).n;
+      const pv = await AB(url(ana.code), { item: 'Mat rental', amount: 200, preview: true });
+      ok('a preview says what the student pays at the desk (cash 200, nothing added; transfer or card 200 + VAT 14 = 214) and saves nothing',
+        pv.status === 200 && pv.body.preview === true && pv.body.bill.cash === 200
+        && pv.body.bill.total === 214 && pv.body.bill.vat === 14 && pv.body.bill.fee === 0 && pv.body.bill.online === false
+        && (await one('SELECT count(*)::int AS n FROM bkk_bills')).n === n0, JSON.stringify(pv.body));
+
+      const zw = String.fromCharCode(0x200b);
+      const mat = await AB(url(ana.code), { item: `  Mat${zw} rental \n`, amount: 200, requestId: 'bill-req-0001' });
+      const again = await AB(url(ana.code), { item: 'Mat rental', amount: 200, requestId: 'bill-req-0001' });
+      const other = await AB(url(ben.code), { item: 'Mat rental', amount: 200, requestId: 'bill-req-0001' });
+      ok("Ask to pay makes one open bill, its words tidied; the same request again answers that bill, never one for another student",
+        mat.status === 200 && mat.body.bill.item === 'Mat rental' && mat.body.bill.status === 'open' && mat.body.bill.total === 214
+        && again.status === 200 && again.body.repeat === true && again.body.bill.id === mat.body.bill.id && other.status === 409
+        && (await one('SELECT count(*)::int AS n FROM bkk_bills')).n === n0 + 1, JSON.stringify([mat.body, again.body, other.body]));
+      const tee = await AB(url(ana.code), { item: 'AYBKK tee x2', amount: 2400 });
+      const fee = Math.round(2400 * pct / 100), vat = Math.round((2400 + fee) * 7 / 100), total = 2400 + fee + vat;
+      ok('from 2,000 baht a bill is paid online: price + online fee + VAT, as a package', tee.status === 200 && tee.body.bill.online === true
+        && tee.body.bill.fee === fee && fee > 0 && tee.body.bill.vat === vat && tee.body.bill.total === total, JSON.stringify(tee.body.bill));
+      const card = (await J('/api/bkk/admin/members?q=BBILLTEST001', { headers: ADMIN })).body;
+      const cb = ((card.members || [])[0] || {}).bills || [];
+      ok('the student card lists both open bills, and says from what amount a bill goes online',
+        cb.length === 2 && cb.every(b => b.status === 'open') && card.billOnlineFrom === 2000, JSON.stringify(card).slice(0, 400));
+
+      const me1 = await meBills(ana.code);
+      ok('My account shows both to pay: the mat at the desk (cash 200, or 214 with VAT), the tee online, and nothing staff-only', me1.length === 2
+        && me1.find(b => b.id === mat.body.bill.id).online === false && me1.find(b => b.id === mat.body.bill.id).cash === 200
+        && me1.find(b => b.id === mat.body.bill.id).total === 214 && me1.find(b => b.id === tee.body.bill.id).online === true
+        && !('cash' in me1.find(b => b.id === tee.body.bill.id))
+        && me1.find(b => b.id === tee.body.bill.id).total === total && !/request|cancel|member|created|status/i.test(JSON.stringify(me1)), JSON.stringify(me1));
+      ok("...and another student's My account shows none of them", (await meBills(ben.code)).length === 0);
+      const payDesk = await post(`/api/bkk/me/${ana.code}/bills/${mat.body.bill.id}/pay`, {});
+      const payOther = await post(`/api/bkk/me/${ben.code}/bills/${tee.body.bill.id}/pay`, {});
+      ok("a bill under 2,000 is not paid online, and no student can pay another student's bill",
+        payDesk.status === 409 && payDesk.body.desk === true && payOther.status === 404, JSON.stringify([payDesk.body, payOther.body]));
+      const deskOnline = await AB(`bills/${tee.body.bill.id}/desk`, { method: 'cash' });
+      const deskBad = await AB(`bills/${mat.body.bill.id}/desk`, { method: 'cheque' });
+      ok('Paid at the desk is for bills under 2,000, by cash, transfer or card', deskOnline.status === 409 && deskOnline.body.online === true
+        && deskBad.status === 400, JSON.stringify([deskOnline.body, deskBad.body]));
+
+      const mailN = mail.length;
+      const desk = await AB(`bills/${mat.body.bill.id}/desk`, { method: 'cash' });
+      const desk2 = await AB(`bills/${mat.body.bill.id}/desk`, { method: 'transfer' });
+      const dr = await one('SELECT * FROM bkk_orders WHERE refno=$1', [desk.body.order && desk.body.order.refno]);
+      ok('Paid at the desk in cash records the money once: a bill order, 200 as typed with VAT inside (187 + 13, no fee), paid, with its item and student; a second tap changes nothing',
+        desk.status === 200 && dr.kind === 'bill' && dr.method === 'cash' && dr.status === 'paid' && dr.base_thb === 187 && dr.fee_thb === 0
+        && dr.vat_thb === 13 && dr.amount_thb === 200 && desk.body.order.amount === 200 && dr.item_name === 'Mat rental' && dr.member_id === ana.id && dr.product_id === null
+        && !!dr.verified_at && desk2.status === 200 && desk2.body.already === true
+        && (await one('SELECT count(*)::int AS n FROM bkk_orders WHERE bill_id=$1', [mat.body.bill.id])).n === 1
+        && (await one('SELECT count(*)::int AS n FROM bkk_passes WHERE order_id=$1', [dr.id])).n === 0, JSON.stringify([desk.body, desk2.body]));
+      await until(() => mail.slice(mailN).some(m => m.to === 'bill.ana@example.com'));
+      const rc = mail.slice(mailN).find(m => m.to === 'bill.ana@example.com');
+      ok('...and emails a receipt for the mat, never a pass', !!rc && /Mat rental/.test(rc.subject) && rc.text.includes('Paid ฿200 (฿187 + ฿13 VAT 7%)')
+        && /Cash at the shala/.test(rc.text) && !/pass/i.test(rc.text) && /\/api\/bkk\/login\//.test(rc.text), rc && rc.text);
+      const ords = (await J('/api/bkk/admin/orders?limit=2000', { headers: ADMIN })).body.orders || [];
+      const inList = ords.find(o => String(o.refno) === String(desk.body.order.refno));
+      ok('Payments lists it by its item, with the student', !!inList && inList.item === 'Mat rental' && inList.member_code === ana.code, JSON.stringify(inList));
+      const cardPaid = (((await J('/api/bkk/admin/members?q=BBILLTEST001', { headers: ADMIN })).body.members || [])[0] || {}).bills || [];
+      const shown = (cardPaid.find(b => b.id === mat.body.bill.id) || {}).paid || {};
+      ok('the student card shows it paid, with the payment its Undo button voids', shown.orderId === dr.id && shown.refno === String(dr.refno)
+        && shown.method === 'cash' && shown.amount === 200, JSON.stringify(cardPaid));
+      const me2 = await meBills(ana.code);
+      ok('a paid bill leaves My account', me2.length === 1 && me2[0].id === tee.body.bill.id, JSON.stringify(me2));
+      const cancelPaid = await AB(`bills/${mat.body.bill.id}/cancel`, {});
+      ok('a paid bill is not cancelled: its payment is voided in Payments', cancelPaid.status === 409 && cancelPaid.body.paid === true, JSON.stringify(cancelPaid.body));
+      const voided = await post(`/api/bkk/admin/orders/${dr.id}/void`, { reason: 'wrong student' }, ADMIN);
+      const reopened = await billRow(mat.body.bill.id);
+      ok('voiding its payment makes the bill owed again', voided.status === 200 && reopened.status === 'open' && reopened.order_id === null,
+        JSON.stringify([voided.body, reopened]));
+
+      const p1 = await post(`/api/bkk/me/${ana.code}/bills/${tee.body.bill.id}/pay`, {});
+      const p2 = await post(`/api/bkk/me/${ana.code}/bills/${tee.body.bill.id}/pay`, {});
+      const p1row = await one('SELECT * FROM bkk_orders WHERE refno=$1', [p1.body.order && p1.body.order.refno]);
+      ok('Pay hands over the PaySolutions form with the bill: its total, item and ref; a second tap uses the same payment',
+        p1.status === 200 && p1.body.pay && p1.body.pay.fields.total === total.toFixed(2) && /^AYBKK AYBKK tee x2 ref \d{12}$/.test(p1.body.pay.fields.productdetail)
+        && p1.body.pay.fields.customeremail === 'bill.ana@example.com' && p2.status === 200 && p2.body.order.refno === p1.body.order.refno
+        && p1row.kind === 'bill' && p1row.status === 'pending' && p1row.method === 'online' && p1row.fee_thb === fee && p1row.bill_id === tee.body.bill.id,
+        JSON.stringify([p1.body, p2.body]));
+      ok('...and My account says a payment is being checked', ((await meBills(ana.code)).find(b => b.id === tee.body.bill.id) || {}).checking === true);
+      paid(p1.body.order.refno, 100);
+      const mm = (await J('/api/bkk/pay/check/' + p1.body.order.refno)).body;
+      ok('a wrong amount is a mismatch, and the bill stays open', mm.status === 'mismatch' && mm.kind === 'bill'
+        && (await billRow(tee.body.bill.id)).status === 'open', JSON.stringify(mm));
+      const p3 = await post(`/api/bkk/me/${ana.code}/bills/${tee.body.bill.id}/pay`, {});
+      ok('...a new Pay makes a new payment', p3.status === 200 && p3.body.order.refno !== p1.body.order.refno, JSON.stringify(p3.body));
+      paid(p3.body.order.refno, total);
+      const mailN2 = mail.length;
+      await J(`/api/bkk/pay/postback?refno=${r12(p3.body.order.refno)}`);
+      const paidBill = await until(async () => (await billRow(tee.body.bill.id)).status === 'paid');
+      const chk = (await J('/api/bkk/pay/check/' + p3.body.order.refno)).body;
+      const p3row = await one('SELECT * FROM bkk_orders WHERE refno=$1', [p3.body.order.refno]);
+      ok('the postback turns the bill paid: its money row paid, no pass, and pay/check says it is a bill', paidBill && p3row.status === 'paid'
+        && chk.status === 'paid' && chk.kind === 'bill' && chk.already === true
+        && (await one('SELECT count(*)::int AS n FROM bkk_passes WHERE order_id=$1', [p3row.id])).n === 0, JSON.stringify([chk, p3row.status]));
+      await until(() => mail.slice(mailN2).some(m => m.to === 'bill.ana@example.com'));
+      const rc2 = mail.slice(mailN2).find(m => m.to === 'bill.ana@example.com');
+      ok('...with a receipt that shows the online fee', !!rc2 && rc2.text.includes(`฿${fee.toLocaleString('en-US')} online transaction fee`)
+        && /Paid by: Online/.test(rc2.text), rc2 && rc2.text);
+      const payPaid = await post(`/api/bkk/me/${ana.code}/bills/${tee.body.bill.id}/pay`, {});
+      ok('Pay on a paid bill says it is paid', payPaid.status === 200 && payPaid.body.status === 'paid', JSON.stringify(payPaid.body));
+
+      const fa0 = await post(`/api/bkk/admin/orders/${p1row.id}/force-activate`, {}, ADMIN);
+      ok('Activate by hand on another try of a paid bill asks first, naming the payment that paid it',
+        fa0.status === 409 && fa0.body.paidAlready && fa0.body.paidAlready.refno === p3.body.order.refno
+        && (await one('SELECT status FROM bkk_orders WHERE id=$1', [p1row.id])).status === 'mismatch', JSON.stringify(fa0.body));
+      const fa = await post(`/api/bkk/admin/orders/${p1row.id}/force-activate`, { confirm: true }, ADMIN);
+      const told = await until(() => tg.some(x => /paid again/.test(x)));
+      const billNow = await billRow(tee.body.bill.id);
+      ok('...sent anyway, a second payment for a paid bill is kept (it is money) and Telegram says to refund one; the bill keeps the first',
+        fa.status === 200 && told && (await one('SELECT status FROM bkk_orders WHERE id=$1', [p1row.id])).status === 'paid' && billNow.order_id === p3row.id
+        && tg.some(x => /paid again/.test(x) && /Bill: AYBKK tee x2/.test(x) && /Bill Ana/.test(x)), JSON.stringify(tg));
+      const card2 = ((await J('/api/bkk/admin/members?q=BBILLTEST001', { headers: ADMIN })).body.members || [])[0] || {};
+      ok('...and the student card says it was paid twice', ((card2.bills || []).find(b => b.id === tee.body.bill.id) || {}).paidTimes === 2,
+        JSON.stringify(card2.bills));
+      await post(`/api/bkk/admin/orders/${p3row.id}/void`, { reason: 'refunded, paid twice' }, ADMIN);
+      const afterVoid = await billRow(tee.body.bill.id);
+      ok('voiding one of two payments leaves the bill paid by the other', afterVoid.status === 'paid' && afterVoid.order_id === p1row.id, JSON.stringify(afterVoid));
+
+      const later = await AB(url(ben.code), { item: 'Private lesson', amount: 3000 });
+      const lp = await post(`/api/bkk/me/${ben.code}/bills/${later.body.bill.id}/pay`, {});
+      const cx = await AB(`bills/${later.body.bill.id}/cancel`, { reason: 'changed plans' });
+      const payCx = await post(`/api/bkk/me/${ben.code}/bills/${later.body.bill.id}/pay`, {});
+      ok('a cancelled bill leaves My account and cannot be paid; a payment already started stays watched (never void)',
+        cx.status === 200 && cx.body.bill.status === 'cancelled' && (await meBills(ben.code)).length === 0 && payCx.status === 409 && payCx.body.cancelled === true
+        && (await one('SELECT status FROM bkk_orders WHERE refno=$1', [lp.body.order.refno])).status === 'pending', JSON.stringify([cx.body, payCx.body]));
+      paid(lp.body.order.refno, lp.body.order.amount);
+      await pool.query('UPDATE bkk_orders SET created_at=$2, checked_at=NULL WHERE refno=$1', [lp.body.order.refno, new Date(Date.now() - 6 * 60000)]);
+      const sw = await watch.paySweep({ now: Date.now(), manual: true });
+      ok('a payment that lands after the cancel is not lost: the watch turns it paid, the bill shows paid, and Telegram says so',
+        sw.ran === true && (await one('SELECT status FROM bkk_orders WHERE refno=$1', [lp.body.order.refno])).status === 'paid'
+        && (await billRow(later.body.bill.id)).status === 'paid' && await until(() => tg.some(x => /cancelled bill was paid/.test(x))), JSON.stringify(sw));
+      const lpRow = await one('SELECT id FROM bkk_orders WHERE refno=$1', [lp.body.order.refno]);
+      await post(`/api/bkk/admin/orders/${lpRow.id}/void`, { reason: 'refunded' }, ADMIN);
+      ok('...and voiding it after a refund leaves the bill cancelled, not owed', (await billRow(later.body.bill.id)).status === 'cancelled');
+      const cxMat = await AB(`bills/${mat.body.bill.id}/cancel`, {});
+      const cxMat2 = await AB(`bills/${mat.body.bill.id}/cancel`, {});
+      ok('cancelling an open bill twice is one cancel', cxMat.status === 200 && cxMat2.status === 200 && cxMat2.body.already === true);
+
+      await setKey('ping_each_sale', 'on');
+      const pb = await AB(url(ben.code), { item: 'Mat rental', amount: 200 });
+      const tgN = tg.length;
+      await AB(`bills/${pb.body.bill.id}/desk`, { method: 'card' });
+      ok('with a ping for each sale on, a bill paid at the desk by card adds VAT (200 + 14) and pings its item and amount',
+        await until(() => tg.slice(tgN).some(x => /Bill: Mat rental · ฿214/.test(x) && /\(card\)/.test(x))), JSON.stringify(tg.slice(tgN)));
+      const pbRow = await one(`SELECT o.* FROM bkk_orders o JOIN bkk_bills b ON b.order_id=o.id WHERE b.id=$1`, [pb.body.bill.id]);
+      ok('...recorded as 200 + VAT 14 = 214, no fee', pbRow.method === 'card' && pbRow.base_thb === 200 && pbRow.vat_thb === 14 && pbRow.fee_thb === 0
+        && pbRow.amount_thb === 214, JSON.stringify(pbRow));
+      const tr = await AB(url(ben.code), { item: 'Tee, size L', amount: 1999 });
+      const trPaid = await AB(`bills/${tr.body.bill.id}/desk`, { method: 'transfer' });
+      const cs = await AB(url(ben.code), { item: 'Tee, size L', amount: 1999 });
+      const csPaid = await AB(`bills/${cs.body.bill.id}/desk`, { method: 'cash' });
+      ok('just under 2,000: a transfer adds VAT (1,999 + 140 = 2,139), cash is 1,999 with VAT inside (1,868 + 131)',
+        trPaid.body.order.amount === 2139 && trPaid.body.order.vat === 140 && csPaid.body.order.amount === 1999 && csPaid.body.order.vat === 131,
+        JSON.stringify([trPaid.body.order, csPaid.body.order]));
+
+      const carl = await one(`INSERT INTO bkk_members (code,name,email) VALUES ('BBILLTEST003','Bill Carl','bill.carl@example.com') RETURNING id, code`);
+      const cb1 = await AB(url(carl.code), { item: 'Mat rental', amount: 200 });
+      const cb2 = await AB(url(carl.code), { item: 'Workshop', amount: 2500 });
+      const mg = await post(`/api/bkk/admin/members/${ben.code}/merge`, { from: carl.code, sure: true }, ADMIN);
+      const onBen = await meBills(ben.code), viaCarl = await meBills(carl.code);
+      const mdesk = await AB(`bills/${cb1.body.bill.id}/desk`, { method: 'cash' });
+      const um = await post(`/api/bkk/admin/members/${carl.code}/unmerge`, {}, ADMIN);
+      const backCarl = await meBills(carl.code), benAfter = await meBills(ben.code);
+      const mrow = await one('SELECT member_id FROM bkk_orders WHERE refno=$1', [mdesk.body.order && mdesk.body.order.refno]);
+      ok("a merge takes the folded profile's bills along, and its undo brings them back with what was paid for them meanwhile",
+        mg.status === 200 && [cb1, cb2].every(x => onBen.some(b => b.id === x.body.bill.id) && viaCarl.some(b => b.id === x.body.bill.id))
+        && mdesk.status === 200 && um.status === 200 && backCarl.length === 1 && backCarl[0].id === cb2.body.bill.id
+        && (await billRow(cb1.body.bill.id)).member_id === carl.id && mrow.member_id === carl.id
+        && !benAfter.some(b => b.id === cb2.body.bill.id), JSON.stringify([mg.body, um.body, mrow]));
+    } finally {
+      clock = clockWas;
+      for (const [k, v] of Object.entries(envWas)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+      await pool.query('DELETE FROM bkk_settings WHERE key = ANY($1::text[])', [KEYS]);
+      for (const r of keysWas) await pool.query('INSERT INTO bkk_settings (key,value) VALUES ($1,$2)', [r.key, JSON.stringify(r.value)]);
+      stub.close(); tgStub.close();
+    }
+  }
+
+  console.log('\n— birthday code BOONCHU53: 53% off 1 month, 6 Dec 2026 only, one per person —');
+  {
+    const one = async (sql, args = []) => (await pool.query(sql, args)).rows[0] || {};
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const until = async (cond, ms = 3000) => { const end = Date.now() + ms; while (!(await cond()) && Date.now() < end) await wait(20); return cond(); };
+    const mail = require('../mailer.js').outbox;
+    const clockWas = clock;
+    const KEYS = ['consent_mode'];
+    const keysWas = (await pool.query('SELECT key, value FROM bkk_settings WHERE key = ANY($1::text[])', [KEYS])).rows;
+    await pool.query(`INSERT INTO bkk_settings (key,value) VALUES ('consent_mode','"off"') ON CONFLICT (key) DO UPDATE SET value='"off"'`);
+    const chk = (code, productCode = 'unlim1') => post('/api/bkk/promo/check', { code, productCode });
+    const buy = (email, extra = {}) => post('/api/bkk/orders', { productCode: 'unlim1', name: 'Bday ' + email.split('@')[0], email, promoCode: 'BOONCHU53', ...extra });
+    const turnOn = (id, body = {}) => post(`/api/bkk/admin/orders/${id}/force-activate`, body, ADMIN);
+    const passOf = id => one(`SELECT to_char(valid_from,'YYYY-MM-DD') AS f, to_char(valid_until,'YYYY-MM-DD') AS u, start_fixed, valid_days
+      FROM bkk_passes WHERE order_id=$1`, [id]);
+    const dayAfterOf = d => new Date(Date.parse(d + 'T12:00:00Z') + 86400e3).toISOString().slice(0, 10);
+    // The timetable runs on the real clock (the money clock stays on 6 Dec 2026): classes are picked from the
+    // later of the real day and 6 Dec 2026, and the passes that need them are dated from them.
+    const addY = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 86400e3).toISOString().slice(0, 10);
+    const T0 = [new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), '2026-12-06'].sort().pop();
+    const classesIn = async (from, to) => ((await J(`/api/bkk/schedule?days=30&from=${from}`, { headers: ADMIN })).body.classes || [])
+      .filter(c => !c.isOnline && !c.started && !c.closed && c.seatsLeft > 0 && c.date >= from && c.date <= to);
+    try {
+      clock = Date.parse('2026-12-04T23:59:59+07:00');
+      const dayEarly = (await J('/api/bkk/products')).body;
+      clock = Date.parse('2026-12-05T23:59:59+07:00');
+      const before = (await J('/api/bkk/products')).body, c0 = await chk('BOONCHU53');
+      ok('more than a day before, the products say nothing; the last day before, they say when it starts (for an open page to switch on at midnight), and the code is still refused',
+        !dayEarly.promo && before.promo && before.promo.from === '2026-12-06T00:00:00+07:00' && before.promo.until === '2026-12-07T00:00:00+07:00'
+        && c0.status === 409 && c0.body.promoError === 'closed', JSON.stringify([dayEarly.promo, before.promo, c0.body]));
+      clock = Date.parse('2026-12-06T10:00:00+07:00');
+      const on = (await J('/api/bkk/products')).body;
+      const m1 = on.products.find(p => p.code === 'unlim1'), pct = on.surchargePct;
+      const base = Math.round(m1.price_thb * 47 / 100), fee = Math.round(base * pct / 100), vat = Math.round((base + fee) * 7 / 100);
+      ok('on 6 Dec the products say which package and how much off, never the code itself', on.promo && on.promo.product === 'unlim1'
+        && on.promo.pct === 53 && on.promo.startFrom === '2026-12-07' && !JSON.stringify(on).includes('BOONCHU53'), JSON.stringify(on.promo));
+      const c1 = await chk(' boonchu 53 ');
+      ok('the code, in any case and with spaces, is 53% off the price, then the online fee and VAT as always',
+        c1.status === 200 && c1.body.base === base && c1.body.fee === fee && c1.body.vat === vat && c1.body.total === base + fee + vat
+        && c1.body.startFrom === '2026-12-07', JSON.stringify(c1.body));
+      const [w, o3] = await Promise.all([chk('BOONCHU52'), chk('BOONCHU53', 'unlim3')]);
+      ok('a wrong code, or the code on another package, is refused', w.status === 409 && w.body.promoError === 'wrong'
+        && o3.status === 409 && o3.body.promoError === 'product');
+      clock = Date.parse('2026-12-07T00:00:00+07:00');
+      const c6 = await chk('BOONCHU53'), b6 = await buy('bday.late@example.com');
+      ok('from midnight on 7 Dec the code is over: neither the check nor an order takes it', c6.body.promoError === 'closed'
+        && b6.status === 409 && b6.body.promoError === 'closed', JSON.stringify([c6.body, b6.body]));
+      clock = Date.parse('2026-12-06T23:59:30+07:00');
+
+      // A new student: the month starts on 7 Dec.
+      const mailN = mail.length;
+      const n1 = await buy('bday.new@example.com');
+      const n1row = await one('SELECT * FROM bkk_orders WHERE id=$1', [n1.body.order && n1.body.order.id]);
+      ok('an order with the code: 53% off, the fee and VAT on that, the code kept on the order', n1.status === 200
+        && n1.body.order.amount === base + fee + vat && n1.body.order.promo.code === 'BOONCHU53' && n1row.promo === 'BOONCHU53'
+        && n1row.base_thb === base && n1row.fee_thb === fee && n1row.vat_thb === vat, JSON.stringify([n1.body, n1row]));
+      const t1 = await turnOn(n1.body.order.id);
+      const p1 = await passOf(n1.body.order.id);
+      ok('paid, a new student\'s month runs from 7 Dec, its start fixed', t1.status === 200 && p1.f === '2026-12-07'
+        && p1.u === '2027-01-06' && p1.start_fixed === true, JSON.stringify([t1.body, p1]));
+      await until(() => mail.slice(mailN).some(m => m.to === 'bday.new@example.com' && m.tag === 'receipt'));
+      const rc = mail.slice(mailN).find(m => m.to === 'bday.new@example.com' && m.tag === 'receipt');
+      ok('...and the receipt says when it runs and names the code', !!rc && rc.text.includes('runs from Mon 7 Dec 2026 to Wed 6 Jan 2027')
+        && rc.text.includes('Birthday code BOONCHU53: 53% off'), rc && rc.text);
+      const again = await buy('bday.new@example.com');
+      ok('the same email cannot use it again: one per person', again.status === 409 && again.body.promoError === 'used', JSON.stringify(again.body));
+      const ords = (await J('/api/bkk/admin/orders?limit=2000', { headers: ADMIN })).body.orders || [];
+      ok('Payments shows the code on its order', (ords.find(o => o.id === n1.body.order.id) || {}).promo === 'BOONCHU53');
+
+      // A student with a live pass: the month comes after it.
+      const act = await post('/api/bkk/admin/passes', { name: 'Bday Active', email: 'bday.active@example.com', productCode: 'unlim1',
+        validFrom: '2026-11-21', validUntil: '2026-12-20', source: 'manual' }, ADMIN);
+      const mailA = mail.length;
+      const a1 = await buy('bday.active@example.com');
+      await turnOn(a1.body.order.id);
+      const pa = await passOf(a1.body.order.id);
+      ok("an active member's month starts the day after the membership ends, fixed, whether or not they come that day (Boonchu, 4 Dec 2026)",
+        act.status === 200 && pa.f === '2026-12-21' && pa.u === '2027-01-20' && pa.start_fixed === true, JSON.stringify([act.body, pa]));
+      await until(() => mail.slice(mailA).some(m => m.to === 'bday.active@example.com' && m.tag === 'receipt'));
+      const rcA = mail.slice(mailA).find(m => m.to === 'bday.active@example.com' && m.tag === 'receipt');
+      ok('...and the receipt gives those dates', !!rcA && rcA.text.includes('runs from Mon 21 Dec 2026 to Wed 20 Jan 2027'), rcA && rcA.text);
+      // A freeze of that membership later moves the month along; an early unfreeze brings it back.
+      const memA = await one(`SELECT id FROM bkk_passes WHERE member_id=(SELECT member_id FROM bkk_orders WHERE id=$1) AND order_id IS DISTINCT FROM $1`, [a1.body.order.id]);
+      const frA = await post(`/api/bkk/admin/passes/${memA.id}/freeze`, { days: 14, reason: 'travel' }, ADMIN);
+      const paF = await passOf(a1.body.order.id);
+      ok('...the member freezes 14 days: the month moves 14 days later with it', frA.status === 200
+        && paF.f === '2027-01-04' && paF.u === '2027-02-03' && paF.start_fixed === true, JSON.stringify(paF));
+      const ufA = await post(`/api/bkk/admin/passes/${memA.id}/unfreeze`, {}, ADMIN);
+      const paU = await passOf(a1.body.order.id);
+      ok('...unfrozen at once: the days come back, and the month is back on the day after the membership',
+        ufA.status === 200 && paU.f === '2026-12-21' && paU.u === '2027-01-20' && !('back_days' in ufA.body.pass), JSON.stringify([ufA.body, paU]));
+      // A double tap on Unfreeze hands nothing back twice.
+      await post(`/api/bkk/admin/passes/${memA.id}/freeze`, { days: 10, reason: 'travel' }, ADMIN);
+      const holdRow = await pool.connect();
+      await holdRow.query('BEGIN');
+      await holdRow.query('SELECT 1 FROM bkk_passes WHERE id=$1 FOR UPDATE', [memA.id]);
+      const ufBoth = Promise.all([post(`/api/bkk/admin/passes/${memA.id}/unfreeze`, {}, ADMIN), post(`/api/bkk/admin/passes/${memA.id}/unfreeze`, {}, ADMIN)]);
+      await until(async () => (await one(`SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE '%frozen_until AS fu%'`)).n >= 2, 5000);
+      await holdRow.query('COMMIT'); holdRow.release();
+      const [uf1, uf2] = await ufBoth;
+      const memEnd = (await one(`SELECT to_char(valid_until,'YYYY-MM-DD') AS u FROM bkk_passes WHERE id=$1`, [memA.id])).u;
+      ok('...two Unfreeze taps at once: one goes through, the other is refused, and the days come back once',
+        [uf1.status, uf2.status].sort().join() === '200,409' && memEnd === '2026-12-20' && (await passOf(a1.body.order.id)).f === '2026-12-21',
+        JSON.stringify([uf1.status, uf2.status, memEnd]));
+      // Goodwill days on the membership push the month along; a membership made void lets it start on 7 Dec.
+      await post(`/api/bkk/admin/passes/${memA.id}/extend`, { days: 7, reason: 'goodwill' }, ADMIN);
+      const paX = await passOf(a1.body.order.id);
+      ok('...7 goodwill days added to the membership: the month starts 7 days later', paX.f === '2026-12-28' && paX.u === '2027-01-27', JSON.stringify(paX));
+      // Any other change to a date (here straight in the database): the sweep puts the month back on its rule.
+      await pool.query(`UPDATE bkk_passes SET valid_until='2026-12-25' WHERE id=$1`, [memA.id]);
+      const sw = await watch.promoRealignSweep();
+      ok('...a date changed some other way: the 10-minute sweep puts the month the day after again', sw.moved >= 1
+        && (await passOf(a1.body.order.id)).f === '2026-12-26', JSON.stringify(sw));
+      await post(`/api/bkk/admin/passes/${memA.id}/void`, { reason: 'refund' }, ADMIN);
+      const paV = await passOf(a1.body.order.id);
+      ok('...the membership made void: the month starts on 7 Dec', paV.f === '2026-12-07' && paV.u === '2027-01-06', JSON.stringify(paV));
+      // A membership ending on 7 Dec itself: the month starts on 8 Dec.
+      await post('/api/bkk/admin/passes', { name: 'Bday Seventh', email: 'bday.seventh@example.com', productCode: 'unlim1',
+        validFrom: '2026-11-08', validUntil: '2026-12-07', source: 'manual' }, ADMIN);
+      const s7 = await buy('bday.seventh@example.com');
+      await turnOn(s7.body.order.id);
+      ok('a membership still running on 7 Dec (its last day): the month starts on 8 Dec', (await passOf(s7.body.order.id)).f === '2026-12-08');
+      // A 1-year member: the month starts the day after the year ends.
+      await post('/api/bkk/admin/passes', { name: 'Bday Year', email: 'bday.year@example.com', productCode: 'unlim1',
+        validFrom: '2026-11-21', validUntil: '2027-11-20', source: 'manual' }, ADMIN);
+      const y1 = await buy('bday.year@example.com');
+      await turnOn(y1.body.order.id);
+      const py = await passOf(y1.body.order.id);
+      ok('a 1-year member: the month starts the day after the year ends', py.f === '2027-11-21' && py.start_fixed === true, JSON.stringify(py));
+      // A 1-year member who also holds a class pack that ends long before: still the day after the year.
+      await post('/api/bkk/admin/passes', { name: 'Bday YearPack', email: 'bday.yearpack@example.com', productCode: 'unlim1',
+        validFrom: '2026-11-21', validUntil: '2027-11-20', source: 'manual' }, ADMIN);
+      await post('/api/bkk/admin/passes', { email: 'bday.yearpack@example.com', name: 'Bday YearPack', productCode: 'pack8',
+        validFrom: '2026-12-01', validUntil: '2027-01-30', source: 'manual' }, ADMIN);
+      const ypMail = mail.length;
+      const yp1 = await buy('bday.yearpack@example.com');
+      await turnOn(yp1.body.order.id);
+      await until(() => mail.slice(ypMail).some(m => m.to === 'bday.yearpack@example.com' && m.tag === 'receipt'));
+      const ypRc = mail.slice(ypMail).find(m => m.to === 'bday.yearpack@example.com' && m.tag === 'receipt');
+      ok('...with a class pack too (it ends before the year does): still the day after the year, and no class-pack line on the receipt',
+        (await passOf(yp1.body.order.id)).f === '2027-11-21' && !!ypRc && !ypRc.text.includes('class pack'), ypRc && ypRc.text);
+      // A package bought after the month, dated after it, never pushes it.
+      const rn = await post('/api/bkk/admin/passes', { name: 'Bday Renew', email: 'bday.renew@example.com', productCode: 'unlim1',
+        validFrom: '2026-11-21', validUntil: '2026-12-20', source: 'manual' }, ADMIN);
+      const rn1 = await buy('bday.renew@example.com');
+      await turnOn(rn1.body.order.id);
+      await post('/api/bkk/admin/passes', { email: 'bday.renew@example.com', name: 'Bday Renew', productCode: 'unlim1',
+        validFrom: '2027-01-21', validUntil: '2027-02-20', source: 'manual' }, ADMIN);
+      await watch.promoRealignSweep();
+      ok('a renewal bought after the month and dated after it does not push the month', rn.status === 200
+        && (await passOf(rn1.body.order.id)).f === '2026-12-21', JSON.stringify(await passOf(rn1.body.order.id)));
+      // Days staff add to the month itself stay when it moves.
+      await post(`/api/bkk/admin/passes/${(await one('SELECT id FROM bkk_passes WHERE order_id=$1', [rn1.body.order.id])).id}/extend`, { days: 7, reason: 'closed days' }, ADMIN);
+      const rnMem = await one(`SELECT id FROM bkk_passes WHERE member_id=(SELECT member_id FROM bkk_orders WHERE id=$1) ORDER BY id LIMIT 1`, [rn1.body.order.id]);
+      await post(`/api/bkk/admin/passes/${rnMem.id}/extend`, { days: 3, reason: 'goodwill' }, ADMIN);
+      const prn = await passOf(rn1.body.order.id);
+      ok('...7 days added to the month, then 3 to the membership: the month moves 3 days and keeps its 7 extra days',
+        prn.f === '2026-12-24' && prn.u === '2027-01-30', JSON.stringify(prn));
+      // A class pack still going: the month is dated the day after its last day, and the day after its last class
+      // once it is used up (Boonchu: the day after the package ends).
+      const PE = addY(T0, 55);
+      await post('/api/bkk/admin/passes', { name: 'Bday Pack', email: 'bday.pack@example.com', productCode: 'pack8',
+        validFrom: '2026-12-01', validUntil: PE, source: 'manual' }, ADMIN);
+      const kMail = mail.length;
+      const k1 = await buy('bday.pack@example.com');
+      await turnOn(k1.body.order.id);
+      const pk = await passOf(k1.body.order.id);
+      ok('with a class pack still going, the month starts the day after the pack\u2019s last day, fixed',
+        pk.f === addY(PE, 1) && pk.u === addY(PE, 31) && pk.start_fixed === true, JSON.stringify([PE, pk]));
+      await until(() => mail.slice(kMail).some(m => m.to === 'bday.pack@example.com' && m.tag === 'receipt'));
+      const kRc = mail.slice(kMail).find(m => m.to === 'bday.pack@example.com' && m.tag === 'receipt');
+      ok('...the receipt gives those dates and says using the pack up sooner starts it sooner', !!kRc
+        && kRc.text.includes('runs from ') && kRc.text.includes('If you use up your class pack before then, it can start sooner'), kRc && kRc.text);
+      const kMem = await one(`SELECT p.id, m.code FROM bkk_passes p JOIN bkk_members m ON m.id=p.member_id
+        WHERE p.member_id=(SELECT member_id FROM bkk_orders WHERE id=$1) AND p.order_id IS DISTINCT FROM $1`, [k1.body.order.id]);
+      await pool.query('UPDATE bkk_passes SET credits_used=credits_total-1 WHERE id=$1', [kMem.id]);
+      const kCls = (await classesIn(addY(T0, 2), addY(T0, 20)))[0];
+      const kBk = kCls && await post('/api/bkk/bookings', { memberCode: kMem.code, slotId: kCls.slotId, date: kCls.date }, ADMIN);
+      const pk2 = await passOf(k1.body.order.id);
+      ok('...its last class taken (booked for a later day): the month moves to the day after that class at once', kBk && kBk.status === 200
+        && (await one('SELECT pass_id FROM bkk_bookings WHERE id=$1', [kBk.body.booking && kBk.body.booking.id])).pass_id === kMem.id
+        && pk2.f === dayAfterOf(kCls.date) && pk2.start_fixed === true, JSON.stringify([kBk && kBk.body, pk2]));
+      const kCx = await post(`/api/bkk/bookings/${kBk.body.booking.id}/cancel`, { memberCode: kMem.code });
+      await watch.promoRealignSweep();
+      const pk3 = await passOf(k1.body.order.id);
+      ok('...that class cancelled (the class comes back): the month goes back to the day after the pack\u2019s last day',
+        kCx.status === 200 && pk3.f === addY(PE, 1) && pk3.u === addY(PE, 31), JSON.stringify([kCx.body, pk3]));
+      const kBk2 = await post('/api/bkk/bookings', { memberCode: kMem.code, slotId: kCls.slotId, date: kCls.date }, ADMIN);
+      const clockK = clock;
+      clock = Date.parse(kCls.date + 'T00:05:00+07:00');
+      await watch.promoRealignSweep(); await watch.promoRealignSweep();
+      const pk4 = await passOf(k1.body.order.id);
+      clock = Date.parse(dayAfterOf(kCls.date) + 'T00:05:00+07:00');
+      await watch.promoRealignSweep();
+      const pk5 = await passOf(k1.body.order.id);
+      clock = clockK;
+      ok('...booked again: the day after that class, and sweeps on the class day and the day after never pull it earlier',
+        kBk2.status === 200 && pk4.f === dayAfterOf(kCls.date) && pk5.f === dayAfterOf(kCls.date), JSON.stringify([pk4, pk5]));
+      // A pack frozen and unfrozen: the month follows its last day.
+      await post('/api/bkk/admin/passes', { name: 'Bday PackFz', email: 'bday.packfz@example.com', productCode: 'pack8',
+        validFrom: '2026-12-01', validUntil: '2027-01-30', source: 'manual' }, ADMIN);
+      const kf1 = await buy('bday.packfz@example.com');
+      await turnOn(kf1.body.order.id);
+      const kfPack = await one(`SELECT id FROM bkk_passes WHERE member_id=(SELECT member_id FROM bkk_orders WHERE id=$1)
+        AND order_id IS DISTINCT FROM $1`, [kf1.body.order.id]);
+      await post(`/api/bkk/admin/passes/${kfPack.id}/freeze`, { days: 14, reason: 'travel' }, ADMIN);
+      const pkf1 = await passOf(kf1.body.order.id);
+      await post(`/api/bkk/admin/passes/${kfPack.id}/unfreeze`, {}, ADMIN);
+      const pkf2 = await passOf(kf1.body.order.id);
+      ok('a class pack frozen 14 days moves the month 14 days later, and unfrozen at once moves it back',
+        pkf1.f === '2027-02-14' && pkf2.f === '2027-01-31' && pkf2.u === '2027-03-02', JSON.stringify([pkf1, pkf2]));
+      // A class booked on the month, then days added to the membership: the class goes onto the membership, the month moves.
+      const rhCls = (await classesIn(addY(T0, 8), addY(T0, 20)))[0], RM = rhCls && rhCls.date;
+      const rhM = await post('/api/bkk/admin/passes', { name: 'Bday Rehome', email: 'bday.rehome@example.com', productCode: 'unlim1',
+        validFrom: addY(RM, -30), validUntil: addY(RM, -1), source: 'manual' }, ADMIN);
+      const rh1 = await buy('bday.rehome@example.com');
+      await turnOn(rh1.body.order.id);
+      const rhBk = rhCls && await post('/api/bkk/bookings', { memberCode: rhM.body.member.code, slotId: rhCls.slotId, date: rhCls.date }, ADMIN);
+      const rhPass = await one('SELECT id FROM bkk_passes WHERE order_id=$1', [rh1.body.order.id]);
+      const rhOn = rhBk && (await one('SELECT pass_id FROM bkk_bookings WHERE id=$1', [rhBk.body.booking.id])).pass_id;
+      const rhMemId = (await one(`SELECT id FROM bkk_passes WHERE member_id=(SELECT member_id FROM bkk_orders WHERE id=$1)
+        AND order_id IS DISTINCT FROM $1`, [rh1.body.order.id])).id;
+      await post(`/api/bkk/admin/passes/${rhMemId}/extend`, { days: 3, reason: 'closed days' }, ADMIN);
+      const prh = await passOf(rh1.body.order.id);
+      const rhAfter = rhBk && (await one('SELECT pass_id FROM bkk_bookings WHERE id=$1', [rhBk.body.booking.id])).pass_id;
+      ok('a class booked on the month, then 3 days added to the membership: the class moves onto the membership and the month starts 3 days later',
+        rhBk && rhBk.status === 200 && rhOn === rhPass.id && rhAfter === rhMemId && prh.f === addY(RM, 3) && prh.u === addY(RM, 33),
+        JSON.stringify([rhBk && rhBk.body, rhOn, rhAfter, prh]));
+      // A class on the month falls inside a freeze of the membership: it has nowhere to go, so the month stays and staff are told.
+      const stCls = (await classesIn(addY(T0, 8), addY(T0, 20)))[0], SM = stCls && stCls.date;
+      const stM = await post('/api/bkk/admin/passes', { name: 'Bday Stuck', email: 'bday.stuck@example.com', productCode: 'unlim1',
+        validFrom: addY(SM, -30), validUntil: addY(SM, -1), source: 'manual' }, ADMIN);
+      const st1 = await buy('bday.stuck@example.com');
+      await turnOn(st1.body.order.id);
+      const stBk = await post('/api/bkk/bookings', { memberCode: stM.body.member.code, slotId: stCls.slotId, date: SM }, ADMIN);
+      const stMem = (await one('SELECT id FROM bkk_passes WHERE member_id=(SELECT id FROM bkk_members WHERE code=$1) ORDER BY id LIMIT 1',
+        [stM.body.member.code])).id;
+      const realDay = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+      const stDays = Math.round((Date.parse(SM) - Date.parse(realDay)) / 86400e3) + 1;
+      const stFz = await post(`/api/bkk/admin/passes/${stMem}/freeze`, { days: stDays, reason: 'injury' }, ADMIN);
+      const pst = await passOf(st1.body.order.id);
+      ok('a class booked on the month inside a freeze of the membership: the month stays put and staff are told once',
+        stBk.status === 200 && stFz.status === 200 && pst.f === SM
+        && await until(async () => (await one(`SELECT count(*)::int AS n FROM bkk_pay_alerts WHERE order_id=$1 AND kind='promo-stuck'`,
+          [st1.body.order.id])).n === 1), JSON.stringify([stBk.body, stFz.body, pst]));
+      // Realigning waits for the member's lock, the one takeSeat holds while it picks a pass.
+      const stMemberId = (await one('SELECT id FROM bkk_members WHERE code=$1', [stM.body.member.code])).id;
+      const lk = await pool.connect();
+      await lk.query('BEGIN');
+      await lk.query('SELECT pg_advisory_xact_lock($1::int, $2::int)', [-53, stMemberId]);
+      let swDone = false;
+      const swP = watch.promoRealignSweep().then(() => { swDone = true; });
+      await wait(400);
+      const swWaited = !swDone;
+      await lk.query('COMMIT'); lk.release();
+      await swP;
+      ok('...a realign waits for the lock a booking of the same student holds', swWaited && swDone);
+      // A membership she held before the sale but entered after it (a Rezerv import, a corrected grant) still counts.
+      await buy('bday.late@example.com').then(r => turnOn(r.body.order.id).then(() => r)).then(async lt => {
+        const p0 = await passOf(lt.body.order.id);
+        await post('/api/bkk/admin/passes', { email: 'bday.late@example.com', name: 'Bday late', productCode: 'unlim1',
+          validFrom: '2026-12-01', validUntil: '2026-12-31', source: 'manual' }, ADMIN);
+        await watch.promoRealignSweep();
+        const p1 = await passOf(lt.body.order.id);
+        ok('a membership she held before the sale but entered after it still counts: the month moves to the day after it',
+          p0.f === '2026-12-07' && p1.f === '2027-01-01' && p1.u === '2027-01-31', JSON.stringify([p0, p1]));
+      });
+      // A frozen pass is never booked on: the month is dated the day after its (moved) end, fixed.
+      const fz = await post('/api/bkk/admin/passes', { name: 'Bday Frozen', email: 'bday.frozen@example.com', productCode: 'unlim1',
+        validFrom: '2026-11-15', validUntil: '2026-12-14', source: 'manual' }, ADMIN);
+      const fzPass = await one(`SELECT id FROM bkk_passes WHERE member_id=(SELECT id FROM bkk_members WHERE code=$1)`, [fz.body.member.code]);
+      const frz = await post(`/api/bkk/admin/passes/${fzPass.id}/freeze`, { days: 14, reason: 'travel' }, ADMIN);
+      const fzEnd = (await one(`SELECT to_char(valid_until,'YYYY-MM-DD') AS u FROM bkk_passes WHERE id=$1`, [fzPass.id])).u;
+      const f1 = await buy('bday.frozen@example.com');
+      await turnOn(f1.body.order.id);
+      const pf = await passOf(f1.body.order.id);
+      const dayAfter = new Date(Date.parse(fzEnd + 'T12:00:00Z') + 86400e3).toISOString().slice(0, 10);
+      ok('with a frozen pass held, the month starts the day after its end, fixed (a booking meanwhile is refused, not started early)',
+        frz.status === 200 && pf.f === dayAfter && pf.start_fixed === true, JSON.stringify([frz.body, fzEnd, pf]));
+      // A membership not started yet, frozen: the month waits for it.
+      const fw = await post('/api/bkk/admin/passes', { name: 'Bday FrozenWait', email: 'bday.frzwait@example.com', productCode: 'unlim1', source: 'manual' }, ADMIN);
+      const fwPass = await one(`SELECT id FROM bkk_passes WHERE member_id=(SELECT id FROM bkk_members WHERE code=$1)`, [fw.body.member.code]);
+      const fwFz = await post(`/api/bkk/admin/passes/${fwPass.id}/freeze`, { days: 10, reason: 'injury' }, ADMIN);
+      const fw1 = await buy('bday.frzwait@example.com');
+      await turnOn(fw1.body.order.id);
+      const pfw = await passOf(fw1.body.order.id);
+      ok('a membership not started yet and frozen: the month waits for it, undated', fwFz.status === 200
+        && pfw.f === null && pfw.start_fixed === false, JSON.stringify([fwFz.body, pfw]));
+      const fwCls = (await classesIn(addY(T0, 2), addY(T0, 20)))[0];
+      const fwBk = await post('/api/bkk/bookings', { memberCode: fw.body.member.code, slotId: fwCls.slotId, date: fwCls.date }, ADMIN);
+      const pfw2 = await passOf(fw1.body.order.id);
+      ok('...a class booked meanwhile is refused, and the month is not started by it', fwBk.status !== 200
+        && pfw2.f === null && pfw2.start_fixed === false, JSON.stringify([fwBk.body, pfw2]));
+      // A pass that ends before 7 Dec: still 7 Dec.
+      await post('/api/bkk/admin/passes', { name: 'Bday Ends', email: 'bday.ends@example.com', productCode: 'unlim1',
+        validFrom: '2026-11-06', validUntil: '2026-12-06', source: 'manual' }, ADMIN);
+      const e1 = await buy('bday.ends@example.com');
+      await turnOn(e1.body.order.id);
+      const pe = await passOf(e1.body.order.id);
+      ok('a pass ending on the day of the code (before 7 Dec): the month still starts on 7 Dec', pe.f === '2026-12-07' && pe.u === '2027-01-06', JSON.stringify(pe));
+      // A pass bought but not started: the month waits behind it, undated.
+      await post('/api/bkk/admin/passes', { name: 'Bday Waiting', email: 'bday.wait@example.com', productCode: 'unlim1', source: 'manual' }, ADMIN);
+      const q1 = await buy('bday.wait@example.com');
+      await turnOn(q1.body.order.id);
+      const pq = await passOf(q1.body.order.id);
+      ok('with a membership bought but not started, the month waits behind it, undated (dated the day after it ends)',
+        pq.f === null && pq.u === null && pq.start_fixed === false, JSON.stringify(pq));
+      const wMe = (await J('/api/bkk/me/' + (await one(`SELECT code FROM bkk_members WHERE id=(SELECT member_id FROM bkk_orders WHERE id=$1)`,
+        [q1.body.order.id])).code)).body;
+      ok('...My account says it starts the day after the pass held now ends (not at the first class)',
+        (wMe.passes || []).filter(p => p.afterPass).length === 1 && (wMe.passes || []).filter(p => !p.validFrom && !p.afterPass).length === 1,
+        JSON.stringify(wMe.passes));
+      // Classes booked out of order: the membership's first class dates it, the month goes the day after it,
+      // and an earlier class moves both (the month never runs alongside the membership).
+      const wsch = await classesIn(addY(T0, 2), addY(T0, 20));
+      const wD2 = wsch[wsch.length - 1], wD1 = wsch.find(c => wD2 && c.date < wD2.date);
+      const wCode = (await one(`SELECT code FROM bkk_members WHERE id=(SELECT member_id FROM bkk_orders WHERE id=$1)`, [q1.body.order.id])).code;
+      const wMem = () => one(`SELECT to_char(valid_from,'YYYY-MM-DD') AS f, to_char(valid_until,'YYYY-MM-DD') AS u FROM bkk_passes
+        WHERE member_id=(SELECT member_id FROM bkk_orders WHERE id=$1) AND order_id IS DISTINCT FROM $1`, [q1.body.order.id]);
+      if (wD1 && wD2) {
+        const bk2 = await post('/api/bkk/bookings', { memberCode: wCode, slotId: wD2.slotId, date: wD2.date }, ADMIN);
+        const m2 = await wMem(), p2 = await passOf(q1.body.order.id);
+        ok('...the membership\u2019s first class dates it, and the month is dated the day after it ends', bk2.status === 200
+          && m2.f === wD2.date && p2.f === dayAfterOf(m2.u) && p2.start_fixed === true, JSON.stringify([bk2.body, m2, p2]));
+        const bk1 = await post('/api/bkk/bookings', { memberCode: wCode, slotId: wD1.slotId, date: wD1.date }, ADMIN);
+        const m1 = await wMem(), p1 = await passOf(q1.body.order.id);
+        ok('...an earlier class then moves the membership earlier, and the month with it', bk1.status === 200
+          && m1.f === wD1.date && p1.f === dayAfterOf(m1.u), JSON.stringify([bk1.body, m1, p1]));
+      } else ok('...(no two classes in the next 2 weeks to book for this check)', false, JSON.stringify(wsch.map(c => c.date)));
+
+      // Two tries made before either was paid, both paid: both months are kept, and Boonchu is told.
+      const d1 = await buy('bday.twice@example.com'), d2 = await buy('bday.twice@example.com');
+      await turnOn(d1.body.order.id);
+      const d2a = await turnOn(d2.body.order.id), d2b = await turnOn(d2.body.order.id, { confirm: true });
+      ok('a second paid try of the code by one student: staff are asked first, then both months stay and the double is flagged',
+        d2a.status === 409 && d2b.status === 200 && (await one(`SELECT count(*)::int AS n FROM bkk_passes p JOIN bkk_orders o ON o.id=p.order_id
+          WHERE o.promo='BOONCHU53' AND o.member_id=(SELECT member_id FROM bkk_orders WHERE id=$1)`, [d1.body.order.id])).n === 2
+        && await until(async () => (await one(`SELECT count(*)::int AS n FROM bkk_pay_alerts WHERE order_id=$1 AND kind='promo-twice'`, [d2.body.order.id])).n === 1),
+        JSON.stringify([d2a.body, d2b.body]));
+
+      // A start set by the code is never moved earlier by a class booked before it.
+      const sch = (await J('/api/bkk/schedule?days=14', { headers: ADMIN })).body.classes || [];
+      const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+      const cls = sch.filter(c => !c.isOnline && c.date > today && c.seatsLeft > 0).pop();
+      const fx = await post('/api/bkk/admin/passes', { name: 'Bday Fixed', email: 'bday.fixed@example.com', productCode: 'unlim1', source: 'manual' }, ADMIN);
+      const later = new Date(Date.parse(cls.date + 'T12:00:00Z') + 3 * 86400e3).toISOString().slice(0, 10);
+      await pool.query(`UPDATE bkk_passes SET valid_from=$2::date, valid_until=$2::date + valid_days, start_fixed=true
+        WHERE member_id=(SELECT id FROM bkk_members WHERE code=$1)`, [fx.body.member.code, later]);
+      const early = await post('/api/bkk/bookings', { memberCode: fx.body.member.code, slotId: cls.slotId, date: cls.date });
+      await pool.query(`UPDATE bkk_passes SET start_fixed=false WHERE member_id=(SELECT id FROM bkk_members WHERE code=$1)`, [fx.body.member.code]);
+      const moved = await post('/api/bkk/bookings', { memberCode: fx.body.member.code, slotId: cls.slotId, date: cls.date });
+      ok('a pass whose start the code set is not moved earlier by a class booked before it (one without the mark still is)',
+        early.status !== 200 && /starts on/.test(early.body.error || '') && moved.status === 200, JSON.stringify([early.body, moved.body]));
+    } finally {
+      clock = clockWas;
+      await pool.query('DELETE FROM bkk_settings WHERE key = ANY($1::text[])', [KEYS]);
+      for (const r of keysWas) await pool.query('INSERT INTO bkk_settings (key,value) VALUES ($1,$2)', [r.key, JSON.stringify(r.value)]);
     }
   }
 

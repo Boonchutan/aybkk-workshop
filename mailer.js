@@ -72,6 +72,8 @@ async function sendMail({ to, subject, html, text, tag }) {
 // is the fallback for any language we do not have yet.
 
 const baht = n => '฿' + Number(n || 0).toLocaleString('en-US');
+// 'YYYY-MM-DD' as "Mon 7 Dec 2026".
+const day = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace(',', '');
 const esc = s => String(s ?? '').replace(/[&<>"]/g,
   c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -96,11 +98,17 @@ const TEMPLATES = {
     // Bangkok time. booked false: the class was cancelled or over by the time
     // the payment came through, so the student must not travel to it.
     // agreement: { version, link } once the student agreement is on and this profile signed it.
-    en: ({ name, product, amount, base, fee, vat, refno, link, cls, agreement }) => ({
+    // starts: { from, until, pack } when the purchase set the pass's dates (the birthday code; pack: a class pack
+    // set them, and using it up sooner starts the month sooner); promo: { code, pct }.
+    // queued: the month waits behind a pass the student holds that has not started yet (the birthday code).
+    en: ({ name, product, amount, base, fee, vat, refno, link, cls, agreement, starts, queued, promo }) => ({
       subject: `Your AYBKK pass — ${product}`,
       text: [
         `Hello ${name},`, '',
-        `Your ${product} is active.`,
+        starts ? `Your ${product} runs from ${day(starts.from)} to ${day(starts.until)}.`
+          : queued ? `Your ${product} starts the day after the pass you hold now ends. That pass starts at your first class.` : `Your ${product} is active.`,
+        ...(starts && starts.pack ? ['If you use up your class pack before then, it can start sooner, on the day after your last class.'] : []),
+        ...(promo ? [`Birthday code ${promo.code}: ${promo.pct}% off. Thank you for celebrating with us.`] : []),
         ...(cls ? [cls.booked ? `You are booked into ${cls.name}, ${cls.when} (Bangkok time).`
           : `We could not book ${cls.name}, ${cls.when} (Bangkok time). Your ${product} is kept for another class, and the shala will contact you.`] : []),
         `Paid ${baht(amount)} (${baht(base)} + ${baht(fee)} online transaction fee + ${baht(vat)} VAT 7%).`,
@@ -114,7 +122,11 @@ const TEMPLATES = {
       ].join('\n'),
       html: shell(`
         <p>Hello ${esc(name)},</p>
-        <p>Your <b>${esc(product)}</b> is active.</p>
+        <p>${starts ? `Your <b>${esc(product)}</b> runs from <b>${esc(day(starts.from))}</b> to <b>${esc(day(starts.until))}</b>.`
+          : queued ? `Your <b>${esc(product)}</b> starts the day after the pass you hold now ends. That pass starts at your first class.`
+          : `Your <b>${esc(product)}</b> is active.`}${starts && starts.pack
+          ? ' If you use up your class pack before then, it can start sooner, on the day after your last class.' : ''}</p>
+        ${promo ? `<p>Birthday code <b>${esc(promo.code)}</b>: ${esc(promo.pct)}% off. Thank you for celebrating with us.</p>` : ''}
         ${cls ? (cls.booked ? `<p>You are booked into <b>${esc(cls.name)}</b>, ${esc(cls.when)} (Bangkok time).</p>`
           : `<p>We could not book <b>${esc(cls.name)}</b>, ${esc(cls.when)} (Bangkok time). Your ${esc(product)}
              is kept for another class, and the shala will contact you.</p>`) : ''}
@@ -136,6 +148,43 @@ const TEMPLATES = {
           <a href="${esc(agreement.link)}" style="color:#5c2160">AYBKK student agreement (${esc(agreement.version)})</a>.
           If someone else bought this for you, please read it before class.</p>` : ''}`),
     }),
+  },
+
+  // A bill paid (2 Dec 2026): something staff asked this student to pay, paid at the desk
+  // (via: cash, transfer, card) or online. No pass comes with it. link signs in once.
+  billReceipt: {
+    en: ({ name, item, amount, base, fee, vat, refno, via, link }) => {
+      const how = { cash: 'Cash at the shala', transfer: 'Bank transfer at the shala', card: 'Card at the shala' }[via] || 'Online';
+      return {
+        subject: `AYBKK receipt: ${item}`,
+        text: [
+          `Hello ${name},`, '',
+          `Thank you. We received your payment for ${item}.`,
+          `Paid ${baht(amount)} (${baht(base)}${fee ? ` + ${baht(fee)} online transaction fee` : ''} + ${baht(vat)} VAT 7%).`,
+          `Paid by: ${how}. Reference ${refno}.`, '',
+          `Your account: ${link}`,
+          'That link signs you in once.', '',
+          'See you in the shala.',
+        ].join('\n'),
+        html: shell(`
+          <p>Hello ${esc(name)},</p>
+          <p>Thank you. We received your payment for <b>${esc(item)}</b>.</p>
+          <table style="width:100%;font-size:14px;margin:16px 0">
+            <tr><td style="color:#6b5d70">For</td><td align="right">${esc(item)}</td></tr>
+            <tr><td style="color:#6b5d70">Price</td><td align="right">${baht(base)}</td></tr>
+            ${fee ? `<tr><td style="color:#6b5d70">Online transaction fee</td><td align="right">${baht(fee)}</td></tr>` : ''}
+            <tr><td style="color:#6b5d70">VAT 7%</td><td align="right">${baht(vat)}</td></tr>
+            <tr><td style="padding-top:8px"><b>Paid</b></td>
+                <td align="right" style="padding-top:8px"><b>${baht(amount)}</b></td></tr>
+            <tr><td style="color:#6b5d70">Paid by</td><td align="right">${esc(how)}</td></tr>
+            <tr><td style="color:#6b5d70">Reference</td><td align="right">${esc(refno)}</td></tr>
+          </table>
+          <p style="text-align:center;margin:22px 0">
+            <a href="${esc(link)}" style="background:#5c2160;color:#fdf7fa;text-decoration:none;
+               padding:12px 26px;border-radius:8px;display:inline-block;font-weight:600">My account</a></p>
+          <p style="font-size:13px;color:#6b5d70">That button signs you in once, on any phone.</p>`),
+      };
+    },
   },
 
   // A copy of the student agreement, as signed. text: that version's agreement in this
