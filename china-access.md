@@ -1,6 +1,6 @@
 # 🇨🇳 中国学员访问链接 / China Student Access
 
-> 最后更新 / Last updated: 2026-12-10 08:30 UTC
+> 最后更新 / Last updated: 2026-12-11 01:25 UTC
 
 ## 今日链接 / Today's Link
 
