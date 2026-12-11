@@ -9,3 +9,4 @@
 - Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
 - Inbox 07:08: 0 new, 0 hot. 3 older threads still show no reply.
 - 13:08 check-in: course prices still waiting (Sun 13 Dec 19:00, 2 days, default B). Carne 2 quiet leads open. No reminder due. Inbox 13:08: 0 new, 0 hot.
+- 19:08 check-in: course prices not repeated (nudged twice today; Sun 13 Dec 19:00, 2 days, default B). No reminder due since 13:08. No win reported; next step: answer the 2 web leads. Plato no post (paused, expected). Inbox 19:08: 0 new, 0 hot.
