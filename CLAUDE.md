@@ -139,6 +139,14 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   `/bandha` (December 2026, Boonchu's text, 1 Dec 2026) is an article page of its own: `public/bandha.html` on aybkk.net,
   `public/bandha-zh.html` on cn.aybkk.net (style `public/article.css`), both in the sitemap; each counts a `view` and its Book tap as page `theme` (`?src=`, default `bandha`, on the Chinese page `bandha-zh`; a src with an @ counts as the default).
   The English page's ไทย and RU links open `/book?src=bandha-th&lang=th#theme` (and `-ru`, `ru`): `/book` takes `?lang=` (en, th, zh, ru) and keeps it as the language button does.
+- **Getting here guide (Boonchu, 11 Dec 2026):** `/arrive` is `public/arrive.html` on aybkk.net and `public/arrive-zh.html` on
+  cn.aybkk.net (style `public/article.css`), both in the sitemap, linked from Find us on `/book` (`arriveBtn`, 4 languages; TH and
+  RU readers get the English page). Before you fly (30 days visa-free for Chinese passports, a visa before travel for longer
+  stays; TDAC; SIM; money), a Thai card for the driver, 5 ways from each airport (BKK, DMK), the last walk (Phrom Phong Exit 5,
+  never crossing Sukhumvit Road), safety and help numbers, and 31 numbered places (stay, coffee, food, shops) matching the map
+  `public/img/arrive-map-en.svg` / `-zh.svg`: a static SVG drawn from OpenStreetMap data (ODbL, credited on the map), so it loads
+  in China with no map service. Every fact was checked on 11 Dec 2026 against official or 2025-2026 sources; prices are ranges.
+  ZH needs a native check; the Thai driver card needs a Thai check.
 - **After paying on /book (Boonchu, 1 Dec 2026):** a box under "Book a class" (`#afterPay`, `drawAfter` in `public/bkk.html`)
   replaces the one popup. While pay/check says `pending` within 20 minutes of Pay it shows "Payment not confirmed yet" (a
   stopped or declined payment reads the same, so the box says both and can be closed; the jump to it happens once) and asks

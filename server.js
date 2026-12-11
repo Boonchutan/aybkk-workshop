@@ -297,6 +297,12 @@ app.get('/bandha', (req, res) => {
   const cn = String(req.headers.host || '').toLowerCase().startsWith('cn.');
   res.sendFile(path.join(__dirname, 'public', cn ? 'bandha-zh.html' : 'bandha.html'));
 });
+// Getting here from the airports, safety, stays, food and coffee near Soi 31 (Boonchu, 11 Dec 2026): English on
+// aybkk.net, Chinese on cn.aybkk.net. The map is a static SVG from OpenStreetMap, so it loads in China.
+app.get('/arrive', (req, res) => {
+  const cn = String(req.headers.host || '').toLowerCase().startsWith('cn.');
+  res.sendFile(path.join(__dirname, 'public', cn ? 'arrive-zh.html' : 'arrive.html'));
+});
 for (const [slug, file] of Object.entries({ ...ORIENTATION_SHORTCUTS, ...PAGE_SHORTCUTS })) {
   app.get('/' + slug, (req, res) => {
     if (fs.existsSync(path.join(__dirname, 'public', file))) {
@@ -2667,7 +2673,7 @@ app.get('/robots.txt', (req, res) => {
 });
 app.get('/sitemap.xml', (req, res) => {
   const urls = ['https://aybkk.net/', 'https://aybkk.net/start', 'https://aybkk.net/in-depth',
-    'https://aybkk.net/bandha', 'https://cn.aybkk.net/bandha'];
+    'https://aybkk.net/bandha', 'https://cn.aybkk.net/bandha', 'https://aybkk.net/arrive', 'https://cn.aybkk.net/arrive'];
   res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n') + '\n</urlset>\n');
 });
