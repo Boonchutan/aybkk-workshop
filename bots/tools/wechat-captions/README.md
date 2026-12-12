@@ -82,3 +82,13 @@ Job from Boonchu, 21 Nov 2026: take his clean (no-caption) Reel exports and burn
 - SDR full-range source (yuvj420p): wxcap2 keeps the range; H.264 crf 14 came out 295 MB for 36 s of 4K.
 - qa_blocks.py with the band 0.455 0.53 passed.
 - Independent checks: the visual check found nothing. The native check (B09 confirmed by a refuter) changed 髋就会被迫卷起来 to 骨盆就会被迫后倾: when Boonchu's English says "the hip curls" he means the pelvis tucking under. Lesson: translate "hip" by what moves (髋关节 for rotation, 骨盆 for tilt or tuck), never word for word. B12 ends on 髋关节, not a bare 髋.
+
+## Part 10 (12 Dec): "Drishti" reel (posted Reel Dg1CGZFhmPM, clean file "Drishti.mp4" in Drive, Social media post)
+- English: 1440x2560 24 fps, 65.9 s. Clean: 1440x2560 30 fps HEVC full range, 1974 frames, same timing (clean = ceil(1.25 x ref)).
+  Title "You know it... but always forget." in a white box the whole video; 11 captions appear whole, centred near the top;
+  "Aybkk.net" (mono font) from English frame 1479 to the end is only in the posted version, so it is drawn too (JetBrains Mono Regular, run_wx.py adds FONTS['mono']).
+- Caption frames were read by eye from bandmulti.py strips (refscan's segments follow picture cuts here, not text). inkbox.py gives each line's ink box.
+- Chinese sizes from the English (about 1.13 x): title 0.045 on a see-through white box, C01 0.038 (3 lines), most 0.0465, C07 0.043, C09 0.050, C11 0.040, ⋯⋯drishti 0.068 with 凝视点 0.046 under it.
+- Translation: 2 translators + strict reviewer. Title 道理都懂⋯⋯一上垫就忘. C08 shows the Sanskrit word big and the Chinese term 凝视点 under it.
+- Audio: the posted English has a music track (beat in the posted audio, not in the clean file). The clean file is room sound only, 16 dB quieter. Master = room sound +12 dB with limiter (-21 LUFS); music not copied (licence). Boonchu can add music in WeChat.
+- qa_blocks.py raw/clean.mp4 master spec 0.19 0.32: PASS.

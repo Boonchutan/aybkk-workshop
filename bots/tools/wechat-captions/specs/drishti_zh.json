@@ -1,0 +1,300 @@
+{
+ "src": "raw/clean.mp4",
+ "out": "build/Drishti ZH master.mp4",
+ "crf": 18,
+ "audio": {
+  "gain_db": 12,
+  "limit": 0.84
+ },
+ "defaults": {
+  "font": "body",
+  "size": 0.0465,
+  "stroke": 0.0,
+  "shadow": {
+   "dx": 0.045,
+   "dy": 0.06,
+   "blur": 0.035,
+   "alpha": 0.7
+  },
+  "line_gap": 1.2,
+  "align": "center",
+  "cx": 0.5
+ },
+ "blocks": [
+  {
+   "id": "title",
+   "layout": "道理都懂⋯⋯一上垫就忘",
+   "en": "You know it... but always forget.",
+   "states": [
+    {
+     "f0": 0,
+     "f1": 1974,
+     "text": "道理都懂⋯⋯一上垫就忘"
+    }
+   ],
+   "size": 0.045,
+   "stroke": 0,
+   "shadow": null,
+   "fill": "black",
+   "align": "center",
+   "cx": 0.5,
+   "cy": 0.1236,
+   "line_gap": 1.0,
+   "box": {
+    "fill": [
+     255,
+     255,
+     255,
+     185
+    ],
+    "padx": 0.55,
+    "pady": 0.42,
+    "radius": 0.3,
+    "per_line": true,
+    "desc_part": 0.3
+   }
+  },
+  {
+   "id": "C01",
+   "layout": "书上你都读过\n也知道这个体式\n眼睛该看哪里",
+   "en": "You can read about it,\nand know where\nthe eyes look in this asana.",
+   "states": [
+    {
+     "f0": 33,
+     "f1": 170,
+     "text": "书上你都读过\n也知道这个体式\n眼睛该看哪里"
+    }
+   ],
+   "size": 0.038,
+   "cy": 0.264,
+   "ref": [
+    26,
+    136
+   ]
+  },
+  {
+   "id": "C02",
+   "layout": "但你的眼睛还是记不住",
+   "en": "But your eyes still don't remember.",
+   "states": [
+    {
+     "f0": 170,
+     "f1": 290,
+     "text": "但你的眼睛还是记不住"
+    }
+   ],
+   "size": 0.0465,
+   "cy": 0.246,
+   "ref": [
+    136,
+    232
+   ]
+  },
+  {
+   "id": "C03",
+   "layout": "直到你亲自去练",
+   "en": "Until you do it.",
+   "states": [
+    {
+     "f0": 290,
+     "f1": 409,
+     "text": "直到你亲自去练"
+    }
+   ],
+   "size": 0.0465,
+   "cy": 0.246,
+   "ref": [
+    232,
+    327
+   ]
+  },
+  {
+   "id": "C04",
+   "layout": "人是靠做学会的\n靠亲身经历真实的那一刻",
+   "en": "Humans learn by doing.\nBy living the real moment.",
+   "states": [
+    {
+     "f0": 409,
+     "f1": 575,
+     "text": "人是靠做学会的\n靠亲身经历真实的那一刻"
+    }
+   ],
+   "size": 0.0465,
+   "cy": 0.232,
+   "ref": [
+    327,
+    460
+   ]
+  },
+  {
+   "id": "C05",
+   "layout": "所以我们的老师才忙个不停",
+   "en": "That's why our teacher is so busy here,",
+   "states": [
+    {
+     "f0": 575,
+     "f1": 738,
+     "text": "所以我们的老师才忙个不停"
+    }
+   ],
+   "size": 0.0465,
+   "cy": 0.251,
+   "ref": [
+    460,
+    590
+   ]
+  },
+  {
+   "id": "C06",
+   "layout": "挨个帮大家找准该看的地方",
+   "en": "guiding everyone where to look.",
+   "states": [
+    {
+     "f0": 738,
+     "f1": 914,
+     "text": "挨个帮大家找准该看的地方"
+    }
+   ],
+   "size": 0.0465,
+   "cy": 0.251,
+   "ref": [
+    590,
+    731
+   ]
+  },
+  {
+   "id": "C07",
+   "layout": "在阿斯汤加练习里\n眼睛定在一个点上，叫作⋯⋯",
+   "en": "Looking at one point\nin Ashtanga practice is called ..",
+   "states": [
+    {
+     "f0": 914,
+     "f1": 1063,
+     "text": "在阿斯汤加练习里\n眼睛定在一个点上，叫作⋯⋯"
+    }
+   ],
+   "size": 0.043,
+   "cy": 0.238,
+   "ref": [
+    731,
+    850
+   ]
+  },
+  {
+   "id": "C09",
+   "layout": "理论告诉你该看哪里",
+   "en": "Theory tells you where to look.",
+   "states": [
+    {
+     "f0": 1247,
+     "f1": 1374,
+     "text": "理论告诉你该看哪里"
+    }
+   ],
+   "size": 0.05,
+   "cy": 0.256,
+   "ref": [
+    997,
+    1099
+   ]
+  },
+  {
+   "id": "C10",
+   "layout": "练习让你的眼睛记住",
+   "en": "Practice makes your eyes remember.",
+   "states": [
+    {
+     "f0": 1374,
+     "f1": 1659,
+     "text": "练习让你的眼睛记住"
+    }
+   ],
+   "size": 0.0465,
+   "cy": 0.24,
+   "ref": [
+    1099,
+    1327
+   ]
+  },
+  {
+   "id": "C11",
+   "layout": "来和我们一起练习吧",
+   "en": "Come practise with us.",
+   "states": [
+    {
+     "f0": 1659,
+     "f1": 1974,
+     "text": "来和我们一起练习吧"
+    }
+   ],
+   "size": 0.04,
+   "cy": 0.231,
+   "ref": [
+    1327,
+    1580
+   ]
+  },
+  {
+   "id": "C08a",
+   "layout": "⋯⋯drishti",
+   "en": "..drishti.",
+   "states": [
+    {
+     "f0": 1063,
+     "f1": 1247,
+     "text": "⋯⋯drishti"
+    }
+   ],
+   "size": 0.068,
+   "cy": 0.235,
+   "ref": [
+    850,
+    997
+   ]
+  },
+  {
+   "id": "C08b",
+   "layout": "凝视点",
+   "en": "(Chinese term under drishti)",
+   "states": [
+    {
+     "f0": 1063,
+     "f1": 1247,
+     "text": "凝视点"
+    }
+   ],
+   "size": 0.046,
+   "cy": 0.282,
+   "ref": [
+    850,
+    997
+   ]
+  },
+  {
+   "id": "URL",
+   "layout": "Aybkk.net",
+   "en": "Aybkk.net",
+   "states": [
+    {
+     "f0": 1849,
+     "f1": 1974,
+     "text": "Aybkk.net"
+    }
+   ],
+   "font": "mono",
+   "size": 0.066,
+   "stroke": 0,
+   "shadow": {
+    "dx": 0,
+    "dy": 0.03,
+    "blur": 0.05,
+    "alpha": 0.3
+   },
+   "cy": 0.786,
+   "ref": [
+    1479,
+    1580
+   ]
+  }
+ ]
+}

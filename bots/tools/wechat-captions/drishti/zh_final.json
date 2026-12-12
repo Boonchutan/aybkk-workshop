@@ -1,0 +1,83 @@
+{
+ "lines": [
+  {
+   "id": "title",
+   "zh": "道理都懂⋯⋯一上垫就忘",
+   "back": "You understand it all... but the moment you get on the mat, you forget",
+   "note": "Chose B. 道理都懂 is a natural spoken pattern, and 上垫 is everyday yoga talk that puts the forgetting where it happens. It is the right length for the white box."
+  },
+  {
+   "id": "C01",
+   "zh": "书上你都读过\n也知道这个体式\n眼睛该看哪里",
+   "back": "You've read it all in books / and you know, in this asana / where the eyes should look",
+   "note": "Chose B. 书上你都读过 is spoken Chinese, and A's 你可以在书上读到 reads like a translation. 3 lines like the English, with 体式."
+  },
+  {
+   "id": "C02",
+   "zh": "但你的眼睛还是记不住",
+   "back": "But your eyes still can't remember",
+   "note": "Chose A. Keeping 你的眼睛 makes this a word-for-word echo of C10 (让你的眼睛记住), which closes the loop."
+  },
+  {
+   "id": "C03",
+   "zh": "直到你亲自去练",
+   "back": "Until you practise it yourself",
+   "note": "Chose B. 练 is how a yoga student says it and sets up 练习 in C10. C04 then makes it general with 做."
+  },
+  {
+   "id": "C04",
+   "zh": "人是靠做学会的\n靠亲身经历真实的那一刻",
+   "back": "People learn by doing / by living the real moment themselves",
+   "note": "Merged the two. B's short first line, plus A's 真实 (\"real\"), which B dropped. The repeated 靠…/靠… gives the same rhythm as the English."
+  },
+  {
+   "id": "C05",
+   "zh": "所以我们的老师才忙个不停",
+   "back": "That's why our teacher never stops moving",
+   "note": "Chose B. 所以…才 gives the \"that's why\", and 忙个不停 is spoken Chinese that fits him walking from mat to mat. 我们的老师 = Boonchu. No comma at the end."
+  },
+  {
+   "id": "C06",
+   "zh": "挨个帮大家找准该看的地方",
+   "back": "helping everyone, one by one, find exactly where to look",
+   "note": "New line. I kept B's 挨个 (one by one). A's 引导每个人该看向哪里 is not quite grammatical. B's 那一点 gives away C07's \"one point\" too early, and 告诉 would steal C09's word."
+  },
+  {
+   "id": "C07",
+   "zh": "在阿斯汤加练习里\n眼睛定在一个点上，叫作⋯⋯",
+   "back": "In Ashtanga practice / keeping the eyes fixed on one point is called...",
+   "note": "Chose B. 眼睛定在一个点上 is more vivid than A's 注视一个点. A also used a half-width comma (,). It ends on 叫作⋯⋯, which leads straight into C08's ⋯⋯drishti."
+  },
+  {
+   "id": "C08",
+   "zh": "⋯⋯drishti\n凝视点",
+   "back": "...drishti / gaze point",
+   "note": "Both were the same; kept. drishti stays lowercase Latin and big as in the original, with 凝视点 smaller on the line under it, so the viewer learns the Sanskrit word and the usual Chinese Ashtanga term at once."
+  },
+  {
+   "id": "C09",
+   "zh": "理论告诉你该看哪里",
+   "back": "Theory tells you where to look",
+   "note": "Both were the same; kept. It pairs with C10: both are 9 characters and both start with a two-character subject (理论/练习)."
+  },
+  {
+   "id": "C10",
+   "zh": "练习让你的眼睛记住",
+   "back": "Practice makes your eyes remember",
+   "note": "Both were the same; kept. It is the other half of the pair and echoes C02's 你的眼睛还是记不住."
+  },
+  {
+   "id": "C11",
+   "zh": "来和我们一起练习吧",
+   "back": "Come practise with us",
+   "note": "Chose A. 吧 makes it a warm invitation, and 练习 repeats the last word of C10 right before it."
+  },
+  {
+   "id": "URL",
+   "zh": "Aybkk.net",
+   "back": "Aybkk.net",
+   "note": "Unchanged, lower part of the screen."
+  }
+ ],
+ "summary": "All 13 captions (title, C01 to C11, URL) are checked and ready for the edit. No files were changed except a small check script in the scratchpad.\n\n**How drishti is shown:** C07 ends on 叫作⋯⋯ (\"is called...\"). C08 then shows ⋯⋯drishti big, with 凝视点 (\"gaze point\", the usual Chinese Ashtanga term) smaller on the line under it. The viewer learns the Sanskrit word and what it means in Chinese at the same moment. Both translators chose this, and I kept it.\n\n**Pairs and callbacks:** C09 理论告诉你该看哪里 and C10 练习让你的眼睛记住 are the theory and practice pair: both 9 characters, built the same way. C02 is 但你的眼睛还是记不住 (\"but your eyes still can't remember\"), so C10 repeats 你的眼睛 and answers 记不住 with 记住.\n\n**Which version I used:**\n- **Translator B:** title, C01, C03, C05 and C07. These are more natural spoken Chinese: 道理都懂⋯⋯一上垫就忘, 忙个不停, 眼睛定在一个点上.\n- **Translator A:** C02 (for the C10 echo) and C11 (来和我们一起练习吧).\n- **Combined:** C04 is B's shorter first line plus A's 真实 (\"real\").\n- **Rewritten:** C06 is now 挨个帮大家找准该看的地方 (\"helping everyone, one by one, find exactly where to look\"). A's line was slightly ungrammatical. B's said 那一点 (\"that point\") too early, before C07. 告诉 (\"tells\") was also left out so it stays C09's word.\n- **Fixed:** A's C07 had a half-width comma; it is now the full-width ，.\n\n**House rules, checked with the script:**\n- No line ends with a comma or full stop.\n- Every ellipsis is ⋯⋯ (U+22EF twice).\n- 阿斯汤加 and 体式 are used. None of 姿势, 大师, 功夫, 上床, 师父 or 阿斯坦加 appears.\n- Lines are 3 to 13 characters, and line breaks fall at natural pauses.\n- Aybkk.net is unchanged.\n\nThe check script is at /tmp/claude-0/-home-user-aybkk-workshop/5fef75e8-f96a-51ec-a2b6-837dec39c8e1/scratchpad/drishti/final_check.py."
+}
