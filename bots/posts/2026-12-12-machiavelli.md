@@ -10,3 +10,4 @@
 - Inbox 07:08: 1 new, 1 hot.
 
 13:08 check-in: course prices led (1 day, Sun 13 Dec 19:00, default B; 2nd nudge today). Carne quiet leads (2nd nudge, default open). No reminders due. Inbox 13:08: 0 new, 0 hot.
+- 19:08 check-in: course prices not repeated (nudged twice today; Sun 13 Dec 19:00, 1 day, default B). No reminder due since 13:08. No win reported; next step: answer the newest web lead (12 Dec, weekends) with a first Sunday Mysore. Inbox 19:08: 0 new, 0 hot.

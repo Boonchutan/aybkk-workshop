@@ -1,6 +1,6 @@
 # Machiavelli notebook
 
-Inbox last read: 2026-12-12T06:10:12.978Z
+Inbox last read: 2026-12-12T12:10:18.978Z
 
 ## Standing orders from Boonchu
 - 2026-11-08 BRAND COLOURS CHANGED (Boonchu picked "L1 Grande Galerie", the Louvre palette, for aybkk.net; PR on branch claude/louvre-palette, Neo): Louvre red #7E262E (hero band, headings), oxblood #5F1C23 (deep sections), honey parquet #D6A35C (buttons, offer bars; same hue as the new maple floor), limestone #F4EDE2 (page), soft brass #84621F (prices, gilt), pyramid steel blue #2F507F (links only). The old aubergine #3E1442 + mustard #F2C94C + pink is retired on the website. Posters, carousels, the timetable poster and the review QR card still use aubergine and gold: move them to the Louvre palette only after Boonchu says go for each piece. Small text rule from the same day: nothing under 15 px on the site; keep the grid.
@@ -358,3 +358,4 @@ Inbox last read: 2026-12-12T06:10:12.978Z
 - 2026-12-09 19:08: check-in. Course prices (Sun 13 Dec, 4 days) and Carne's 2 quiet leads not repeated (2 mentions today). No reminders due since 13:08. No win today; next step: answer the 2 LINE beginners (how to book) and book a first class. Inbox 19:08: 0 new.
 - 2026-12-11 13:08: check-in. Course prices led (2 days, default B; 2nd nudge today). Carne quiet leads (2nd nudge). No reminders due. Inbox 13:08: 0 new, 0 hot.
 - 2026-12-12 13:08: check-in. Course prices led (1 day, default B; 2nd nudge today). Carne quiet leads (2nd nudge, default open). No reminders due since 07:08. Inbox 13:08: 0 new, 0 hot.
+- 2026-12-12 19:08: check-in. Course prices and Carne's 2 quiet leads not repeated (2 mentions today). No reminders due since 13:08. No win today; next step: answer the 12 Dec web lead (weekends) with a first Sunday Mysore. Inbox 19:08: 0 new.
