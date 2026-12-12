@@ -102,3 +102,5 @@ Job from Boonchu, 21 Nov 2026: take his clean (no-caption) Reel exports and burn
 - Audio: posted = clean +18 dB (corr 0.99, no added music), so the master uses gain 18 dB with limiter 0.89 (-14.3 LUFS).
 - HDR: wxcap2r3 with hdr_range limited (caption white at 10-bit 940), HEVC Main10 HLG crf 18, 60 MB.
 - qa_blocks.py 0.19 0.33: all caption checks pass; it flags the title missing from 1227, which is on purpose.
+- Independent check: visual "ready" (timing exact, white at 940, -14.3 LUFS). Native, verified: C05 悬停在团身倒立 -> 停在团身手倒立 (悬停 is a drone word and needs a place; 手 makes it a handstand, not a headstand); C09 引导 -> 辅助 (Chinese Ashtanga students call a hands-on assist 辅助; 引导 leans to verbal guiding). Also taken: C03 具备几样东西 -> 这几样东西, C09 cy 0.259, URL size 0.042 (English width). Sent 12 Dec.
+- Lesson for later Chinese captions: "guide/assist" in Mysore = 辅助; "hold a tuck handstand" = 停在团身手倒立.

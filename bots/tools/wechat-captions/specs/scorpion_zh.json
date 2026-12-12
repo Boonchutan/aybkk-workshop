@@ -85,13 +85,13 @@
   },
   {
    "id": "C03",
-   "layout": "如果你在练阿斯汤加\n你需要具备几样东西",
+   "layout": "如果你在练阿斯汤加\n你需要这几样东西",
    "en": "If you practise Ashtanga,\nyou need a few things.",
    "states": [
     {
      "f0": 285,
      "f1": 426,
-     "text": "如果你在练阿斯汤加\n你需要具备几样东西"
+     "text": "如果你在练阿斯汤加\n你需要这几样东西"
     }
    ],
    "size": 0.044,
@@ -113,13 +113,13 @@
   },
   {
    "id": "C05",
-   "layout": "1. 跳穿时悬停在团身倒立\n能停多久就停多久",
+   "layout": "1. 跳穿时停在团身手倒立\n能停多久就停多久",
    "en": "1. Jump through and hang in a tuck\nhandstand, as long as you can.",
    "states": [
     {
      "f0": 548,
      "f1": 701,
-     "text": "1. 跳穿时悬停在团身倒立\n能停多久就停多久"
+     "text": "1. 跳穿时停在团身手倒立\n能停多久就停多久"
     }
    ],
    "size": 0.044,
@@ -169,17 +169,17 @@
   },
   {
    "id": "C09",
-   "layout": "最重要的是：\n\n5. 一位懂这个动作\n也懂得怎么引导的老师",
+   "layout": "最重要的是：\n\n5. 一位懂这个动作\n也懂得怎么辅助的老师",
    "en": "Most important:\n\n5. A teacher who understands this\nmovement and how to guide it.",
    "states": [
     {
      "f0": 1102,
      "f1": 1199,
-     "text": "最重要的是：\n\n5. 一位懂这个动作\n也懂得怎么引导的老师"
+     "text": "最重要的是：\n\n5. 一位懂这个动作\n也懂得怎么辅助的老师"
     }
    ],
    "size": 0.044,
-   "cy": 0.2637
+   "cy": 0.259
   },
   {
    "id": "C10",
@@ -206,7 +206,7 @@
      "text": "aybkk.net"
     }
    ],
-   "size": 0.048,
+   "size": 0.042,
    "cy": 0.803
   }
  ]

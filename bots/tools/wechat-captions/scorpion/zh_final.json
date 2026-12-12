@@ -20,9 +20,9 @@
   },
   {
    "id": "C03",
-   "zh": "如果你在练阿斯汤加\n你需要具备几样东西",
-   "back": "If you practise Ashtanga\nyou need to have a few things",
-   "note": "A and B are identical. Correct, uses 阿斯汤加, both lines 9 characters."
+   "zh": "如果你在练阿斯汤加\n你需要这几样东西",
+   "back": "If you practise Ashtanga / you need these few things",
+   "note": "A and B are identical. Correct, uses 阿斯汤加, both lines 9 characters. | changed after the native check"
   },
   {
    "id": "C04",
@@ -32,9 +32,9 @@
   },
   {
    "id": "C05",
-   "zh": "1. 跳穿时悬停在团身倒立\n能停多久就停多久",
-   "back": "1. During the jump through, hover in a tuck handstand\nhold it as long as you can",
-   "note": "New line. The hold happens inside the jump through, before you land, so 跳穿时 fixes the 'jump through, then hold' order in A and B. 悬停 keeps 'hang' (feet off the floor), and 停 echoes into line 2."
+   "zh": "1. 跳穿时停在团身手倒立\n能停多久就停多久",
+   "back": "1. During the jump through, stop in a tuck handstand (on the hands) / hold it as long as you can",
+   "note": "New line. The hold happens inside the jump through, before you land, so 跳穿时 fixes the 'jump through, then hold' order in A and B. 悬停 keeps 'hang' (feet off the floor), and 停 echoes into line 2. | changed after the native check"
   },
   {
    "id": "C06",
@@ -56,9 +56,9 @@
   },
   {
    "id": "C09",
-   "zh": "最重要的是：\n\n5. 一位懂这个动作\n也懂得怎么引导的老师",
-   "back": "Most important:\n\n5. A teacher who understands this movement\nand also knows how to guide it",
-   "note": "B's matching 懂…也懂得, with the spoken 怎么 instead of 如何. Same shape as the English, the colon is natural, and 这个动作 stays unnamed."
+   "zh": "最重要的是：\n\n5. 一位懂这个动作\n也懂得怎么辅助的老师",
+   "back": "Most important: /  / 5. A teacher who understands this movement / and knows how to assist (hands-on) with it",
+   "note": "B's matching 懂…也懂得, with the spoken 怎么 instead of 如何. Same shape as the English, the colon is natural, and 这个动作 stays unnamed. | changed after the native check"
   },
   {
    "id": "C10",
