@@ -104,3 +104,11 @@ Job from Boonchu, 21 Nov 2026: take his clean (no-caption) Reel exports and burn
 - qa_blocks.py 0.19 0.33: all caption checks pass; it flags the title missing from 1227, which is on purpose.
 - Independent check: visual "ready" (timing exact, white at 940, -14.3 LUFS). Native, verified: C05 悬停在团身倒立 -> 停在团身手倒立 (悬停 is a drone word and needs a place; 手 makes it a handstand, not a headstand); C09 引导 -> 辅助 (Chinese Ashtanga students call a hands-on assist 辅助; 引导 leans to verbal guiding). Also taken: C03 具备几样东西 -> 这几样东西, C09 cy 0.259, URL size 0.042 (English width). Sent 12 Dec.
 - Lesson for later Chinese captions: "guide/assist" in Mysore = 辅助; "hold a tuck handstand" = 停在团身手倒立.
+
+## Part 12 (12 Dec): "Tittibhasana" reel (posted Reel Dg1JBQQBYXC, clean "titibhasana.MP4" in Drive, Social media post)
+- Made quickly by a forked agent. English 1440x2560 30 fps SDR; clean HLG HDR 30 fps; both 1434 frames (1:1).
+- yt-dlp hit Instagram's anonymous rate limit on /reel/; the /p/<id>/ URL worked.
+- One caption for the whole video, Instagram "strong" style (white, thin black stroke 0.04, hard shadow dx 0.055 dy 0.085): 我们走回家的样子 / 像阿斯汤加部落 (size 0.059 = 1.13 x the English em 0.052, cy 0.151, line_gap 1.15).
+- "Aybkk.net" (35.07-38.07 s) is already burned into the clean file: do not redraw it (a redraw showed as a double). Always check the clean file for end text before adding a block.
+- Audio: post = clean +9 dB (corr 0.95, no music). gain 9, limiter 0.89: -16.3 LUFS vs post -15.3.
+- qa_blocks.py band 0.11 0.20: PASS. Master 68 MB HEVC Main10 HLG.

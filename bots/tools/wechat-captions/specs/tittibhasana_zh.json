@@ -1,0 +1,41 @@
+{
+ "src": "raw/clean.mp4",
+ "out": "build/Tittibhasana ZH master.mp4",
+ "crf": 18,
+ "hdr_range": "limited",
+ "audio": {
+  "gain_db": 9,
+  "limit": 0.89
+ },
+ "defaults": {
+  "font": "body",
+  "size": 0.059,
+  "line_gap": 1.15,
+  "align": "center",
+  "cx": 0.5,
+  "fill": "white"
+ },
+ "blocks": [
+  {
+   "id": "C01",
+   "layout": "我们走回家的样子\n像阿斯汤加部落",
+   "en": "We walk home like\nAshtanga tribes.",
+   "states": [
+    {
+     "f0": 0,
+     "f1": 1434,
+     "text": "我们走回家的样子\n像阿斯汤加部落"
+    }
+   ],
+   "size": 0.059,
+   "cy": 0.151,
+   "stroke": 0.04,
+   "shadow": {
+    "dx": 0.055,
+    "dy": 0.085,
+    "blur": 0,
+    "alpha": 1
+   }
+  }
+ ]
+}
