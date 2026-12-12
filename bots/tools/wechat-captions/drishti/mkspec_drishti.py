@@ -5,7 +5,7 @@ EN = {l['id']: l['en'] for l in json.load(open(B + '/en_lines.json'))['lines']}
 NC = 1974
 c = lambda k: min(NC, math.ceil(1.25 * k))
 # id, ref f0, ref f1, size, cy  (cy = centre of the English ink; sizes = about 1.13 x the English)
-T = [('C01', 26, 136, 0.038, 0.264), ('C02', 136, 232, 0.0465, 0.246), ('C03', 232, 327, 0.0465, 0.246),
+T = [('C01', 26, 136, 0.043, 0.264), ('C02', 136, 232, 0.0465, 0.246), ('C03', 232, 327, 0.0465, 0.246),
      ('C04', 327, 460, 0.0465, 0.232), ('C05', 460, 590, 0.0465, 0.251), ('C06', 590, 731, 0.0465, 0.251),
      ('C07', 731, 850, 0.043, 0.238), ('C09', 997, 1099, 0.050, 0.256), ('C10', 1099, 1327, 0.0465, 0.240),
      ('C11', 1327, 1580, 0.040, 0.231)]
@@ -22,5 +22,9 @@ blocks.append({'id': 'URL', 'layout': 'Aybkk.net', 'en': 'Aybkk.net', 'states': 
 spec = {'src': 'raw/clean.mp4', 'out': 'build/Drishti ZH master.mp4', 'crf': 18, 'audio': {'gain_db': 12, 'limit': 0.84},
         'defaults': {'font': 'body', 'size': 0.0465, 'stroke': 0.0, 'shadow': {'dx': 0.045, 'dy': 0.06, 'blur': 0.035, 'alpha': 0.7},
                      'line_gap': 1.2, 'align': 'center', 'cx': 0.5}, 'blocks': blocks}
+B_ = {b['id']: b for b in blocks}
+B_['C01']['line_gap'] = 1.2
+B_['C09']['states'][0]['f1'] = 1373; B_['C10']['states'][0]['f0'] = 1373   # check: change on the shot cut, like the English
+B_['URL']['states'][0]['f0'] = 1848
 json.dump(spec, open(B + '/drishti_zh.json', 'w'), ensure_ascii=False, indent=1)
 print(len(blocks), 'blocks')

@@ -92,3 +92,4 @@ Job from Boonchu, 21 Nov 2026: take his clean (no-caption) Reel exports and burn
 - Translation: 2 translators + strict reviewer. Title 道理都懂⋯⋯一上垫就忘. C08 shows the Sanskrit word big and the Chinese term 凝视点 under it.
 - Audio: the posted English has a music track (beat in the posted audio, not in the clean file). The clean file is room sound only, 16 dB quieter. Master = room sound +12 dB with limiter (-21 LUFS); music not copied (licence). Boonchu can add music in WeChat.
 - qa_blocks.py raw/clean.mp4 master spec 0.19 0.32: PASS.
+- Independent check (visual + native + verifier): native "ready", no text change. Visual: C01 was too small next to C02 (0.98x the English, then a 22% jump at the cut) -> 0.043 with line_gap 1.2. Two 1-frame nudges so the text changes on the shot cut like the English: C09/C10 at clean 1373, URL from 1848 (ceil(1.25k) lands one frame after a cut). qa_blocks PASS again. Sent to Boonchu 12 Dec.

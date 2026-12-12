@@ -2,6 +2,8 @@
 
 Posts from the last 14 days, newest first.
 
+- 2026-12-12 plato chat: Drishti reel Chinese WeChat master sent (room sound only, IG music not copied).
+
 ## 2026-12-12 · machiavelli
 
 # Machiavelli, 12 Dec 2026
