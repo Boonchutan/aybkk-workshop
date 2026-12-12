@@ -93,3 +93,12 @@ Job from Boonchu, 21 Nov 2026: take his clean (no-caption) Reel exports and burn
 - Audio: the posted English has a music track (beat in the posted audio, not in the clean file). The clean file is room sound only, 16 dB quieter. Master = room sound +12 dB with limiter (-21 LUFS); music not copied (licence). Boonchu can add music in WeChat.
 - qa_blocks.py raw/clean.mp4 master spec 0.19 0.32: PASS.
 - Independent check (visual + native + verifier): native "ready", no text change. Visual: C01 was too small next to C02 (0.98x the English, then a 22% jump at the cut) -> 0.043 with line_gap 1.2. Two 1-frame nudges so the text changes on the shot cut like the English: C09/C10 at clean 1373, URL from 1848 (ceil(1.25k) lands one frame after a cut). qa_blocks PASS again. Sent to Boonchu 12 Dec.
+
+## Part 11 (12 Dec): "Scorpion" reel (posted Reel Dg1GrXvhIlZ, clean "Scorpion.mp4" in Drive, Social media post)
+- English 1440x2560 30 fps SDR; clean 1440x2560 30 fps HLG HDR 10-bit; same 1307 frames, so frames map 1:1.
+- Change frames found with a white-text mask IoU between frames (min RGB > 232 in the band), then read by eye with bandmulti2.py strips (labels now use 30 fps).
+- Title "5 things you need to get this." in a white box until frame 1227, then it goes away and "aybkk.net" (white bold, same caption font) comes in low (cy 0.803) to the end. Chinese does the same.
+- 10 captions (C01 bigger: 0.056; the rest 0.044, line_gap 1.15), C09 keeps "Most important:" + empty line + item 5.
+- Audio: posted = clean +18 dB (corr 0.99, no added music), so the master uses gain 18 dB with limiter 0.89 (-14.3 LUFS).
+- HDR: wxcap2r3 with hdr_range limited (caption white at 10-bit 940), HEVC Main10 HLG crf 18, 60 MB.
+- qa_blocks.py 0.19 0.33: all caption checks pass; it flags the title missing from 1227, which is on purpose.

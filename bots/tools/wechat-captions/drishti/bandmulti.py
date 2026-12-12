@@ -9,5 +9,5 @@ cols = max(b - a for a, b in wins)
 S = Image.new('RGB', (W * cols, h * len(wins)), 'black'); d = ImageDraw.Draw(S)
 for j, (a, b) in enumerate(wins):
     for i, k in enumerate(range(a, min(b, len(F)))):
-        x, y = i * W, j * h; S.paste(Image.fromarray(F[k, y0:y1]), (x, y)); d.rectangle((x, y, x + 84, y + 12), fill='black'); d.text((x + 2, y), f'{k} {k / 24:.2f}', fill='yellow')
+        x, y = i * W, j * h; S.paste(Image.fromarray(F[k, y0:y1]), (x, y)); d.rectangle((x, y, x + 84, y + 12), fill='black'); d.text((x + 2, y), f'{k} {k / 30:.2f}', fill='yellow')
 S.save(out, quality=85)

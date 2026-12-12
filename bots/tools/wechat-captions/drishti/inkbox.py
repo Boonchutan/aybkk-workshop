@@ -2,13 +2,14 @@
 and per-line row bands."""
 import sys, subprocess, numpy as np
 ref, clean, sd = sys.argv[1:4]; ks = [int(x) for x in sys.argv[4].split(',')]
+RF = float(__import__("os").environ.get("RF", "24"))
 cmap = np.load(sd + '/cmap.npy'); W, H = 1440, 2560
 def grab(f, k, fps):
     r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{k / fps + 0.001:.4f}', '-i', f, '-frames:v', '1', '-vf', f'scale={W}:{H},format=gray', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], capture_output=True).stdout
     return np.frombuffer(r, np.uint8).reshape(H, W).astype(np.float32)
 q = np.linspace(0, 100, 33)
 for k in ks:
-    a = grab(ref, k, 24); b = grab(clean, int(cmap[k]), 30)
+    a = grab(ref, k, RF); b = grab(clean, int(cmap[k]), 30)
     y0, y1 = int(0.155 * H), int(0.40 * H); A = a[y0:y1]; B = b[y0:y1]
     Bm = np.interp(B, np.percentile(B, q), np.percentile(A, q)); m = (A - Bm > 70) & (A > 215)
     rows = np.nonzero(m.sum(1) > 6)[0]; cols = np.nonzero(m.sum(0) > 2)[0]

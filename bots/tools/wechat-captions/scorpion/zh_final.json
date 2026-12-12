@@ -1,0 +1,77 @@
+{
+ "lines": [
+  {
+   "id": "title",
+   "zh": "想练成这个，你需要5样东西",
+   "back": "If you want to achieve this, you need 5 things",
+   "note": "Mixed: B's 练成 (how students talk about getting a movement) plus A's complete ending 5样东西. 12 characters plus the comma."
+  },
+  {
+   "id": "C01",
+   "zh": "千万别自己一个人尝试",
+   "back": "Whatever you do, don't try it on your own",
+   "note": "Mixed: B's firm 千万别 plus A's 尝试, which reads clearer than the bare 试 in a big on-screen warning. Firm, not scary."
+  },
+  {
+   "id": "C02",
+   "zh": "看起来很难，但只要肯坚持\n谁都有可能做到",
+   "back": "It looks hard, but as long as you keep at it\nanyone can possibly do it",
+   "note": "New line. It keeps A's 有可能, because the English says 'possible', not a promise, so B's 谁都能做到 says too much. B's 肯坚持 is shorter than 用心坚持."
+  },
+  {
+   "id": "C03",
+   "zh": "如果你在练阿斯汤加\n你需要具备几样东西",
+   "back": "If you practise Ashtanga\nyou need to have a few things",
+   "note": "A and B are identical. Correct, uses 阿斯汤加, both lines 9 characters."
+  },
+  {
+   "id": "C04",
+   "zh": "过程很简单\n但需要时间",
+   "back": "The process is simple\nbut it takes time",
+   "note": "B. 但需要时间 is the standard, crisp way to say 'it takes time'. A is also fine."
+  },
+  {
+   "id": "C05",
+   "zh": "1. 跳穿时悬停在团身倒立\n能停多久就停多久",
+   "back": "1. During the jump through, hover in a tuck handstand\nhold it as long as you can",
+   "note": "New line. The hold happens inside the jump through, before you land, so 跳穿时 fixes the 'jump through, then hold' order in A and B. 悬停 keeps 'hang' (feet off the floor), and 停 echoes into line 2."
+  },
+  {
+   "id": "C06",
+   "zh": "2. 多做后弯\n一直练到舒服为止",
+   "back": "2. Do lots of backbends\nkeep going until it feels comfortable",
+   "note": "B. It is spoken and short, like a teacher in the room. A's 大量练习后弯 reads more like writing."
+  },
+  {
+   "id": "C07",
+   "zh": "3. 学完整个中级序列\n让全身都准备好",
+   "back": "3. Learn the whole intermediate series\nso the whole body is ready",
+   "note": "Mixed: A's 学完 shows you have learned the whole series (B's 练完 can mean finishing today's practice), plus B's shorter 让全身都准备好. Uses 中级序列, not 'advanced'."
+  },
+  {
+   "id": "C08",
+   "zh": "4. 多加练习\n直到不再害怕摔倒",
+   "back": "4. Practise more\nuntil you are no longer afraid of falling",
+   "note": "Mixed: A's 多加练习 (B's 继续 adds 'keep on', which is not in the English) plus B's spoken shape, with 害怕摔倒 instead of the clipped 怕摔."
+  },
+  {
+   "id": "C09",
+   "zh": "最重要的是：\n\n5. 一位懂这个动作\n也懂得怎么引导的老师",
+   "back": "Most important:\n\n5. A teacher who understands this movement\nand also knows how to guide it",
+   "note": "B's matching 懂…也懂得, with the spoken 怎么 instead of 如何. Same shape as the English, the colon is natural, and 这个动作 stays unnamed."
+  },
+  {
+   "id": "C10",
+   "zh": "如果你真的想学会\n就来曼谷吧",
+   "back": "If you really want to learn it\nthen come to Bangkok",
+   "note": "A. 学会 keeps the 'it' (actually getting the movement). It is a warm invitation to Bangkok and adds nothing."
+  },
+  {
+   "id": "URL",
+   "zh": "aybkk.net",
+   "back": "aybkk.net",
+   "note": "Unchanged, as required."
+  }
+ ],
+ "summary": "I reviewed the final Chinese for all 12 ids against en_lines.json and the four frame sheets. I kept A or B where one was clearly better (C03, C04, C06, C10). For title, C01, C07, C08 and C09 I combined the stronger halves of A and B, and I rewrote C02 and C05. C02 has to keep 'possible' (有可能), because 谁都能做到 promises too much. In C05 the hold happens during the jump through, before landing, so it reads 跳穿时悬停在团身倒立 (during the jump through, hover in a tuck handstand). It does not read as 'jump through, then hold'. Every line passes the house rules: 阿斯汤加, 中级序列, 这个/这个动作 with no invented name, no 功夫, 大师, 姿势 or 上床, no comma or full stop at the end of a line, numbers 1. to 5. kept, C09 keeps its first line, empty line and numbered item, aybkk.net unchanged, and every line is 14 Chinese characters or fewer. Two terms are worth one native check before posting: 团身倒立 (the gymnastics word for tuck handstand; 团身手倒立 if you want to rule out a headstand reading) and 引导 (辅助 if you want the hands-on assist meaning). No files were edited."
+}

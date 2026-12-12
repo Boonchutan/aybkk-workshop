@@ -1,0 +1,213 @@
+{
+ "src": "raw/clean.mp4",
+ "out": "build/Scorpion ZH master.mp4",
+ "crf": 18,
+ "hdr_range": "limited",
+ "audio": {
+  "gain_db": 18,
+  "limit": 0.89
+ },
+ "defaults": {
+  "font": "body",
+  "size": 0.044,
+  "stroke": 0.0,
+  "shadow": {
+   "dx": 0.045,
+   "dy": 0.06,
+   "blur": 0.035,
+   "alpha": 0.7
+  },
+  "line_gap": 1.15,
+  "align": "center",
+  "cx": 0.5
+ },
+ "blocks": [
+  {
+   "id": "title",
+   "layout": "想练成这个，你需要5样东西",
+   "en": "5 things you need to get this.",
+   "states": [
+    {
+     "f0": 0,
+     "f1": 1227,
+     "text": "想练成这个，你需要5样东西"
+    }
+   ],
+   "size": 0.045,
+   "stroke": 0,
+   "shadow": null,
+   "fill": "black",
+   "align": "center",
+   "cx": 0.5,
+   "cy": 0.1248,
+   "line_gap": 1.0,
+   "box": {
+    "fill": [
+     255,
+     255,
+     255,
+     185
+    ],
+    "padx": 0.55,
+    "pady": 0.42,
+    "radius": 0.3,
+    "per_line": true,
+    "desc_part": 0.3
+   }
+  },
+  {
+   "id": "C01",
+   "layout": "千万别自己一个人尝试",
+   "en": "Don't try this by yourself.",
+   "states": [
+    {
+     "f0": 33,
+     "f1": 122,
+     "text": "千万别自己一个人尝试"
+    }
+   ],
+   "size": 0.056,
+   "cy": 0.2438
+  },
+  {
+   "id": "C02",
+   "layout": "看起来很难，但只要肯坚持\n谁都有可能做到",
+   "en": "It looks hard, but it is possible for\nanyone who is dedicated to it.",
+   "states": [
+    {
+     "f0": 122,
+     "f1": 285,
+     "text": "看起来很难，但只要肯坚持\n谁都有可能做到"
+    }
+   ],
+   "size": 0.044,
+   "cy": 0.2463
+  },
+  {
+   "id": "C03",
+   "layout": "如果你在练阿斯汤加\n你需要具备几样东西",
+   "en": "If you practise Ashtanga,\nyou need a few things.",
+   "states": [
+    {
+     "f0": 285,
+     "f1": 426,
+     "text": "如果你在练阿斯汤加\n你需要具备几样东西"
+    }
+   ],
+   "size": 0.044,
+   "cy": 0.2588
+  },
+  {
+   "id": "C04",
+   "layout": "过程很简单\n但需要时间",
+   "en": "The process is simple,\nbut it takes time.",
+   "states": [
+    {
+     "f0": 426,
+     "f1": 548,
+     "text": "过程很简单\n但需要时间"
+    }
+   ],
+   "size": 0.044,
+   "cy": 0.2604
+  },
+  {
+   "id": "C05",
+   "layout": "1. 跳穿时悬停在团身倒立\n能停多久就停多久",
+   "en": "1. Jump through and hang in a tuck\nhandstand, as long as you can.",
+   "states": [
+    {
+     "f0": 548,
+     "f1": 701,
+     "text": "1. 跳穿时悬停在团身倒立\n能停多久就停多久"
+    }
+   ],
+   "size": 0.044,
+   "cy": 0.2762
+  },
+  {
+   "id": "C06",
+   "layout": "2. 多做后弯\n一直练到舒服为止",
+   "en": "2. A lot of backbends until it\nbecome comfortable.",
+   "states": [
+    {
+     "f0": 701,
+     "f1": 814,
+     "text": "2. 多做后弯\n一直练到舒服为止"
+    }
+   ],
+   "size": 0.044,
+   "cy": 0.2604
+  },
+  {
+   "id": "C07",
+   "layout": "3. 学完整个中级序列\n让全身都准备好",
+   "en": "3. Finish the intermediate series, to\nget the whole body ready.",
+   "states": [
+    {
+     "f0": 814,
+     "f1": 951,
+     "text": "3. 学完整个中级序列\n让全身都准备好"
+    }
+   ],
+   "size": 0.044,
+   "cy": 0.276
+  },
+  {
+   "id": "C08",
+   "layout": "4. 多加练习\n直到不再害怕摔倒",
+   "en": "4. More practice, to get rid of the\nfear of falling.",
+   "states": [
+    {
+     "f0": 951,
+     "f1": 1102,
+     "text": "4. 多加练习\n直到不再害怕摔倒"
+    }
+   ],
+   "size": 0.044,
+   "cy": 0.2629
+  },
+  {
+   "id": "C09",
+   "layout": "最重要的是：\n\n5. 一位懂这个动作\n也懂得怎么引导的老师",
+   "en": "Most important:\n\n5. A teacher who understands this\nmovement and how to guide it.",
+   "states": [
+    {
+     "f0": 1102,
+     "f1": 1199,
+     "text": "最重要的是：\n\n5. 一位懂这个动作\n也懂得怎么引导的老师"
+    }
+   ],
+   "size": 0.044,
+   "cy": 0.2637
+  },
+  {
+   "id": "C10",
+   "layout": "如果你真的想学会\n就来曼谷吧",
+   "en": "If you really want to learn it,\ncome to Bangkok.",
+   "states": [
+    {
+     "f0": 1199,
+     "f1": 1307,
+     "text": "如果你真的想学会\n就来曼谷吧"
+    }
+   ],
+   "size": 0.044,
+   "cy": 0.2436
+  },
+  {
+   "id": "URL",
+   "layout": "aybkk.net",
+   "en": "aybkk.net",
+   "states": [
+    {
+     "f0": 1227,
+     "f1": 1307,
+     "text": "aybkk.net"
+    }
+   ],
+   "size": 0.048,
+   "cy": 0.803
+  }
+ ]
+}
