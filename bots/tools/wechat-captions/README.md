@@ -112,3 +112,12 @@ Job from Boonchu, 21 Nov 2026: take his clean (no-caption) Reel exports and burn
 - "Aybkk.net" (35.07-38.07 s) is already burned into the clean file: do not redraw it (a redraw showed as a double). Always check the clean file for end text before adding a block.
 - Audio: post = clean +9 dB (corr 0.95, no music). gain 9, limiter 0.89: -16.3 LUFS vs post -15.3.
 - qa_blocks.py band 0.11 0.20: PASS. Master 68 MB HEVC Main10 HLG.
+
+## Part 13 (12 Dec): "Bull breath" Kapotasana reel (posted Reel Dg2XTYPBGYC, clean "Bull breath.mp4" in Drive, Social media post)
+- Clean: 2160x3840 HEVC 8-bit FULL range (yuvj420p) bt709, 30 fps, 1912 frames, 63.73 s. Post: 1440x2560 VP9 24 fps. Same timeline in seconds.
+- Big Drive files: the connector refuses over 10 MB, but a file shared by link downloads with curl from drive.usercontent.google.com/download?id=<id>&export=download&confirm=t (test with -r 0-1023 first).
+- The clean file has the English voiceover (the post adds music, corr 0.23). The clean ALSO already has the bull sticker (48.4-50.6) and the red devil sticker (56.5-61): never redraw stickers; check the clean file's own frames across the whole length first (lesson repeated from Part 12).
+- Boonchu asked for a "children horror font": tools in bull/. horror.py = ZCOOL KuaiLe (OFL, google/fonts raw), slime gradient fill, dark plum outline, drips that grow from the lowest stroke edges after the pop-in, small per-character wobble; no drips from ellipsis dots; '⋯' is not in KuaiLe, use '…'. Styles: slime (narrator), blood (red, the devil's own lines), bone (title, white). stickers.py has our own bull and devil drawings (not used here because the clean already had stickers).
+- Layout 1440x2560: title cy 0.115 size 84 (2 lines), captions cy 0.74 size 135 (max 7 chars, one line), HUFF 呼哧！ size 200 shaking at 21.35-22.8 (3 snorts).
+- Words: 2 translators, strict reviewer, adversarial checker (no change). Kapotasana = 卡波 (Chinese Ashtanga rooms say 做卡波; 鸽子式 can mean the one-leg pigeon). Devil = 魔鬼 (folk-tale word), pronoun 它; bull = 大公牛 then 公牛. Timing: Whisper large puts a word after a pause too early; reviewers fixed starts with speech-band energy.
+- Master: master_bull.py (overlay in 3 chunks, RGB composite, scale full->limited bt709, H.264 crf 17, voice two-pass loudnorm -16 LUFS, no music copied).
