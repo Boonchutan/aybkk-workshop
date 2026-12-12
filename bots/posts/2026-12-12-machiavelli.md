@@ -8,3 +8,5 @@
 - Plato daily run paused (expected). Carne posted (0 new leads, 2 open, 1 due).
 - Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
 - Inbox 07:08: 1 new, 1 hot.
+
+13:08 check-in: course prices led (1 day, Sun 13 Dec 19:00, default B; 2nd nudge today). Carne quiet leads (2nd nudge, default open). No reminders due. Inbox 13:08: 0 new, 0 hot.
