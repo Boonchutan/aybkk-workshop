@@ -18,11 +18,11 @@ _miss = sorted({ch for ch in ''.join(c['zh'] for c in _z['caps']) + ''.join(_z['
 if _miss: raise SystemExit('font lacks: ' + ''.join(_miss))
 def body(r): return r.rstrip(TRAIL)
 cache = {}
-def card(text, up):
-    if (text, up) in cache: return cache[(text, up)]
+def card(text, up, maxw=MAXW):
+    if (text, up, maxw) in cache: return cache[(text, up, maxw)]
     rr = [r.strip() for r in text.split('/') if r.strip()]
     sz = SIZE
-    while max(ImageFont.truetype(FP, sz).getlength(body(r)) for r in rr) > MAXW: sz -= 2
+    while max(ImageFont.truetype(FP, sz).getlength(body(r)) for r in rr) > maxw: sz -= 2
     f = ImageFont.truetype(FP, sz)
     txt = Image.new('RGBA', (BW, BH), (0, 0, 0, 0)); d = ImageDraw.Draw(txt)
     y = (20 if up else 300) + (SIZE - sz) // 2
@@ -31,7 +31,7 @@ def card(text, up):
     a = txt.getchannel('A')
     sh = Image.new('RGBA', (BW, BH), (0, 0, 0, 0)); sh.paste((0, 0, 0, 215), mask=a.filter(ImageFilter.MaxFilter(5))); sh = sh.filter(ImageFilter.GaussianBlur(6))
     ol = Image.new('RGBA', (BW, BH), (0, 0, 0, 0)); ol.paste((0, 0, 0, 150), mask=a.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2)))
-    out = Image.alpha_composite(Image.alpha_composite(sh, ol), txt); cache[(text, up)] = out; return out
+    out = Image.alpha_composite(Image.alpha_composite(sh, ol), txt); cache[(text, up, maxw)] = out; return out
 blank = Image.new('RGBA', (BW, BH), (0, 0, 0, 0)).tobytes()
 p = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{BW}x{BH}', '-r', str(FPS), '-i', '-', '-c:v', 'qtrle', B + 'work/caps_zh.mov'], stdin=subprocess.PIPE)
 for n in range(NF):
@@ -39,6 +39,6 @@ for n in range(NF):
     if cur:
         k, c = cur[0]
         up = c[3] != 'come' and (any(int(c[0] * FPS) <= f < int(c[1] * FPS) for f in BOXF) or ' '.join(c[2].split()).lower().startswith(FORCE_UP))
-        p.stdin.write(card(ZH[k], up).tobytes())
+        p.stdin.write(card(ZH[k], up, 560 if c[3] == 'come' else MAXW).tobytes())   # the come line sits on the 600 px box
     else: p.stdin.write(blank)
 p.stdin.close(); p.wait(); print('zh caps frames', NF)

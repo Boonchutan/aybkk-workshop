@@ -13,12 +13,13 @@ W, H, TOP = 1080, 1920, 34
 L = [json.load(open(B + 'work/zh.json'))['title'] if ZH else P.get('title', "I don't teach asana.")]
 fp = B + 'fonts/noto-sans-sc-800.ttf' if ZH else '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'; f = ImageFont.truetype(fp, 54 if ZH else 50)
 while max(f.getlength(l) for l in L) > 1000: f = ImageFont.truetype(fp, f.size - 1)
-lh = int(f.size * 1.18); tw = max(f.getlength(l) for l in L); padx, pady = 30, 12
+ink = lambda l: f.getbbox(l)[2] if ZH else f.getlength(l)   # full-width ？ carries blank space on its right
+lh = int(f.size * 1.18); tw = max(ink(l) for l in L); padx, pady = 30, 12
 bw, bh = int(tw + 2 * padx), lh * len(L) + 2 * pady - int(f.size * 0.18); x0 = (W - bw) // 2
 im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
 d.rounded_rectangle((x0, TOP, x0 + bw, TOP + bh), radius=14, fill=(255, 255, 255, 128))
 for i, l in enumerate(L):
-    bb = f.getbbox(l); d.text((W / 2 - f.getlength(l) / 2, TOP + pady + i * lh - bb[1] + 2), l, font=f, fill=(0, 0, 0, 255))
+    bb = f.getbbox(l); d.text((W / 2 - ink(l) / 2, TOP + pady + i * lh - bb[1] + 2), l, font=f, fill=(0, 0, 0, 255))
 im.save(B + f'work/title{SFX}.png')
 TW, TH = 1080, 620                     # box track canvas at (0, BY): square boxes at x 240, wide boxes at x 20
 # audio: voice to -14 LUFS, room bed under the hook only
