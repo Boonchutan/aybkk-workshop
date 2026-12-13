@@ -6,12 +6,12 @@ from PIL import Image, ImageDraw, ImageFont
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 TL = json.load(open(B + 'work/tl.json')); FPS = TL['fps']; NF = TL['nf']
 BX, BY, BS, R = 240, 1300, 600, 26; CANVY, CAPY = 110, 1100
-out = sys.argv[1]; clean = '--clean' in sys.argv
+out = sys.argv[1]; clean = '--clean' in sys.argv; ZH = '--zh' in sys.argv; SFX = '_zh' if ZH else ''
 P = json.load(open(B + 'work/plan.json'))
 # title
 W, H, TOP = 1080, 1920, 34
-L = [P.get('title', "I don't teach asana.")]
-fp = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'; f = ImageFont.truetype(fp, 50)
+L = [json.load(open(B + 'work/zh.json'))['title'] if ZH else P.get('title', "I don't teach asana.")]
+fp = B + 'fonts/noto-sans-sc-800.ttf' if ZH else '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'; f = ImageFont.truetype(fp, 54 if ZH else 50)
 while max(f.getlength(l) for l in L) > 1000: f = ImageFont.truetype(fp, f.size - 1)
 lh = int(f.size * 1.18); tw = max(f.getlength(l) for l in L); padx, pady = 30, 12
 bw, bh = int(tw + 2 * padx), lh * len(L) + 2 * pady - int(f.size * 0.18); x0 = (W - bw) // 2
@@ -19,7 +19,7 @@ im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
 d.rounded_rectangle((x0, TOP, x0 + bw, TOP + bh), radius=14, fill=(255, 255, 255, 128))
 for i, l in enumerate(L):
     bb = f.getbbox(l); d.text((W / 2 - f.getlength(l) / 2, TOP + pady + i * lh - bb[1] + 2), l, font=f, fill=(0, 0, 0, 255))
-im.save(B + 'work/title.png')
+im.save(B + f'work/title{SFX}.png')
 TW, TH = 1080, 620                     # box track canvas at (0, BY): square boxes at x 240, wide boxes at x 20
 # audio: voice to -14 LUFS, room bed under the hook only
 COMP = 'highpass=f=70,acompressor=threshold=-24dB:ratio=3:attack=5:release=120:makeup=2'
@@ -48,7 +48,7 @@ for b in sorted(boxes, key=lambda b: b['f0']):
     cur_f = b['f0'] + b['n']
 for _ in range(NF - cur_f): bp.stdin.write(empty)
 bp.stdin.close(); bp.wait()
-args = ['ffmpeg', '-v', 'error', '-y', '-i', B + 'work/base.mp4', '-i', B + 'work/figs.mov', '-i', B + 'work/caps.mov', '-loop', '1', '-i', B + 'work/title.png',
+args = ['ffmpeg', '-v', 'error', '-y', '-i', B + 'work/base.mp4', '-i', B + f'work/figs{SFX}.mov', '-i', B + f'work/caps{SFX}.mov', '-loop', '1', '-i', B + f'work/title{SFX}.png',
         '-i', B + 'work/boxtrack.mov', '-i', B + 'work/voice_ln.wav', '-i', B + 'work/room_ln.wav']
 fc = [f'[0:v][4:v]overlay=0:{BY}:eof_action=pass[vb]']
 cur = '[vb]'

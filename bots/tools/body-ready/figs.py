@@ -11,10 +11,14 @@ B = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 W, H, CY, FPS, LW = 1080, 1000, 110, 24, 11
 INK = (24, 22, 26, 255); HALO = (255, 255, 255, 235); GOLD = (214, 163, 92, 255); RED = (126, 38, 46, 255)
 _F = {}
-def font(sz):
-    if sz not in _F:
-        f = ImageFont.truetype(B + 'fonts/Montserrat.ttf', sz); f.set_variation_by_axes([800]); _F[sz] = f
-    return _F[sz]
+ZH = '--zh' in sys.argv; ZHL = json.load(open(B + 'work/zh.json'))['labels'] if ZH else {}   # Chinese labels (work/zh.json)
+def cjk(s): return any('\u3000' <= ch <= '\u9fff' or '\uff00' <= ch <= '\uffef' for ch in s)
+def font(sz, zh=False):
+    if (sz, zh) not in _F:
+        if zh: f = ImageFont.truetype(B + 'fonts/noto-sans-sc-900.ttf', sz)
+        else: f = ImageFont.truetype(B + 'fonts/Montserrat.ttf', sz); f.set_variation_by_axes([800])
+        _F[(sz, zh)] = f
+    return _F[(sz, zh)]
 def cl(x, a=0.0, b=1.0): return max(a, min(b, x))
 def ease(x): x = cl(x); return x * x * (3 - 2 * x)
 def ease_back(x):
@@ -211,7 +215,8 @@ def draw(L, T, G, fo=1.0, key=0):
         if len(pl) > 1: d.line(pl, fill=GOLD, width=LW + 7, joint='curve')
         for p in (pl[0], pl[-1]): d.ellipse((p[0] - (LW + 7) / 2, p[1] - (LW + 7) / 2, p[0] + (LW + 7) / 2, p[1] + (LW + 7) / 2), fill=GOLD)
     for txt, x, y, sz in T:
-        f = font(max(10, sz)); w = f.getlength(txt); x = min(max(x, w / 2 + 16), W - w / 2 - 16)
+        txt = ZHL.get(txt, txt); z = cjk(txt); sz = int(sz * 1.13) if z else sz
+        f = font(max(10, sz), z); w = f.getlength(txt); x = min(max(x, w / 2 + 16), W - w / 2 - 16)
         d.text((x - w / 2, y - sz * 0.62), txt, font=f, fill=INK)
     bb = ink.getbbox()
     if not bb: return ink

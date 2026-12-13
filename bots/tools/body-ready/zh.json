@@ -1,0 +1,161 @@
+{
+ "caps": [
+  {
+   "i": 0,
+   "zh": "我不教体式，"
+  },
+  {
+   "i": 1,
+   "zh": "我教你怎么用身体。"
+  },
+  {
+   "i": 2,
+   "zh": "每个人眼里的瑜伽/都不一样。"
+  },
+  {
+   "i": 3,
+   "zh": "对我来说，阿斯汤加"
+  },
+  {
+   "i": 4,
+   "zh": "这套方法是个工具/用来改善"
+  },
+  {
+   "i": 5,
+   "zh": "学生用身体的方式。"
+  },
+  {
+   "i": 6,
+   "zh": "每周，"
+  },
+  {
+   "i": 7,
+   "zh": "一序列"
+  },
+  {
+   "i": 8,
+   "zh": "和二序列口令课"
+  },
+  {
+   "i": 9,
+   "zh": "考验的是耐力，"
+  },
+  {
+   "i": 10,
+   "zh": "串联，不停地动。"
+  },
+  {
+   "i": 11,
+   "zh": "一周其他几天，"
+  },
+  {
+   "i": 12,
+   "zh": "我引导他们/怎么用身体，"
+  },
+  {
+   "i": 13,
+   "zh": "手臂，核心，"
+  },
+  {
+   "i": 14,
+   "zh": "双腿，髋部，"
+  },
+  {
+   "i": 15,
+   "zh": "头放在哪里"
+  },
+  {
+   "i": 16,
+   "zh": "在每一个/阿斯汤加动作里。"
+  },
+  {
+   "i": 17,
+   "zh": "我这样带学生"
+  },
+  {
+   "i": 18,
+   "zh": "已经14年了。"
+  },
+  {
+   "i": 19,
+   "zh": "我不担心学生"
+  },
+  {
+   "i": 20,
+   "zh": "能不能做这个体式。"
+  },
+  {
+   "i": 21,
+   "zh": "我看的是他们"
+  },
+  {
+   "i": 22,
+   "zh": "活动范围好不好。"
+  },
+  {
+   "i": 23,
+   "zh": "然后我们建立力量"
+  },
+  {
+   "i": 24,
+   "zh": "就是在这个范围里/承担更多体重。"
+  },
+  {
+   "i": 25,
+   "zh": "学生拿到新体式时，"
+  },
+  {
+   "i": 26,
+   "zh": "身体准备好了。"
+  },
+  {
+   "i": 27,
+   "zh": "如果还没准备好，"
+  },
+  {
+   "i": 28,
+   "zh": "我们就去练"
+  },
+  {
+   "i": 29,
+   "zh": "控制这个动作的/关节或肌肉。"
+  },
+  {
+   "i": 30,
+   "zh": "他们慢慢就能做"
+  },
+  {
+   "i": 31,
+   "zh": "很多类似的体式"
+  },
+  {
+   "i": 32,
+   "zh": "不用从头再来。"
+  },
+  {
+   "i": 33,
+   "zh": "来AYBKK一起练习。"
+  }
+ ],
+ "labels": {
+  "TOOL": "工具",
+  "NON-STOP": "不停",
+  "ARMS": "手臂",
+  "CORE": "核心",
+  "LEGS": "双腿",
+  "HIPS": "髋部",
+  "HEAD": "头部",
+  "YEARS": "年",
+  "CAN?": "做得到？",
+  "CAN'T?": "做不到？",
+  "RANGE": "活动范围",
+  "BODY WEIGHT": "体重",
+  "READY": "准备好了"
+ },
+ "title": "你的身体准备好了吗？",
+ "xhs_title": "阿斯汤加：我不教体式，教你怎么用身体",
+ "post_caption": "我不教体式，我教你怎么用身体。\n我不担心学生能不能做某个体式，我先看活动范围好不好。\n然后在这个范围里承担更多体重，建立力量。\n拿到新体式时，身体已经准备好了。\n来AYBKK和我们一起练习：aybkk.net #阿斯汤加 #阿斯汤加瑜伽 #瑜伽体式 #瑜伽老师",
+ "stakes": "If you chase the shape of each new asana, you start over every time, and nothing you built carries to the next one.",
+ "why_care": "Build range first, then put body weight into that range, and the body is ready when the new asana comes; similar asanas follow without starting over.",
+ "notes": "CHECKS RUN (script): I counted every row (Latin letters and digits count as half) and the reading speed of each chunk (characters per second, punctuation not counted). All 34 chunks have at most 2 rows and at most 9 per row. Every chunk reads at 8 characters a second or less except chunk 26 (8.6/s, see below). In the merged version, chunks 3 (9.8/s), 7 (9.7/s), 26 (11.4/s), 30 (7.7/s) and 17 (7.6/s) were too fast or borderline. 体式 is used every time, never 姿势. Only ，and 。 appear in the subtitles; ？ appears only in the title and in the CAN?/CAN'T? labels.\n\nCHANGES, WITH REASONS:\n1. Chunks 3-4: 对我来说，/阿斯汤加这套方法 + 是一个工具/用来改善 became 对我来说，阿斯汤加 (1 row, 9) + 这套方法是个工具/用来改善. Chunk 3 had 12 characters in 1.22 s (9.8/s); now 6.6/s. 这套方法 moves one chunk later inside the same sentence, which reads as natural spoken topic-comment Chinese. 是个 is more spoken than 是一个. 改善 stays in chunk 4, where he says \"improves\".\n2. Chunk 6: 每个星期 became 每周. The window is 0.6 s; 每周 is just as spoken in mainland Chinese and half the length.\n3. Chunks 7-8: 初级序列口令课 / 和中级序列口令课 became 一序列 / 和二序列口令课. Chunk 7 had 7 characters in 0.72 s (9.7/s); now 4.2/s and 6.5/s. 一序列/二序列 is the everyday word Chinese Ashtanga practitioners use (我在练二序列, 一序列口令课); 初级/中级序列 is the formal book name. Natural Chinese says 口令课 once for both (一序列和二序列口令课 is read as both being led); writing it twice is clunky. \"Led\" moves from chunk 7 to chunk 8 inside the same sentence. If Boonchu prefers the formal names, 初级序列 / 和中级序列口令课 also fits (5.6/s and 7.4/s).\n4. Chunk 17: 我这样引导学生 became 我这样带学生. 带学生 is exactly how Chinese teachers say \"guide/teach students for N years\" (带学生十几年了). It is warmer, and one character shorter in a 0.92 s window (6.5/s). Chunk 12 keeps 引导 for \"guide how they use the body\", which is the verbal cueing sense; 带 there would be vague.\n5. Chunk 24: 就是把更多体重/放进这个范围里 became 就是在这个范围里/承担更多体重. 把体重放进范围里 is a calque of English \"into\": a range is not a container you put weight into. 承担体重 is how Chinese yoga and fitness teachers talk about loading (手臂承担更多体重). It keeps both key words, 这个范围 (back to RANGE / 活动范围 in chunk 22) and 体重 (the BODY WEIGHT label). It never says 加体重 (\"gain weight\"). 就是 still carries \"by\". 6.8/s.\n6. Chunk 26: 身体已经准备好了 became 身体准备好了. 8 characters in 0.7 s (11.4/s) cannot be read. He said \"the body is ready\", not \"already\". It is now word for word the title at the top of the screen (你的身体准备好了吗？), which viewers have been looking at the whole time, so they take it in at a glance. It is still 8.6/s, slightly over the 8/s guide. No shorter version keeps the meaning naturally (身体已就绪 is stiff; 身体好了 is ambiguous). The post caption keeps 已经, where there is no time limit.\n7. Chunk 30: 慢慢地他们就能做 became 他们慢慢就能做. Subject before the adverb is the natural spoken order; 7.7/s becomes 6.7/s.\n8. Label READY: 准备好 became 准备好了. On its own, 准备好 reads like the command \"get ready\"; 准备好了 is the state, and it matches the title and chunk 26. It is 4 characters, within the limit.\n9. Post caption line 3: changed to match chunk 24 (然后在这个范围里承担更多体重，建立力量). The rest is unchanged: 5 lines, it ends on the invite, aybkk.net only, no prices or dates.\n10. Stakes and why_care: shortened to one short line each; true, no health fear, no medical promise.\n\nKEPT AFTER CHECKING:\n- 口令课 for led class: it names the teacher counting the vinyasa, it is widely used (Sharath的口令课, 一序列口令), and it does not clash with 引导 in chunk 12.\n- 串联 for vinyasa: the Ashtanga word (半串联, 做个串联). Not 流瑜伽, which is the Vinyasa Flow style.\n- 耐力 for stamina: 考验耐力 is natural; 体能 would also be fine.\n- 辅助 is not used in the subtitles, because he says \"guide\", not \"assist\". It stays the right word for the hands-on cutaways if any on-screen text ever needs it.\n- 拿到新体式: how Mysore students in China talk about being given the next posture.\n- 我们就去练 / 控制这个动作的关节或肌肉: the relative clause comes before the noun, inside one sentence.\n- Chunk 33 stays on 1 row (一起 carries \"with us\").\n- Lists (chunks 13-14) use ，to mirror his commas and the rule. Strict written Chinese would use 、 between list items, but in spoken subtitles where each item is a separate beat, ，reads naturally.\n\nSTILL UNCERTAIN, PLAINLY:\n(1) 口令课 vs 引导课. Both are on Chinese timetables. If his China students say 引导课, switch chunk 8 to 和二序列引导课 and chunk 12 to 我指导他们/怎么用身体，so the two words do not echo.\n(2) Chunk 22, 活动范围好不好. Practitioners more often say 活动度 (活动度好不好), and 范围 usually goes with 大/小/够 rather than 好. I kept 活动范围 so chunk 24's 这个范围 and the RANGE label link back to it. 活动度 is the alternative if that link is dropped.\n(3) Chunk 26 is still 8.6/s.\n(4) 一序列/二序列 vs 初级/中级序列 is a register choice; both are correct.\n(5) 练 for \"develop the joint\" is plain and slightly loose. 开发 is the alternative if he means joint mobility specifically.\nA native mainland reader from his China cohort should look at the whole set once before it is burned in."
+}
