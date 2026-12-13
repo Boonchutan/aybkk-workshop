@@ -1,0 +1,404 @@
+{
+ "hook": {
+  "clip": "uk.mov",
+  "a": 20.6,
+  "b": 24.01666666666667,
+  "crop": {
+   "x": 480,
+   "y": 640,
+   "w": 1440,
+   "h": 2560
+  },
+  "voice": {
+   "wa": 4.24,
+   "wb": 4.6
+  },
+  "voice_at": 3.0567
+ },
+ "segs": [
+  {
+   "wa": 4.6,
+   "wb": 7.58,
+   "line": "teach asana. I teach how you use your body."
+  },
+  {
+   "wa": 9.26,
+   "wb": 11.2,
+   "line": "People see yoga in different ways."
+  },
+  {
+   "wa": 11.64,
+   "wb": 16.56,
+   "line": "For me, the Ashtanga method is a tool that improves how students use their body."
+  },
+  {
+   "wa": 17.76,
+   "wb": 22.58,
+   "line": "Every week, led primary and led intermediate test the stamina, vinyasa,"
+  },
+  {
+   "wa": 23.14,
+   "wb": 24.22,
+   "line": "non-stop moving."
+  },
+  {
+   "wa": 24.92,
+   "wb": 26,
+   "line": "The rest of the week,"
+  },
+  {
+   "wa": 26.36,
+   "wb": 28.7,
+   "line": "I guide how they use the body,"
+  },
+  {
+   "wa": 32.42,
+   "wb": 34.86,
+   "line": "the arms, the core, the legs, the hips,"
+  },
+  {
+   "wa": 35.62,
+   "wb": 38.4,
+   "line": "where the head goes in every Ashtanga movement."
+  },
+  {
+   "wa": 40.4,
+   "wb": 42.7,
+   "line": "I have guided students this way for 14 years."
+  },
+  {
+   "wa": 54.14,
+   "wb": 57.66,
+   "line": "I don't worry whether a student can or can't do the asana."
+  },
+  {
+   "wa": 60.1,
+   "wb": 62.9,
+   "line": "I check whether they have good range of motion."
+  },
+  {
+   "wa": 63.44,
+   "wb": 67.22,
+   "line": "Then we build strength by putting more body weight into that range."
+  },
+  {
+   "wa": 68.94,
+   "wb": 71.34,
+   "line": "When student gets the new asana, the body is ready."
+  },
+  {
+   "wa": 72.06,
+   "wb": 75.2,
+   "line": "If it's not ready, we develop the joint or muscle that"
+  },
+  {
+   "wa": 75.56,
+   "wb": 77.36,
+   "line": "control that movement."
+  },
+  {
+   "wa": 79.86,
+   "wb": 84.26,
+   "line": "Over time they can do many similar asanas without starting over."
+  }
+ ],
+ "come": {
+  "wa": 6.3,
+  "wb": 8.85
+ },
+ "broll": [
+  {
+   "clip": "dwipada.mp4",
+   "src_a": 0.3,
+   "at": 17.76,
+   "until": 21.62,
+   "kind": "full",
+   "crop": {
+    "x": 40,
+    "y": 760,
+    "w": 1512,
+    "h": 2688
+   }
+  },
+  {
+   "clip": "epb.mp4",
+   "src_a": 61.5,
+   "at": 21.62,
+   "until": 22.58,
+   "kind": "full",
+   "crop": {
+    "x": 2110,
+    "y": 0,
+    "w": 1215,
+    "h": 2160
+   }
+  },
+  {
+   "clip": "epb.mp4",
+   "src_a": 62.4583,
+   "at": 23.14,
+   "until": 24.22,
+   "kind": "full",
+   "crop": {
+    "x": 2110,
+    "y": 0,
+    "w": 1215,
+    "h": 2160
+   }
+  },
+  {
+   "clip": "epb.mp4",
+   "src_a": 65.6,
+   "at": 24.92,
+   "until": 26,
+   "kind": "box",
+   "crop": {
+    "x": 2090,
+    "y": 540,
+    "w": 1160,
+    "h": 1160
+   }
+  },
+  {
+   "clip": "epb.mp4",
+   "src_a": 66.68,
+   "at": 26.36,
+   "until": 28.7,
+   "kind": "box",
+   "crop": {
+    "x": 2090,
+    "y": 540,
+    "w": 1160,
+    "h": 1160
+   }
+  },
+  {
+   "clip": "uk.mov",
+   "src_a": 94.4,
+   "at": 36.72,
+   "until": 38.4,
+   "kind": "full",
+   "crop": {
+    "x": 300,
+    "y": 560,
+    "w": 1620,
+    "h": 2880
+   },
+   "why": "checker 13 Dec: no repeat of the Dwipada hold; new UK student (black outfit), starts the G, F, B quick cuts"
+  },
+  {
+   "clip": "uk.mov",
+   "src_a": 7.6,
+   "at": 55.66,
+   "until": 57.66,
+   "kind": "full",
+   "crop": {
+    "x": 270,
+    "y": 600,
+    "w": 1620,
+    "h": 2880
+   },
+   "why": "a row of students kicking up, some go up and some don't (can or can't); no photographer, new students"
+  },
+  {
+   "clip": "tictoc.mov",
+   "src_a": 36,
+   "at": 72.06,
+   "until": 75.2,
+   "kind": "full",
+   "crop": {
+    "x": 540,
+    "y": 1290,
+    "w": 1260,
+    "h": 2240
+   }
+  },
+  {
+   "clip": "tictoc.mov",
+   "src_a": 39.13,
+   "at": 75.56,
+   "until": 77.36,
+   "kind": "full",
+   "crop": {
+    "x": 540,
+    "y": 1290,
+    "w": 1260,
+    "h": 2240
+   }
+  },
+  {
+   "clip": "tictoc.mov",
+   "src_a": 47.5,
+   "at": 79.86,
+   "until": 84.26,
+   "kind": "box",
+   "crop": {
+    "x": 440,
+    "y": 1500,
+    "w": 1500,
+    "h": 1500
+   }
+  },
+  {
+   "clip": "uk.mov",
+   "src_a": 83.9,
+   "at": 40.4,
+   "until": 41.55,
+   "kind": "full",
+   "crop": {
+    "x": 300,
+    "y": 560,
+    "w": 1620,
+    "h": 2880
+   },
+   "why": "1st quick cut (new student, blue shorts): he lifts her hips into the asana"
+  },
+  {
+   "clip": "uk.mov",
+   "src_a": 119.0,
+   "at": 41.55,
+   "until": 42.7,
+   "kind": "full",
+   "crop": {
+    "x": 180,
+    "y": 560,
+    "w": 1620,
+    "h": 2880
+   },
+   "why": "2nd student (light pink, purple mat): he holds her lotus"
+  },
+  {
+   "clip": "uk.mov",
+   "src_a": 133.0,
+   "at": 60.1,
+   "until": 62.9,
+   "kind": "full",
+   "crop": {
+    "x": 420,
+    "y": 440,
+    "w": 1584,
+    "h": 2816
+   },
+   "why": "3rd student (pink top, grey mat): lotus lifts with his hands"
+  },
+  {
+   "clip": "uk.mov",
+   "src_a": 163.0,
+   "at": 64.92,
+   "until": 67.22,
+   "kind": "full",
+   "crop": {
+    "x": 0,
+    "y": 0,
+    "w": 2160,
+    "h": 3840
+   },
+   "why": "4th student (blue top): lotus rises, he guides it"
+  },
+  {
+   "clip": "uk.mov",
+   "src_a": 64.0,
+   "at": 14.1,
+   "until": 16.56,
+   "kind": "full",
+   "crop": {
+    "x": 540,
+    "y": 400,
+    "w": 1620,
+    "h": 2880
+   },
+   "why": "cutaway: he helps a student up into headstand and lotus (improves how students use their body)"
+  },
+  {
+   "clip": "epb.mp4",
+   "src_a": 54.0,
+   "at": 33.88,
+   "until": 36.72,
+   "kind": "box",
+   "crop": {
+    "x": 2040,
+    "y": 360,
+    "w": 1400,
+    "h": 1400
+   },
+   "why": "practice box: headstands with him behind (the legs, the hips, where the head goes)"
+  },
+  {
+   "clip": "uk.mov",
+   "src_a": 37.25,
+   "at": 5.25,
+   "until": 7.58,
+   "kind": "box",
+   "crop": {
+    "x": 0,
+    "y": 520,
+    "w": 2160,
+    "h": 2160
+   },
+   "why": "Boonchu 13 Dec: UK 0:34-0:48 on my chest; the lift itself (37.3-39.6) for \"I teach how you use your body\""
+  },
+  {
+   "clip": "karanda.mp4",
+   "src_a": 28.2,
+   "at": 9.26,
+   "until": 14.1,
+   "kind": "wide",
+   "crop": {
+    "x": 0,
+    "y": 2,
+    "w": 3840,
+    "h": 2156
+   },
+   "why": "Boonchu 13 Dec: Karanda 0:28-0:33 full width on my chest"
+  }
+ ],
+ "title": "Is your body ready?",
+ "come_box": {
+  "clip": "uk.mov",
+  "src_a": 42.0,
+  "crop": {
+   "x": 0,
+   "y": 1000,
+   "w": 2160,
+   "h": 2160
+  },
+  "why": "checker 13 Dec: the room full of students, Boonchu at the back; caption band over the back row"
+ },
+ "zooms": [
+  [
+   4.6,
+   5.25
+  ],
+  [
+   10.2,
+   11.2
+  ],
+  [
+   13.4,
+   14.1
+  ],
+  [
+   35.62,
+   36.72
+  ],
+  [
+   64.05,
+   64.92
+  ],
+  [
+   70.4,
+   71.34
+  ]
+ ],
+ "come_zoom": [
+  7.55,
+  8.85
+ ],
+ "sun_segs": [
+  32.42,
+  35.62,
+  54.14,
+  68.94,
+  79.86
+ ]
+}
