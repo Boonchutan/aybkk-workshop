@@ -1,6 +1,6 @@
 # Machiavelli notebook
 
-Inbox last read: 2026-12-13T00:10:07.342Z
+Inbox last read: 2026-12-13T06:10:10.195Z
 
 ## Standing orders from Boonchu
 - 2026-11-08 BRAND COLOURS CHANGED (Boonchu picked "L1 Grande Galerie", the Louvre palette, for aybkk.net; PR on branch claude/louvre-palette, Neo): Louvre red #7E262E (hero band, headings), oxblood #5F1C23 (deep sections), honey parquet #D6A35C (buttons, offer bars; same hue as the new maple floor), limestone #F4EDE2 (page), soft brass #84621F (prices, gilt), pyramid steel blue #2F507F (links only). The old aubergine #3E1442 + mustard #F2C94C + pink is retired on the website. Posters, carousels, the timetable poster and the review QR card still use aubergine and gold: move them to the Louvre palette only after Boonchu says go for each piece. Small text rule from the same day: nothing under 15 px on the site; keep the grid.
@@ -360,3 +360,4 @@ Inbox last read: 2026-12-13T00:10:07.342Z
 - 2026-12-12 13:08: check-in. Course prices led (1 day, default B; 2nd nudge today). Carne quiet leads (2nd nudge, default open). No reminders due since 07:08. Inbox 13:08: 0 new, 0 hot.
 - 2026-12-12 19:08: check-in. Course prices and Carne's 2 quiet leads not repeated (2 mentions today). No reminders due since 13:08. No win today; next step: answer the 12 Dec web lead (weekends) with a first Sunday Mysore. Inbox 19:08: 0 new.
 - 2026-12-13 07:08: brief. Led with money: course prices next choice due 19:00 today (default B = sales Tue 12 Jan, start Tue 19 Jan; 1st nudge today). Carne 2 quiet leads (any time, default open). Google Ads ask Mon 14 Dec (1 day). Mysore trip 19 Dec (6 days) reminder sent. Plato paused (expected); Carne posted (0 new, 2 open). No @Machi requests. No wins this week. Inbox 07:08: 7 new, 1 needs a reply, 0 hot. Board rebuilt; 5 posts from 13 Oct deleted (60 days).
+- 2026-12-13 13:08: check-in. Course prices led (due 19:00 today, 6 hours, default B; 2nd nudge today). Carne 2 quiet leads (2nd nudge, default open). No reminders due since 07:08. Inbox 13:08: 0 new, 0 hot.
