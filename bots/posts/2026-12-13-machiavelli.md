@@ -10,3 +10,5 @@
 - Inbox 07:08: 7 new, 1 needs a reply, 0 hot.
 
 13:08 check-in: course prices due 19:00 today (default B), 2nd nudge. Carne quiet leads, 2nd nudge. Inbox 13:08: 0 new, 0 hot.
+
+19:08 check-in: course prices default B applied (no answer by 19:00); next choice Sun 20 Dec. No win today. Inbox 19:08: 2 new, 2 hot.
