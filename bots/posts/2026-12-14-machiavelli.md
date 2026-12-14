@@ -8,3 +8,5 @@
 - Plato daily run paused (expected). Carne posted (0 new leads, 2 open, 0 due).
 - Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
 - Inbox 07:08: 1 new (no reply needed), 0 hot. Yesterday's payment check and beginner still show no reply here.
+
+13:08 check-in: Google Ads keep or cut due 19:00 today (6 hours, 2nd nudge). Carne 2 quiet leads (2nd mention). No reminders due. Inbox 13:08: 3 new, 2 hot.
