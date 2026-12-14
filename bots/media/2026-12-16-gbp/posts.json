@@ -1,0 +1,34 @@
+{
+ "run": "2026-12-14 (Mon) weekly Google Business photo run",
+ "last_week": "cmxec1tpc01bvqc07a8wjzdpn (Fri 11 Dec) PUBLISHED, no errors",
+ "scanned": "1,174 photos (8, 10, 11, 12 Dec; 9 Dec moon day), 8 scouts + ranker, 9 frames checked at full size, 1 strict check",
+ "clean_picks": 0,
+ "near_miss": {
+  "slot": "Wed 16 Dec 10:00 BKK (03:00 UTC)",
+  "key": "12Dec26-1139",
+  "file": "gbp-2026-12-16-12Dec26-1139.jpg",
+  "crop": "rows 2123-5603 of 4640x6960, full width",
+  "what": "Led Intermediate 12 Dec: Boonchu holds one leg each for two students at once, room behind",
+  "fails": [
+   "seated student at the back faces the camera, recognisable (consent)",
+   "'lululemon' printed on the grey mat under his feet",
+   "backbend with legs toward the camera in the soft background"
+  ],
+  "en": "Hands down, one leg up, and alone you tip over. The teacher holds a leg for two students at once, so they feel where the weight goes. Each class, he lets go a bit more.",
+  "th": "มือยันพื้น ยกขาข้างเดียว ทำเองก็ล้ม ครูจับขาให้ทีเดียวสองคน ให้รู้สึกว่าน้ำหนักลงตรงไหน มาแต่ละครั้ง ครูปล่อยมือได้อีกนิด",
+  "cta": "https://aybkk.net/start/gp-261216 (200)",
+  "stakes": "Alone, people tip over in one-leg balances and give them up.",
+  "why_care": "One hand at the right moment shows where the weight goes; each class needs less help."
+ },
+ "rejected": {
+  "11Dec26-010": "rears in shorts toward camera, yellow shorts",
+  "10Dec26-148": "rears toward camera, yellow top, lululemon mat",
+  "10Dec26-035": "rear toward camera, a clear face",
+  "11Dec26-014": "Calvin Klein band, faces",
+  "11Dec26-1453": "rears, altar shelf",
+  "11Dec26-1150/1160": "lineage drawings or altar shelf behind the teacher's head",
+  "12Dec26-1028": "upside-down faces, blurred foreground crotch",
+  "12Dec26-1140/1141": "two faces toward camera"
+ },
+ "status": "2026-12-14 sent to Boonchu in the Plato chat: no clean pick; asked him to choose (send photos / skip / use 1139 only with that student's OK, logo cloned out)."
+}

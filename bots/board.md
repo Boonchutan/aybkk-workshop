@@ -488,3 +488,4 @@ Dropped: rocket frog (small and light already, no surprise).
 - Due today: 0. Overdue: 0. Next checks: teacher-training ask Tue 1 Dec, serious lead Sat 5 Dec. Sorry, no run on 29 Nov.
 - Quiet 14+ days, close or one last note? Serious lead (44 days) and teacher-training ask (20 days), both notes ready.
 - Boonchu: A send the last note, or B close, for each one. No answer keeps both open, nothing sent.
+- 2026-12-14 Plato: Google photo posts for 16/18/20 Dec waiting for Boonchu's go in the Plato chat (no clean photo this week; he picks: send photos, skip, or use 12Dec26-1139 with the student's OK). Also: Instagram post cmxgrz7fl09v7oj08ekylv4l7 ('Vinyasa builds heat', 14 Dec 12:00 BKK) shows ERROR in Postiz.
