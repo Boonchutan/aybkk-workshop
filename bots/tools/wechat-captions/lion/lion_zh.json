@@ -1,5 +1,5 @@
 {
- "src": "raw/clean.mp4",
+ "src": "raw/clean_hold.mp4",
  "out": "build/Lion chicken ZH.mp4",
  "crf": 20,
  "audio": {
@@ -92,7 +92,7 @@
    "states": [
     {
      "f0": 148,
-     "f1": 235,
+     "f1": 214,
      "text": "“要是你哪天看见狮子"
     }
    ],
@@ -105,7 +105,7 @@
    "en": "lion,🦁 Go towards it.",
    "states": [
     {
-     "f0": 235,
+     "f0": 214,
      "f1": 252,
      "text": "🦁 迎上去"
     }
@@ -157,13 +157,13 @@
   },
   {
    "id": "c09",
-   "layout": "你最好快跑",
+   "layout": "你最好快跑”",
    "en": "You better run",
    "states": [
     {
      "f0": 410,
      "f1": 434,
-     "text": "你最好快跑"
+     "text": "你最好快跑”"
     }
    ],
    "size": 0.0455,
@@ -176,7 +176,7 @@
    "states": [
     {
      "f0": 455,
-     "f1": 483,
+     "f1": 500,
      "text": "虫子说的 🐛"
     }
    ],
@@ -189,7 +189,7 @@
    "en": "We all see the world",
    "states": [
     {
-     "f0": 537,
+     "f0": 533,
      "f1": 570,
      "text": "我们看世界"
     }
@@ -511,7 +511,7 @@
    "en": "Because one",
    "states": [
     {
-     "f0": 1537,
+     "f0": 1528,
      "f1": 1553,
      "text": "因为"
     }
