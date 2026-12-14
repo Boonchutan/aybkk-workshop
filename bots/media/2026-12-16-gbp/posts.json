@@ -30,5 +30,36 @@
   "12Dec26-1028": "upside-down faces, blurred foreground crotch",
   "12Dec26-1140/1141": "two faces toward camera"
  },
- "status": "2026-12-14 sent to Boonchu in the Plato chat: no clean pick; asked him to choose (send photos / skip / use 1139 only with that student's OK, logo cloned out)."
+ "status": "2026-12-14 Boonchu picked 1139, 11Dec 1453, 11Dec 010; crops + texts checked (strict text check pass); previews sent, waiting for 'go'.",
+ "picks": [
+  {
+   "slot": "1 Wed 16 Dec 10:00 BKK (03:00 UTC)",
+   "key": "12Dec26-1139",
+   "file": "gbp-2026-12-16-12Dec26-1139.jpg",
+   "cta": "https://aybkk.net/start/gp-261216",
+   "en": "Hands down, one leg up, and alone you tip over. The teacher holds a leg for two students at once, so they feel where the weight goes. Each class, he lets go a bit more.",
+   "th": "มือยันพื้น ยกขาข้างเดียว ทำเองก็ล้ม ครูจับขาให้ทีเดียวสองคน ให้รู้สึกว่าน้ำหนักลงตรงไหน มาแต่ละครั้ง ครูปล่อยมือได้อีกนิด",
+   "note": "Boonchu 'ok' on the photo; mat logo left as is (retouch smudged)"
+  },
+  {
+   "slot": "2 Fri 18 Dec 10:00 BKK",
+   "key": "11Dec26-1453",
+   "file": "gbp-2026-12-18-11Dec26-1453.jpg",
+   "crop": "1740,2088,4106,3862 of 6960x4640 (below the drawings, left of the shelf, above the watermark)",
+   "cta": "https://aybkk.net/start/gp-261218",
+   "en": "A video keeps one pace, so you rush or wait. In a Mysore room, everyone moves at their own pace, and the teacher helps where needed. Your own pace, never alone.",
+   "th": "วิดีโอมีจังหวะเดียว ไม่รีบตามก็ต้องรอ ในห้องไมซอร์ ทุกคนฝึกตามจังหวะตัวเอง ครูเข้าไปช่วยคนที่ต้องการ จังหวะของคุณเอง แต่ไม่ได้ฝึกคนเดียว",
+   "note": "Boonchu picked this photo"
+  },
+  {
+   "slot": "3 Sun 20 Dec 10:00 BKK",
+   "key": "11Dec26-010",
+   "file": "gbp-2026-12-20-11Dec26-010.jpg",
+   "crop": "0,404,3032,2677 of 6064x4040",
+   "cta": "https://aybkk.net/start/gp-261220",
+   "en": "Online, everyone looks advanced and you feel behind. Here, beginners and long-time students practise side by side. Nobody is behind. Everyone is on the way.",
+   "th": "ในโซเชียล ใครๆ ก็ดูเก่ง จนรู้สึกว่าตัวเองตามไม่ทัน ที่นี่ มือใหม่กับคนฝึกมานานอยู่บนเสื่อข้างๆ กัน ไม่มีใครตามหลังใคร ทุกคนอยู่ระหว่างทาง",
+   "note": "Boonchu picked this photo"
+  }
+ ]
 }
