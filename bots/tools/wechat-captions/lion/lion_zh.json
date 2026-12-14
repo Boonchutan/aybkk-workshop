@@ -1,0 +1,565 @@
+{
+ "src": "raw/clean.mp4",
+ "out": "build/Lion chicken ZH.mp4",
+ "crf": 20,
+ "audio": {
+  "gain_db": 9.5,
+  "limit": 0.89
+ },
+ "defaults": {
+  "font": "body",
+  "fill": "white",
+  "stroke": 0.0,
+  "shadow": {
+   "dx": -0.02,
+   "dy": 0.06,
+   "blur": 0.035,
+   "alpha": 0.7
+  },
+  "line_gap": 1.2,
+  "align": "center",
+  "cx": 0.5,
+  "emoji_scale": 1.25
+ },
+ "blocks": [
+  {
+   "id": "title",
+   "layout": "明白这一点，你的小我就没了",
+   "en": "Understand this, and your ego is gone.",
+   "states": [
+    {
+     "f0": 0,
+     "f1": 1736,
+     "text": "明白这一点，你的小我就没了"
+    }
+   ],
+   "size": 0.0361,
+   "cy": 0.12,
+   "stroke": 0.05,
+   "shadow": {
+    "dx": 0.0,
+    "dy": 0.03,
+    "blur": 0.03,
+    "alpha": 0.5
+   }
+  },
+  {
+   "id": "c01",
+   "layout": "我觉得这是",
+   "en": "This is the most",
+   "states": [
+    {
+     "f0": 14,
+     "f1": 52,
+     "text": "我觉得这是"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c02",
+   "layout": "我读过最醍醐灌顶的",
+   "en": "eye-opening quote i",
+   "states": [
+    {
+     "f0": 52,
+     "f1": 100,
+     "text": "我读过最醍醐灌顶的"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c03",
+   "layout": "一句话",
+   "en": "think i've ever read",
+   "states": [
+    {
+     "f0": 100,
+     "f1": 142,
+     "text": "一句话"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c04",
+   "layout": "“要是你哪天看见狮子",
+   "en": "“If you ever see a",
+   "states": [
+    {
+     "f0": 148,
+     "f1": 235,
+     "text": "“要是你哪天看见狮子"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c05",
+   "layout": "🦁 迎上去",
+   "en": "lion,🦁 Go towards it.",
+   "states": [
+    {
+     "f0": 235,
+     "f1": 252,
+     "text": "🦁 迎上去"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.78
+  },
+  {
+   "id": "c06",
+   "layout": "绝对安全",
+   "en": "It's perfectly safe",
+   "states": [
+    {
+     "f0": 254,
+     "f1": 298,
+     "text": "绝对安全"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c07",
+   "layout": "但要是你看见鸭子 🦆",
+   "en": "But if you see a duck 🦆",
+   "states": [
+    {
+     "f0": 303,
+     "f1": 348,
+     "text": "但要是你看见鸭子 🦆"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.78
+  },
+  {
+   "id": "c08",
+   "layout": "或者公鸡 🐓",
+   "en": "or a chicken 🐓",
+   "states": [
+    {
+     "f0": 373,
+     "f1": 400,
+     "text": "或者公鸡 🐓"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.78
+  },
+  {
+   "id": "c09",
+   "layout": "你最好快跑",
+   "en": "You better run",
+   "states": [
+    {
+     "f0": 410,
+     "f1": 434,
+     "text": "你最好快跑"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c10",
+   "layout": "虫子说的 🐛",
+   "en": "Said the worm. 🐛",
+   "states": [
+    {
+     "f0": 455,
+     "f1": 483,
+     "text": "虫子说的 🐛"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.78
+  },
+  {
+   "id": "c11",
+   "layout": "我们看世界",
+   "en": "We all see the world",
+   "states": [
+    {
+     "f0": 537,
+     "f1": 570,
+     "text": "我们看世界"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c12",
+   "layout": "都从自己站的位置看",
+   "en": "from where we stand.",
+   "states": [
+    {
+     "f0": 570,
+     "f1": 613,
+     "text": "都从自己站的位置看"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c13",
+   "layout": "我们的身体也一样",
+   "en": "Our body too.",
+   "states": [
+    {
+     "f0": 625,
+     "f1": 679,
+     "text": "我们的身体也一样"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c14",
+   "layout": "每个同学",
+   "en": "Every student comes",
+   "states": [
+    {
+     "f0": 682,
+     "f1": 717,
+     "text": "每个同学"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c15",
+   "layout": "都带着自己的故事来",
+   "en": "with their own story.",
+   "states": [
+    {
+     "f0": 717,
+     "f1": 770,
+     "text": "都带着自己的故事来"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c16",
+   "layout": "他们怎么动",
+   "en": "How they move,",
+   "states": [
+    {
+     "f0": 785,
+     "f1": 823,
+     "text": "他们怎么动"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c17",
+   "layout": "怎么坐",
+   "en": "how they sit,",
+   "states": [
+    {
+     "f0": 823,
+     "f1": 865,
+     "text": "怎么坐"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c18",
+   "layout": "怎么用手臂",
+   "en": "how they use their arms,",
+   "states": [
+    {
+     "f0": 865,
+     "f1": 923,
+     "text": "怎么用手臂"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c19",
+   "layout": "用肩膀",
+   "en": "their shoulders,",
+   "states": [
+    {
+     "f0": 923,
+     "f1": 964,
+     "text": "用肩膀"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c20",
+   "layout": "用髋部",
+   "en": "their hips.",
+   "states": [
+    {
+     "f0": 972,
+     "f1": 999,
+     "text": "用髋部"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c21",
+   "layout": "所以指导",
+   "en": "So the guidance",
+   "states": [
+    {
+     "f0": 1002,
+     "f1": 1028,
+     "text": "所以指导"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c22",
+   "layout": "不能对每个人",
+   "en": "can't start at the",
+   "states": [
+    {
+     "f0": 1028,
+     "f1": 1065,
+     "text": "不能对每个人"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c23",
+   "layout": "都从同一个起点开始",
+   "en": "same spot for everyone.",
+   "states": [
+    {
+     "f0": 1065,
+     "f1": 1113,
+     "text": "都从同一个起点开始"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c24",
+   "layout": "首先",
+   "en": "First,",
+   "states": [
+    {
+     "f0": 1122,
+     "f1": 1142,
+     "text": "首先"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c25",
+   "layout": "我会去了解",
+   "en": "I learn how each",
+   "states": [
+    {
+     "f0": 1142,
+     "f1": 1174,
+     "text": "我会去了解"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c26",
+   "layout": "每个同学怎么动",
+   "en": "student moves and",
+   "states": [
+    {
+     "f0": 1174,
+     "f1": 1224,
+     "text": "每个同学怎么动"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c27",
+   "layout": "又怎么理解",
+   "en": "how they understand",
+   "states": [
+    {
+     "f0": 1224,
+     "f1": 1253,
+     "text": "又怎么理解"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c28",
+   "layout": "自己的身体",
+   "en": "their own body.",
+   "states": [
+    {
+     "f0": 1253,
+     "f1": 1284,
+     "text": "自己的身体"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c29",
+   "layout": "然后他们从自己现在的位置",
+   "en": "Then they start the",
+   "states": [
+    {
+     "f0": 1290,
+     "f1": 1348,
+     "text": "然后他们从自己现在的位置"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c31",
+   "layout": "开始练习",
+   "en": "wherever they are.",
+   "states": [
+    {
+     "f0": 1348,
+     "f1": 1375,
+     "text": "开始练习"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c32",
+   "layout": "循序渐进",
+   "en": "gradual,",
+   "states": [
+    {
+     "f0": 1383,
+     "f1": 1415,
+     "text": "循序渐进"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c33",
+   "layout": "持之以恒",
+   "en": "consistent,",
+   "states": [
+    {
+     "f0": 1415,
+     "f1": 1457,
+     "text": "持之以恒"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c34",
+   "layout": "从不急于求成",
+   "en": "never rushed.",
+   "states": [
+    {
+     "f0": 1474,
+     "f1": 1505,
+     "text": "从不急于求成"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c35",
+   "layout": "因为",
+   "en": "Because one",
+   "states": [
+    {
+     "f0": 1537,
+     "f1": 1553,
+     "text": "因为"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c36",
+   "layout": "一个同学的狮子",
+   "en": "student's lion",
+   "states": [
+    {
+     "f0": 1553,
+     "f1": 1584,
+     "text": "一个同学的狮子"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c37",
+   "layout": "是另一个同学的公鸡",
+   "en": "is another student's chicken.",
+   "states": [
+    {
+     "f0": 1608,
+     "f1": 1660,
+     "text": "是另一个同学的公鸡"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  },
+  {
+   "id": "c38",
+   "layout": "视角",
+   "en": "Perspective.",
+   "states": [
+    {
+     "f0": 1700,
+     "f1": 1732,
+     "text": "视角"
+    }
+   ],
+   "size": 0.0455,
+   "cy": 0.779
+  }
+ ]
+}

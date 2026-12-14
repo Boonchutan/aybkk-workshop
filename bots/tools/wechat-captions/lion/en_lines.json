@@ -1,0 +1,394 @@
+{
+ "video": "/tmp/claude-0/-home-user-aybkk-workshop/5fef75e8-f96a-51ec-a2b6-837dec39c8e1/scratchpad/lion/raw/ref.mp4. It is 1440x2560, 24 fps, 1388 frames (0-1387), 57.83 s. Frame numbers are 0-based decode order, and time = frame/24. ref_f1 is the first frame where the text is gone. Every caption cuts in and out in a single frame: there are no fades, no pop or scale animation and no word-by-word build. Each phrase's emoji appears and disappears on the same frames as its text. Talking head (Boonchu holding a small pen-like object, with a mic on his chest) runs from frame 0 to 428. A hard cut to the Led class footage comes at frame 429, the same frame \"We all see the world\" appears. Outputs are in /tmp/claude-0/-home-user-aybkk-workshop/5fef75e8-f96a-51ec-a2b6-837dec39c8e1/scratchpad/lion/out/read/: captions_read.json, transcript.json, audio.wav, capstats.txt (per-frame caption-band text mask stats), seg/ (one crop per phrase) and bnd/ (boundary frame checks).",
+ "speech": "faster-whisper small, English, with word timestamps. Each numbered item below is one spoken sentence and matches the `sentence` field.\n1 [0.00-4.52] \"This is the most eye-opening quote I think I've ever read.\"\n2 [5.02-8.26] \"If you ever see a lion, go towards it.\" (\"lion,\" at 6.24, \"go\" at 7.04)\n3 [8.38-9.84] \"It's perfectly safe.\"\n4 [10.22-14.72] \"But if you see a duck or a chicken, you better run.\" (duck 11.34, \"or\" 11.62, \"a chicken\" 12.62-12.86, \"you better run\" 13.86-14.30)\n5 [15.56-16.56] \"Said the worm.\" (Whisper hears \"Set the worm\"; the caption says \"Said\".)\n6 [17.44-19.98] \"We all see the world from where we stand.\"\n7 [20.80-21.82] \"Our body too.\"\n8 [22.90-25.22] \"Every student comes with their own story.\"\n9 [26.16-32.90] \"How they move, how they sit, how they use their arms, their shoulders, their hips.\"\n10 [33.50-36.92] \"So the guidance can't start at the same spot for everyone.\"\n11 [37.44-42.60] \"First, I learn how each student moves and how they understand their own body.\" (\"and\" at 40.55)\n12 [43.24-46.02] \"Then they start the practice from wherever they are.\"\n13 [46.34-49.98] \"Gradual, consistent, never rushed.\" (consistent 47.46, \"never\" 49.26)\n14 [50.94-55.16] \"Because one student's lion is another student's chicken.\" (\"is\" 52.58, \"another\" 53.76)\n15 [56.92-57.58] \"Perspective.\"",
+ "title": {
+  "en": "Understand this, and your ego is gone.",
+  "ref_f0": 0,
+  "ref_f1": 1388,
+  "cy": 0.12,
+  "em": 0.023,
+  "style": "Single line at the top, horizontally centred (x 256-1183 of 1440). It is on screen for the whole video, from frame 0 to the last frame (1387), and never moves or changes. Bold rounded sans (the same family as the captions) in white, with a thin black outline or stroke and no box. Sentence case with a comma and a final period. The 'U' runs from y 291 to 324, so cap height is about 33-34 px. Its visible extent including the descenders is y 289-336."
+ },
+ "lines": [
+  {
+   "id": "c01",
+   "en": "This is the most",
+   "ref_f0": 11,
+   "ref_f1": 41,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 1,
+   "note": "Frames 0-10 have no caption. It appears at 0.46 s and is replaced by c02 on frame 41 with no gap."
+  },
+  {
+   "id": "c02",
+   "en": "eye-opening quote i",
+   "ref_f0": 41,
+   "ref_f1": 80,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 1,
+   "note": "The 'i' is lowercase. Replaced by c03 on frame 80 with no gap."
+  },
+  {
+   "id": "c03",
+   "en": "think i've ever read",
+   "ref_f0": 80,
+   "ref_f1": 113,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 1,
+   "note": "Lowercase 'i've' with a straight apostrophe and no final period. Frames 113-117 have no caption."
+  },
+  {
+   "id": "c04",
+   "en": "“If you ever see a",
+   "ref_f0": 118,
+   "ref_f1": 188,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 2,
+   "note": "Starts with a curly opening quote (U+201C) that is never closed in any later caption. Replaced by c05 on frame 188."
+  },
+  {
+   "id": "c05",
+   "en": "lion,🦁 Go towards it.",
+   "ref_f0": 188,
+   "ref_f1": 201,
+   "cy": 0.78,
+   "em": 0.029,
+   "sentence": 2,
+   "note": "The 🦁 lion-face emoji (Apple style) follows the comma with no space, then a space and a capital 'G'. Only 13 frames. Frames 201-202 have no caption."
+  },
+  {
+   "id": "c06",
+   "en": "It's perfectly safe",
+   "ref_f0": 203,
+   "ref_f1": 238,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 3,
+   "note": "Straight apostrophe and no final period. Frames 238-241 have no caption."
+  },
+  {
+   "id": "c07",
+   "en": "But if you see a duck 🦆",
+   "ref_f0": 242,
+   "ref_f1": 278,
+   "cy": 0.78,
+   "em": 0.029,
+   "sentence": 4,
+   "note": "A space, then the 🦆 mallard duck emoji. The text plus emoji is centred, so the words sit left of centre. Frames 278-297 (0.83 s) have no caption, during the spoken 'or'."
+  },
+  {
+   "id": "c08",
+   "en": "or a chicken 🐓",
+   "ref_f0": 298,
+   "ref_f1": 320,
+   "cy": 0.78,
+   "em": 0.029,
+   "sentence": 4,
+   "note": "The emoji is Apple's white rooster with a raised tail, so 🐓 U+1F413 rather than 🐔. Frames 320-327 have no caption."
+  },
+  {
+   "id": "c09",
+   "en": "You better run",
+   "ref_f0": 328,
+   "ref_f1": 347,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 4,
+   "note": "Capital 'Y' and no punctuation. Frames 347-363 have no caption."
+  },
+  {
+   "id": "c10",
+   "en": "Said the worm. 🐛",
+   "ref_f0": 364,
+   "ref_f1": 386,
+   "cy": 0.78,
+   "em": 0.029,
+   "sentence": 5,
+   "note": "Period, a space, then 🐛 (Apple's green caterpillar 'bug', not 🪱). There is no closing quote. Frames 386-428 (1.8 s) have no caption, with the talking head silent."
+  },
+  {
+   "id": "c11",
+   "en": "We all see the world",
+   "ref_f0": 429,
+   "ref_f1": 456,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 6,
+   "note": "Appears on the same frame as the cut to class footage. Replaced by c12 on frame 456."
+  },
+  {
+   "id": "c12",
+   "en": "from where we stand.",
+   "ref_f0": 456,
+   "ref_f1": 490,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 6,
+   "note": "Frames 490-499 have no caption."
+  },
+  {
+   "id": "c13",
+   "en": "Our body too.",
+   "ref_f0": 500,
+   "ref_f1": 543,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 7,
+   "note": "Frames 543-544 have no caption."
+  },
+  {
+   "id": "c14",
+   "en": "Every student comes",
+   "ref_f0": 545,
+   "ref_f1": 573,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 8,
+   "note": "Replaced by c15 on frame 573."
+  },
+  {
+   "id": "c15",
+   "en": "with their own story.",
+   "ref_f0": 573,
+   "ref_f1": 616,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 8,
+   "note": "Frames 616-627 have no caption."
+  },
+  {
+   "id": "c16",
+   "en": "How they move,",
+   "ref_f0": 628,
+   "ref_f1": 658,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 9,
+   "note": "Replaced by c17 on frame 658."
+  },
+  {
+   "id": "c17",
+   "en": "how they sit,",
+   "ref_f0": 658,
+   "ref_f1": 692,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 9,
+   "note": "Replaced by c18 on frame 692."
+  },
+  {
+   "id": "c18",
+   "en": "how they use their arms,",
+   "ref_f0": 692,
+   "ref_f1": 738,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 9,
+   "note": "Replaced by c19 on frame 738."
+  },
+  {
+   "id": "c19",
+   "en": "their shoulders,",
+   "ref_f0": 738,
+   "ref_f1": 771,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 9,
+   "note": "Frames 771-776 have no caption."
+  },
+  {
+   "id": "c20",
+   "en": "their hips.",
+   "ref_f0": 777,
+   "ref_f1": 799,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 9,
+   "note": "Frames 799-800 have no caption."
+  },
+  {
+   "id": "c21",
+   "en": "So the guidance",
+   "ref_f0": 801,
+   "ref_f1": 822,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 10,
+   "note": "Replaced by c22 on frame 822."
+  },
+  {
+   "id": "c22",
+   "en": "can't start at the",
+   "ref_f0": 822,
+   "ref_f1": 852,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 10,
+   "note": "Straight apostrophe. Replaced by c23 on frame 852."
+  },
+  {
+   "id": "c23",
+   "en": "same spot for everyone.",
+   "ref_f0": 852,
+   "ref_f1": 890,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 10,
+   "note": "Frames 890-896 have no caption."
+  },
+  {
+   "id": "c24",
+   "en": "First,",
+   "ref_f0": 897,
+   "ref_f1": 913,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 11,
+   "note": "Replaced by c25 on frame 913."
+  },
+  {
+   "id": "c25",
+   "en": "I learn how each",
+   "ref_f0": 913,
+   "ref_f1": 939,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 11,
+   "note": "Replaced by c26 on frame 939."
+  },
+  {
+   "id": "c26",
+   "en": "student moves and",
+   "ref_f0": 939,
+   "ref_f1": 979,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 11,
+   "note": "'and' is on this card although it is spoken at 40.55 s, after a pause. Replaced by c27 on frame 979."
+  },
+  {
+   "id": "c27",
+   "en": "how they understand",
+   "ref_f0": 979,
+   "ref_f1": 1002,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 11,
+   "note": "Replaced by c28 on frame 1002."
+  },
+  {
+   "id": "c28",
+   "en": "their own body.",
+   "ref_f0": 1002,
+   "ref_f1": 1027,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 11,
+   "note": "Frames 1027-1031 have no caption."
+  },
+  {
+   "id": "c29",
+   "en": "Then they start the",
+   "ref_f0": 1032,
+   "ref_f1": 1063,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 12,
+   "note": "Replaced by c30 on frame 1063."
+  },
+  {
+   "id": "c30",
+   "en": "practice from",
+   "ref_f0": 1063,
+   "ref_f1": 1078,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 12,
+   "note": "Replaced by c31 on frame 1078."
+  },
+  {
+   "id": "c31",
+   "en": "wherever they are.",
+   "ref_f0": 1078,
+   "ref_f1": 1100,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 12,
+   "note": "Frames 1100-1105 have no caption."
+  },
+  {
+   "id": "c32",
+   "en": "gradual,",
+   "ref_f0": 1106,
+   "ref_f1": 1132,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 13,
+   "note": "Lowercase 'g', even though it starts the spoken sentence. Replaced by c33 on frame 1132."
+  },
+  {
+   "id": "c33",
+   "en": "consistent,",
+   "ref_f0": 1132,
+   "ref_f1": 1165,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 13,
+   "note": "Frames 1165-1178 have no caption."
+  },
+  {
+   "id": "c34",
+   "en": "never rushed.",
+   "ref_f0": 1179,
+   "ref_f1": 1204,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 13,
+   "note": "Frames 1204-1228 (1.04 s) have no caption."
+  },
+  {
+   "id": "c35",
+   "en": "Because one",
+   "ref_f0": 1229,
+   "ref_f1": 1242,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 14,
+   "note": "Appears 0.27 s after 'Because' is spoken. Replaced by c36 on frame 1242."
+  },
+  {
+   "id": "c36",
+   "en": "student's lion",
+   "ref_f0": 1242,
+   "ref_f1": 1267,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 14,
+   "note": "No emoji. Frames 1267-1285 have no caption."
+  },
+  {
+   "id": "c37",
+   "en": "is another student's chicken.",
+   "ref_f0": 1286,
+   "ref_f1": 1328,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 14,
+   "note": "No emoji. This is the widest caption (x 292-1146). Frames 1328-1359 (1.3 s) have no caption, with a scene cut at frame 1350."
+  },
+  {
+   "id": "c38",
+   "en": "Perspective.",
+   "ref_f0": 1360,
+   "ref_f1": 1385,
+   "cy": 0.779,
+   "em": 0.029,
+   "sentence": 15,
+   "note": "Ends 3 frames before the video does. The last frames, 1385-1387, show only the title."
+  }
+ ]
+}

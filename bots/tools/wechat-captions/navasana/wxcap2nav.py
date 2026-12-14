@@ -64,7 +64,7 @@ class Block:
                     pos.append((x, ff, w, v))
                     x += w
                 else:
-                    e = W1.emoji_img(v, int(round(em * 1.02)))
+                    e = W1.emoji_img(v, int(round(em * b.get('emoji_scale', 1.02))))
                     pos.append((x + em * 0.06, e, e.width, None))
                     x += e.width + em * 0.10
             if pos and ln and ln[-1] in '？！' and pos[-1][3] in ('？', '！'):

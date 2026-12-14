@@ -1,0 +1,234 @@
+{
+ "title": "明白这一点，你的小我就没了",
+ "lines": [
+  {
+   "id": "c01",
+   "zh": "我觉得这是",
+   "back": "I think this is",
+   "note": "Kept. 5 chars in 1.25 s, 4.0 per second. Sentence 1 runs over c01 to c03 and reads 我觉得这是我读过最醍醐灌顶的一句话, which is natural spoken Chinese. 我觉得 keeps the hedge 'I think'."
+  },
+  {
+   "id": "c02",
+   "zh": "我读过最醍醐灌顶的",
+   "back": "the most eye-opening (one) I've read",
+   "note": "Kept. 9 chars in 1.62 s, 5.5 per second. 最醍醐灌顶的一句话 is the usual mainland phrase for a line that suddenly opens your mind. The 的 at the end is fine here: it tells the viewer a noun is coming, the way the English 'quote i' hangs. The plainer swap is 最让人开窍的."
+  },
+  {
+   "id": "c03",
+   "zh": "一句话",
+   "back": "quote",
+   "note": "Kept. 3 chars in 1.38 s. The sentence ends on the noun."
+  },
+  {
+   "id": "c04",
+   "zh": "“要是你哪天看见狮子",
+   "back": "\"If you ever see a lion",
+   "note": "Kept. 9 chars plus the quote mark in 2.92 s, 3.1 per second. 哪天 is a natural way to say 'ever'. 狮子 moves up from c05 inside sentence 2, since 'lion' is spoken at 6.24 s, inside this window. The opening “ is left unclosed, as in the English."
+  },
+  {
+   "id": "c05",
+   "zh": "🦁 迎上去",
+   "back": "🦁 go up to it",
+   "note": "Kept. 3 chars plus the emoji in 0.54 s, 5.6 per second. 迎上去 clearly means 'go towards it' and has the right confident tone for the setup. 走过去 could also be read as 'walk past'. The 🦁 stays on c05's frames."
+  },
+  {
+   "id": "c06",
+   "zh": "绝对安全",
+   "back": "Absolutely safe",
+   "note": "Changed after the native check. It was 完全安全, which reads stiffly aloud (wánquán ānquán, with 全 twice). 绝对安全 is how a Chinese speaker says 'it's perfectly safe' as a reassurance, and it keeps the deadpan tone. Still 4 chars in 1.46 s, no end punctuation, and the meaning is the same."
+  },
+  {
+   "id": "c07",
+   "zh": "但要是你看见鸭子 🦆",
+   "back": "But if you see a duck 🦆",
+   "note": "Kept. 8 chars in 1.5 s, 5.3 per second. It uses the same 要是你…看见 pattern as c04, so the safe case and the danger case read as a pair. The 🦆 stays at the end after a space."
+  },
+  {
+   "id": "c08",
+   "zh": "或者公鸡 🐓",
+   "back": "or a rooster 🐓",
+   "note": "Kept. 4 chars in 0.92 s, 4.3 per second. 公鸡 matches the 🐓 rooster emoji and keeps a bare 鸡 out of the closing line c37, where 'another student's 鸡' could get the slang reading. Ducks and chickens eating 虫子 is common knowledge in China, so the joke still works."
+  },
+  {
+   "id": "c09",
+   "zh": "你最好快跑",
+   "back": "You'd better run",
+   "note": "Kept. 5 chars in 0.79 s, 6.3 per second, inside the 6-8 range. 那你最好快跑 would sound more natural but goes to 7.6 per second, so I left it. 赶紧跑 is the fallback if this card needs to be shorter."
+  },
+  {
+   "id": "c10",
+   "zh": "虫子说的 🐛",
+   "back": "Said the worm 🐛",
+   "note": "Kept. 4 chars in 0.92 s, 4.3 per second. 虫子说的 is how you reveal the speaker in casual spoken Chinese, and it lands inside a second. Read as a viewer would, after the run line, it works: the bravado about the lion and the fear of a duck or chicken suddenly make sense. 虫子 fits both 'worm' and the caterpillar emoji. No period and no closing quote, as in the English."
+  },
+  {
+   "id": "c11",
+   "zh": "我们看世界",
+   "back": "We see the world",
+   "note": "Kept. 5 chars in 1.12 s. It appears on the cut to the Led class footage, so it opens with a complete idea. 都 ('all') is in c12, inside sentence 6."
+  },
+  {
+   "id": "c12",
+   "zh": "都从自己站的位置看",
+   "back": "all from where we stand",
+   "note": "Changed after the native check. It was 都站在自己的位置上. Read after 我们看世界, that version only says 'we all stand in our own spot' and loses the link between where we stand and what we see. 都从自己站的位置看 says 'all from where we stand' outright, as the English does, and it echoes the common saying 站的位置不同，看到的风景也不同. It keeps the physical sense of standing that links back to the worm, and 位置 still echoes c29. 9 chars in 1.42 s, 6.3 per second, the same as before."
+  },
+  {
+   "id": "c13",
+   "zh": "我们的身体也一样",
+   "back": "Our body is the same too",
+   "note": "Kept. 8 chars in 1.79 s, 4.5 per second. It keeps 'our'."
+  },
+  {
+   "id": "c14",
+   "zh": "每个同学",
+   "back": "Every student",
+   "note": "Kept. 4 chars in 1.17 s. 同学, per the house rule. 'Comes' moves to the 来 at the end of c15, inside sentence 8."
+  },
+  {
+   "id": "c15",
+   "zh": "都带着自己的故事来",
+   "back": "comes with their own story",
+   "note": "Kept. 9 chars in 1.79 s, 5.0 per second. 带着…来 is how this would be said aloud, and 来 keeps 'comes'."
+  },
+  {
+   "id": "c16",
+   "zh": "他们怎么动",
+   "back": "How they move",
+   "note": "Kept. 5 chars in 1.25 s. No end comma."
+  },
+  {
+   "id": "c17",
+   "zh": "怎么坐",
+   "back": "how they sit",
+   "note": "Kept. 3 chars in 1.42 s."
+  },
+  {
+   "id": "c18",
+   "zh": "怎么用手臂",
+   "back": "how they use their arms",
+   "note": "Kept. 5 chars in 1.92 s."
+  },
+  {
+   "id": "c19",
+   "zh": "用肩膀",
+   "back": "(use) their shoulders",
+   "note": "Kept. 3 chars in 1.38 s. Repeating 用 makes this card complete on its own and follows the English 'their… their…' rhythm."
+  },
+  {
+   "id": "c20",
+   "zh": "用髋部",
+   "back": "(use) their hips",
+   "note": "Kept. 3 chars in 0.92 s. 髋 is the standard yoga word in China (开髋). 胯 is avoided."
+  },
+  {
+   "id": "c21",
+   "zh": "所以指导",
+   "back": "So the guidance",
+   "note": "Kept. 4 chars in 0.88 s, 4.6 per second. c22 makes it clear that 指导 is a noun here."
+  },
+  {
+   "id": "c22",
+   "zh": "不能对每个人",
+   "back": "can't, for everyone,",
+   "note": "Kept. 6 chars in 1.25 s, 4.8 per second. 'For everyone' moves up from c23, as Chinese word order needs, inside sentence 10. Read with c21 and c23 it is plain spoken Chinese: 所以指导不能对每个人都从同一个起点开始."
+  },
+  {
+   "id": "c23",
+   "zh": "都从同一个起点开始",
+   "back": "start from the same starting point",
+   "note": "Kept. 9 chars in 1.58 s, 5.7 per second. 'Spot' becomes 起点 (starting point). 从同一个起点开始 is a set phrase."
+  },
+  {
+   "id": "c24",
+   "zh": "首先",
+   "back": "First",
+   "note": "Kept. 2 chars in 0.67 s."
+  },
+  {
+   "id": "c25",
+   "zh": "我会去了解",
+   "back": "I get to know",
+   "note": "Kept. 5 chars in 1.08 s, 4.6 per second. 了解 is 'learn about' a person. There is no 先, because 首先 already says it."
+  },
+  {
+   "id": "c26",
+   "zh": "每个同学怎么动",
+   "back": "how each student moves",
+   "note": "Kept. 7 chars in 1.67 s, 4.2 per second. The English 'and' moves to the 又 at the start of c27, inside sentence 11."
+  },
+  {
+   "id": "c27",
+   "zh": "又怎么理解",
+   "back": "and how they understand",
+   "note": "Kept. 5 chars in 0.96 s, 5.2 per second. 怎么动，又怎么理解 is the natural spoken pattern."
+  },
+  {
+   "id": "c28",
+   "zh": "自己的身体",
+   "back": "their own body",
+   "note": "Kept. 5 chars in 1.04 s, 4.8 per second."
+  },
+  {
+   "id": "c29",
+   "zh": "然后他们从自己现在的位置",
+   "back": "Then they, from where they are now,",
+   "note": "Kept. 12 chars across c29 and c30 together (frames 1032-1078, 1.92 s), 6.3 per second. 'From wherever they are' has to come before 开始练习 in Chinese, and c30 (0.62 s) is too short to carry it alone. 位置 echoes c12. At about 720 px, it is narrower than the widest English caption (854 px)."
+  },
+  {
+   "id": "c30",
+   "zh": "MERGE",
+   "back": "(merged into c29)",
+   "note": "Kept. It shows nothing new: the c29 text stays on screen until frame 1078. This is the only merge, and it stays inside sentence 12."
+  },
+  {
+   "id": "c31",
+   "zh": "开始练习",
+   "back": "start the practice",
+   "note": "Kept. 4 chars in 0.92 s, 4.4 per second. The full sentence reads 然后他们从自己现在的位置开始练习, which is natural."
+  },
+  {
+   "id": "c32",
+   "zh": "循序渐进",
+   "back": "Gradual, step by step",
+   "note": "Kept. 4 chars in 1.08 s. A common idiom, and plain spoken Chinese for 'gradual'."
+  },
+  {
+   "id": "c33",
+   "zh": "持之以恒",
+   "back": "Consistent, keep at it",
+   "note": "Kept. 4 chars in 1.38 s. It fits the habit message."
+  },
+  {
+   "id": "c34",
+   "zh": "从不急于求成",
+   "back": "Never rushed (never rushing for results)",
+   "note": "Kept. 6 chars in 1.04 s, 5.8 per second. 循序渐进，持之以恒，从不急于求成 is the triad a Chinese yoga teacher actually says. 从不着急 (4 chars) is the swap if you want it fully literal."
+  },
+  {
+   "id": "c35",
+   "zh": "因为",
+   "back": "Because",
+   "note": "Kept. 2 chars in 0.54 s. 'One' moves into c36, inside sentence 14."
+  },
+  {
+   "id": "c36",
+   "zh": "一个同学的狮子",
+   "back": "one student's lion",
+   "note": "Kept. 7 chars in 1.04 s, 6.7 per second, the fastest card and still inside 6-8. No emoji, as in the English. The 一个…的X，是另一个…的Y shape is the same as the familiar Chinese saying 一个人的蜜糖，是另一个人的砒霜, so viewers read it as a proverb flip at once."
+  },
+  {
+   "id": "c37",
+   "zh": "是另一个同学的公鸡",
+   "back": "is another student's rooster",
+   "note": "Kept. 9 chars in 1.75 s, 5.1 per second. 公鸡 matches c08, so the callback lines up. It uses 是, not 可能是, so no hedge is added. No emoji, as in the English. His logic carries over unchanged: what is safe for one student is the danger for another."
+  },
+  {
+   "id": "c38",
+   "zh": "视角",
+   "back": "Perspective",
+   "note": "Kept. 2 chars in 1.04 s. One word, as in the English, with the period dropped. 角度 is the more everyday swap."
+  }
+ ],
+ "notes": "I did the native check on the actual timings. The ids and frame windows were checked against captions_read.json in /tmp/claude-0/-home-user-aybkk-workshop/5fef75e8-f96a-51ec-a2b6-837dec39c8e1/scratchpad/lion/out/read/, and all 38 match.\n\n**What changed: two lines.**\n- **c06** went from 完全安全 to 绝对安全. The old line is stiff and repeats 全 (wánquán ānquán). 绝对安全 is the natural spoken reassurance, with the same meaning, the same 4 chars and the same deadpan tone.\n- **c12** went from 都站在自己的位置上 to 都从自己站的位置看. After 我们看世界, the old line only says 'we all stand in our own spot' and drops the link to what we see. The new line says 'all from where we stand' outright, as the English does. It echoes the common saying 站的位置不同，看到的风景也不同 and keeps 位置 for the c29 echo. The rate is the same: 9 chars, 6.3 per second.\n\n**Title: kept.** 明白这一点，你的小我就没了. 小我 is the word Chinese yoga readers use for 'ego', and 就没了 is plain spoken Chinese. The comma stays inside the line, and there is no final punctuation.\n\n**Full read as a viewer sees it:**\n1. 我觉得这是我读过最醍醐灌顶的一句话\n2. “要是你哪天看见狮子🦁迎上去，绝对安全。但要是你看见鸭子🦆或者公鸡🐓，你最好快跑。” 虫子说的🐛\n3. 我们看世界，都从自己站的位置看。我们的身体也一样。每个同学都带着自己的故事来：他们怎么动，怎么坐，怎么用手臂，用肩膀，用髋部。所以指导不能对每个人都从同一个起点开始。首先，我会去了解每个同学怎么动，又怎么理解自己的身体。然后他们从自己现在的位置开始练习。循序渐进，持之以恒，从不急于求成。因为一个同学的狮子，是另一个同学的公鸡。视角\n\n**Joke check.**\n- The setup sounds like reckless bravado: walk up to a lion, run from a duck.\n- 虫子说的🐛 turns it around in under a second. Chinese viewers know at once that chickens and ducks eat 虫子 and lions don't.\n- The payoff 一个同学的狮子，是另一个同学的公鸡 follows the familiar 一个人的蜜糖，是另一个人的砒霜 pattern, so it reads as a flipped proverb. It keeps his logic: what is safe for one student is the danger for another.\n- 公鸡 is used in both c08 and c37. It matches the 🐓 emoji and keeps a bare 鸡 out of the last line.\n\n**Rules check.**\n- **Line ends.** No line ends in a comma or full stop. The opening “ on c04 is left unclosed, as in the English. Add ” after 你最好快跑 on c09 if you want it closed.\n- **Emoji.** Each stays on its original id: 🦁 c05, 🦆 c07, 🐓 c08, 🐛 c10. c36 and c37 have no emoji.\n- **Merge.** There is only one, c30 into c29, inside sentence 12. All word moves stay inside their own sentence.\n- **Speed.** Every card is at 6.7 characters per second or less. The fastest are c36 (6.7) and c09, c12 and the c29 merge (6.3 each).\n- **House words.** 同学 is used throughout. No 体式 or asana names are needed. There is no 大师 or 功夫, and no claims were added.\n\n**Looked at and kept:**\n- c02 ends on 的. It works as a lead-in to 一句话, the way the English 'quote i' hangs.\n- c21-c23 (所以指导不能对每个人都从同一个起点开始) reads naturally aloud.\n- c34 从不急于求成 is the triad a Chinese teacher would actually say.\n\n**Optional swaps:**\n- c02: 最让人开窍的\n- c09: 赶紧跑\n- c34: 从不着急\n- c38: 角度"
+}
