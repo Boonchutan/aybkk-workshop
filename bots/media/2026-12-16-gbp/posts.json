@@ -34,12 +34,13 @@
  "picks": [
   {
    "slot": "1 Wed 16 Dec 10:00 BKK (03:00 UTC)",
-   "key": "12Dec26-1139",
-   "file": "gbp-2026-12-16-12Dec26-1139.jpg",
+   "key": "12Dec26-1140",
+   "file": "gbp-2026-12-16-12Dec26-1140.jpg",
    "cta": "https://aybkk.net/start/gp-261216",
    "en": "Alone you tip over, but here the teacher holds you until you find the balance yourself.",
    "th": "ฝึกเองก็ล้ม แต่ที่นี่ครูช่วยจับไว้ จนคุณหาจุดทรงตัวได้เอง",
-   "note": "Boonchu 'ok' on the photo; mat logo left as is (retouch smudged)"
+   "note": "Boonchu: 'i chose the one with both student's head off the floor' = 1140 (his '1139-2')",
+   "crop": "0,2303,4640,5783 of 4640x6960"
   },
   {
    "slot": "2 Fri 18 Dec 10:00 BKK",
