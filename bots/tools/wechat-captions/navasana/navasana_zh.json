@@ -1,0 +1,472 @@
+{
+ "src": "raw/clean.mp4",
+ "out": "build/Navasana lift ZH.mp4",
+ "crf": 20,
+ "hdr_range": "limited",
+ "audio": {
+  "gain_db": 2,
+  "limit": 0.89
+ },
+ "defaults": {
+  "font": "body",
+  "fill": "white",
+  "stroke": 0.0,
+  "shadow": {
+   "dx": 0.045,
+   "dy": 0.06,
+   "blur": 0.035,
+   "alpha": 0.7
+  },
+  "line_gap": 1.2,
+  "align": "center",
+  "cx": 0.5
+ },
+ "blocks": [
+  {
+   "id": "C01",
+   "layout": "有的同学在一序列口令课上\n解锁了瑜伽的力量",
+   "en": "Some students unlock yogic power\nin led primary",
+   "states": [
+    {
+     "f0": 23,
+     "f1": 159,
+     "text": "有的同学在一序列口令课上\n解锁了瑜伽的力量"
+    }
+   ],
+   "size": 0.0447,
+   "cy": 0.4877
+  },
+  {
+   "id": "C02",
+   "layout": "一序列 Yoga Chikitsa\n不只是让身体热起来",
+   "en": "Yoga Chikitsa doesn't only heat up\nyour body.",
+   "states": [
+    {
+     "f0": 159,
+     "f1": 326,
+     "text": "一序列 Yoga Chikitsa\n不只是让身体热起来"
+    }
+   ],
+   "size": 0.0392,
+   "cy": 0.4891
+  },
+  {
+   "id": "C03",
+   "layout": "它还能在一吸一呼之间\n把身体提起来",
+   "en": "It can lift your body within the\ninhale and exhale.",
+   "states": [
+    {
+     "f0": 326,
+     "f1": 462,
+     "text": "它还能在一吸一呼之间\n把身体提起来"
+    }
+   ],
+   "size": 0.0447,
+   "cy": 0.4992
+  },
+  {
+   "id": "H01",
+   "layout": "3个要点",
+   "en": "3 key ideas:",
+   "states": [
+    {
+     "f0": 462,
+     "f1": 563,
+     "text": "3个要点"
+    }
+   ],
+   "size": 0.0665,
+   "cy": 0.5006
+  },
+  {
+   "id": "C04",
+   "layout": "第一：专注呼吸\n把力量聚起来",
+   "en": "One: focus on breathing to collect\nthe power.",
+   "states": [
+    {
+     "f0": 563,
+     "f1": 698,
+     "text": "第一：专注呼吸\n把力量聚起来"
+    }
+   ],
+   "size": 0.0403,
+   "cy": 0.5008
+  },
+  {
+   "id": "C05",
+   "layout": "第二：手臂、肩膀、肋骨\n和核心连在一起",
+   "en": "Two: arms, shoulders, ribcage\nand core connect.",
+   "states": [
+    {
+     "f0": 698,
+     "f1": 868,
+     "text": "第二：手臂、肩膀、肋骨\n和核心连在一起"
+    }
+   ],
+   "size": 0.0403,
+   "cy": 0.5012
+  },
+  {
+   "id": "C06",
+   "layout": "它们用班达\n接管骨盆和双腿",
+   "en": "They take over the hips and legs\nwith bandha.",
+   "states": [
+    {
+     "f0": 868,
+     "f1": 1037,
+     "text": "它们用班达\n接管骨盆和双腿"
+    }
+   ],
+   "size": 0.0403,
+   "cy": 0.501
+  },
+  {
+   "id": "C07",
+   "layout": "第三：爆发出来的力量\n不靠肌肉控制",
+   "en": "Three: the burst of power comes\nwithout muscle control.",
+   "states": [
+    {
+     "f0": 1037,
+     "f1": 1239,
+     "text": "第三：爆发出来的力量\n不靠肌肉控制"
+    }
+   ],
+   "size": 0.0392,
+   "cy": 0.4893
+  },
+  {
+   "id": "C08",
+   "layout": "秘诀从来都不是\n把脊柱拉长",
+   "en": "The secret was never to stretch\nthe spine.",
+   "states": [
+    {
+     "f0": 1239,
+     "f1": 1411,
+     "text": "秘诀从来都不是\n把脊柱拉长"
+    }
+   ],
+   "size": 0.0392,
+   "cy": 0.4893
+  },
+  {
+   "id": "C09",
+   "layout": "而是呼吸的力量\n把身体提起来",
+   "en": "It's the breathing power that\nlifts the body.",
+   "states": [
+    {
+     "f0": 1411,
+     "f1": 1550,
+     "text": "而是呼吸的力量\n把身体提起来"
+    }
+   ],
+   "size": 0.0403,
+   "cy": 0.501
+  },
+  {
+   "id": "C10",
+   "layout": "你动起来不去想太多\n它就来了",
+   "en": "It happens when you move\nwithout thinking too much.",
+   "states": [
+    {
+     "f0": 1550,
+     "f1": 1652,
+     "text": "你动起来不去想太多\n它就来了"
+    }
+   ],
+   "size": 0.0512,
+   "cy": 0.5006
+  },
+  {
+   "id": "C11",
+   "layout": "来练习，学会怎么做",
+   "en": "Come practise to learn how.",
+   "states": [
+    {
+     "f0": 1652,
+     "f1": 1740,
+     "text": "来练习，学会怎么做"
+    }
+   ],
+   "size": 0.0392,
+   "cy": 0.501
+  }
+ ],
+ "stickers_dir": "out/stk",
+ "stickers": [
+  {
+   "f0": 462,
+   "f1": 463,
+   "img": "big_A"
+  },
+  {
+   "f0": 463,
+   "f1": 478,
+   "img": "big_B"
+  },
+  {
+   "f0": 478,
+   "f1": 493,
+   "img": "big_A"
+  },
+  {
+   "f0": 493,
+   "f1": 507,
+   "img": "big_B"
+  },
+  {
+   "f0": 507,
+   "f1": 522,
+   "img": "big_A"
+  },
+  {
+   "f0": 522,
+   "f1": 537,
+   "img": "big_B"
+  },
+  {
+   "f0": 537,
+   "f1": 552,
+   "img": "big_A"
+  },
+  {
+   "f0": 552,
+   "f1": 565,
+   "img": "big_B"
+  },
+  {
+   "f0": 565,
+   "f1": 567,
+   "img": "small_B"
+  },
+  {
+   "f0": 567,
+   "f1": 582,
+   "img": "small_A"
+  },
+  {
+   "f0": 582,
+   "f1": 597,
+   "img": "small_B"
+  },
+  {
+   "f0": 597,
+   "f1": 611,
+   "img": "small_A"
+  },
+  {
+   "f0": 611,
+   "f1": 626,
+   "img": "small_B"
+  },
+  {
+   "f0": 626,
+   "f1": 640,
+   "img": "small_A"
+  },
+  {
+   "f0": 640,
+   "f1": 655,
+   "img": "small_B"
+  },
+  {
+   "f0": 655,
+   "f1": 669,
+   "img": "small_A"
+  },
+  {
+   "f0": 669,
+   "f1": 684,
+   "img": "small_B"
+  },
+  {
+   "f0": 684,
+   "f1": 699,
+   "img": "small_A"
+  },
+  {
+   "f0": 699,
+   "f1": 714,
+   "img": "small_B"
+  },
+  {
+   "f0": 714,
+   "f1": 729,
+   "img": "small_A"
+  },
+  {
+   "f0": 729,
+   "f1": 743,
+   "img": "small_B"
+  },
+  {
+   "f0": 743,
+   "f1": 758,
+   "img": "small_A"
+  },
+  {
+   "f0": 758,
+   "f1": 773,
+   "img": "small_B"
+  },
+  {
+   "f0": 773,
+   "f1": 788,
+   "img": "small_A"
+  },
+  {
+   "f0": 788,
+   "f1": 803,
+   "img": "small_B"
+  },
+  {
+   "f0": 803,
+   "f1": 818,
+   "img": "small_A"
+  },
+  {
+   "f0": 818,
+   "f1": 833,
+   "img": "small_B"
+  },
+  {
+   "f0": 833,
+   "f1": 848,
+   "img": "small_A"
+  },
+  {
+   "f0": 848,
+   "f1": 863,
+   "img": "small_B"
+  },
+  {
+   "f0": 863,
+   "f1": 878,
+   "img": "small_A"
+  },
+  {
+   "f0": 878,
+   "f1": 892,
+   "img": "small_B"
+  },
+  {
+   "f0": 892,
+   "f1": 907,
+   "img": "small_A"
+  },
+  {
+   "f0": 907,
+   "f1": 922,
+   "img": "small_B"
+  },
+  {
+   "f0": 922,
+   "f1": 937,
+   "img": "small_A"
+  },
+  {
+   "f0": 937,
+   "f1": 951,
+   "img": "small_B"
+  },
+  {
+   "f0": 951,
+   "f1": 966,
+   "img": "small_A"
+  },
+  {
+   "f0": 966,
+   "f1": 981,
+   "img": "small_B"
+  },
+  {
+   "f0": 981,
+   "f1": 996,
+   "img": "small_A"
+  },
+  {
+   "f0": 996,
+   "f1": 1010,
+   "img": "small_B"
+  },
+  {
+   "f0": 1010,
+   "f1": 1025,
+   "img": "small_A"
+  },
+  {
+   "f0": 1025,
+   "f1": 1039,
+   "img": "small_B"
+  },
+  {
+   "f0": 1039,
+   "f1": 1051,
+   "img": "small_A"
+  },
+  {
+   "f0": 1051,
+   "f1": 1069,
+   "img": "small_B"
+  },
+  {
+   "f0": 1069,
+   "f1": 1084,
+   "img": "small_A"
+  },
+  {
+   "f0": 1084,
+   "f1": 1098,
+   "img": "small_B"
+  },
+  {
+   "f0": 1098,
+   "f1": 1113,
+   "img": "small_A"
+  },
+  {
+   "f0": 1113,
+   "f1": 1127,
+   "img": "small_B"
+  },
+  {
+   "f0": 1127,
+   "f1": 1145,
+   "img": "small_A"
+  },
+  {
+   "f0": 1145,
+   "f1": 1158,
+   "img": "small_B"
+  },
+  {
+   "f0": 1158,
+   "f1": 1173,
+   "img": "small_A"
+  },
+  {
+   "f0": 1173,
+   "f1": 1187,
+   "img": "small_B"
+  },
+  {
+   "f0": 1187,
+   "f1": 1202,
+   "img": "small_A"
+  },
+  {
+   "f0": 1202,
+   "f1": 1217,
+   "img": "small_B"
+  },
+  {
+   "f0": 1217,
+   "f1": 1232,
+   "img": "small_A"
+  },
+  {
+   "f0": 1232,
+   "f1": 1239,
+   "img": "small_B"
+  }
+ ]
+}

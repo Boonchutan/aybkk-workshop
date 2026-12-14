@@ -1,0 +1,78 @@
+{
+ "lines": [
+  {
+   "id": "C01",
+   "zh": "有的同学在一序列口令课上\n解锁了瑜伽的力量",
+   "back": "Some students, in the led class of the first series / unlocked the power of yoga",
+   "note": "Changed after the native check. 有些学生 is now 有的同学. In a mainland shala, a teacher talking about the people in his class says 同学, not 学生, which reads like a school report. 有的 is the spoken form of 有些. This channel already chose 同学 for the same reason on the Galavasana reel. The length is the same as before: 12 + 8 characters, 4.4 per second over 4.58 s. Row 1 is about 0.61 of the 1440 px width at the larger size, against 0.69 for the English. 一序列口令课 stays as it was: it is the channel's own led-class term (二序列 + 三序列 口令课 on the Galavasana reel) and the standard mainland word, paired with 迈索尔. 解锁了 keeps his 'unlock'. No punctuation at the end of a line."
+  },
+  {
+   "id": "C02",
+   "zh": "一序列 Yoga Chikitsa\n不只是让身体热起来",
+   "back": "The first series, Yoga Chikitsa / does not only make the body heat up",
+   "note": "Unchanged; it passed the native check. Row 1 is about 10.5 characters wide in bold (3 Chinese characters plus the Latin name), and row 2 is 9, which gives 3.4 per second over 5.58 s. Chinese Ashtanga students know the name Yoga Chikitsa. Putting 一序列 in front ties it to C01, in the same pattern as the Garbha reel's 胎儿式 Garbha Pindasana. 让身体热起来 is the spoken way to say it, with no possessive."
+  },
+  {
+   "id": "C03",
+   "zh": "它还能在一吸一呼之间\n把身体提起来",
+   "back": "It can also, within one inhale and one exhale / lift the body up",
+   "note": "Unchanged; it passed the native check. 10 + 6 characters, 3.5 per second over 4.58 s. 一吸一呼 keeps his order, inhale then exhale, which is how yoga teachers count a breath. The set idiom is 一呼一吸, but it would reverse his order, so I did not use it. 还 only completes the 'doesn't only... it can' pattern from C02. 提起来 is the lift-up verb and matches the bandha reel's 班达是轻轻往上提. C09 repeats it."
+  },
+  {
+   "id": "H01",
+   "zh": "3个要点",
+   "back": "3 key points",
+   "note": "Unchanged; it passed the native check. It is 4 characters, about 0.30 of the width at the heading size, the same as the English 0.31. The Arabic 3 matches the big '3' on screen. 3个要点 followed by 第一/第二/第三 is the usual Chinese video pattern. The colon is dropped at the end of the line."
+  },
+  {
+   "id": "C04",
+   "zh": "第一：专注呼吸\n把力量聚起来",
+   "back": "One: focus on the breath / gather the power together",
+   "note": "Unchanged; it passed the native check. 7 + 6 characters, 2.8 per second over 4.58 s. 专注呼吸 is the normal class phrase. 把力量聚起来 is spoken Chinese for 'collect the power'; 收集 would sound like collecting objects, and 蓄力 would add meaning. The colon sits inside the line, as 'One:' does in the English."
+  },
+  {
+   "id": "C05",
+   "zh": "第二：手臂、肩膀、肋骨\n和核心连在一起",
+   "back": "Two: arms, shoulders, ribs / and core connect together",
+   "note": "Unchanged; it passed the native check. 11 + 7 characters, 3.2 per second over 5.71 s. 肋骨 is the word teachers use in class (肋骨内收); 胸廓 is the textbook word. 连在一起 says only 'connect'. 连成一体 would claim more than he said. The 、 marks stay inside the row."
+  },
+  {
+   "id": "C06",
+   "zh": "它们用班达\n接管骨盆和双腿",
+   "back": "They, with bandha / take over the pelvis and legs",
+   "note": "Unchanged; it passed the native check. 5 + 7 characters, 2.1 per second over 5.75 s. I considered 带动 ('drive'), which is common teacher speech (用核心带动腿). It loses his point, though: the upper chain replaces the hips and legs as the part doing the work. 接管 keeps that point and is now used this way in Chinese fitness talk (让核心接管), so I kept it. 班达 is the channel's word: both bandha reels use it throughout (班达是轻轻往上提). The alternative is 收束. 骨盆 names what rises in a lift-up, as the house rule asks; 臀部 would read as 'buttocks'."
+  },
+  {
+   "id": "C07",
+   "zh": "第三：爆发出来的力量\n不靠肌肉控制",
+   "back": "Three: the power that bursts out / does not rely on muscle control",
+   "note": "Unchanged; it passed the native check. 10 + 6 characters, 2.3 per second over 6.83 s. 爆发出来的力量 reads as natural spoken Chinese. It avoids 爆发力, the sports word for explosive muscle strength, which would contradict 'without muscle control'. 不靠肌肉控制 claims no more than his line. The text holds through the cross-dissolve at frames 843-857."
+  },
+  {
+   "id": "C08",
+   "zh": "秘诀从来都不是\n把脊柱拉长",
+   "back": "The secret was never / to make the spine long",
+   "note": "Unchanged; it passed the native check. 7 + 5 characters, 2.1 per second over 5.71 s. 把脊柱拉长 is the spoken 'stretch/lengthen the spine' that students try in Navasana. 拉伸脊柱 sounds like a flexibility drill. 延展脊柱 is the formal cue if Boonchu prefers it, at the same length. 从来都不是 sets up 而是 in C09."
+  },
+  {
+   "id": "C09",
+   "zh": "而是呼吸的力量\n把身体提起来",
+   "back": "But rather, it is the power of the breath / that lifts the body up",
+   "note": "Unchanged; it passed the native check. 7 + 6 characters, 2.8 per second over 4.67 s. 而是 answers C08's 不是, and together they read as one natural sentence across the two captions. Row 2 repeats C03's 把身体提起来 word for word, so the payoff echoes the promise."
+  },
+  {
+   "id": "C10",
+   "zh": "你动起来不去想太多\n它就来了",
+   "back": "You get moving and don't think too much / and it just comes",
+   "note": "Changed after the native check. Row 1 was 你动的时候不去想太多. A bare 你动的时候 clause in front of 不去想太多 is a little stiff, the way a translated 'when you move' reads. In spoken Chinese, the condition comes from putting the two parts side by side and letting 就 in row 2 carry the 'when', so 你动起来…它就来了 is how a teacher would say it. It is also 1 character shorter, which matters in the shortest window: 9 + 4 characters, 3.8 per second over 3.46 s. Row 1 is about 0.52 of the width at this larger size, against the English 0.60. It adds no order (别) and no 自然. 它就来了 stays: it is spoken Chinese for 'it happens' (like 感觉就来了), and 它 points back to C09's lifting power. Chinese puts the condition first, so the rows are in the reverse order of the English."
+  },
+  {
+   "id": "C11",
+   "zh": "来练习，学会怎么做",
+   "back": "Come practise, learn how to do it",
+   "note": "Unchanged; it passed the native check. One row of 9 characters with the comma inside the row, 3.1 per second over 2.92 s, about 0.40 of the width against the English 0.48. It stays to the last frame. It adds no place name, 一起 or AYBKK, because he said none. If 学会 sounds like a promise, use 学习怎么做 at the same length. I did not use 学学, which is too casual for a teacher's sign-off."
+  }
+ ],
+ "sticker_text": "划重点",
+ "notes": "I changed 2 of the 12 lines after the native check (C01 and C10) and kept the other 10. I checked the term choices against the channel's earlier Chinese captions on the claude/bots-memory branch:\n- 口令课 is the label used on the Galavasana reel (bots/media/2026-11-25-wechat/zh_1_3.json).\n- 班达 is used throughout the bandha reel (bots/media/2026-12-01-bandha-pooping/captions_zh.json), and is where 班达是轻轻往上提 comes from.\n- The Garbha reel puts the Chinese name before the Latin one (胎儿式 Garbha Pindasana). C02 follows it.\n- The Galavasana reel chose 同学 over 学生 or 学员 because it sounds warmer. C01 now follows it.\n\nChanges:\n- C01: 有些学生 is now 有的同学. This is how a teacher in a shala refers to his students, and it is the same length.\n- C10: 你动的时候不去想太多 is now 你动起来不去想太多. Row 2's 就 carries the 'when', as it does in spoken Chinese. The line is 1 character shorter in the shortest window (3.46 s).\n\nChecks on the final version:\n- Every caption keeps the English row count: 2 rows, and 1 row for H01 and C11.\n- No row has more than 12 characters. C02's row 1 is about 10.5 wide in bold Latin.\n- Reading speed is 2.1 to 4.4 characters a second, under the 6-8 limit.\n- No row ends in a comma, full stop or colon. ：、， appear only inside a row.\n- There is no 姿势, 大师 or 功夫. 'Hips' is 骨盆, because the pelvis is what rises in a lift-up.\n- No added claims: 还 (C03) and 而是 (C09) only complete his own sentence patterns, 连在一起 says 'connect' and nothing more, and 爆发出来的力量 avoids the sports meaning of 爆发力.\n\nTerm choices for Boonchu to confirm (unchanged):\n(1) 一序列口令课 for 'led primary'.\n(2) Yoga Chikitsa stays in Latin letters, after 一序列.\n(3) 班达 for bandha. The alternative is 收束.\n(4) 提起来 for 'lift', in C03 and C09.\n(5) 肋骨 for 'ribcage'. The alternative is 胸廓.\n(6) 把脊柱拉长 for 'stretch the spine'. The formal alternative is 延展脊柱.\n(7) 接管 for 'take over' in C06. It is faithful, and it is the one line a viewer may read twice. The softer alternative is 带动, but that loses the sense of replacing the legs' work.\n\nSticker: 划重点 is the standard Chinese label for a notepad-and-pencil 'take note' graphic, and it fits NOTED's box: 3 characters at 61 px are about 0.13 of the width, the same as the English word. The sticker is not in the clean file, so redraw it:\n- Same white bold type with a dark outline.\n- Keep the pad, the pencil and the 12-frame pencil loop.\n- Keep the jump from the big size to the small one at frame 455 and the exit at frame 1003.\n- Leave the tiny printed art on the pencil alone.\nThe literal option is 记下了, if 点 showing twice next to 3个要点 bothers Boonchu. To a native reader, 划重点 under 3个要点 reads as a natural pair.\n\nThe timings assume 24 fps. The relayed user messages ('1139-2 is ok', '11Dec26-1453_full.jpg ok', '11dec 010 good') are about other items and do not change this translation."
+}

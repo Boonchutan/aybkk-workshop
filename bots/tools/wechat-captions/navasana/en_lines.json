@@ -1,0 +1,156 @@
+{
+ "video": "A led primary class in a crowded shala, filmed from above: students in Navasana and lift-ups, jump-throughs and handstands, with the teacher in a white tank top adjusting students. The burned-in English captions are white, bold, centred sans-serif text with a soft dark drop shadow down and to the right. They have no box and no outline. Each caption pops on and off between two frames, with no fade, no word-by-word build and no lines added partway, and each one replaces the one before on the same frame. Most captions are 2 lines, centred near the middle of the frame. There is one bigger 1-line heading (\"3 key ideas:\"), and from 15.5 s to 41.7 s there is an animated \"NOTED\" notepad sticker under the captions.",
+ "lines": [
+  {
+   "id": "C01",
+   "en": "Some students unlock yogic power\nin led primary",
+   "ref_f0": 18,
+   "ref_fade_start": 18,
+   "ref_f1": 128,
+   "cy": 0.4877,
+   "em": 0.0285,
+   "rows": 2,
+   "note": "Pops on at frame 18; frames 0-17 have no text. There is no full stop after 'primary'. It is larger than the normal captions: the 'S' is 42 px tall with overshoot, so the cap height is about 41 px; the x-height is 32 px and ascenders are 43 px. Baselines are at y 1236 and 1302 px (0.4828 and 0.5086), 66 px apart. The ink spans y 1193-1315 (box centre 0.4898). Line 1 runs x 0.158-0.844, line 2 x 0.368-0.634. cy is the midpoint from line 1's cap top to the last baseline; the other captions use the same rule."
+  },
+  {
+   "id": "C02",
+   "en": "Yoga Chikitsa doesn't only heat up\nyour body.",
+   "ref_f0": 128,
+   "ref_fade_start": 128,
+   "ref_f1": 262,
+   "cy": 0.4891,
+   "em": 0.025,
+   "rows": 2,
+   "note": "Straight apostrophe in doesn't. Normal size: the 'Y' cap is 36 px, x-height 28 px, ascenders 38-39 px. Baselines are at 1240 and 1301 px (0.484 and 0.508), about 61 px apart. The ink spans y 1201-1313 (box centre 0.491). Line 1 runs x 0.196-0.806, line 2 x 0.406-0.585."
+  },
+  {
+   "id": "C03",
+   "en": "It can lift your body within the\ninhale and exhale.",
+   "ref_f0": 262,
+   "ref_fade_start": 262,
+   "ref_f1": 372,
+   "cy": 0.4992,
+   "em": 0.0285,
+   "rows": 2,
+   "note": "Larger, the same size as C01: the 'I' cap is 41 px, x-height 31-32 px, ascenders 44 px. Baselines are at 1264 and 1333 px (0.4938 and 0.5207), 69 px apart. Line 1 runs x 0.201-0.801, line 2 x 0.360-0.666. Over the white shirt (frames 293-310) the text is still complete."
+  },
+  {
+   "id": "H01",
+   "en": "3 key ideas:",
+   "ref_f0": 372,
+   "ref_fade_start": 372,
+   "ref_f1": 454,
+   "cy": 0.5006,
+   "em": 0.0424,
+   "rows": 1,
+   "note": "Bigger heading. The '3' is 61 px tall (cap about 60-61 px), x-height 47 px, ascenders 64 px; the baseline is at 1312 px (0.5125). The ink spans y 1248-1330 and x 0.338-0.646. It appears on the same frame as the big NOTED sticker, and C04 replaces it at frame 454."
+  },
+  {
+   "id": "C04",
+   "en": "One: focus on breathing to collect\nthe power.",
+   "ref_f0": 454,
+   "ref_fade_start": 454,
+   "ref_f1": 564,
+   "cy": 0.5008,
+   "em": 0.0257,
+   "rows": 2,
+   "note": "Normal size: the 'O' is 38 px with overshoot (cap about 37 px), x-height 28-29 px. Baselines are at 1270 and 1331 px (0.4961 and 0.5199), 61 px apart. Line 1 runs x 0.200-0.801, line 2 x 0.404-0.586. On frame 454 the sticker is still the big one; it shrinks from frame 455."
+  },
+  {
+   "id": "C05",
+   "en": "Two: arms, shoulders, ribcage\nand core connect.",
+   "ref_f0": 564,
+   "ref_fade_start": 564,
+   "ref_f1": 701,
+   "cy": 0.5012,
+   "em": 0.0257,
+   "rows": 2,
+   "note": "The 'T' cap is 37 px, x-height 28 px. Baselines are at 1271 and 1332 px (0.4965 and 0.5203). Line 1 runs x 0.236-0.765, line 2 x 0.344-0.647."
+  },
+  {
+   "id": "C06",
+   "en": "They take over the hips and legs\nwith bandha.",
+   "ref_f0": 701,
+   "ref_fade_start": 701,
+   "ref_f1": 839,
+   "cy": 0.501,
+   "em": 0.0257,
+   "rows": 2,
+   "note": "The 'T' cap is 37 px, x-height 28 px. Baselines are at 1271 and 1331 px (0.4965 and 0.5199). Line 1 runs x 0.216-0.784, line 2 x about 0.386-0.604. 'bandha' is lower case."
+  },
+  {
+   "id": "C07",
+   "en": "Three: the burst of power comes\nwithout muscle control.",
+   "ref_f0": 839,
+   "ref_fade_start": 839,
+   "ref_f1": 1003,
+   "cy": 0.4893,
+   "em": 0.025,
+   "rows": 2,
+   "note": "The 'T' cap is 36 px, x-height 28 px. Baselines are at 1240 and 1301 px (0.4844 and 0.5082), higher than C04-C06. Line 1 runs x 0.2125-0.787, line 2 x 0.289-0.700. From frame 843 to about 857 the English picture cross-dissolves between two shots behind the text; the text itself does not change. The sticker disappears on the same frame as this caption (1003)."
+  },
+  {
+   "id": "C08",
+   "en": "The secret was never to stretch\nthe spine.",
+   "ref_f0": 1003,
+   "ref_fade_start": 1003,
+   "ref_f1": 1140,
+   "cy": 0.4893,
+   "em": 0.025,
+   "rows": 2,
+   "note": "The 'T' cap is 36 px, x-height 28 px. Baselines are at 1240 and 1301 px (0.4844 and 0.5082). Line 1 runs x 0.217-0.783, line 2 x 0.414-0.576. No sticker."
+  },
+  {
+   "id": "C09",
+   "en": "It's the breathing power that\nlifts the body.",
+   "ref_f0": 1140,
+   "ref_fade_start": 1140,
+   "ref_f1": 1252,
+   "cy": 0.501,
+   "em": 0.0257,
+   "rows": 2,
+   "note": "Straight apostrophe in It's. The 'I' cap is 37 px, x-height 28 px. Baselines are at 1271 and 1331 px (0.4965 and 0.5199). Line 1 runs x 0.2465-0.756, line 2 x 0.379-0.6125."
+  },
+  {
+   "id": "C10",
+   "en": "It happens when you move\nwithout thinking too much.",
+   "ref_f0": 1252,
+   "ref_fade_start": 1252,
+   "ref_f1": 1335,
+   "cy": 0.5006,
+   "em": 0.0326,
+   "rows": 2,
+   "note": "Larger than the normal captions: the 'I' cap is 47 px, x-height 36 px, ascenders 50 px. Baselines are at 1266 and 1344 px (0.4945 and 0.525), 78 px apart. Line 1 runs x 0.201-0.801, line 2 x 0.190-0.794. A picture cut at frames 1276-1280 does not change the text."
+  },
+  {
+   "id": "C11",
+   "en": "Come practise to learn how.",
+   "ref_f0": 1335,
+   "ref_fade_start": 1335,
+   "ref_f1": 1405,
+   "cy": 0.501,
+   "em": 0.025,
+   "rows": 1,
+   "note": "The spelling is British 'practise' (with an s), not 'practice'. The 'C' is 37 px with overshoot (cap about 36 px), x-height 28 px. The baseline is at 1301 px (0.5082); the ink spans y 1262-1313 and x 0.254-0.738. It stays on screen through the last frame, 1404 (the video ends at 1405)."
+  }
+ ],
+ "stickers": [
+  {
+   "what": "'NOTED' notepad sticker, big version: the word NOTED in white condensed bold capitals with a dark outline, a yellow spiral notepad with a light-blue top band and dark ruled lines, and a yellow pencil with a blue eraser leaning on the pad's right edge. The pencil carries tiny printed art text, something like 'LAMIDA PACE'.",
+   "ref_f0": 372,
+   "ref_fade_start_note": "pops in, no fade or scale-in",
+   "ref_f1": 455,
+   "box": "x 0.408-0.606, y 0.537-0.651 (NOTED word x 0.435-0.565, y 0.538-0.562, 61 px tall; pad x 0.411-0.503, blue band y 0.575-0.586, yellow y 0.587-0.641; eraser reaches about x 0.604, y 0.650)",
+   "animation": "Pops in at frame 372, together with the '3 key ideas:' heading. NOTED and the pad stay still. The pencil switches between two poses every 12 frames (0.5 s, a 1 s loop) to look like it is writing. Pose A is flatter with the tip lower (about 37 degrees): frames 372, 385-396, 409-420 and 433-444. Pose B is steeper with the tip higher (about 46.5 degrees): frames 373-384, 397-408, 421-432 and 445-454. There are no in-between frames. On frame 455 the sticker jumps to the smaller size in one frame.",
+   "in_clean_file": false
+  },
+  {
+   "what": "The same 'NOTED' notepad and pencil sticker at about 0.72 of the big size (the pad's right edge stays at x 0.503)",
+   "ref_f0": 455,
+   "ref_f1": 1003,
+   "box": "x 0.434-0.573, y 0.541-0.623 (NOTED word x 0.454-0.547, y 0.542-0.559, 44 px tall; pad x 0.436-0.503, blue band y 0.568-0.576, yellow y 0.577-0.616; eraser reaches about x 0.571, y 0.622)",
+   "animation": "Takes over from the big version with no gap, on the frame after C04 replaces the heading. The pencil loop carries on in the same phase: pose B 455-456, then switches every 12 frames from frame 457 (A at 457-468, B at 469-480, and so on), ending in pose B at 997-1002. It pops out at frame 1003, the same frame C08 replaces C07, with no fade.",
+   "in_clean_file": false
+  }
+ ]
+}
