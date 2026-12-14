@@ -6,20 +6,21 @@ from PIL import Image, ImageDraw, ImageFont
 B = sys.argv[1].rstrip('/') + '/'
 S = 1.5; SS = 3                       # English px -> clean px; supersampling
 FONT = B + 'fonts/NotoSansSCwght900.ttf'
-INK = (40, 40, 44, 255); YEL = (246, 199, 79, 255); BLU = (91, 190, 230, 255); WOOD = (246, 222, 180, 255); WHITE = (250, 250, 250, 255)
+INK = (40, 40, 44, 255); YEL = (246, 199, 79, 255); BLU = (91, 190, 230, 255); CYAN = (70, 196, 232, 255); WOOD = (244, 196, 160, 255); WHITE = (250, 250, 250, 255)
 def P(x, y): return ((x - 560) * S * SS, (y - 1350) * S * SS)          # local canvas origin at English (560, 1350)
 CW, CH = int(340 * S * SS), int(320 * S * SS)
-def pencil(d, ang_deg, end=(866, 1650), L=194, w=21):
+def pencil(d, ang_deg, tip=(725, 1522), L=194, w=29):
     a = math.radians(ang_deg); ux, uy = -math.cos(a), -math.sin(a)        # from eraser end toward the tip (up-left)
+    end = (tip[0] - ux * L, tip[1] - uy * L)                              # the tip stays on the pad edge, the eraser end swings
     nx, ny = -uy, ux
     def pt(t, s): return P(end[0] + ux * t + nx * s, end[1] + uy * t + ny * s)
     lw = int(2.6 * S * SS); h = w / 2
-    segs = [(0, 22, BLU), (22, 36, INK), (36, 150, YEL)]
+    segs = [(0, 26, CYAN), (26, 40, INK), (40, 150, YEL)]
     for t0, t1, col in segs:
         d.polygon([pt(t0, -h), pt(t1, -h), pt(t1, h), pt(t0, h)], fill=col, outline=INK, width=lw)
     d.polygon([pt(150, -h), pt(L, 0), pt(150, h)], fill=WOOD, outline=INK, width=lw)
     d.polygon([pt(L - 13, -h * 13 / 44), pt(L, 0), pt(L - 13, h * 13 / 44)], fill=INK)
-    d.line([pt(36, h * 0.15), pt(150, h * 0.15)], fill=(226, 172, 52, 255), width=int(3 * S * SS))
+    d.line([pt(40, h * 0.15), pt(150, h * 0.15)], fill=(226, 172, 52, 255), width=int(3 * S * SS))
 def sticker(pose):
     im = Image.new('RGBA', (CW, CH), (0, 0, 0, 0)); d = ImageDraw.Draw(im); lw = int(2.6 * S * SS)
     # word
