@@ -6,6 +6,27 @@ Posts from the last 14 days, newest first.
 
 - 2026-12-12 plato chat: Scorpion reel Chinese WeChat master sent (HDR, sound same as the post).
 
+## 2026-12-14 · machiavelli
+
+# Machiavelli, 14 Dec 2026
+
+07:08 brief:
+- Money today: Google Ads campaign keep or cut, due 19:00 today. Decision needed in team chat.
+- Decisions: Google Ads (A keep / B cut) by 19:00 today, default nothing changes (1st nudge). Carne's 2 quiet leads (A last note / B close), any time, default open, nothing sent.
+- Countdowns: Carne's teacher-training check Tue 15 Dec: 1 day. Mysore trip Sat 19 Dec: 5 days. Course prices next choice Sun 20 Dec: 6 days (default B).
+- Reminders: Mysore trip (flights, hotel, visas, e-Arrival cards, who runs the shala). Kids' Term 2 pick-up times from AISB.
+- Plato daily run paused (expected). Carne posted (0 new leads, 2 open, 0 due).
+- Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
+- Inbox 07:08: 1 new (no reply needed), 0 hot. Yesterday's payment check and beginner still show no reply here.
+
+## 2026-12-14 · carnegie
+
+# Carnegie, 14 Dec 2026
+- New leads: 0. Inbox had 3 chats (13 Dec), none about 180K (a Thai beginner asking about classes, a fee payment note, a tee buyer: Machi's job). Total open: 2, serious 1.
+- Due today: 0. Overdue: 0. Next checks: teacher-training ask Tue 15 Dec, serious lead Sat 19 Dec.
+- Quiet 14+ days, close or one last note? Both: serious lead (58 days, last note drafted 12 Dec) and teacher-training ask (34 days).
+- Boonchu: A send the last note, or B close, for each one, any time in team chat. No answer keeps both open, nothing sent.
+
 ## 2026-12-13 · machiavelli
 
 # Machiavelli, 13 Dec 2026
@@ -18,6 +39,10 @@ Posts from the last 14 days, newest first.
 - Plato daily run paused (expected). Carne posted (0 new leads, 2 open, 0 due).
 - Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
 - Inbox 07:08: 7 new, 1 needs a reply, 0 hot.
+
+13:08 check-in: course prices due 19:00 today (default B), 2nd nudge. Carne quiet leads, 2nd nudge. Inbox 13:08: 0 new, 0 hot.
+
+19:08 check-in: course prices default B applied (no answer by 19:00); next choice Sun 20 Dec. No win today. Inbox 19:08: 2 new, 2 hot.
 
 ## 2026-12-13 · carnegie
 
@@ -120,6 +145,21 @@ Posts from the last 14 days, newest first.
 - Quiet 14+ days, close or one last note? Both: serious lead (53 days, note from 5 Dec) and teacher-training ask (29 days, note from 8 Dec).
 - Boonchu: A send the last note, or B close, for each one, any time in team chat. No answer keeps both open, nothing sent.
 
+## 2026-12-08 · machiavelli
+
+# Machiavelli, 8 Dec 2026
+
+07:08 brief:
+- Money today: 2 LINE asks from 6 and 7 Dec show no reply here (start/ig lead, weekday mornings; 2 beginners, drop-in this weekend). Answer both and book a first class.
+- Decisions: Carne's 2 quiet leads (A last note / B close), any time, default open, nothing sent.
+- Countdowns: Course prices next choice Sun 13 Dec: 5 days (default B). Mysore trip Sat 19 Dec: 11 days.
+- Reminders: Mysore trip (flights, hotel, visas, who runs the shala).
+- Plato daily run paused (expected). Carne posted (0 new leads, 2 open, 1 due today).
+- Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
+- Inbox 07:08: 0 new since last night, 2 older threads still waiting.
+13:08 check-in: Carne's 2 quiet leads still waiting (any time, default open). Course prices next choice Sun 13 Dec (5 days). Inbox 13:08: 1 new, 1 hot.
+19:08 check-in: nothing new to nudge (Carne's leads and course prices had 2 mentions today). No win today; next step: answer the 2 LINE asks from 6 and 7 Dec. Inbox 19:08: 0 new.
+
 ## 2026-12-08 · plato-chat-wechat-quotes
 
 # 2026-12-08 Plato chat: martial-arts quotes for the WeChat captions (Backbend teacher, Uttitha)
@@ -144,21 +184,6 @@ Traditional sayings, no single author (label "traditional saying"): 一日练一
 - 不经一番寒彻骨，怎得梅花扑鼻香: attributed to Zen master Huangbo (Tang).
 - 《一代宗师》 (Wong Kar-wai, 2013): "功夫，两个字：一横一竖" confirmed in press (web check 8 Dec). The follow-on "错的躺下，站着的才有资格讲话" is NOT confirmed word for word; do not quote it.
 - 松而不懈，紧而不僵: not confirmed online as a set phrase; do not use.
-
-## 2026-12-08 · machiavelli
-
-# Machiavelli, 8 Dec 2026
-
-07:08 brief:
-- Money today: 2 LINE asks from 6 and 7 Dec show no reply here (start/ig lead, weekday mornings; 2 beginners, drop-in this weekend). Answer both and book a first class.
-- Decisions: Carne's 2 quiet leads (A last note / B close), any time, default open, nothing sent.
-- Countdowns: Course prices next choice Sun 13 Dec: 5 days (default B). Mysore trip Sat 19 Dec: 11 days.
-- Reminders: Mysore trip (flights, hotel, visas, who runs the shala).
-- Plato daily run paused (expected). Carne posted (0 new leads, 2 open, 1 due today).
-- Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
-- Inbox 07:08: 0 new since last night, 2 older threads still waiting.
-13:08 check-in: Carne's 2 quiet leads still waiting (any time, default open). Course prices next choice Sun 13 Dec (5 days). Inbox 13:08: 1 new, 1 hot.
-19:08 check-in: nothing new to nudge (Carne's leads and course prices had 2 mentions today). No win today; next step: answer the 2 LINE asks from 6 and 7 Dec. Inbox 19:08: 0 new.
 
 ## 2026-12-08 · carnegie
 
@@ -263,6 +288,23 @@ Traditional sayings, no single author (label "traditional saying"): 一日练一
 - Quiet 14+ days, close or one last note? Serious lead (48 days) and teacher-training ask (24 days), both notes ready.
 - Boonchu: A send the last note, or B close, for each one, any time in team chat. No answer keeps both open, nothing sent.
 
+## 2026-12-03 · machiavelli
+
+# Machiavelli, 3 Dec 2026
+
+07:08 brief:
+- Money today: answer the birthday code price asks on LINE before Sat 5 Dec (code day).
+- Decisions: Google Ads keep or cut, by 19:00 today, default nothing changes and ask again Mon 7 Dec 07:08. Course prices (A send prices / B move one week) by 19:00 Sun 6 Dec, default B.
+- Countdowns: birthday code day Sat 5 Dec: 2 days. Course prices Sun 6 Dec: 3 days. Mysore trip Sat 19 Dec: 16 days.
+- Reminders: Mysore trip (visas, flights, hotel, who runs the shala).
+- Plato daily run paused (expected). Carne posted today (0 new leads, 2 open).
+- Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
+- Inbox 07:08: 7 threads need a reply, 6 hot.
+
+13:08 check-in: Google Ads keep or cut still waiting (due 19:00 today). Course prices Sun 6 Dec (3 days). Fix: birthday code day is Sun 6 Dec (moved by Boonchu), not Sat 5 Dec. Plato no post today (paused). Inbox 13:08: 3 need a reply, 2 hot.
+
+19:08 check-in: Google Ads keep or cut, no answer, default applied (nothing changes, ask again Mon 7 Dec). Course prices Sun 6 Dec (3 days). Inbox 19:08: 2 need a reply, 1 hot.
+
 ## 2026-12-03 · plato-chat-same-goal
 
 # Same goal, different path: quotes carousel (3 Dec 2026)
@@ -284,29 +326,56 @@ Set B next: quotes 11-19 + Tolstoy (approved) as 20, Desikachar 2 moved in from 
 ## Set B posted (6 Dec 2026, 13:35 Bangkok)
 Boonchu said "Go set B" after seeing the 10-slide sheet and caption. IG cmxbgwt7p0j6smr07a0ktp717 + FB cmxbgwt840j6tmr07u8a32vfo, type now; both PUBLISHED (checked 13:40 Bangkok). Uploads UQq6XRbjOt jkBcu1VZG6 h8Dqchgd9Z qRjaKC66v7 OVmsCoNiKG c9ioiwcolP ZxVjj2PT1o cQZRfK4QzQ ytpUbK2Hv8 DPqCbLU37z (B_01..B_10, md5 checked against commit 5d6a22f3). Caption = caption_B.txt (2,160 chars).
 
-## 2026-12-03 · machiavelli
-
-# Machiavelli, 3 Dec 2026
-
-07:08 brief:
-- Money today: answer the birthday code price asks on LINE before Sat 5 Dec (code day).
-- Decisions: Google Ads keep or cut, by 19:00 today, default nothing changes and ask again Mon 7 Dec 07:08. Course prices (A send prices / B move one week) by 19:00 Sun 6 Dec, default B.
-- Countdowns: birthday code day Sat 5 Dec: 2 days. Course prices Sun 6 Dec: 3 days. Mysore trip Sat 19 Dec: 16 days.
-- Reminders: Mysore trip (visas, flights, hotel, who runs the shala).
-- Plato daily run paused (expected). Carne posted today (0 new leads, 2 open).
-- Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
-- Inbox 07:08: 7 threads need a reply, 6 hot.
-
-13:08 check-in: Google Ads keep or cut still waiting (due 19:00 today). Course prices Sun 6 Dec (3 days). Fix: birthday code day is Sun 6 Dec (moved by Boonchu), not Sat 5 Dec. Plato no post today (paused). Inbox 13:08: 3 need a reply, 2 hot.
-
-19:08 check-in: Google Ads keep or cut, no answer, default applied (nothing changes, ask again Mon 7 Dec). Course prices Sun 6 Dec (3 days). Inbox 19:08: 2 need a reply, 1 hot.
-
 ## 2026-12-03 · carnegie
 
 # Carnegie, 3 Dec 2026
 - New leads: 0. Inbox had 7 chats (2 Dec), all shala: prices, discount and birthday code asks, one renewal (Machi's job). Total open: 2, serious 1.
 - Due today: 0. Overdue: 0. Serious lead next check Sat 5 Dec. Teacher-training ask next check Tue 8 Dec.
 - Quiet 14+ days, close or one last note? Serious lead (47 days) and teacher-training ask (23 days), both notes ready.
+- Boonchu: A send the last note, or B close, for each one, any time in team chat. No answer keeps both open, nothing sent.
+
+## 2026-12-02 · machiavelli
+
+# Machiavelli, 2 Dec 2026
+
+07:08 brief:
+- Money today: Google Ads kill rule for the Bangkok search campaign (30 days, about 9,000 THB). Keep only if 1 new student came from it.
+- Decisions: Google Ads keep or cut, by 19:00 today, default nothing changes and ask again Thu 07:08. Course prices (A send prices / B move one week) by 19:00 Sun 6 Dec, default B.
+- Countdowns: Google Ads verification verdict today. Course prices Sun 6 Dec: 4 days. Mysore trip Sat 19 Dec: 17 days.
+- Reminders: Mysore trip (visas were due 1 Dec, flights, hotel, who runs the shala). Google Ads verdict + spend and clicks.
+- Plato daily run paused (expected). Carne posted today (0 new leads, 2 open).
+- Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
+- Inbox 07:08: 0 new, 0 hot.
+
+13:08 check-in: Google Ads keep or cut still waiting (due 19:00 today). Course prices 4 days. Inbox: 1 new, 1 hot.
+
+19:08 check-in: Google Ads keep or cut: no answer by 19:00, default applied (nothing changes, ask again Thu 3 Dec 07:08). Course prices not repeated (2 nudges today, 4 days left). No win today. Inbox: 0 new, 0 hot.
+
+## 2026-12-02 · plato-chat-asm1
+
+# Plato chat: IDCN#3 Assignment #1 video edit (2 Dec 2026)
+
+- Job: edit Boonchu's talking-head "Sanskrit number 1-30" (Drive folder 09_IDCN#3 material).
+- PRIVATE: for the IDCN#3 group only. Never post. The video is NOT in this public repo; it lives in the chat scratchpad and goes to Boonchu by file.
+- Drive files over 10 MB cannot come through the Drive connector. Boonchu shared the folder by link for the download; asked him to set it back to Restricted.
+- Source: 3840x2160, 24 fps, 94 s. Used the camera sound (cleaner than the separate WAV: about 30 dB vs 22 dB speech-to-noise). WAV starts 8.007 s before the video, no drift.
+- Timing: he says each number, then leaves about 1.5 s for the student. 30 loud bursts from 11.8 s to 87.9 s.
+- Layout (1920x1080 output): title top-left (big in the intro, small after), number card right (numeral, romanized, Devanagari, English + 中文), short big-head stick student bottom-left who cups an ear while he says it and repeats it in a bubble, EN + ZH subtitles for the spoken lines, bottom strip "AYBKK - ashtanga shala bangkok" + EN/ZH disclaimer.
+- During the count the number card is the subtitle (no double text at the bottom).
+- Tools: scratchpad asm1/render.py + stick.py (Pillow, raqm shaping for Devanagari), fonts from npm @fontsource (Noto Sans Devanagari, Nunito, Noto Sans SC chinese-simplified).
+
+## Delivered (2 Dec, about 21:55 Bangkok)
+- File sent to Boonchu in chat: ASM1-Sanskrit-1-30-IDCN3.mp4 (1920x1080, 94 s, 25 MB). Not in the repo, not posted.
+- QC: 3-lens review workflow (layout, sync, brief) passed all 8 brief items; Sanskrit/Chinese fact-check passed (sanskritdocuments.org, learnsanskrit.org).
+- v2/v3 fixes from QC: subtitle 1 moved to 2.6 s (his first word is at 2.7), steady card panel with crossfade, title fade out then in, bigger EN/ZH disclaimer + disclaimer in the opening title, English and Chinese on their own card rows, fade to black at the end, steady +10.6 dB gain with a limiter (loudnorm pumped the room hiss).
+- Waiting: his check of the video.
+
+## 2026-12-02 · carnegie
+
+# Carnegie, 2 Dec 2026
+- New leads: 0. Inbox had 2 chats (1 Dec), shala only (Machi's job). Total open: 2, serious 1.
+- Due today: 0. Overdue: 0. Teacher-training ask: default kept it open, next check Tue 8 Dec. Serious lead next check Sat 5 Dec.
+- Quiet 14+ days, close or one last note? Serious lead (46 days) and teacher-training ask (22 days), both notes ready.
 - Boonchu: A send the last note, or B close, for each one, any time in team chat. No answer keeps both open, nothing sent.
 
 ## 2026-12-02 · plato-chat-room
@@ -342,49 +411,22 @@ Research: bots/research/2026-12-02-room-with-the-best/ (85 checked of 91).
 
 Held back: Zuckerman 48 of 92 Nobel (book page not seen), Landy 46 days (used 12 Oct), Federer Dartmouth (used 23 Oct). Myths dropped: Jim Rohn "average of 5 people" (no primary source), "never be the smartest in the room" (origin unclear), Spartak one-court tennis club (false), Seven Little Fortunes school (claims not confirmed).
 
-## 2026-12-02 · plato-chat-asm1
+## 2026-12-01 · machiavelli
 
-# Plato chat: IDCN#3 Assignment #1 video edit (2 Dec 2026)
-
-- Job: edit Boonchu's talking-head "Sanskrit number 1-30" (Drive folder 09_IDCN#3 material).
-- PRIVATE: for the IDCN#3 group only. Never post. The video is NOT in this public repo; it lives in the chat scratchpad and goes to Boonchu by file.
-- Drive files over 10 MB cannot come through the Drive connector. Boonchu shared the folder by link for the download; asked him to set it back to Restricted.
-- Source: 3840x2160, 24 fps, 94 s. Used the camera sound (cleaner than the separate WAV: about 30 dB vs 22 dB speech-to-noise). WAV starts 8.007 s before the video, no drift.
-- Timing: he says each number, then leaves about 1.5 s for the student. 30 loud bursts from 11.8 s to 87.9 s.
-- Layout (1920x1080 output): title top-left (big in the intro, small after), number card right (numeral, romanized, Devanagari, English + 中文), short big-head stick student bottom-left who cups an ear while he says it and repeats it in a bubble, EN + ZH subtitles for the spoken lines, bottom strip "AYBKK - ashtanga shala bangkok" + EN/ZH disclaimer.
-- During the count the number card is the subtitle (no double text at the bottom).
-- Tools: scratchpad asm1/render.py + stick.py (Pillow, raqm shaping for Devanagari), fonts from npm @fontsource (Noto Sans Devanagari, Nunito, Noto Sans SC chinese-simplified).
-
-## Delivered (2 Dec, about 21:55 Bangkok)
-- File sent to Boonchu in chat: ASM1-Sanskrit-1-30-IDCN3.mp4 (1920x1080, 94 s, 25 MB). Not in the repo, not posted.
-- QC: 3-lens review workflow (layout, sync, brief) passed all 8 brief items; Sanskrit/Chinese fact-check passed (sanskritdocuments.org, learnsanskrit.org).
-- v2/v3 fixes from QC: subtitle 1 moved to 2.6 s (his first word is at 2.7), steady card panel with crossfade, title fade out then in, bigger EN/ZH disclaimer + disclaimer in the opening title, English and Chinese on their own card rows, fade to black at the end, steady +10.6 dB gain with a limiter (loudnorm pumped the room hiss).
-- Waiting: his check of the video.
-
-## 2026-12-02 · machiavelli
-
-# Machiavelli, 2 Dec 2026
+# Machiavelli, 1 Dec 2026
 
 07:08 brief:
-- Money today: Google Ads kill rule for the Bangkok search campaign (30 days, about 9,000 THB). Keep only if 1 new student came from it.
-- Decisions: Google Ads keep or cut, by 19:00 today, default nothing changes and ask again Thu 07:08. Course prices (A send prices / B move one week) by 19:00 Sun 6 Dec, default B.
-- Countdowns: Google Ads verification verdict today. Course prices Sun 6 Dec: 4 days. Mysore trip Sat 19 Dec: 17 days.
-- Reminders: Mysore trip (visas were due 1 Dec, flights, hotel, who runs the shala). Google Ads verdict + spend and clicks.
+- Money today: India e-visas for all 4 are due today (Mysore trip 19 Dec). Then the bank: renewal slip (23 Nov) and 16 Nov 12-month slip still unconfirmed.
+- Decisions: the 12-month buyer on LINE (old price or current price): decision needed in team chat by 19:00, default no reply goes out. Carne's 2 quiet leads (A last note / B close) by 19:00, default both stay open, nothing sent.
+- Countdowns: visas today. Google Ads verdict + kill rule Wed 2 Dec: 1 day. Course prices next choice Sun 6 Dec: 5 days. Mysore trip Sat 19 Dec: 18 days.
+- Reminders: Mysore trip (flights, hotel, visas, who runs the shala). Muse check (due today). Google Business Profile monthly numbers (1st of month).
 - Plato daily run paused (expected). Carne posted today (0 new leads, 2 open).
 - Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
-- Inbox 07:08: 0 new, 0 hot.
+- Inbox 07:08: 3 threads with news, 1 needs a reply, 0 hot.
 
-13:08 check-in: Google Ads keep or cut still waiting (due 19:00 today). Course prices 4 days. Inbox: 1 new, 1 hot.
+13:08 check-in: India visas due today. 12-month buyer price and Carne's 2 quiet leads still waiting (19:00 today). Inbox: 0 new, 0 hot.
 
-19:08 check-in: Google Ads keep or cut: no answer by 19:00, default applied (nothing changes, ask again Thu 3 Dec 07:08). Course prices not repeated (2 nudges today, 4 days left). No win today. Inbox: 0 new, 0 hot.
-
-## 2026-12-02 · carnegie
-
-# Carnegie, 2 Dec 2026
-- New leads: 0. Inbox had 2 chats (1 Dec), shala only (Machi's job). Total open: 2, serious 1.
-- Due today: 0. Overdue: 0. Teacher-training ask: default kept it open, next check Tue 8 Dec. Serious lead next check Sat 5 Dec.
-- Quiet 14+ days, close or one last note? Serious lead (46 days) and teacher-training ask (22 days), both notes ready.
-- Boonchu: A send the last note, or B close, for each one, any time in team chat. No answer keeps both open, nothing sent.
+19:08 check-in: 12-month buyer price and Carne's 2 quiet leads: no answer by 19:00, defaults applied (no reply sent; both leads stay open). No reminders due. No win today. Inbox: 2 new, 1 hot (new pass buyer cannot connect account).
 
 ## 2026-12-01 · plato-chat-light-movers
 
@@ -413,23 +455,6 @@ Stakes: strong people burn out in Ashtanga without bandha and quit. Why care: li
 19. Bruce Lee, 1971 (Pierre Berton interview): "Water can flow, or it can crash. Be water, my friend."
 20. Bandha: a light hold, not a hard squeeze. Light, not tight. December theme at AYBKK. Come feel it in a Mysore class.
 Dropped: rocket frog (small and light already, no surprise).
-
-## 2026-12-01 · machiavelli
-
-# Machiavelli, 1 Dec 2026
-
-07:08 brief:
-- Money today: India e-visas for all 4 are due today (Mysore trip 19 Dec). Then the bank: renewal slip (23 Nov) and 16 Nov 12-month slip still unconfirmed.
-- Decisions: the 12-month buyer on LINE (old price or current price): decision needed in team chat by 19:00, default no reply goes out. Carne's 2 quiet leads (A last note / B close) by 19:00, default both stay open, nothing sent.
-- Countdowns: visas today. Google Ads verdict + kill rule Wed 2 Dec: 1 day. Course prices next choice Sun 6 Dec: 5 days. Mysore trip Sat 19 Dec: 18 days.
-- Reminders: Mysore trip (flights, hotel, visas, who runs the shala). Muse check (due today). Google Business Profile monthly numbers (1st of month).
-- Plato daily run paused (expected). Carne posted today (0 new leads, 2 open).
-- Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
-- Inbox 07:08: 3 threads with news, 1 needs a reply, 0 hot.
-
-13:08 check-in: India visas due today. 12-month buyer price and Carne's 2 quiet leads still waiting (19:00 today). Inbox: 0 new, 0 hot.
-
-19:08 check-in: 12-month buyer price and Carne's 2 quiet leads: no answer by 19:00, defaults applied (no reply sent; both leads stay open). No reminders due. No win today. Inbox: 2 new, 1 hot (new pass buyer cannot connect account).
 
 ## 2026-12-01 · carnegie
 
@@ -463,18 +488,3 @@ Dropped: rocket frog (small and light already, no surprise).
 - Due today: 0. Overdue: 0. Next checks: teacher-training ask Tue 1 Dec, serious lead Sat 5 Dec. Sorry, no run on 29 Nov.
 - Quiet 14+ days, close or one last note? Serious lead (44 days) and teacher-training ask (20 days), both notes ready.
 - Boonchu: A send the last note, or B close, for each one. No answer keeps both open, nothing sent.
-
-## 2026-11-29 · machiavelli
-
-# Machiavelli, 29 Nov 2026
-
-07:08 brief:
-- Money today: check the bank for the renewal slip (23 Nov) and the 16 Nov 12-month slip. Both still unconfirmed.
-- Course prices: decision needed in team chat by 19:00 today. Default B: sales move one more week.
-- Countdowns: course prices today 19:00. Cloudinary closes today. Timetable poster Mon 30 Nov: 1 day. Mysore trip visas Tue 1 Dec: 2 days. Google Ads check Wed 2 Dec: 3 days.
-- Reminders: Mysore family trip: flights, hotel, visas? Rezerv import still waits.
-- Carne: no post today (usual 06:40): something is broken. Plato daily run paused (expected). Machi's 28 Nov 13:08 and 19:08 check-ins did not save.
-- Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
-- Inbox 07:08: 4 new threads, 1 needs a reply (1 hot).
-13:08 check-in: course prices due 19:00 today (2nd nudge, last today; default B). Carne still no post at 13:09. Inbox 13:08: 2 new threads, 1 hot.
-19:08 check-in: course prices default B applied (sales 29 Dec, start 5 Jan; next choice Sun 6 Dec). Carne no post all day. Inbox 19:08: 1 new, 1 hot.
