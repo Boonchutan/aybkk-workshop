@@ -10,3 +10,4 @@
 - Inbox 07:08: 1 new (no reply needed), 0 hot. Yesterday's payment check and beginner still show no reply here.
 
 13:08 check-in: Google Ads keep or cut due 19:00 today (6 hours, 2nd nudge). Carne 2 quiet leads (2nd mention). No reminders due. Inbox 13:08: 3 new, 2 hot.
+19:08 check-in: Google Ads default applied (nothing changes), ask again Mon 28 Dec. No win today. Inbox 19:08: 0 new, 0 hot.

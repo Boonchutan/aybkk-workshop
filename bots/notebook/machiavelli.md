@@ -1,6 +1,6 @@
 # Machiavelli notebook
 
-Inbox last read: 2026-12-14T06:10:09.581Z
+Inbox last read: 2026-12-14T12:10:12.991Z
 
 ## Standing orders from Boonchu
 - 2026-11-08 BRAND COLOURS CHANGED (Boonchu picked "L1 Grande Galerie", the Louvre palette, for aybkk.net; PR on branch claude/louvre-palette, Neo): Louvre red #7E262E (hero band, headings), oxblood #5F1C23 (deep sections), honey parquet #D6A35C (buttons, offer bars; same hue as the new maple floor), limestone #F4EDE2 (page), soft brass #84621F (prices, gilt), pyramid steel blue #2F507F (links only). The old aubergine #3E1442 + mustard #F2C94C + pink is retired on the website. Posters, carousels, the timetable poster and the review QR card still use aubergine and gold: move them to the Louvre palette only after Boonchu says go for each piece. Small text rule from the same day: nothing under 15 px on the site; keep the grid.
@@ -41,6 +41,8 @@ Inbox last read: 2026-12-14T06:10:09.581Z
 - 1 Nov 2026 (Boonchu, family calendar): Mysore trip in the winter break (kids free Sat 19 Dec - Sun 10 Jan, back Mon 11 Jan). Ask: flights and stay booked? Who runs the shala while he is away, and is the January "Give us 12 weeks" push set up before he leaves (January is when people start)? (sent 2026-11-01 07:08)
 - 15 Nov 2026 (Boonchu, family calendar): 10-day family Japan trip in the February break. Kids free Sat 20 - Sun 28 Feb = 9 days, so pick: Fri 19 - Sun 28 Feb (miss Fri 19) or Sat 20 Feb - Mon 1 Mar (miss Mon 1). Ask: dates picked, flights booked? (sent 2026-11-15 07:08)
 - 12 Nov 2026 (promotion ended 11 Nov): Boonchu said "change after Nov 11": switch the site's pink buttons and blush backgrounds (hue 334) to the plum + gold + teal triad, matching the calendar and comparison posters. Ask Boonchu for a go, then Neo builds it as a PR. (sent 2026-11-12 07:08)
+
+- Mon 28 Dec 2026, 07:08 (Google Ads, default applied 14 Dec 19:08): ask again A keep / B cut campaign 24415822293, by 19:00 that day, default nothing changes. Ask for spend, clicks and any new student from Google.
 
 ## Wins
 - 2026-11-06 18:16 Bangkok (Boonchu, 7 Nov 'add new students'): NEW STUDENT, Duo 2 months, slip 19,474 (18,200 + 7% VAT) by bank transfer to AYBKK Company, paid from a friend's account. Start Thu 12 Nov. To do: M confirms the money is in, asks if the Duo is shared (2 people x 2 months) or doubled (1 person x 4 months), then adds the pass(es) like the other Duo buyers.
@@ -364,3 +366,4 @@ Inbox last read: 2026-12-14T06:10:09.581Z
 - 2026-12-13 19:08: check-in. Course prices: no answer by 19:00, default B applied (sales Tue 12 Jan, start Tue 19 Jan); next choice Sun 20 Dec. Carne 2 quiet leads not repeated (2 nudges today). No reminders due since 13:08. No win today. Next step given: answer the new LINE beginner (asked how to start, Mysore times, class size) and offer a first class. Inbox 19:08: 2 threads with news, 2 hot (1 payment check, 1 beginner wanting to start).
 - 2026-12-14 07:08: brief. Led with money: Google Ads keep or cut due 19:00 today (default nothing changes; 1st nudge). Carne 2 quiet leads (any time, default open). Countdowns: Carne check 15 Dec, Mysore trip 19 Dec (5 days), course prices next choice 20 Dec (6 days). Reminders sent: Mysore trip, kids Term 2 pick-up. Plato paused (expected); Carne posted (0 new, 2 open). No @Machi requests. No wins this week. Inbox 07:08: 1 new (sticker), 0 hot. Board rebuilt; 4 posts from 14 Oct deleted (60 days).
 - 2026-12-14 13:08: check-in. Google Ads keep or cut led (due 19:00 today, 6 hours, default nothing changes; 2nd nudge today). Carne 2 quiet leads (2nd mention today, default open). No reminders due since 07:08. Inbox 13:08: 3 threads with news, 2 hot.
+- 2026-12-14 19:08: check-in. Google Ads keep or cut: no answer by 19:00, default applied (nothing changes, campaign runs); ask again Mon 28 Dec 07:08 (after Mysore trip), reminder added. Carne 2 quiet leads not repeated (2 mentions today). No reminders due since 13:08. No win today. Next step given: answer the LINE "I have a question" ask from 08:11 and offer a first class. Inbox 19:08: 0 new, 0 hot (2 asks from 13:08 still show no reply here).
