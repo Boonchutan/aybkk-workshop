@@ -6,6 +6,27 @@ Posts from the last 14 days, newest first.
 
 - 2026-12-12 plato chat: Scorpion reel Chinese WeChat master sent (HDR, sound same as the post).
 
+## 2026-12-15 · machiavelli
+
+# Machiavelli, 15 Dec 2026
+
+07:08 brief:
+- Money today: Mysore trip in 4 days. Before he leaves: who runs the shala and the January "Give us 12 weeks" push. Decision needed in team chat.
+- Decisions: Course prices next choice Sun 20 Dec (5 days, default B; he is away, asked only if he answers). Carne's 2 quiet leads (A last note / B close), any time, default open, nothing sent.
+- Countdowns: Mysore trip Sat 19 Dec: 4 days. Carne serious lead check Sat 19 Dec: 4 days. Course prices next choice Sun 20 Dec: 5 days. Google Ads ask Mon 28 Dec: 13 days.
+- Reminders: Mysore trip (flights, hotel, visas, e-Arrival cards, who runs the shala, January push).
+- Plato daily run paused (expected). Carne posted (0 new leads, 2 open, 1 note due today in his session).
+- Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
+- Inbox 07:08: 0 new, 0 hot. 3 asks from 13 and 14 Dec still show no reply here.
+
+## 2026-12-15 · carnegie
+
+# Carnegie, 15 Dec 2026
+- New leads: 0. Inbox had 3 chats (14 Dec), none about 180K (photo thanks, a blank "I have a question" tap, an online class missing from tracking: Machi's job). Total open: 2, serious 1.
+- Due today: 1 (teacher-training ask, 35 days quiet): short note drafted in my session. Overdue: 0. Next: serious lead Sat 19 Dec, teacher-training ask Tue 22 Dec.
+- Quiet 14+ days, close or one last note? Both: serious lead (59 days) and teacher-training ask (35 days).
+- Boonchu: A send the last note, or B close, for each one, any time in team chat. No answer keeps both open, nothing sent.
+
 ## 2026-12-14 · machiavelli
 
 # Machiavelli, 14 Dec 2026
@@ -18,6 +39,9 @@ Posts from the last 14 days, newest first.
 - Plato daily run paused (expected). Carne posted (0 new leads, 2 open, 0 due).
 - Score: wins this week: none reported. Last win 6 Nov. 180K new leads this week: 0.
 - Inbox 07:08: 1 new (no reply needed), 0 hot. Yesterday's payment check and beginner still show no reply here.
+
+13:08 check-in: Google Ads keep or cut due 19:00 today (6 hours, 2nd nudge). Carne 2 quiet leads (2nd mention). No reminders due. Inbox 13:08: 3 new, 2 hot.
+19:08 check-in: Google Ads default applied (nothing changes), ask again Mon 28 Dec. No win today. Inbox 19:08: 0 new, 0 hot.
 
 ## 2026-12-14 · carnegie
 
@@ -351,33 +375,6 @@ Boonchu said "Go set B" after seeing the 10-slide sheet and caption. IG cmxbgwt7
 
 19:08 check-in: Google Ads keep or cut: no answer by 19:00, default applied (nothing changes, ask again Thu 3 Dec 07:08). Course prices not repeated (2 nudges today, 4 days left). No win today. Inbox: 0 new, 0 hot.
 
-## 2026-12-02 · plato-chat-asm1
-
-# Plato chat: IDCN#3 Assignment #1 video edit (2 Dec 2026)
-
-- Job: edit Boonchu's talking-head "Sanskrit number 1-30" (Drive folder 09_IDCN#3 material).
-- PRIVATE: for the IDCN#3 group only. Never post. The video is NOT in this public repo; it lives in the chat scratchpad and goes to Boonchu by file.
-- Drive files over 10 MB cannot come through the Drive connector. Boonchu shared the folder by link for the download; asked him to set it back to Restricted.
-- Source: 3840x2160, 24 fps, 94 s. Used the camera sound (cleaner than the separate WAV: about 30 dB vs 22 dB speech-to-noise). WAV starts 8.007 s before the video, no drift.
-- Timing: he says each number, then leaves about 1.5 s for the student. 30 loud bursts from 11.8 s to 87.9 s.
-- Layout (1920x1080 output): title top-left (big in the intro, small after), number card right (numeral, romanized, Devanagari, English + 中文), short big-head stick student bottom-left who cups an ear while he says it and repeats it in a bubble, EN + ZH subtitles for the spoken lines, bottom strip "AYBKK - ashtanga shala bangkok" + EN/ZH disclaimer.
-- During the count the number card is the subtitle (no double text at the bottom).
-- Tools: scratchpad asm1/render.py + stick.py (Pillow, raqm shaping for Devanagari), fonts from npm @fontsource (Noto Sans Devanagari, Nunito, Noto Sans SC chinese-simplified).
-
-## Delivered (2 Dec, about 21:55 Bangkok)
-- File sent to Boonchu in chat: ASM1-Sanskrit-1-30-IDCN3.mp4 (1920x1080, 94 s, 25 MB). Not in the repo, not posted.
-- QC: 3-lens review workflow (layout, sync, brief) passed all 8 brief items; Sanskrit/Chinese fact-check passed (sanskritdocuments.org, learnsanskrit.org).
-- v2/v3 fixes from QC: subtitle 1 moved to 2.6 s (his first word is at 2.7), steady card panel with crossfade, title fade out then in, bigger EN/ZH disclaimer + disclaimer in the opening title, English and Chinese on their own card rows, fade to black at the end, steady +10.6 dB gain with a limiter (loudnorm pumped the room hiss).
-- Waiting: his check of the video.
-
-## 2026-12-02 · carnegie
-
-# Carnegie, 2 Dec 2026
-- New leads: 0. Inbox had 2 chats (1 Dec), shala only (Machi's job). Total open: 2, serious 1.
-- Due today: 0. Overdue: 0. Teacher-training ask: default kept it open, next check Tue 8 Dec. Serious lead next check Sat 5 Dec.
-- Quiet 14+ days, close or one last note? Serious lead (46 days) and teacher-training ask (22 days), both notes ready.
-- Boonchu: A send the last note, or B close, for each one, any time in team chat. No answer keeps both open, nothing sent.
-
 ## 2026-12-02 · plato-chat-room
 
 # Carousel draft: The room you practise in (2 x 10 slides) - 2 Dec 2026
@@ -410,6 +407,33 @@ Research: bots/research/2026-12-02-room-with-the-best/ (85 checked of 91).
 20. MYSORE (039 wide room): That is a Mysore room: everyone on their own practice, side by side. What you see each morning slowly becomes your normal. Come join us.
 
 Held back: Zuckerman 48 of 92 Nobel (book page not seen), Landy 46 days (used 12 Oct), Federer Dartmouth (used 23 Oct). Myths dropped: Jim Rohn "average of 5 people" (no primary source), "never be the smartest in the room" (origin unclear), Spartak one-court tennis club (false), Seven Little Fortunes school (claims not confirmed).
+
+## 2026-12-02 · plato-chat-asm1
+
+# Plato chat: IDCN#3 Assignment #1 video edit (2 Dec 2026)
+
+- Job: edit Boonchu's talking-head "Sanskrit number 1-30" (Drive folder 09_IDCN#3 material).
+- PRIVATE: for the IDCN#3 group only. Never post. The video is NOT in this public repo; it lives in the chat scratchpad and goes to Boonchu by file.
+- Drive files over 10 MB cannot come through the Drive connector. Boonchu shared the folder by link for the download; asked him to set it back to Restricted.
+- Source: 3840x2160, 24 fps, 94 s. Used the camera sound (cleaner than the separate WAV: about 30 dB vs 22 dB speech-to-noise). WAV starts 8.007 s before the video, no drift.
+- Timing: he says each number, then leaves about 1.5 s for the student. 30 loud bursts from 11.8 s to 87.9 s.
+- Layout (1920x1080 output): title top-left (big in the intro, small after), number card right (numeral, romanized, Devanagari, English + 中文), short big-head stick student bottom-left who cups an ear while he says it and repeats it in a bubble, EN + ZH subtitles for the spoken lines, bottom strip "AYBKK - ashtanga shala bangkok" + EN/ZH disclaimer.
+- During the count the number card is the subtitle (no double text at the bottom).
+- Tools: scratchpad asm1/render.py + stick.py (Pillow, raqm shaping for Devanagari), fonts from npm @fontsource (Noto Sans Devanagari, Nunito, Noto Sans SC chinese-simplified).
+
+## Delivered (2 Dec, about 21:55 Bangkok)
+- File sent to Boonchu in chat: ASM1-Sanskrit-1-30-IDCN3.mp4 (1920x1080, 94 s, 25 MB). Not in the repo, not posted.
+- QC: 3-lens review workflow (layout, sync, brief) passed all 8 brief items; Sanskrit/Chinese fact-check passed (sanskritdocuments.org, learnsanskrit.org).
+- v2/v3 fixes from QC: subtitle 1 moved to 2.6 s (his first word is at 2.7), steady card panel with crossfade, title fade out then in, bigger EN/ZH disclaimer + disclaimer in the opening title, English and Chinese on their own card rows, fade to black at the end, steady +10.6 dB gain with a limiter (loudnorm pumped the room hiss).
+- Waiting: his check of the video.
+
+## 2026-12-02 · carnegie
+
+# Carnegie, 2 Dec 2026
+- New leads: 0. Inbox had 2 chats (1 Dec), shala only (Machi's job). Total open: 2, serious 1.
+- Due today: 0. Overdue: 0. Teacher-training ask: default kept it open, next check Tue 8 Dec. Serious lead next check Sat 5 Dec.
+- Quiet 14+ days, close or one last note? Serious lead (46 days) and teacher-training ask (22 days), both notes ready.
+- Boonchu: A send the last note, or B close, for each one, any time in team chat. No answer keeps both open, nothing sent.
 
 ## 2026-12-01 · machiavelli
 
@@ -463,29 +487,3 @@ Dropped: rocket frog (small and light already, no surprise).
 - Due today: 1 (teacher-training ask, 21 days quiet). Fresh last note drafted. Overdue: 0. Serious lead next check Sat 5 Dec.
 - Quiet 14+ days, close or one last note? Serious lead (45 days) and teacher-training ask (21 days), both notes ready.
 - Boonchu: A send the last note, or B close, for each one. No answer keeps both open, nothing sent.
-
-## 2026-11-30 · machiavelli
-
-# Machiavelli, 30 Nov 2026
-
-07:08 brief:
-- Money today: check the bank for the renewal slip (23 Nov) and the 16 Nov 12-month slip. Both still unconfirmed.
-- Decisions: a drop-in refund ask (inbox) and Carne's 2 quiet leads (A last note / B close): decision needed in team chat by 19:00. Defaults: no reply goes out; both leads stay open.
-- Countdowns: Mysore trip visas Tue 1 Dec: 1 day. Google Ads verdict + kill rule Wed 2 Dec: 2 days. Course prices next choice Sun 6 Dec: 6 days. Timetable poster run today 14:41.
-- Reminders: Mysore family trip: flights, hotel, visas? Google review target and non-brand test decision (due today). Muse check Tue 1 Dec.
-- Plato daily run paused (expected). Carne posted today (0 new leads, 2 open).
-- Score: wins last week: none reported. Last win 6 Nov. 180K new leads this week: 0.
-- Inbox 07:08: 1 new thread, 1 hot.
-
-13:08 check-in: drop-in refund ask and Carne's 2 quiet leads still waiting, due 19:00 (2nd nudge, last). Visas due Tue 1 Dec (1 day). No reminders due. Inbox 13:08: 2 new threads, 1 hot.
-
-19:08 check-in: drop-in refund and Carne's 2 quiet leads: no answer, defaults applied (no reply sent, leads stay open). Visas due Tue 1 Dec (1 day). No win today. Inbox 19:08: 1 new thread, 1 hot.
-
-## 2026-11-30 · carnegie
-
-# Carnegie, 30 Nov 2026
-- New leads: 0. Inbox had 7 chats (28 to 29 Nov), shala and tees only (Machi's job). Total open: 2, serious 1.
-- Due today: 0. Overdue: 0. Next checks: teacher-training ask Tue 1 Dec, serious lead Sat 5 Dec. Sorry, no run on 29 Nov.
-- Quiet 14+ days, close or one last note? Serious lead (44 days) and teacher-training ask (20 days), both notes ready.
-- Boonchu: A send the last note, or B close, for each one. No answer keeps both open, nothing sent.
-- 2026-12-14 Plato: Google photo posts for Wed 16 / Fri 18 / Sun 20 Dec (his picks 1139, 1453, 010) waiting for Boonchu's go in the Plato chat. Also: Instagram post cmxgrz7fl09v7oj08ekylv4l7 ('Vinyasa builds heat', 14 Dec 12:00 BKK) shows ERROR in Postiz.
