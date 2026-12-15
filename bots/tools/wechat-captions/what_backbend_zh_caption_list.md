@@ -32,8 +32,8 @@ Posted Reel Dg9k1lDBqM8, clean " What backbend.mp4" (Drive).
 | p26 | bring the head | 把头 | (take) the head |
 | p27 | further in | 再往里带 | bring further in |
 | p28 | to support the bend | 来支撑后弯 | to support the backbend |
-| p29 | for kapotasana or | 做 Kapotasana 或 | when doing Kapotasana or |
-| p30 | ganda bherundasana? | Ganda Bherundasana 时？ | (when doing) Ganda Bherundasana? |
+| p29 | for kapotasana or | 比如 Kapotasana 或 | when doing Kapotasana or |
+| p30 | ganda bherundasana? | Ganda Bherundasana？ | (when doing) Ganda Bherundasana? |
 | p31 | Or all of them | 还是全都做 | Or do all of them |
 | p32 | or none? | 还是都不做？ | or none? |
 | p33 | What kind of | 你做的 | What you do |

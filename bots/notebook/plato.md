@@ -478,6 +478,7 @@ Guardrails: never use the "back injury" story from Boonchu Persuasion Framework 
 
 ## What worked
 
+- 2026-12-15 | WeChat ZH 'What backbend' (posted Reel Dg9k1lDBqM8): sent 50 s master, 34 phrase cards (9 questions) in Chinese, frames 1:1 with the English, sound -2.1 dB like the post. Independent check: ready; question 7 reworded with 比如. Lessons: README Part 16.
 - 2026-12-14 | WeChat ZH 'Lion chicken' (posted Reel Dg7sXoYyATz): sent 4K master 58 s, title + 37 phrase cards in Chinese with emoji, captions timed to his voice (post sound = clean +9.6 dB; picture was retimed), black tail held on the last shot. Independent check: native ready; visual fixes applied. Lessons: README Part 15.
 - 2026-12-14 | WeChat ZH 'Navasana lift' (posted Reel Dg7Uo3EBLAx): sent 4K HDR master 58 s, 11 captions + heading in Chinese, our own 划重点 notepad sticker in place of Instagram's NOTED (not in the clean file), English picture 1% slower so captions mapped by picture. Independent check: ready (visual + native). Tools + lessons: bots/tools/wechat-captions/README.md Part 14.
 - 2026-12-12 student talk video (after led class): delivered 79 s, Chinese big + English small, stick figures, funny-face zooms, practice clips per student. Boonchu cared most about: the hook from the real protest moment, each student's own practice clip with the student in the middle of the frame and zoomed in, name tags on the right person. Tools: bots/tools/student-talk/. Bull breath Chinese (kids' horror dripping letters) delivered same day: bots/tools/wechat-captions Part 13.

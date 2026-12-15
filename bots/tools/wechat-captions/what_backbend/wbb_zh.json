@@ -411,13 +411,13 @@
   },
   {
    "id": "p29",
-   "layout": "做 Kapotasana 或",
+   "layout": "比如 Kapotasana 或",
    "en": "for kapotasana or",
    "states": [
     {
      "f0": 1009,
      "f1": 1046,
-     "text": "做 Kapotasana 或"
+     "text": "比如 Kapotasana 或"
     }
    ],
    "size": 0.0643,
@@ -425,13 +425,13 @@
   },
   {
    "id": "p30",
-   "layout": "Ganda Bherundasana 时？",
+   "layout": "Ganda Bherundasana？",
    "en": "ganda bherundasana?",
    "states": [
     {
      "f0": 1046,
      "f1": 1084,
-     "text": "Ganda Bherundasana 时？"
+     "text": "Ganda Bherundasana？"
     }
    ],
    "size": 0.0643,
