@@ -1,6 +1,6 @@
 # Machiavelli notebook
 
-Inbox last read: 2026-12-15T00:09:53.517Z
+Inbox last read: 2026-12-15T06:09:51.978Z
 
 ## Standing orders from Boonchu
 - 2026-11-08 BRAND COLOURS CHANGED (Boonchu picked "L1 Grande Galerie", the Louvre palette, for aybkk.net; PR on branch claude/louvre-palette, Neo): Louvre red #7E262E (hero band, headings), oxblood #5F1C23 (deep sections), honey parquet #D6A35C (buttons, offer bars; same hue as the new maple floor), limestone #F4EDE2 (page), soft brass #84621F (prices, gilt), pyramid steel blue #2F507F (links only). The old aubergine #3E1442 + mustard #F2C94C + pink is retired on the website. Posters, carousels, the timetable poster and the review QR card still use aubergine and gold: move them to the Louvre palette only after Boonchu says go for each piece. Small text rule from the same day: nothing under 15 px on the site; keep the grid.
@@ -144,6 +144,7 @@ Inbox last read: 2026-12-15T00:09:53.517Z
 - 2026-12-04 19:08: check-in. Course prices and birthday-code post not repeated (2 nudges today each; course prices due 19:00 Sun 6 Dec, default B). New ask: 2 students sent transfer slips early for the birthday code (online only, 6 Dec): A accept by transfer, M adds by hand, or B ask them to buy online on 6 Dec; no answer = slips wait. No reminders due since 13:08. No win today. Inbox 19:08: 4 threads with news, 3 hot.
 - 2026-12-10 19:08: check-in. Course prices (Sun 13 Dec, default B) and Carne's 2 quiet leads not repeated (2 nudges today each). No reminders due since 13:08 (Mysore trip asked at 07:08). No win today. Next step given: answer the 2 older LINE asks (start/ig lead 6 Dec, 2 beginners 8 Dec) and offer a first class. Inbox 19:08: 0 new.
 - 2026-12-11 07:08: brief. Led with money: 2 web leads (start/ig 6 Dec, start/fb 9 Dec) show no reply here; sore-arm LINE ask 10 Dec may need an answer; 2 beginners (8 Dec) said they will come back. Course prices next choice Sun 13 Dec (2 days, default B = sales Tue 12 Jan, start Tue 19 Jan; 1st nudge today). Carne 2 quiet leads (any time, default open). Google Ads ask Mon 14 Dec. Mysore trip 19 Dec (8 days) reminder sent. Plato paused (expected); Carne posted (0 new, 2 open). No @Machi requests. No wins this week. Inbox 07:08: 0 new. Board rebuilt.
+- 2026-12-15 13:08: check-in. Course prices (Sun 20 Dec, 5 days, default B) and Carne's 2 quiet leads (default open): 2nd mention today. No reminders due since 07:08. Mysore trip 4 days: who runs the shala still open. Inbox 13:08: 0 new, 0 hot.
 
 ## Log
 - 2026-12-12 07:08: brief. Led with money: 1 new web lead (start/home, weekends) plus 2 older web leads (6 Dec, 9 Dec) with no reply here. Course prices next choice Sun 13 Dec (1 day, default B; 1st nudge today). Carne 2 quiet leads (any time, default open). Google Ads ask Mon 14 Dec (2 days). Mysore trip 19 Dec (7 days) reminder sent. Plato paused (expected); Carne posted (0 new, 2 open). No @Machi requests. No wins this week. Inbox 07:08: 1 new, 1 hot. Board rebuilt.
