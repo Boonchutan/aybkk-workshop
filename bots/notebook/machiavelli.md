@@ -1,6 +1,6 @@
 # Machiavelli notebook
 
-Inbox last read: 2026-12-15T06:09:51.978Z
+Inbox last read: 2026-12-15T12:10:05.607Z
 
 ## Standing orders from Boonchu
 - 2026-11-08 BRAND COLOURS CHANGED (Boonchu picked "L1 Grande Galerie", the Louvre palette, for aybkk.net; PR on branch claude/louvre-palette, Neo): Louvre red #7E262E (hero band, headings), oxblood #5F1C23 (deep sections), honey parquet #D6A35C (buttons, offer bars; same hue as the new maple floor), limestone #F4EDE2 (page), soft brass #84621F (prices, gilt), pyramid steel blue #2F507F (links only). The old aubergine #3E1442 + mustard #F2C94C + pink is retired on the website. Posters, carousels, the timetable poster and the review QR card still use aubergine and gold: move them to the Louvre palette only after Boonchu says go for each piece. Small text rule from the same day: nothing under 15 px on the site; keep the grid.
@@ -369,3 +369,4 @@ Inbox last read: 2026-12-15T06:09:51.978Z
 - 2026-12-14 13:08: check-in. Google Ads keep or cut led (due 19:00 today, 6 hours, default nothing changes; 2nd nudge today). Carne 2 quiet leads (2nd mention today, default open). No reminders due since 07:08. Inbox 13:08: 3 threads with news, 2 hot.
 - 2026-12-14 19:08: check-in. Google Ads keep or cut: no answer by 19:00, default applied (nothing changes, campaign runs); ask again Mon 28 Dec 07:08 (after Mysore trip), reminder added. Carne 2 quiet leads not repeated (2 mentions today). No reminders due since 13:08. No win today. Next step given: answer the LINE "I have a question" ask from 08:11 and offer a first class. Inbox 19:08: 0 new, 0 hot (2 asks from 13:08 still show no reply here).
 - 2026-12-15 07:08: brief. Led with money: Mysore trip in 4 days, who runs the shala and January push still not confirmed. Course prices next choice Sun 20 Dec (5 days, default B). Carne 2 quiet leads (any time, default open). Countdowns: Mysore trip 19 Dec, Carne check 19 Dec, Google Ads 28 Dec. Mysore trip reminder sent. Plato paused (expected); Carne posted (0 new, 2 open). No @Machi requests. No wins this week. Inbox 07:08: 0 new, 0 hot (3 asks from 13-14 Dec still show no reply here). Board rebuilt; posts from 15 Oct deleted (60 days).
+- 2026-12-15 19:08: check-in. Course prices and Carne 2 quiet leads not repeated (2 mentions today). No reminders due since 13:08. No win today. Next step given: answer the 3 LINE asks from 13-14 Dec that show no reply here. Inbox 19:08: 0 new, 0 hot.
