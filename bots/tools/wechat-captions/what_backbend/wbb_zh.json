@@ -1,0 +1,497 @@
+{
+ "src": "raw/clean.mp4",
+ "out": "build/What backbend ZH.mp4",
+ "crf": 18,
+ "audio": {
+  "gain_db": -2.1,
+  "limit": 0.89
+ },
+ "defaults": {
+  "font": "body",
+  "fill": "white",
+  "stroke": 0.045,
+  "shadow": null,
+  "line_gap": 1.2,
+  "align": "center",
+  "cx": 0.5,
+  "emoji_scale": 1.25
+ },
+ "blocks": [
+  {
+   "id": "p01",
+   "layout": "如果你练后弯",
+   "en": "If you practice backbends,",
+   "states": [
+    {
+     "f0": 2,
+     "f1": 54,
+     "text": "如果你练后弯"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p02",
+   "layout": "你会做这几种吗？",
+   "en": "do you do some of these?",
+   "states": [
+    {
+     "f0": 54,
+     "f1": 90,
+     "text": "你会做这几种吗？"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p03",
+   "layout": "你是不是只靠",
+   "en": "Do you just push",
+   "states": [
+    {
+     "f0": 107,
+     "f1": 131,
+     "text": "你是不是只靠"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p04",
+   "layout": "手臂和腿",
+   "en": "your arms and legs",
+   "states": [
+    {
+     "f0": 131,
+     "f1": 163,
+     "text": "手臂和腿"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p05",
+   "layout": "把身体推成后弯？",
+   "en": "to make the backbend?",
+   "states": [
+    {
+     "f0": 163,
+     "f1": 199,
+     "text": "把身体推成后弯？"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p06",
+   "layout": "还是你会试着",
+   "en": "Or do you try to",
+   "states": [
+    {
+     "f0": 246,
+     "f1": 267,
+     "text": "还是你会试着"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p07",
+   "layout": "把胸腔提起来",
+   "en": "lift the chest so",
+   "states": [
+    {
+     "f0": 267,
+     "f1": 297,
+     "text": "把胸腔提起来"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p08",
+   "layout": "让呼吸更顺畅？",
+   "en": "you can breathe better?",
+   "states": [
+    {
+     "f0": 297,
+     "f1": 332,
+     "text": "让呼吸更顺畅？"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p09",
+   "layout": "还是你会试着",
+   "en": "Or do you try to",
+   "states": [
+    {
+     "f0": 345,
+     "f1": 375,
+     "text": "还是你会试着"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p10",
+   "layout": "拉伸大腿前侧",
+   "en": "stretch your quads",
+   "states": [
+    {
+     "f0": 375,
+     "f1": 400,
+     "text": "拉伸大腿前侧"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p11",
+   "layout": "把更多重量",
+   "en": "and put more weight",
+   "states": [
+    {
+     "f0": 400,
+     "f1": 424,
+     "text": "把更多重量"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p12",
+   "layout": "放到腿上 好让你",
+   "en": "into the legs so you",
+   "states": [
+    {
+     "f0": 424,
+     "f1": 469,
+     "text": "放到腿上 好让你"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p13",
+   "layout": "站起来",
+   "en": "can stand up",
+   "states": [
+    {
+     "f0": 469,
+     "f1": 485,
+     "text": "站起来"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p14",
+   "layout": "和下后弯都做得更好？",
+   "en": "and drop back better?",
+   "states": [
+    {
+     "f0": 485,
+     "f1": 518,
+     "text": "和下后弯都做得更好？"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p15",
+   "layout": "还是你会试着",
+   "en": "Or do you try to",
+   "states": [
+    {
+     "f0": 534,
+     "f1": 573,
+     "text": "还是你会试着"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p16",
+   "layout": "收住下腹",
+   "en": "hold the lower belly",
+   "states": [
+    {
+     "f0": 573,
+     "f1": 600,
+     "text": "收住下腹"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p17",
+   "layout": "来连接班达？",
+   "en": "to connect your banda?",
+   "states": [
+    {
+     "f0": 600,
+     "f1": 635,
+     "text": "来连接班达？"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p18",
+   "layout": "还是你会试着",
+   "en": "Or do you try to",
+   "states": [
+    {
+     "f0": 663,
+     "f1": 691,
+     "text": "还是你会试着"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p19",
+   "layout": "旋转肩膀",
+   "en": "rotate your shoulders",
+   "states": [
+    {
+     "f0": 691,
+     "f1": 721,
+     "text": "旋转肩膀"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p20",
+   "layout": "让你感受到",
+   "en": "so you can feel the",
+   "states": [
+    {
+     "f0": 733,
+     "f1": 752,
+     "text": "让你感受到"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p21",
+   "layout": "力量从手臂",
+   "en": "power go from the",
+   "states": [
+    {
+     "f0": 752,
+     "f1": 784,
+     "text": "力量从手臂"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p22",
+   "layout": "传进身体里",
+   "en": "arms into the body",
+   "states": [
+    {
+     "f0": 784,
+     "f1": 816,
+     "text": "传进身体里"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p23",
+   "layout": "准备来个",
+   "en": "ready for the",
+   "states": [
+    {
+     "f0": 831,
+     "f1": 846,
+     "text": "准备来个"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p24",
+   "layout": "倒立 TikTok？",
+   "en": "handstand TikTok?",
+   "states": [
+    {
+     "f0": 846,
+     "f1": 878,
+     "text": "倒立 TikTok？"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p25",
+   "layout": "还是你会试着",
+   "en": "Or do you try to",
+   "states": [
+    {
+     "f0": 901,
+     "f1": 938,
+     "text": "还是你会试着"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p26",
+   "layout": "把头",
+   "en": "bring the head",
+   "states": [
+    {
+     "f0": 938,
+     "f1": 953,
+     "text": "把头"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p27",
+   "layout": "再往里带",
+   "en": "further in",
+   "states": [
+    {
+     "f0": 953,
+     "f1": 973,
+     "text": "再往里带"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p28",
+   "layout": "来支撑后弯",
+   "en": "to support the bend",
+   "states": [
+    {
+     "f0": 983,
+     "f1": 1009,
+     "text": "来支撑后弯"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p29",
+   "layout": "做 Kapotasana 或",
+   "en": "for kapotasana or",
+   "states": [
+    {
+     "f0": 1009,
+     "f1": 1046,
+     "text": "做 Kapotasana 或"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p30",
+   "layout": "Ganda Bherundasana 时？",
+   "en": "ganda bherundasana?",
+   "states": [
+    {
+     "f0": 1046,
+     "f1": 1084,
+     "text": "Ganda Bherundasana 时？"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p31",
+   "layout": "还是全都做",
+   "en": "Or all of them",
+   "states": [
+    {
+     "f0": 1101,
+     "f1": 1121,
+     "text": "还是全都做"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p32",
+   "layout": "还是都不做？",
+   "en": "or none?",
+   "states": [
+    {
+     "f0": 1142,
+     "f1": 1157,
+     "text": "还是都不做？"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p33",
+   "layout": "你做的",
+   "en": "What kind of",
+   "states": [
+    {
+     "f0": 1167,
+     "f1": 1180,
+     "text": "你做的"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  },
+  {
+   "id": "p34",
+   "layout": "是哪种后弯？",
+   "en": "backbend do you do?",
+   "states": [
+    {
+     "f0": 1180,
+     "f1": 1206,
+     "text": "是哪种后弯？"
+    }
+   ],
+   "size": 0.0643,
+   "cy": 0.204
+  }
+ ]
+}

@@ -1,0 +1,209 @@
+{
+ "lines": [
+  {
+   "id": "p01",
+   "zh": "如果你练后弯",
+   "back": "If you practice backbends",
+   "note": "Kept. Plain and natural. His comma is dropped because no line may end in one. 6 chars in 2.17 s (2.8/s)."
+  },
+  {
+   "id": "p02",
+   "zh": "你会做这几种吗？",
+   "back": "Do you do these kinds?",
+   "note": "Kept. 这几种 points to the list that follows, and the closing 哪种后弯 picks it up again. 吗 fits his yes/no question. 7 chars in 1.5 s (4.7/s)."
+  },
+  {
+   "id": "p03",
+   "zh": "你是不是只靠",
+   "back": "Do you only rely on",
+   "note": "Kept. 是不是 opens the question, and the five 还是 lines that follow answer it the way his 'Or...' lines do. 6 chars in 1.0 s (6/s)."
+  },
+  {
+   "id": "p04",
+   "zh": "手臂和腿",
+   "back": "your arms and legs",
+   "note": "Changed after the native check. 推 moves into p05 so the question reads 只靠手臂和腿把身体推成后弯. The old p04/p05 pair, 去推 / 把后弯撑起来, used two verbs for one action, and 'prop up the backbend' is an odd pairing in Chinese because 后弯 is not something you 撑起来. The word moves only inside the same question. 4 chars in 1.33 s (3.0/s)."
+  },
+  {
+   "id": "p05",
+   "zh": "把身体推成后弯？",
+   "back": "to push the body into a backbend?",
+   "note": "Changed after the native check. 把身体推成后弯 is how a teacher says 'push to make the backbend': the arms and legs push the body into the shape. It keeps his 'just push' and adds no 硬 or 用力. There is no 吗, because 是不是 in p03 already makes it a question. 7 chars in 1.5 s (4.7/s). This ends question 2."
+  },
+  {
+   "id": "p06",
+   "zh": "还是你会试着",
+   "back": "Or do you try to",
+   "note": "Kept. The refrain is the same all 5 times (p06, p09, p15, p18, p25). 6 chars in 0.875 s (6.9/s); it is easy to read because it repeats."
+  },
+  {
+   "id": "p07",
+   "zh": "把胸腔提起来",
+   "back": "lift the chest (ribcage) up",
+   "note": "Changed after the native check. 胸腔 replaces 胸口. In Chinese yoga rooms the cue is 胸腔上提 / 提起胸腔, and that is plain everyday teaching language, not anatomy jargon. Everyday 胸口 is the spot you point to for chest pain or heartburn (胸口痛, 胸口闷), and nobody says 提胸口. 6 chars in 1.25 s (4.8/s)."
+  },
+  {
+   "id": "p08",
+   "zh": "让呼吸更顺畅？",
+   "back": "so the breathing is smoother (better)?",
+   "note": "Kept. 呼吸更顺畅 is how Chinese teachers say 'breathe better' about an open chest. 6 chars in 1.46 s (4.1/s). This ends question 3."
+  },
+  {
+   "id": "p09",
+   "zh": "还是你会试着",
+   "back": "Or do you try to",
+   "note": "Refrain, 2nd time. 6 chars in 1.25 s (4.8/s)."
+  },
+  {
+   "id": "p10",
+   "zh": "拉伸大腿前侧",
+   "back": "stretch the front of the thighs",
+   "note": "Kept. 大腿前侧 is the word said in the room and reads faster than 股四头肌 in a 1.04 s window. 6 chars (5.8/s)."
+  },
+  {
+   "id": "p11",
+   "zh": "把更多重量",
+   "back": "put more weight",
+   "note": "Kept. 5 chars in 1.0 s (5/s)."
+  },
+  {
+   "id": "p12",
+   "zh": "放到腿上 好让你",
+   "back": "onto the legs, so that you",
+   "note": "Kept. The space is the usual Chinese subtitle break inside a line, and it stops 腿上好 being misread. 7 chars in 1.875 s (3.7/s)."
+  },
+  {
+   "id": "p13",
+   "zh": "站起来",
+   "back": "stand up",
+   "note": "Kept. In this context 站起来 clearly means coming up from the backbend to standing. 3 chars in 0.67 s (4.5/s)."
+  },
+  {
+   "id": "p14",
+   "zh": "和下后弯都做得更好？",
+   "back": "and do the drop back better too?",
+   "note": "Kept, after checking the term. 下后弯 sits right next to 站起来 as its opposite (go down / come up), so the meaning is clear. Practitioners say both 站立后弯 and 下腰. 站立后弯 would make the line 10 chars in 1.375 s (7.3/s), too fast. 下腰 is NOT recommended here: 腰 suggests bending from the waist and lower back, which goes against what this reel teaches (lift the chest, use the quads, the shoulders and the bandha). 9 chars in 1.375 s (6.5/s). This ends question 4."
+  },
+  {
+   "id": "p15",
+   "zh": "还是你会试着",
+   "back": "Or do you try to",
+   "note": "Refrain, 3rd time. 6 chars in 1.625 s (3.7/s)."
+  },
+  {
+   "id": "p16",
+   "zh": "收住下腹",
+   "back": "hold in the lower belly",
+   "note": "Kept. 收住 is 'hold in', not the stronger 收紧 'tighten'. It matches his 'hold'. 4 chars in 1.125 s (3.6/s)."
+  },
+  {
+   "id": "p17",
+   "zh": "来连接班达？",
+   "back": "to connect (your) bandha?",
+   "note": "Changed after the native check. 你的 is dropped: 你的班达 reads like a translation, because Chinese leaves out the possessive for one's own body and bandha. 'Your' is still clear from 你会试着. 连接 keeps his 'connect' (not 启动 or 激活). His spelling 'banda' becomes 班达 under the house rule. 5 chars in 1.46 s (3.4/s). This ends question 5."
+  },
+  {
+   "id": "p18",
+   "zh": "还是你会试着",
+   "back": "Or do you try to",
+   "note": "Refrain, 4th time. 6 chars in 1.17 s (5.1/s)."
+  },
+  {
+   "id": "p19",
+   "zh": "旋转肩膀",
+   "back": "rotate the shoulders",
+   "note": "Kept. No 外旋 or 内旋 is added because he gives no direction. 转肩 was avoided because in Chinese yoga it means the strap shoulder-opening drill. 4 chars in 1.25 s (3.2/s)."
+  },
+  {
+   "id": "p20",
+   "zh": "让你感受到",
+   "back": "so you can feel",
+   "note": "Kept. 5 chars in 0.79 s (6.3/s). It comes right after a pause."
+  },
+  {
+   "id": "p21",
+   "zh": "力量从手臂",
+   "back": "the power from the arms",
+   "note": "Kept. 'Arms' moves up from p22 inside the same question. 5 chars in 1.33 s (3.8/s)."
+  },
+  {
+   "id": "p22",
+   "zh": "传进身体里",
+   "back": "passes into the body",
+   "note": "Kept. The full phrase is 力量从手臂传进身体里, natural for force travelling from the arms into the trunk. 5 chars in 1.33 s (3.8/s)."
+  },
+  {
+   "id": "p23",
+   "zh": "准备来个",
+   "back": "ready to do a",
+   "note": "Kept. The casual 来个 sets up the joke so p24 can carry the punchline alone. 4 chars in 0.625 s (6.4/s)."
+  },
+  {
+   "id": "p24",
+   "zh": "倒立 TikTok？",
+   "back": "handstand TikTok?",
+   "note": "Kept. This is his pun: tic-tocs (Viparita Chakrasana, kicking from Urdhva Dhanurasana through handstand and back, which is why shoulder rotation and power from the arms come right before it), plus filming handstands for the app. Read aloud, 准备来个倒立 TikTok sounds like the playful way a Chinese teacher would say it. Practitioners who know tic-toc get both meanings; others still get the 'handstand for the camera' joke. TikTok stays in Latin letters as on screen; 抖音 would lose the tic-toc and name a rival platform on 视频号. 2 Chinese chars + TikTok in 1.33 s. This ends question 6."
+  },
+  {
+   "id": "p25",
+   "zh": "还是你会试着",
+   "back": "Or do you try to",
+   "note": "Refrain, 5th and last time. 6 chars in 1.54 s (3.9/s)."
+  },
+  {
+   "id": "p26",
+   "zh": "把头",
+   "back": "(take) the head",
+   "note": "Kept. 2 chars in the 0.625 s window (3.2/s). It continues in p27."
+  },
+  {
+   "id": "p27",
+   "zh": "再往里带",
+   "back": "bring further in",
+   "note": "Kept, after checking. 往里 keeps his 'in', which in Kapotasana means toward the hands and heels, and a practitioner reads it that way while watching the pose. 往后 would change his word. 收 is avoided because 把头往里收 reads as tucking the chin. 4 chars in 0.83 s (4.8/s)."
+  },
+  {
+   "id": "p28",
+   "zh": "来支撑后弯",
+   "back": "to support the backbend",
+   "note": "Kept. It shows after a short gap, so 带 and 来 never run together as 带来. 5 chars in 1.08 s (4.6/s)."
+  },
+  {
+   "id": "p29",
+   "zh": "做 Kapotasana 或",
+   "back": "when doing Kapotasana or",
+   "note": "Kept. Latin is used, not 卡波, so the two names match each other and the voice-over (Ganda Bherundasana has no Chinese nickname). Capitalised per the house rule. Spaces separate the Chinese and the Latin."
+  },
+  {
+   "id": "p30",
+   "zh": "Ganda Bherundasana 时？",
+   "back": "(when doing) Ganda Bherundasana?",
+   "note": "Kept, after checking. The 做…时 clause at the end of the question reads as a spoken afterthought, which is normal when a teacher talks. 在…里 has the same problem, and the smoother 支撑 Kapotasana 或 Ganda Bherundasana 的后弯 does not fit the width (about 1170 px against the 1015 px limit). His spelling is kept: Ganda, Bherundasana. Width about 1000-1030 px. If it renders wider than p01's 1015 px, set this one line about 5% smaller rather than cutting words. This ends question 7."
+  },
+  {
+   "id": "p31",
+   "zh": "还是全都做",
+   "back": "Or do all of them",
+   "note": "Kept. It pairs with p32 as the standard 还是A还是B question, and 做 links to 'what do you do'. 5 chars in 0.83 s (6/s), followed by a pause."
+  },
+  {
+   "id": "p32",
+   "zh": "还是都不做？",
+   "back": "or none?",
+   "note": "Kept. 5 chars in 0.625 s (8/s) is the top of the range. It is easy because 还是 repeats from p31, so the eye only takes in 都不做. 都不做？ alone (3 chars) reads poorly after 还是全都做, so the fallback is not recommended unless a test viewing finds it too fast. This ends question 8."
+  },
+  {
+   "id": "p33",
+   "zh": "你做的",
+   "back": "What you do",
+   "note": "Kept. The shortest window in the reel (0.54 s) gets 3 chars (5.6/s). Words move inside the same question so it ends on 哪种后弯."
+  },
+  {
+   "id": "p34",
+   "zh": "是哪种后弯？",
+   "back": "is which kind of backbend?",
+   "note": "Kept. Full line: 你做的是哪种后弯？. 哪种 picks up 这几种 from p02, and 做 matches 全都做 / 都不做. 5 chars in 1.08 s (4.6/s). This is the closing question that invites comments."
+  }
+ ],
+ "notes": "Native check done on all 34 windows, read in order with their times. Four lines changed (p04, p05, p07, p17). No MERGE is needed, and no meaning crosses the end of a question.\n\nChanges after the native check:\n- p04/p05: 手臂和腿去推 / 把后弯撑起来 became 手臂和腿 / 把身体推成后弯？. 后弯 is not something you 撑起来, and the old pair used two verbs (推, 撑) for one action. 推 moved from p04 to p05, inside the same question.\n- p07: 把胸口提起来 became 把胸腔提起来. 胸腔上提 / 提起胸腔 is the everyday cue in Chinese yoga rooms. Everyday 胸口 means the spot where chest pain or heartburn sits, and nobody says 提胸口.\n- p17: 来连接你的班达？ became 来连接班达？. 你的 reads as a translation, because Chinese leaves the possessive out for one's own body and bandha.\n\nChecked and kept:\n- 下后弯 (p14). It sits next to 站起来 as its opposite, so the meaning is clear. 站立后弯 is too long for the window. 下腰 is advised against for this reel: 腰 suggests bending from the waist and lower back, which is the opposite of what he is teaching.\n- 再往里带 (p27).\n- The 做…时 afterthought at the end of question 7 (p29-30). A smoother wording does not fit the width.\n- 倒立 TikTok (p24) for the tic-toc pun.\n- p32 at 8/s. It mirrors p31 and is read as a pair.\n\nThe 9 questions in full:\n1. 如果你练后弯 你会做这几种吗？\n2. 你是不是只靠手臂和腿 把身体推成后弯？\n3. 还是你会试着把胸腔提起来 让呼吸更顺畅？\n4. 还是你会试着拉伸大腿前侧 把更多重量放到腿上 好让你站起来和下后弯都做得更好？\n5. 还是你会试着收住下腹 来连接班达？\n6. 还是你会试着旋转肩膀 让你感受到力量从手臂传进身体里 准备来个倒立 TikTok？\n7. 还是你会试着把头再往里带 来支撑后弯 做 Kapotasana 或 Ganda Bherundasana 时？\n8. 还是全都做 还是都不做？\n9. 你做的是哪种后弯？\n\nHouse rules:\n- No line ends in a comma or full stop. Every question ends in ？.\n- The only breaks inside a line are the space in p12 and the spaces between Chinese and Latin in p24, p29 and p30.\n- 体式 and 阿斯汤加 do not appear on screen.\n- Terms: 班达, 下腹, 下后弯, 大腿前侧.\n- Asana names are in capitalised Latin with his spellings (Ganda, Bherundasana).\n- No claims were added: no 更轻松, 更稳, 用力 or 硬.\n\nReading speed: every window is 3-7 chars/s except p06 (6.9, a repeated refrain), p14 (6.5), p23 (6.4), p20 (6.3) and p32 (8.0, a mirrored pair).\n\nWidth: the widest line is p30, about 1000-1030 px. If it renders past p01's 1015 px, shrink that one line about 5%. The changed lines are all under 700 px.\n\nOne small platform note: p24 names TikTok, a foreign app, on 视频号. That is lower risk than naming 抖音. If a 视频号 review ever objects, a fallback that keeps the tic-toc is 倒立 tic-toc, but it loses the app joke.\n\nWidth data: /tmp/claude-0/-home-user-aybkk-workshop/5fef75e8-f96a-51ec-a2b6-837dec39c8e1/scratchpad/wbb/out/read/captions.json"
+}

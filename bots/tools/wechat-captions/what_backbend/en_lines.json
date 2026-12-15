@@ -1,0 +1,346 @@
+{
+ "video": "ref.mp4, 1440x2560, 24 fps, 1212 frames, 50.5 s, VP9 + AAC. Clean.mp4 matches it frame for frame. The only difference between the two files is the caption band, rows y 487-640. Everything outside that band is identical: zero strong-diff pixels in any of the 1212 frames. There are 34 caption phrases. Each is a single centred line near the top. Measured on the white fill: cap and ascender top y=494, baseline y=552, descenders down to y=568, so the line centres at y≈523 (cy 0.204, not the 0.12 guessed at 1 fps). Every caption appears and disappears as a hard cut on one frame, with no fade, pop or word-by-word build. Consecutive phrases inside a sentence usually replace each other on the same frame, and between sentences there is a short gap with no caption. Frame numbers are 0-based (frame/24 = seconds), and ref_f1 is the first frame where the phrase is gone. Style: white bold rounded geometric sans that looks like Instagram's in-app text font (curled 'r', 'l' with a tail, single-storey 'g'). It has a thin black outline of about 4 px, no box and no drop shadow. Cap height is about 59 px (em 0.041 of frame width) and x-height about 44 px. The line is centred on x≈720 and ranges from about 330 to 1015 px wide. Working files are in /tmp/claude-0/-home-user-aybkk-workshop/5fef75e8-f96a-51ec-a2b6-837dec39c8e1/scratchpad/wbb/out/read/: captions.json (per-phrase data), perframe.txt (per-frame mask counts), and the band/ and cband/ frame crops.",
+ "speech": "There is a voice-over in English that reads the captions almost word for word. The same voice is in clean.mp4 too (audio correlation 0.99), so the clean file is not music only. Transcript from faster-whisper small (word times are approximate):\n0.0-3.5 \"if you practice back bends, do you do some of these [one?]\"\n4.3-8.0 \"do you just push your arms and legs to make the back bend\"\n8.0-13.0 \"or do you try to lift the chest so you can breathe better\"\n13.6-21.1 \"or do you try to stretch your quads and put more weight into the legs so you can stand up and drop back better\"\n21.6-26.3 \"or do you try to hold the lower belly to connect your bundle [=bandha/banda] [one?]\"\n27.4-35.8 \"or do you try to rotate your shoulders so you can feel the power go from the arms into the body ready for the handstand tiktok\"\n36.5-42.0 \"or do you try to bring the head further in to support the bend\"\n42.2-45.1 \"for kaputasana [kapotasana] or ganda birundasana [bherundasana]\"\n45.1-48.0 \"or all of them or none\"\n48.0-50.0 \"what kind of back bend do you do\"\nWhisper heard \"one\" at about 3.5 s and about 26.3 s. These are probably a filler sound or a mishearing and are not in the captions. The pause between sentences is spoken as \"or\" plus a breath.",
+ "lines": [
+  {
+   "id": "p01",
+   "en": "If you practice backbends,",
+   "ref_f0": 2,
+   "ref_f1": 54,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 1,
+   "note": "Has a trailing comma. 'backbends' is one word. Frames 0-1 have no caption. Replaced on the same frame by p02. Spans x 211-1226, the widest line."
+  },
+  {
+   "id": "p02",
+   "en": "do you do some of these?",
+   "ref_f0": 54,
+   "ref_f1": 90,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 1,
+   "note": "Starts with a lowercase 'do'. Followed by a gap with no caption, frames 90-106."
+  },
+  {
+   "id": "p03",
+   "en": "Do you just push",
+   "ref_f0": 107,
+   "ref_f1": 131,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 2,
+   "note": "Capital D. No punctuation. Replaced on the same frame by p04."
+  },
+  {
+   "id": "p04",
+   "en": "your arms and legs",
+   "ref_f0": 131,
+   "ref_f1": 163,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 2,
+   "note": "No punctuation. Replaced on the same frame by p05."
+  },
+  {
+   "id": "p05",
+   "en": "to make the backbend?",
+   "ref_f0": 163,
+   "ref_f1": 199,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 2,
+   "note": "'backbend' is one word. Followed by a long gap with no caption, frames 199-245."
+  },
+  {
+   "id": "p06",
+   "en": "Or do you try to",
+   "ref_f0": 246,
+   "ref_f1": 267,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 3,
+   "note": "The refrain 'Or do you try to' appears 5 times (p06, p09, p15, p18, p25), always with exactly this text. Replaced on the same frame by p07."
+  },
+  {
+   "id": "p07",
+   "en": "lift the chest so",
+   "ref_f0": 267,
+   "ref_f1": 297,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 3,
+   "note": "No punctuation. Replaced on the same frame by p08."
+  },
+  {
+   "id": "p08",
+   "en": "you can breathe better?",
+   "ref_f0": 297,
+   "ref_f1": 332,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 3,
+   "note": "Followed by a gap, frames 332-344."
+  },
+  {
+   "id": "p09",
+   "en": "Or do you try to",
+   "ref_f0": 345,
+   "ref_f1": 375,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 4,
+   "note": "Refrain (2nd time). Replaced on the same frame by p10."
+  },
+  {
+   "id": "p10",
+   "en": "stretch your quads",
+   "ref_f0": 375,
+   "ref_f1": 400,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 4,
+   "note": "No punctuation. Replaced on the same frame by p11."
+  },
+  {
+   "id": "p11",
+   "en": "and put more weight",
+   "ref_f0": 400,
+   "ref_f1": 424,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 4,
+   "note": "Replaced on the same frame by p12."
+  },
+  {
+   "id": "p12",
+   "en": "into the legs so you",
+   "ref_f0": 424,
+   "ref_f1": 469,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 4,
+   "note": "Replaced on the same frame by p13."
+  },
+  {
+   "id": "p13",
+   "en": "can stand up",
+   "ref_f0": 469,
+   "ref_f1": 485,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 4,
+   "note": "Short phrase (16 frames, 0.67 s) that the 1 fps look missed. Replaced on the same frame by p14."
+  },
+  {
+   "id": "p14",
+   "en": "and drop back better?",
+   "ref_f0": 485,
+   "ref_f1": 518,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 4,
+   "note": "Ends sentence 4, the longest question (p09-p14). Followed by a gap, frames 518-533."
+  },
+  {
+   "id": "p15",
+   "en": "Or do you try to",
+   "ref_f0": 534,
+   "ref_f1": 573,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 5,
+   "note": "Refrain (3rd time). Replaced on the same frame by p16."
+  },
+  {
+   "id": "p16",
+   "en": "hold the lower belly",
+   "ref_f0": 573,
+   "ref_f1": 600,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 5,
+   "note": "Replaced on the same frame by p17."
+  },
+  {
+   "id": "p17",
+   "en": "to connect your banda?",
+   "ref_f0": 600,
+   "ref_f1": 635,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 5,
+   "note": "His own spelling, 'banda' (the usual spelling is bandha), exactly as on screen and lowercase. The voice says it roughly as 'bundle/bandha'. Followed by a gap, frames 635-662."
+  },
+  {
+   "id": "p18",
+   "en": "Or do you try to",
+   "ref_f0": 663,
+   "ref_f1": 691,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 6,
+   "note": "Refrain (4th time). Replaced on the same frame by p19."
+  },
+  {
+   "id": "p19",
+   "en": "rotate your shoulders",
+   "ref_f0": 691,
+   "ref_f1": 721,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 6,
+   "note": "No punctuation. Followed by a gap inside the sentence, frames 721-732, before p20."
+  },
+  {
+   "id": "p20",
+   "en": "so you can feel the",
+   "ref_f0": 733,
+   "ref_f1": 752,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 6,
+   "note": "Missed by the 1 fps look. Replaced on the same frame by p21."
+  },
+  {
+   "id": "p21",
+   "en": "power go from the",
+   "ref_f0": 752,
+   "ref_f1": 784,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 6,
+   "note": "Replaced on the same frame by p22."
+  },
+  {
+   "id": "p22",
+   "en": "arms into the body",
+   "ref_f0": 784,
+   "ref_f1": 816,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 6,
+   "note": "No punctuation. Followed by a gap inside the sentence, frames 816-830, before p23."
+  },
+  {
+   "id": "p23",
+   "en": "ready for the",
+   "ref_f0": 831,
+   "ref_f1": 846,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 6,
+   "note": "Short phrase (15 frames) missed by the 1 fps look. Replaced on the same frame by p24."
+  },
+  {
+   "id": "p24",
+   "en": "handstand TikTok?",
+   "ref_f0": 846,
+   "ref_f1": 878,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 6,
+   "note": "'TikTok' has a capital T and a capital K, exactly as shown. Ends sentence 6 (p18-p24). Followed by a gap, frames 878-900."
+  },
+  {
+   "id": "p25",
+   "en": "Or do you try to",
+   "ref_f0": 901,
+   "ref_f1": 938,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 7,
+   "note": "Refrain (5th and last time). Replaced on the same frame by p26."
+  },
+  {
+   "id": "p26",
+   "en": "bring the head",
+   "ref_f0": 938,
+   "ref_f1": 953,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 7,
+   "note": "Short phrase (15 frames). Replaced on the same frame by p27."
+  },
+  {
+   "id": "p27",
+   "en": "further in",
+   "ref_f0": 953,
+   "ref_f1": 973,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 7,
+   "note": "No punctuation. Followed by a gap inside the sentence, frames 973-982."
+  },
+  {
+   "id": "p28",
+   "en": "to support the bend",
+   "ref_f0": 983,
+   "ref_f1": 1009,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 7,
+   "note": "Replaced on the same frame by p29."
+  },
+  {
+   "id": "p29",
+   "en": "for kapotasana or",
+   "ref_f0": 1009,
+   "ref_f1": 1046,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 7,
+   "note": "'kapotasana' is lowercase as on screen. Replaced on the same frame by p30."
+  },
+  {
+   "id": "p30",
+   "en": "ganda bherundasana?",
+   "ref_f0": 1046,
+   "ref_f1": 1084,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 7,
+   "note": "His own spelling, 'ganda bherundasana', all lowercase and not 'Gandha', exactly as on screen. Ends sentence 7 (p25-p30). Followed by a gap, frames 1084-1100."
+  },
+  {
+   "id": "p31",
+   "en": "Or all of them",
+   "ref_f0": 1101,
+   "ref_f1": 1121,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 8,
+   "note": "No punctuation. Followed by a gap inside the sentence, frames 1121-1141, before p32."
+  },
+  {
+   "id": "p32",
+   "en": "or none?",
+   "ref_f0": 1142,
+   "ref_f1": 1157,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 8,
+   "note": "Starts with a lowercase 'or'. Missed by the 1 fps look. Followed by a gap, frames 1157-1166."
+  },
+  {
+   "id": "p33",
+   "en": "What kind of",
+   "ref_f0": 1167,
+   "ref_f1": 1180,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 9,
+   "note": "Short phrase (13 frames, 0.54 s) missed by the 1 fps look. Replaced on the same frame by p34."
+  },
+  {
+   "id": "p34",
+   "en": "backbend do you do?",
+   "ref_f0": 1180,
+   "ref_f1": 1206,
+   "cy": 0.204,
+   "em": 0.041,
+   "sentence": 9,
+   "note": "Final question. Frames 1206-1211 at the end have no caption. Sentences: 1 'If you practice backbends, do you do some of these?'; 2 'Do you just push your arms and legs to make the backbend?'; 3 'Or do you try to lift the chest so you can breathe better?'; 4 'Or do you try to stretch your quads and put more weight into the legs so you can stand up and drop back better?'; 5 'Or do you try to hold the lower belly to connect your banda?'; 6 'Or do you try to rotate your shoulders so you can feel the power go from the arms into the body ready for the handstand TikTok?'; 7 'Or do you try to bring the head further in to support the bend for kapotasana or ganda bherundasana?'; 8 'Or all of them or none?'; 9 'What kind of backbend do you do?'"
+  }
+ ]
+}
