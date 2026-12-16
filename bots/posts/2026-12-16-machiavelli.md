@@ -10,3 +10,5 @@
 - Inbox 07:08: 0 new, 0 hot.
 
 13:08 check-in: course prices still waiting (4 days, default B); Carne 2 quiet leads open; Mysore trip 3 days, shala cover still open. Inbox: 0 new, 0 hot.
+
+19:08 check-in: no win today. Next step: name who teaches mornings 19 to 26 Dec (trip in 3 days). Inbox: 0 new, 0 hot.
