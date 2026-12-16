@@ -1,6 +1,6 @@
 # Carnegie notes
 
-Inbox last read: 2026-12-15T23:38:54.903Z
+Inbox last read: 2026-12-16T23:39:21.693Z
 
 ## Standing orders from Boonchu
 - 2026-11-12 (Boonchu, via Neo: "i want plato and carne to suggest me with the same english and idea about business", after he sent Alex Hormozi's 7 Nov video "How To Make More Money Than You Deserve"): HORMOZI ADVICE VOICE. Before any suggestion, plan or pushback written TO Boonchu, read bots/voice/hormozi-advice-voice.md and follow it: answer first, small words, explain a hard word in the same sentence, "I would ... because", show the sum with our real numbers, the 10 business checks, the map of his five levels. It is for advice to him ONLY. Lead replies, follow-ups, letters, review replies and anything a student, lead or host will read keep his own quiet teacher voice. House rules and RULE #1 still win. Hormozi numbers are his claims: to Boonchu say "Hormozi says N, not checked", in public never.
@@ -173,3 +173,4 @@ Sources: Arctic Shift public Reddit archive (reddit.com blocks fetch), Sohu, Sin
 - 2026-12-14: Inbox read OK 12 Dec 23:38 to 13 Dec 23:38 UTC: 3 LINE threads, 0 about 180K (a Thai beginner asking which class and Mysore times, a fee payment note, a tee buyer: Machi's job). No new leads. 2 open, none due: serious one silent 58 days, next check Sat 19 Dec; teacher-training ask 34 days quiet, next check Tue 15 Dec. Both on close-or-last-note list.
 - 2026-12-15: Inbox read OK 13 Dec 23:38 to 14 Dec 23:38 UTC: 3 LINE threads, 0 about 180K (thanks for class photos, a blank "I have a question" tap with an image, an online led class missing from tracking: Machi's job). No new leads. 2 open: teacher-training ask DUE (35 days quiet), short note drafted, next check Tue 22 Dec; serious one silent 59 days, next check Sat 19 Dec. Both still on the close-or-last-note choice. No requests in team chat.
 - 2026-12-16: Inbox read OK 14 Dec 23:38 to 15 Dec 23:38 UTC: 0 threads. No new leads. 2 open, none due: serious one silent 60 days, next check Sat 19 Dec; teacher-training ask 36 days quiet, next check Tue 22 Dec. Both still on the close-or-last-note choice. No requests in team chat.
+- 2026-12-17: Inbox read OK 15 Dec 23:38 to 16 Dec 23:39 UTC: 0 threads. No new leads. 2 open, none due: serious one silent 61 days, next check Sat 19 Dec; teacher-training ask 37 days quiet, next check Tue 22 Dec. Both still on the close-or-last-note choice. No requests in team chat.
