@@ -1,0 +1,113 @@
+{
+ "title": {
+  "en": "3 things beginners can do from day one",
+  "ref_f0": 0,
+  "ref_f1": 926,
+  "cy": 0.107,
+  "em": 0.0257,
+  "box": "Fill is opaque pure white #FFFFFF at 100% opacity: mean 254.8 and no background bleed, with luminance std 0.12 across the whole video. Box spans x 208-1231 (1024 px, 0.711 W, centred on x 720) and y 217-330 (114 px tall, 0.0445 H; box centre y 273.5). Corner radius is about 16 px, with all four corners rounded. Padding is 24 px left and right from the text ink. Vertically there are about 39 px from the box top to the cap top and about 38 px from the baseline to the box bottom (about 36 px to ascender tops, about 26 px below descenders). No border or shadow.",
+  "style": "Black #000 text, bold sans (looks like Instagram Sans Bold, as in IG's Classic text style with background), lower case except the digit, one line, centred. Cap or figure height about 37 px ('3' runs y 256-292), x-height about 27 px, ascenders reach y 253, descenders y 304. Ink spans x 232-1207. Present and unchanged on every frame from 0 to 925."
+ },
+ "lines": [
+  {
+   "id": "c1",
+   "en": "3 things you can do now,\nno matter how new you are.",
+   "ref_f0": 25,
+   "ref_f1": 96,
+   "cy": 0.5,
+   "em": 0.0247,
+   "rows": 2,
+   "note": "Hard cut in on a camera cut at f25 (f24 has no caption). Line 1 ink x 468-1076, line 2 x 428-1102. Cap tops at y 1233 and 1293, baselines at 1267 and 1327."
+  },
+  {
+   "id": "c2",
+   "en": "Strength needs repetition to build.",
+   "ref_f0": 96,
+   "ref_f1": 156,
+   "cy": 0.5,
+   "em": 0.0247,
+   "rows": 1,
+   "note": "Hard cut on a camera cut. One line placed at the block centre: cap top y 1263, baseline 1298, ink x 337-1192."
+  },
+  {
+   "id": "c3",
+   "en": "Flexibility needs time to stretch.",
+   "ref_f0": 156,
+   "ref_f1": 216,
+   "cy": 0.512,
+   "em": 0.0247,
+   "rows": 1,
+   "note": "Hard cut on a camera cut. One line placed 30 px lower than c2, at the line-2 position: cap top y 1293, baseline 1327, ink x 366-1178."
+  },
+  {
+   "id": "c4",
+   "en": "But these you can do every day,",
+   "ref_f0": 216,
+   "ref_f1": 288,
+   "cy": 0.512,
+   "em": 0.0247,
+   "rows": 1,
+   "note": "Hard cut in the middle of a shot. Ends with a comma. Line-2 position (cap top y 1293, baseline 1327), ink x 376-1167."
+  },
+  {
+   "id": "c5",
+   "en": "and they build your yogic sense\nwhile your body changes.",
+   "ref_f0": 288,
+   "ref_f1": 383,
+   "cy": 0.5,
+   "em": 0.0247,
+   "rows": 2,
+   "note": "Starts with a lower-case 'and'. Hard cut. Line 1 ink x 380-1164, line 2 x 456-1073."
+  },
+  {
+   "id": "c6",
+   "en": "1. Pull the belly in at all time\n(uddiyana bandha).",
+   "ref_f0": 383,
+   "ref_f1": 468,
+   "cy": 0.5,
+   "em": 0.0247,
+   "rows": 2,
+   "note": "Reads 'at all time', singular with no 's', as burned in. Line 1 has no end punctuation, and line 2 ends with ')' then '.'. Hard cut. Line 1 ink x 432-1111, line 2 x 532-996."
+  },
+  {
+   "id": "c7",
+   "en": "2. Control your breathing.\nDon't let it speed up with your heartbeat.",
+   "ref_f0": 468,
+   "ref_f1": 576,
+   "cy": 0.5,
+   "em": 0.0247,
+   "rows": 2,
+   "note": "Straight apostrophe in Don't. Hard cut. Line 2 is the widest line so far, ink x 259-1284."
+  },
+  {
+   "id": "c8",
+   "en": "3. Breathe into your back and lift your body.\nIf you can't swing yet, just hold.",
+   "ref_f0": 576,
+   "ref_f1": 792,
+   "cy": 0.5,
+   "em": 0.0247,
+   "rows": 2,
+   "note": "On screen for the longest, 9.0 s. Straight apostrophe in can't. Hard cut. Line 1 is the widest line in the video, ink x 227-1305; line 2 x 380-1148."
+  },
+  {
+   "id": "c9",
+   "en": "If it's hard to understand,\ncome learn in person at AYBKK.",
+   "ref_f0": 792,
+   "ref_f1": 888,
+   "cy": 0.5,
+   "em": 0.0247,
+   "rows": 2,
+   "note": "AYBKK is all caps here. Straight apostrophe in it's. Hard cut. Line 1 ink x 458-1086, line 2 x 384-1143."
+  },
+  {
+   "id": "c10",
+   "en": "Aybkk.net",
+   "ref_f0": 888,
+   "ref_f1": 926,
+   "cy": 0.512,
+   "em": 0.0247,
+   "rows": 1,
+   "note": "Capital A, then lower case 'ybkk.net'. Same white shadowed caption style and size as the other captions, with no box. Line-2 position (cap top y 1293, baseline 1327), ink x 644-899. Hard cut in at f888 and stays to the last frame, 925 (926 is the video end)."
+  }
+ ]
+}

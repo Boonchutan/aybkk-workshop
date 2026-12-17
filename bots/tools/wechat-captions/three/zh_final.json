@@ -1,0 +1,72 @@
+{
+ "title": "初学者第一天就能做的3件事",
+ "lines": [
+  {
+   "id": "title",
+   "zh": "初学者第一天就能做的3件事",
+   "back": "3 things beginners can do on day one",
+   "note": "Unchanged. Natural, and short enough for the white box (12 Chinese characters plus the digit). 初学者 is right; 新手 sounds like app or gaming slang. There is no space between the ASCII 3 and 件, as in 想练成这个，你需要5样东西."
+  },
+  {
+   "id": "c1",
+   "zh": "这3件事现在就能做\n哪怕你才刚开始练",
+   "back": "These 3 things you can do right now\neven if you've only just started practising",
+   "note": "Unchanged. f25-96, 2.96 s, 16 characters plus the digit. Plain spoken Chinese, and 这3件事 points back to the title. 哪怕你才刚开始练 is how a teacher would say 'no matter how new you are'. The line break is the same as the English, and neither line ends in punctuation."
+  },
+  {
+   "id": "c2",
+   "zh": "力量要靠重复练出来",
+   "back": "Strength has to be built through repetition",
+   "note": "Changed after the native check. The merged 力量需要重复才能练出来 makes 力量 the thing that 'needs repeating', which is a slightly off collocation: you repeat the practice, not the strength. 要靠重复练出来 is the everyday saying a coach uses (力量是靠重复练出来的) and keeps his 'needs X to Y'. It is also shorter: f96-156, 2.5 s, 9 characters, 3.6 cps. It pairs word for word with c3, as his two English lines mirror each other."
+  },
+  {
+   "id": "c3",
+   "zh": "柔韧要靠时间拉出来",
+   "back": "Flexibility has to be stretched out over time",
+   "note": "Changed after the native check, to keep the exact mirror with the new c2 (要靠重复练出来 / 要靠时间拉出来). It follows the common pattern 功夫是靠时间磨出来的, where 靠时间 means 'it takes time'. 拉 keeps his word 'stretch'. Nothing is added (no 慢慢). f156-216, 2.5 s, 9 characters, 3.6 cps, one line at the line-2 position."
+  },
+  {
+   "id": "c4",
+   "zh": "但这几件事，你每天都能做",
+   "back": "But these few things, you can do every day",
+   "note": "Unchanged. Natural spoken Chinese and, like his line, it puts 'these' first. The comma sits inside the line only. His comma at the end of the line is dropped and c5 carries the sentence on. f216-288, 3.0 s, 11 characters."
+  },
+  {
+   "id": "c5",
+   "zh": "而且在身体变化的同时\n帮你培养瑜伽感知",
+   "back": "and, while your body is changing,\nthey help you build your yogic sense",
+   "note": "Unchanged. The topic 这几件事 carries over from c4, so 帮你 clearly means the 3 things do the building. 在…的同时 is a little written but is normal subtitle Chinese and is clear at a glance. 瑜伽感知 reads as a named skill (sensing bandha, breath and lift from the inside), which is how he coins 'yogic sense'. 瑜伽感 would read as an aesthetic vibe (like 高级感), 觉知 leans towards meditation, and 瑜伽的感觉 can mean 'the feel/vibe of yoga'. f288-383, 3.96 s, 18 characters, 4.5 cps."
+  },
+  {
+   "id": "c6",
+   "zh": "1. 时刻保持收腹\n（Uddiyana Bandha）",
+   "back": "1. Keep the belly drawn in at all times\n(Uddiyana Bandha)",
+   "note": "Unchanged. 时刻保持收腹 is the natural teacher's cue and quietly fixes his 'at all time'. 收腹 is the house word (never 吸肚子). The Sanskrit stays in Latin letters in full-width brackets with no Chinese gloss, because line 1 already explains it. It is capitalised as in the What backbend reel; （uddiyana bandha） also works if Boonchu wants it exactly as on screen. The '.' after ')' is dropped. f383-468, 3.54 s."
+  },
+  {
+   "id": "c7",
+   "zh": "2. 控制好呼吸\n别让它跟着心跳加快",
+   "back": "2. Control your breathing well\nDon't let it speed up along with your heartbeat",
+   "note": "Unchanged. Natural. 加快 is the standard pairing (呼吸加快/心跳加快), and 它 clearly means 呼吸 across two short lines. f468-576, 4.5 s, 14 characters."
+  },
+  {
+   "id": "c8",
+   "zh": "3. 呼吸送到后背，把身体提起来\n如果还荡不起来，就先撑住",
+   "back": "3. Send the breath into your back, lift your body up\nIf you can't get the swing going yet, just hold yourself up for now",
+   "note": "Unchanged, after checking it against the footage in three/zhchk (f590-780). The shots under this caption are a backbend, a supported handstand, a student seated in Dandasana with her palms down ready to lift, and a backbend assist. 'Day one' plus 'lift, and if you can't swing yet, just hold' is the classic beginner advice for the jump back: lift and hold. So 'swing' stays the lift-and-swing. 荡 is the spoken word, and 荡不起来 ('can't get the swing going') suits any direction. 撑住 ('hold yourself up on your hands') fits every shot here: the lift, the handstand and pushing up in a backbend. 先 carries 'yet'. Line 1 leaves out the first 把 so 把 does not appear twice; as a cue, 呼吸送到后背 reads naturally. f576-792, 9.0 s, 23 characters, 2.6 cps. Line 1 is about 14.7 em, inside his widest English line."
+  },
+  {
+   "id": "c9",
+   "zh": "如果觉得不好理解\n就来 AYBKK 当面学吧",
+   "back": "If you find it hard to understand,\njust come to AYBKK and learn face to face",
+   "note": "Unchanged. Spoken and warm. 当面学 is the point of Mysore, and 吧 makes it an invitation without adding any place, price or promise. AYBKK is in capitals as on screen, with a space on each side (house style). f792-888, 4.0 s."
+  },
+  {
+   "id": "c10",
+   "zh": "Aybkk.net",
+   "back": "Aybkk.net",
+   "note": "Unchanged, as on screen and as in the drishti and titti closers. f888 to the end (frame 925), at the line-2 position."
+  }
+ ],
+ "notes": "I read it in order with the times, as a mainland Ashtanga practitioner, and checked it against the burned-in frames (three/out/read/contact.jpg, three/zhchk/strip.jpg) and the earlier reels (scorpion, drishti, titti, What backbend, Navasana, bandha, Lion chicken).\n\nChanged after the native check:\n- c2 and c3: 力量需要重复才能练出来 / 柔韧需要时间才能拉出来 became 力量要靠重复练出来 / 柔韧要靠时间拉出来. The merged c2 makes 'strength' the thing being repeated, a small collocation slip. The new pair is the idiom a coach says (是靠…练出来的, like 功夫是靠时间磨出来的). It mirrors word for word as his English does, and it is shorter (9 characters each, 3.6 cps).\n\nChecked and kept:\n- 'Yogic sense' stays 瑜伽感知. It reads as a skill, not a vibe. The fallback is 对瑜伽的感觉.\n- 'Swing' stays 荡 (还荡不起来).\n- 'Hold' stays 撑住. The footage under c8 includes a student in Dandasana with her palms down ready to lift, next to a handstand and backbend assists. 'Lift, and if you can't swing yet, hold' is the day-one jump-back advice, so swing means the lift-and-swing. 撑住 fits every shot under the caption.\n- 'Pull the belly in' stays 收腹. Uddiyana Bandha stays in Latin letters, capitalised; the lower-case form is the alternative.\n- 'Breathe into your back' stays 呼吸送到后背, and 'lift your body' stays 把身体提起来.\n\nHouse rules:\n- No line ends in a comma or full stop. Commas appear only inside c4 and c8.\n- The numbering is ASCII '1. 2. 3.'.\n- AYBKK has a space on each side, and Aybkk.net is unchanged.\n- No claims are added (no 慢慢, no promises).\n- Row counts match the English (2,1,1,1,2,2,2,2,2,1).\n- Every block reads at 2.6-5.7 characters per second.\n\nNo files were edited."
+}
