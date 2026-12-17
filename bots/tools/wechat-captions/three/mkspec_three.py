@@ -15,6 +15,8 @@ for i, L in read.items():
     blocks.append({'id': i, 'layout': zh[i], 'en': L['en'], 'states': [{'f0': c(L['ref_f0']), 'f1': c(L['ref_f1']), 'text': zh[i]}],
                    'size': round(1.13 * L['em'] / 0.72, 4), 'cy': L['cy']})
 FD = B + 'out/figs4k/'
+for b_ in blocks:
+    if b_['id'] == 'c10': b_['size'] = 0.0359        # Latin only: match the English width (the CJK 1.13 rule made it 8% wider)
 idx = json.load(open(FD + 'index.json')) if os.path.exists(FD + 'index.json') else {}
 pos = {v[0][:-4]: [v[1], v[2]] for v in idx.values()}
 if idx: json.dump(pos, open(FD + 'pos.json', 'w'))

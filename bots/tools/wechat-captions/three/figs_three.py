@@ -11,7 +11,7 @@ CW, CH, FL, FPS = 560, 480, 420, 24          # local canvas, local floor y
 Z = float(os.environ.get('FIGZ', '1.2'))          # drawing zoom (1.2 = 20% bigger than the design canvas); x FW/1440 for a bigger clean frame
 FW = int(os.environ.get('FIGW', '1440'))          # target frame width
 Q = Z * FW / 1440
-POS = {k: (round(x * FW / 1440), round(y * FW / 1440)) for k, (x, y) in {'BL': (40, 1540), 'TL': (40, 370), 'TR': (728, 370), 'BR': (728, 1540)}.items()}
+POS = {k: (round(x * FW / 1440), round(y * FW / 1440)) for k, (x, y) in {'BL': (40, 1540), 'TL': (40, 370), 'TR': (728, 370), 'BR': (728, 1540), 'BRX': (648, 1647)}.items()}
 INK = (0, 0, 0, 255); HALO = (255, 255, 255, 235); GOLD = (214, 163, 92, 255); RED = (200, 45, 60, 255); LW = 11
 _F = {}
 def font(sz):
@@ -66,22 +66,22 @@ def scene(a, b, where):
     def d(fn): SCENES.append((a, b, where, fn)); return fn
     return d
 # ---------- scenes (t = English seconds) ----------
-@scene(1.10, 3.95, 'BL')     # 3 things you can do now, however new you are: a beginner waves, a big 3 pops
+@scene(2.0, 3.95, 'BL')      # 3 things you can do now, however new you are: a beginner waves, a big 3 pops (starts on the cut: 1.1-2.0 has no free corner)
 def s_three(t):
-    a = 1.10; k = t - a; L = []; T = []; G = []
+    a = 2.0; k = t - a; L = []; T = []; G = []
     L += fig(loopmix([WAVE_A, WAVE_B], k, 0.28), 150, FL, SC * pop(t, a), 'smile')
-    if k > 0.5: T.append(('3', 390, 250, int(190 * pop(t, a + 0.5, 0.3))))
-    for i, t0 in enumerate((1.0, 1.3, 1.6)):
+    if k > 0.3: T.append(('3', 390, 250, int(190 * pop(t, a + 0.3, 0.3))))
+    for i, t0 in enumerate((0.5, 0.8, 1.1)):
         if k > t0: G += [circ(320 + i * 70, 395, 10 * pop(t, a + t0, 0.25), n=12)]
     return L, T, G
-@scene(4.05, 6.45, 'BL')     # strength needs repetition: curls with upright dumbbells kept clear of the body, a counter
+@scene(5.04, 6.45, 'BL')     # strength needs repetition: curls with upright dumbbells, a counter (starts on the cut at clean 150)
 def s_reps(t):
-    a = 4.05; k = t - a; L = []; T = []
-    per = 0.45; P = loopmix([dict(CURL_DN, el=(-17, -41), hl=(-23, -29), er=(17, -41), hr=(23, -29)), dict(CURL_UP, el=(-17, -41), hl=(-21, -53), er=(17, -41), hr=(21, -53))], k, per); x = 170; s_ = SC * pop(t, a)
+    a = 5.04; k = t - a; L = []; T = []
+    per = 0.35; P = loopmix([dict(CURL_DN, el=(-17, -41), hl=(-23, -29), er=(17, -41), hr=(23, -29)), dict(CURL_UP, el=(-17, -41), hl=(-26, -53), er=(17, -41), hr=(26, -53))], k, per); x = 170; s_ = SC * pop(t, a)
     L += fig(P, x, FL, s_, 'strain')
     for hx, hy in (P['hl'], P['hr']):
         cx, cy = x + hx * s_, FL + hy * s_
-        L += [[(cx, cy - 22), (cx, cy + 22)], [(cx - 13, cy - 22), (cx + 13, cy - 22)], [(cx - 13, cy + 22), (cx + 13, cy + 22)]]
+        L += [[(cx, cy - 22), (cx, cy + 22)]] + [[(cx - 13, cy + e), (cx + 13, cy + e)] for e in (-24, -19, 19, 24)]
     n = int(k / (2 * per)) + 1
     T.append((f'×{n}', 450, 150, 84)); T.append(('重复', 450, 270, 64))
     return L, T
@@ -142,43 +142,45 @@ def s_breath(t):
     G += reveal([pts], cl(k / 0.8))
     T.append(('稳住呼吸', 400, 405, 52))
     return L, T, G
-@scene(24.05, 32.95, 'BR')   # 3. breathe into the back, lift the body; can't swing yet: just hold
+@scene(24.05, 32.29, 'BR')   # 3. breathe into the back, lift the body; can't swing yet: just hold (ends at clean 966: an arm swings into TR after)
 def s_lift(t):
     a = 24.05; k = t - a; L = []; T = []; G = []
     x = 300
     if k < 2.5:                                         # breathe into the back: arrows to the back ribs
         P = SIT_X; f = FL
         for s_ in (-1, 1):
-            G += reveal(arrow(x + s_ * 165, 250, x + s_ * 62, 335, 22), cl((k - 0.3) / 0.4))
+            G += reveal(arrow(x + s_ * (140 if s_ > 0 and t < 25.04 else 165), 250, x + s_ * 62, 335, 22), cl((k - 0.3) / 0.4))
         T.append(('呼吸送到后背', 280, 60, 52))
     elif k < 5.0:                                       # lift up
         u = ease((k - 2.5) / 0.8); P = mix(SIT_X, LIFT_X, u); f = FL
         if k > 2.9: G += reveal(arrow(x, FL - 4, x, FL - 46, 16), cl((k - 2.9) / 0.3))
         T.append(('提起来', 280, 60, 60))
     elif k < 7.0:                                       # try to swing: rock, not yet
-        sw = 0.5 + 0.5 * math.sin((k - 5.0) * 7); f = FL
-        P = mix(LIFT_X, dict(LIFT_X, hip=(0, -36), kl=(-24, -38), fl=(8, -34), kr=(24, -38), fr=(-8, -34)), sw)
+        sw = math.sin((k - 5.0) * 2 * math.pi); f = FL      # two sways between planted hands, neutral at both ends (no pop)
+        P = dict(LIFT_X, hip=(7 * sw, -32), kl=(-27 + 7 * sw, -27), fl=(9 + 7 * sw, -24), kr=(27 + 7 * sw, -27), fr=(-9 + 7 * sw, -24))
         L += [[(x - 95, FL), (x + 95, FL)]]
         L += [[(x + s_ * 24 * SC - 9, FL - 3), (x + s_ * 24 * SC + 9, FL - 3)] for s_ in (-1, 1)]
         L += fig(P, x, f, SC, 'strain')
-        G += [[(x + d_ * 14, FL - 6 - 14 * sw), (x + d_ * 14, FL - 20 - 14 * sw)] for d_ in (-1, 1)]
+        kx, ky = 27 * SC + 22, FL - 27 * SC                 # small motion arcs beside the knees, on the side the legs swing to
+        if sw > 0.25: G += [circ(x + kx + 7 * SC * sw, ky, 16, -40, 40), circ(x + kx + 7 * SC * sw + 14, ky, 26, -35, 35)]
+        if sw < -0.25: G += [circ(x - kx + 7 * SC * sw, ky, 16, 140, 220), circ(x - kx + 7 * SC * sw - 14, ky, 26, 145, 215)]
         T.append(('还荡不起来？', 280, 60, 52))
         return L, T, G
     else:                                               # just hold
         P = LIFT_X; f = FL
         T.append(('就先撑住', 280, 60, 60))
-        G += reveal([circ(x + 175, 300, 40, -90, -90 + 360 * cl((k - 7.0) / 1.8))], 1)
+        G += reveal([circ(x + 175, 300, 40, -90, -90 + 360 * cl((k - 7.0) / 1.2))], 1)
     L += [[(x - 95, FL), (x + 95, FL)]]
     L += fig(P, x, f, SC * pop(t, a), 'strain' if k >= 2.5 else 'calm')
     if k >= 2.5: L += [[(x + s_ * 24 * SC - 9, FL - 3), (x + s_ * 24 * SC + 9, FL - 3)] for s_ in (-1, 1)]
     return L, T, G
-@scene(33.05, 36.95, 'BR')   # hard to understand? come learn in person at AYBKK: a question, then a walk to the shala
+@scene(34.0, 36.95, 'TR')    # hard to understand? come learn in person at AYBKK: a question, then a walk to the shala (TR from clean 1017: the bottom is all legs and feet)
 def s_come(t):
-    a = 33.05; k = t - a; L = []; T = []
-    if k < 1.4:
+    a = 34.0; k = t - a; L = []; T = []
+    if k < 0.8:
         L += fig(STAND, 130, FL, SC * pop(t, a), 'o'); L += bubble(250, 150, 46); T.append(('?', 250, 150, 64))
     else:
-        u = ease((k - 1.4) / 1.6); x = 130 + 170 * u
+        u = ease((k - 0.8) / 1.2); x = 130 + 170 * u
         L += fig(loopmix([RUN_A, RUN_B], k, 0.22) if u < 1 else WAVE_A, x, FL, SC, 'smile_r')
     hx, hy = 455, FL
     L += reveal([[(hx - 70, hy), (hx - 70, hy - 110), (hx, hy - 170), (hx + 70, hy - 110), (hx + 70, hy), (hx - 70, hy)],
@@ -222,12 +224,17 @@ def at(t, key=0):
     cur = [(a, b, w, fn) for a, b, w, fn in SCENES if a <= t < b]
     if not cur: return None, None
     a, b, w, fn = cur[0]; r = fn(t)
-    if fn.__name__ == 's_lift' and t < 25.04: w = 'TL'          # clean 719-747: BR is on the backbender's face
+    nm = fn.__name__                                            # corner switches, each on a camera cut (clean frame in brackets)
+    if nm == 's_lift' and t < 25.04: w = 'TL'                    # [748] BR is on the backbender's face before it
+    elif nm == 's_lift' and t < 27.0: w = 'BRX'                  # [807] lower left of BR: the label clears the lying student's hip
+    elif nm == 's_lift' and t >= 30.0: w = 'TR'                  # [897] BR is on the dropback's shins and the teacher's hand
+    if nm == 's_days' and t >= 10.0: w = 'BL'                    # [298] TL is on the inverted practitioner's legs and head
+    if nm == 's_breath' and t < 22.0: w = 'BR'                   # [656] TL is on the standing woman's chest and chin
     L, T = r[0], r[1]; G = r[2] if len(r) > 2 else []
     lead = cl((t - a) / 0.35)
     if lead < 1:
         L = reveal(L, lead); G = reveal(G, lead)
-        if lead < 0.9: FILLS.clear(); DOTS.clear(); RF.clear(); WF.clear(); T = []
+        if lead < 0.9: FILLS.clear(); DOTS.clear(); RF.clear(); WF.clear(); T = []; G = []
     return draw(L, T, G, cl((b - t) / 0.15), key), POS[w]
 if __name__ == '__main__':
     if '--sheet' in sys.argv:
