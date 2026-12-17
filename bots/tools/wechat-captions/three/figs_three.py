@@ -11,7 +11,7 @@ CW, CH, FL, FPS = 560, 480, 420, 24          # local canvas, local floor y
 Z = float(os.environ.get('FIGZ', '1.2'))          # drawing zoom (1.2 = 20% bigger than the design canvas); x FW/1440 for a bigger clean frame
 FW = int(os.environ.get('FIGW', '1440'))          # target frame width
 Q = Z * FW / 1440
-POS = {k: (round(x * FW / 1440), round(y * FW / 1440)) for k, (x, y) in {'BL': (40, 1540), 'TL': (40, 370), 'TR': (728, 370), 'BR': (728, 1540), 'BRX': (648, 1647)}.items()}
+POS = {k: (round(x * FW / 1440), round(y * FW / 1440)) for k, (x, y) in {'BL': (40, 1540), 'TL': (40, 370), 'TR': (728, 370), 'BR': (728, 1540), 'BRX': (648, 1647), 'BLH': (40, 1240)}.items()}
 INK = (0, 0, 0, 255); HALO = (255, 255, 255, 235); GOLD = (214, 163, 92, 255); RED = (200, 45, 60, 255); LW = 11
 _F = {}
 def font(sz):
@@ -149,7 +149,7 @@ def s_lift(t):
     if k < 2.5:                                         # breathe into the back: arrows to the back ribs
         P = SIT_X; f = FL
         for s_ in (-1, 1):
-            G += reveal(arrow(x + s_ * (140 if s_ > 0 and t < 25.04 else 165), 250, x + s_ * 62, 335, 22), cl((k - 0.3) / 0.4))
+            G += reveal(arrow(x + s_ * ((140 if s_ > 0 else 165) if t < 25.04 else 125), 250, x + s_ * 62, 335, 22), cl((k - 0.3) / 0.4))
         T.append(('呼吸送到后背', 280, 60, 52))
     elif k < 5.0:                                       # lift up
         u = ease((k - 2.5) / 0.8); P = mix(SIT_X, LIFT_X, u); f = FL
@@ -228,7 +228,7 @@ def at(t, key=0):
     if nm == 's_lift' and t < 25.04: w = 'TL'                    # [748] BR is on the backbender's face before it
     elif nm == 's_lift' and t < 27.0: w = 'BRX'                  # [807] lower left of BR: the label clears the lying student's hip
     elif nm == 's_lift' and t >= 30.0: w = 'TR'                  # [897] BR is on the dropback's shins and the teacher's hand
-    if nm == 's_days' and t >= 10.0: w = 'BL'                    # [298] TL is on the inverted practitioner's legs and head
+    if nm == 's_days' and t >= 10.0: w = 'BLH'                   # [298] TL is on the inverted practitioner's legs and head; BL on the teacher's crown: higher, on the red mat
     if nm == 's_breath' and t < 22.0: w = 'BR'                   # [656] TL is on the standing woman's chest and chin
     L, T = r[0], r[1]; G = r[2] if len(r) > 2 else []
     lead = cl((t - a) / 0.35)
