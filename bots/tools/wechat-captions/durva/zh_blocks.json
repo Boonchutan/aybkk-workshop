@@ -1,0 +1,269 @@
+{
+ "size": 0.0446,
+ "stroke": 0.038,
+ "line_gap": 1.15,
+ "ink_lx": 0.2925,
+ "ink_cy": 0.2807,
+ "blocks": [
+  {
+   "id": "B1",
+   "en": "An adjustment isn't / there to put you in the",
+   "layout": "辅助不是为了\n把你摆进",
+   "chunks": [
+    {
+     "zh": "辅助",
+     "en": "An"
+    },
+    {
+     "zh": "不是",
+     "en": "isn't"
+    },
+    {
+     "zh": "为了",
+     "en": "there"
+    },
+    {
+     "zh": "把你",
+     "en": "put"
+    },
+    {
+     "zh": "摆进",
+     "en": "in"
+    }
+   ]
+  },
+  {
+   "id": "B2",
+   "en": "asana.",
+   "layout": "体式里",
+   "chunks": [
+    {
+     "zh": "体式里",
+     "en": "asana"
+    }
+   ]
+  },
+  {
+   "id": "B3",
+   "en": "It's there to teach you / how to get there",
+   "layout": "而是为了教你\n怎么做到",
+   "chunks": [
+    {
+     "zh": "而是",
+     "en": "It's"
+    },
+    {
+     "zh": "为了",
+     "en": "there"
+    },
+    {
+     "zh": "教",
+     "en": "teach"
+    },
+    {
+     "zh": "你",
+     "en": "you"
+    },
+    {
+     "zh": "怎么",
+     "en": "how"
+    },
+    {
+     "zh": "做到",
+     "en": "get"
+    }
+   ]
+  },
+  {
+   "id": "B4",
+   "en": "yourself.",
+   "layout": "靠自己",
+   "chunks": [
+    {
+     "zh": "靠自己",
+     "en": "yourself"
+    }
+   ]
+  },
+  {
+   "id": "B5",
+   "en": "The right assist gives / you a taste of more (+ depth.)",
+   "layout": "对的辅助让你\n先感受更深的体式",
+   "chunks": [
+    {
+     "zh": "对的",
+     "en": "The"
+    },
+    {
+     "zh": "辅助",
+     "en": "assist"
+    },
+    {
+     "zh": "让你",
+     "en": "gives"
+    },
+    {
+     "zh": "先感受",
+     "en": "taste"
+    },
+    {
+     "zh": "更深的体式",
+     "en": "of"
+    }
+   ]
+  },
+  {
+   "id": "B7",
+   "en": "In that moment, you / learn how far to go,",
+   "layout": "在那一刻，你会明白\n该停在哪里",
+   "chunks": [
+    {
+     "zh": "在",
+     "en": "In"
+    },
+    {
+     "zh": "那",
+     "en": "that"
+    },
+    {
+     "zh": "一刻，",
+     "en": "moment,"
+    },
+    {
+     "zh": "你",
+     "en": "you"
+    },
+    {
+     "zh": "会明白",
+     "en": "learn"
+    },
+    {
+     "zh": "该停在",
+     "en": "how"
+    },
+    {
+     "zh": "哪里",
+     "en": "far"
+    }
+   ]
+  },
+  {
+   "id": "B8",
+   "en": "how to breathe and / relax,",
+   "layout": "怎么呼吸\n怎么放松",
+   "chunks": [
+    {
+     "zh": "怎么",
+     "en": "how"
+    },
+    {
+     "zh": "呼吸",
+     "en": "breathe"
+    },
+    {
+     "zh": "怎么",
+     "en": "and"
+    },
+    {
+     "zh": "放松",
+     "en": "relax,"
+    }
+   ]
+  },
+  {
+   "id": "B9",
+   "en": "which part to control.",
+   "layout": "哪个部位要控制",
+   "chunks": [
+    {
+     "zh": "哪个",
+     "en": "which"
+    },
+    {
+     "zh": "部位",
+     "en": "part"
+    },
+    {
+     "zh": "要",
+     "en": "to"
+    },
+    {
+     "zh": "控制",
+     "en": "control."
+    }
+   ]
+  },
+  {
+   "id": "B10",
+   "en": "It's a learning process.",
+   "layout": "这是一个学习的过程",
+   "chunks": [
+    {
+     "zh": "这是",
+     "en": "It's"
+    },
+    {
+     "zh": "一个",
+     "en": "a"
+    },
+    {
+     "zh": "学习的",
+     "en": "learning"
+    },
+    {
+     "zh": "过程",
+     "en": "process."
+    }
+   ]
+  },
+  {
+   "id": "B11",
+   "en": "Over time,",
+   "layout": "时间久了",
+   "chunks": [
+    {
+     "zh": "时间",
+     "en": "Over"
+    },
+    {
+     "zh": "久了",
+     "en": "time,"
+    }
+   ]
+  },
+  {
+   "id": "B12",
+   "en": "the asana become yours.",
+   "layout": "体式就成了你自己的",
+   "chunks": [
+    {
+     "zh": "体式",
+     "en": "the"
+    },
+    {
+     "zh": "就成了",
+     "en": "become"
+    },
+    {
+     "zh": "你自己的",
+     "en": "yours."
+    }
+   ]
+  },
+  {
+   "id": "B13",
+   "en": "Come learn.",
+   "layout": "来学吧",
+   "chunks": [
+    {
+     "zh": "来",
+     "en": "Come"
+    },
+    {
+     "zh": "学吧",
+     "en": "learn."
+    }
+   ]
+  }
+ ]
+}

@@ -26,10 +26,10 @@ def zexpr(shots, fps, peak, tin, hold, tout, minlen):
     Fi, Fh, Fo = tin * fps, hold * fps, tout * fps; P = Fi + Fh + Fo; parts = []; used = []
     for a, b in shots:
         if (b - a) < minlen * fps: continue
-        p = f'mod(in-{a},{P:.3f})'
+        p = f'mod(in-1-{a},{P:.3f})'          # perspective's 'in' counts from 1; frame index = in-1
         seg = (f'if(lt({p},{Fi:.3f}),(1-cos(PI*{p}/{Fi:.3f}))/2,if(lt({p},{Fi + Fh:.3f}),1,'
                f'(1-cos(PI*(1-({p}-{Fi + Fh:.3f})/{Fo:.3f})))/2))')
-        parts.append(f'between(in,{a},{b - 1})*{seg}'); used.append((a, b))
+        parts.append(f'between(in-1,{a},{b - 1})*{seg}'); used.append((a, b))   # fixed 18 Dec: was between(in,a,b-1), so each shot's last frame snapped to 100%
     return ('+'.join(parts) if parts else '0'), used
 
 def build_filter(shots, fps, peak=1.05, tin=2.0, hold=3.0, tout=2.2, minlen=4.0, cx=0.5, cy=0.45):
