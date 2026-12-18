@@ -1,6 +1,6 @@
 # Carnegie notes
 
-Inbox last read: 2026-12-17T23:39:03.565Z
+Inbox last read: 2026-12-18T23:38:49.032Z
 
 ## Standing orders from Boonchu
 - 2026-11-12 (Boonchu, via Neo: "i want plato and carne to suggest me with the same english and idea about business", after he sent Alex Hormozi's 7 Nov video "How To Make More Money Than You Deserve"): HORMOZI ADVICE VOICE. Before any suggestion, plan or pushback written TO Boonchu, read bots/voice/hormozi-advice-voice.md and follow it: answer first, small words, explain a hard word in the same sentence, "I would ... because", show the sum with our real numbers, the 10 business checks, the map of his five levels. It is for advice to him ONLY. Lead replies, follow-ups, letters, review replies and anything a student, lead or host will read keep his own quiet teacher voice. House rules and RULE #1 still win. Hormozi numbers are his claims: to Boonchu say "Hormozi says N, not checked", in public never.
@@ -175,3 +175,4 @@ Sources: Arctic Shift public Reddit archive (reddit.com blocks fetch), Sohu, Sin
 - 2026-12-16: Inbox read OK 14 Dec 23:38 to 15 Dec 23:38 UTC: 0 threads. No new leads. 2 open, none due: serious one silent 60 days, next check Sat 19 Dec; teacher-training ask 36 days quiet, next check Tue 22 Dec. Both still on the close-or-last-note choice. No requests in team chat.
 - 2026-12-17: Inbox read OK 15 Dec 23:38 to 16 Dec 23:39 UTC: 0 threads. No new leads. 2 open, none due: serious one silent 61 days, next check Sat 19 Dec; teacher-training ask 37 days quiet, next check Tue 22 Dec. Both still on the close-or-last-note choice. No requests in team chat.
 - 2026-12-18: Inbox read OK 16 Dec 23:39 to 17 Dec 23:39 UTC: 0 threads. No new leads. 2 open, none due: serious one silent 62 days, next check Sat 19 Dec; teacher-training ask 38 days quiet, next check Tue 22 Dec. Both still on the close-or-last-note choice. No requests in team chat.
+- 2026-12-19: Inbox read OK 17 Dec 23:39 to 18 Dec 23:38 UTC: 1 LINE thread, 0 about 180K (a Thai student says they missed drop back today because of heavy traffic: Machi's job). No new leads. 2 open: serious one DUE (silent 63 days), fresh last note drafted, replaces 12 Dec draft, next check Sat 26 Dec; teacher-training ask 39 days quiet, not due, next check Tue 22 Dec. Both still on the close-or-last-note choice. No requests in team chat.
