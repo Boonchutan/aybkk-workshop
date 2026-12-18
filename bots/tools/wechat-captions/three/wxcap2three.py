@@ -211,7 +211,7 @@ def main():
         ns = [int(x) for x in sys.argv[3].split(',')]
         tiles = []
         for n in ns:
-            vf = f"select='eq(n,{n})'" + (',zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=full,format=rgb24' if hdr else '')
+            vf = (spec['pre_vf'] + ',' if spec.get('pre_vf') else '') + f"select='eq(n,{n})'" + (',zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=full,format=rgb24' if hdr else '')
             p = subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-vf', vf, '-vsync', '0', '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True).stdout
             bg = Image.open(io.BytesIO(p)).convert('RGBA')
             _, ov = frame(n)
@@ -233,16 +233,17 @@ def main():
     inputs = ['-i', src, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', f'{num}/{den}', '-i', '-']
     if au and au.get('file'):
         inputs += ['-i', os.path.join(base, au['file'])]
+    PRE = spec.get('pre_vf') or 'null'      # footage-only filter, e.g. the slow zoom rhythm (bots/tools/zoom/zoompush.py --filter); text stays still
     if hdr:
         hr = spec.get('hdr_range', 'full')   # 'limited': caption white lands on 10-bit 940, the level of Instagram's own burned-in captions
-        fc = f"[1:v]scale=out_color_matrix=bt2020:out_range={hr},format=yuva420p10le[ov];[0:v][ov]overlay=0:0:format=yuv420p10:eof_action=pass,format=yuv420p10le[v]"
+        fc = f"[0:v]{PRE}[b0];[1:v]scale=out_color_matrix=bt2020:out_range={hr},format=yuva420p10le[ov];[b0][ov]overlay=0:0:format=yuv420p10:eof_action=pass,format=yuv420p10le[v]"
         VID = ['-c:v', 'libx265', '-preset', 'medium', '-crf', str(spec.get('crf', 16)), '-pix_fmt', 'yuv420p10le', '-tag:v', 'hvc1',
                '-x265-params', 'colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc:range=limited:log-level=error',
                '-color_primaries', 'bt2020', '-color_trc', 'arib-std-b67', '-colorspace', 'bt2020nc', '-color_range', 'tv']
     else:
         full = st.get('color_range') == 'pc' or st.get('pix_fmt', '').startswith('yuvj')
         pixfmt = 'yuvj420p' if full else 'yuv420p'
-        fc = f"[1:v]scale=out_color_matrix=bt709:out_range={'full' if full else 'limited'},format=yuva420p[ov];[0:v][ov]overlay=0:0:format=yuv420:eof_action=pass,format={pixfmt}[v]"
+        fc = f"[0:v]{PRE}[b0];[1:v]scale=out_color_matrix=bt709:out_range={'full' if full else 'limited'},format=yuva420p[ov];[b0][ov]overlay=0:0:format=yuv420:eof_action=pass,format={pixfmt}[v]"
         VID = ['-c:v', 'libx264', '-preset', 'slow', '-crf', str(spec.get('crf', 14)), '-profile:v', 'high',
                '-color_range', 'pc' if full else 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709']
     cmd = ['ffmpeg', '-v', 'error', '-y'] + inputs + ['-filter_complex', fc, '-map', '[v]'] + AUD + VID + ['-r', f'{num}/{den}', '-movflags', '+faststart', out]
