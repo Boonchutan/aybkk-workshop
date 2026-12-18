@@ -2,8 +2,9 @@
 1080x1030 drawing canvas. Bars drop in on 'There are 4 layers', layer 4 lights on 'layer four' (a small happy beginner pops beside it),
 layer 2 on 'stuck in layer two' (a small stuck figure). Each layer heading shows the pyramid with that layer lit; at 'you can be in this
 layer even as a beginner' layer 4 lights and the beginner hops in. Lit bar = black with white text (his list pill style); the others
-white, dimmed when another is lit. Barlow Semi Condensed 800 (his on-screen list font). Usage: pyramid.py out.mov | --sheet t,.. out.jpg"""
-import sys, os, math, subprocess
+white, dimmed when another is lit. Barlow Semi Condensed 800 (his on-screen list font). Usage: pyramid.py out.mov | --sheet t,.. out.jpg
+ZH=1 (drawkit.ZH): the bar names from work/zh_final.json 'pyramid' in Noto Sans SC 900 at FSZ, each fitted inside its bar (pyr_zh.mov)."""
+import sys, os, math, subprocess, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import drawkit as K
 from chibi import *
@@ -11,7 +12,19 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 B = K.B; CW, CH = K.CW, K.CH; FPS = 24.0
 LAB = ['Sweat & stretch', 'Breath & bandha', 'New asanas & inspiration', 'The 1-on-1 deep layer']
 WID = [860, 730, 600, 470]; BH, GAP, Y0 = 56, 6, 163; CX = 470; FX_ = 985      # bars shifted left: the right side is free for the little figures
-FS = 38; FNT = ImageFont.truetype(B + 'fonts/BarlowSemiCondensed-800.ttf', FS)
+FS = 38; FSZ = 36; PADZ = 34
+_PF = {}
+def pfont(sz):
+    if sz not in _PF:
+        if K.ZH: _PF[sz] = ImageFont.truetype(B + 'fonts/NotoSansSC.ttf', sz); _PF[sz].set_variation_by_axes([900])
+        else: _PF[sz] = ImageFont.truetype(B + 'fonts/BarlowSemiCondensed-800.ttf', sz)
+    return _PF[sz]
+FSI = [FS] * 4
+if K.ZH:
+    LAB = json.load(open(B + 'work/zh_final.json'))['pyramid']
+    for i in range(4):
+        FSI[i] = FSZ
+        while pfont(FSI[i]).getlength(f'{i + 1}   {LAB[i]}') > WID[i] - 2 * PADZ: FSI[i] -= 1
 # windows: (t0, t1, mode)
 WIN = [(0.0, 9.73, 'intro'), (10.02, 12.36, 1), (27.36, 29.90, 2), (51.20, 54.20, 3), (100.0, 103.42, 4), (153.29, 155.90, 'cta')]
 # Boonchu 18 Dec: 'dont reveal the layers until i say its name'. A layer's name shows only from the moment he says it (word times, v1 timeline
@@ -41,7 +54,7 @@ def render(t):
         fill = (20, 18, 22, int(245 * a)) if on else (255, 255, 255, int((150 if dim else 225) * a))
         txtc = (255, 255, 255, int(255 * a)) if on else (24, 22, 26, int((120 if dim else 255) * a))
         d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), radius=int(12 * s), fill=fill)
-        f = FNT if s > 0.97 else ImageFont.truetype(B + 'fonts/BarlowSemiCondensed-800.ttf', max(10, int(FS * s)))
+        f = pfont(FSI[i]) if s > 0.97 else pfont(max(10, int(FSI[i] * s)))
         num = f'{i + 1}'; full = f'{num}   {LAB[i]}'; bb = f.getbbox(full); ty = cy - (bb[1] + bb[3]) / 2
         rv = K.cl((t - NAME_T[i]) / 0.3)                         # 0 before he says the name, 1 once it is said
         xf = cx - f.getlength(full) / 2; xn = cx - f.getlength(num) / 2

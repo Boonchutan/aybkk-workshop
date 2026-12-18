@@ -8,8 +8,10 @@ CANVAS = the top 1080x1030 of the 1080x1920 frame, overlaid at (0, 0). ZONES (ca
 PYRAMID windows (the 4-layer pyramid owns TOP; scenes may use LEFT/RIGHT only): see PYR below (new seconds).
 Scenes: modules scenes_*.py import * from drawkit and decorate functions with @scene(t0, t1). t = new (edited) seconds.
 A scene returns (lines, texts): lines = list of polylines in canvas px; texts = (text, cx, cy, size_px). chibi.fig() queues head fills and
-eye dots. Usage: drawkit.py out.mov  |  drawkit.py --sheet t1,t2,... out.jpg [--bg]  (--bg composites over work/aroll_video.mp4)"""
-import math, subprocess, sys, os, importlib, glob, io
+eye dots. Usage: drawkit.py out.mov  |  drawkit.py --sheet t1,t2,... out.jpg [--bg]  (--bg composites over work/aroll_video.mp4)
+ZH=1 in the environment = Chinese mode (draw_zh.mov): every label goes through work/zh_final.json labels in Noto Sans SC 900, kept on its
+centre, no wider than the English label at that size and out of TITLE and FACE; week boxes take WEEK[index]; c_s44 uses IMP."""
+import math, subprocess, sys, os, importlib, glob, io, json
 sys.modules.setdefault('drawkit', sys.modules[__name__])
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from chibi import *
@@ -19,19 +21,61 @@ B = bmap.B; FPS = 24.0
 CW, CH = 1080, 1030; LW = 11
 TOPF = 395                       # floor line in the TOP band
 PYR = [(0.0, 9.73), (10.02, 12.36), (27.36, 29.90), (51.20, 54.20), (100.0, 103.42), (153.29, 155.90)]
-WX0, WX1, WD = 95.43, 100.0, 1.3221   # v2 cut 1.32 s of breath before 'The layer four': scenes keep v1 times; 95.43-100 plays a bit faster
+# Scenes, labels and the pyramid are timed on the v1 cut (work/cut_v1.json). Later cuts only removed pauses (v2: breath before 'The layer
+# four'; v4: his reach to the camera before 'Layer two' and 'The layer four'), so a frame maps back to v1 through talk time. The one scene
+# that spans a cut (the HARD ASANAS rock, v1 95.43-100.0) plays a bit faster instead of skipping frames.
+import json as _json
+_C1 = _json.load(open(B + 'work/cut_v1.json')); _S1 = []; _acc = 0
+for (_a, _b), _n in zip(_C1['keep'], _C1['frames']): _S1.append((_a, _a + _n / FPS, _acc / FPS / bmap.SP, _n / FPS / bmap.SP)); _acc += _n
+END1 = round(_acc / bmap.SP) / FPS
+def m2n1(t):
+    for a, b, s, d in _S1:
+        if t < a: return s
+        if t <= b: return s + (t - a) / bmap.SP
+    return END1
+def n2m1(tn):
+    for a, b, s, d in _S1:
+        if tn < s + d: return a + max(0.0, tn - s) * bmap.SP
+    return _S1[-1][1]
+WX0, WX1 = 95.43, 100.0
+NB0, NB1 = bmap.m2n(n2m1(WX0)), bmap.m2n(n2m1(WX1))
 def warp(tn):
-    if tn < WX0: return tn
-    if tn >= WX1 - WD: return tn + WD
-    return WX0 + (tn - WX0) * (WX1 - WX0) / (WX1 - WD - WX0)
+    if tn >= bmap.END: return tn + (END1 - bmap.END)
+    if NB0 <= tn < NB1: return WX0 + (tn - NB0) * (WX1 - WX0) / (NB1 - NB0)
+    return m2n1(bmap.n2m(tn))
 EXTRA = 1.5                      # the video runs EXTRA s past the last word (aybkk.net on screen)
 NF = bmap.NF + round(EXTRA * FPS)
 FONT = B + 'fonts/Montserrat.ttf'
+ZH = os.environ.get('ZH') == '1'
+if ZH:
+    _Z = json.load(open(B + 'work/zh_final.json'))
+    LABELS, WEEK, IMP = _Z['labels'], _Z['weekdays'], (_Z['impossible']['full'], _Z['impossible']['strike'], _Z['impossible']['keep'])
+else:
+    LABELS, WEEK, IMP = {}, 'MTWTFSS', ('IMPOSSIBLE', 'IM', 'POSSIBLE')
 _F = {}
-def font(sz):
-    if sz not in _F:
-        f = ImageFont.truetype(FONT, sz); f.set_variation_by_axes([800]); _F[sz] = f
-    return _F[sz]
+def font(sz, cjk=False):
+    if (sz, cjk) not in _F:
+        f = ImageFont.truetype(B + 'fonts/NotoSansSC.ttf' if cjk else FONT, sz); f.set_variation_by_axes([900 if cjk else 800]); _F[(sz, cjk)] = f
+    return _F[(sz, cjk)]
+def iscjk(s): return any(ord(c) >= 0x2e80 for c in s)
+def tfont(sz, txt): return font(sz, iscjk(txt))
+TRAIL = {'？': 0.52, '！': 0.52}  # Noto Sans SC sets these in the left half of the cell: centre such a label on its ink
+def inkw(f, txt): return f.getlength(txt) - TRAIL.get(txt[-1], 0) * f.size
+NOGO = ((0, 60, 1080, 150), (290, 405, 730, 1030))      # TITLE and FACE: never ink
+FITK = {'ALL YEAR': 0.75, 'HARD': 0.88, 'ASANAS': 0.88}  # labels inside a drawn shape (calendar header band, the two lines on the rock): CJK is taller than caps
+ZHDY = {'SHALA': -6}             # 道场 sits 4 px lower than SHALA did: on the roof base line (b_s20a) and in the students' hair (c_s30)
+def zh_text(d, txt, x, y, sz):
+    """Chinese mode: a label on its centre (x, y); CJK sits with its em box centred where the Montserrat caps were (baseline y + 0.385 size)."""
+    zt = LABELS.get(txt, txt)
+    if not iscjk(zt):
+        f = font(int(sz)); d.text((x - f.getlength(zt) / 2, y - f.size * 0.6), zt, font=f, fill=INKC); return
+    lim = font(int(sz)).getlength(txt) if txt in LABELS else 1e9
+    s = int(sz * FITK.get(txt, 1.0)); y += ZHDY.get(txt, 0)
+    while True:
+        f = font(s, True); w = inkw(f, zt); bx = (x - w / 2 - 6, y - 0.5 * s - 6, x + w / 2 + 6, y + 0.5 * s + 6)
+        if s <= 6 or (w <= lim and not any(bx[0] < c and bx[2] > a and bx[1] < e and bx[3] > b for a, b, c, e in NOGO)): break
+        s -= 1
+    d.text((x - w / 2, y + 0.385 * s), zt, font=f, fill=INKC, anchor='ls')
 def cl(x, a=0.0, b=1.0): return max(a, min(b, x))
 def ease(x): x = cl(x); return x * x * (3 - 2 * x)
 def seg(t, a, b): return ease((t - a) / (b - a)) if b > a else float(t >= a)
@@ -101,6 +145,7 @@ def render(tn):
         for p in (pl[0], pl[-1]): d.ellipse((p[0] - LW / 2 + .5, p[1] - LW / 2 + .5, p[0] + LW / 2 - .5, p[1] + LW / 2 - .5), fill=INKC)
     for x, y, r in DOTS: d.ellipse((x - r, y - r, x + r, y + r), fill=INKC)
     for txt, x, y, sz in texts:
+        if ZH: zh_text(d, txt, x, y, sz); continue
         f = font(int(sz)); w = f.getlength(txt); d.text((x - w / 2, y - f.size * 0.6), txt, font=f, fill=INKC)
     a = ink.getchannel('A')
     halo = Image.new('RGBA', (CW, CH), (0, 0, 0, 0)); halo.paste(HALO, mask=a.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1.8)))

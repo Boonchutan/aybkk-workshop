@@ -270,10 +270,10 @@ def c_cloud(cx, cy, rx, ry):
     return [[(cx + rx * (1 + 0.09 * math.cos(7 * a)) * math.cos(a), cy + ry * (1 + 0.09 * math.cos(7 * a)) * math.sin(a)) for a in (i / 70 * 2 * math.pi for i in range(71))]]
 def c_target(cx, cy, r):
     return [circ(cx, cy, r, n=40), circ(cx, cy, r * 0.64, n=32), circ(cx, cy, r * 0.3, n=20)]
-def c_week(t, t0, xs, cy, bw, ticks, letters='MTWTFSS', lsz=34, ldy=64):
-    """Seven day boxes popping in from t0; ticks: {index: time} for the gold ticks."""
+def c_week(t, t0, xs, cy, bw, ticks, letters=None, lsz=34, ldy=64):
+    """Seven day boxes popping in from t0; ticks: {index: time} for the gold ticks. Letters by day index (drawkit.WEEK: Chinese with ZH=1)."""
     L, T = [], []
-    for i, ch in enumerate(letters):
+    for i, ch in enumerate(letters or drawkit.WEEK):
         ti = t0 + 0.045 * i
         if t < ti: continue
         cx = xs[i]; k = pop(t, ti, 0.3)
@@ -715,19 +715,20 @@ def c_s44(t):
     hop = -9 * math.sin(math.pi * cl((t - 152.52) / 0.36)) if 152.52 < t < 152.88 else 0.0
     face = 'o' if 151.55 <= t < 152.1 else 'smile'
     L += c_fig(c_bob(P, t, SS), X, F + hop, SS * c_pop(t, 150.22), face)
-    # the word: IMPOSSIBLE; IM is struck out in gold and drops away; POSSIBLE moves to the middle
-    sz = 48; fnt = drawkit.font(sz); w_im = fnt.getlength('IM'); w_all = fnt.getlength('IMPOSSIBLE'); w_p = fnt.getlength('POSSIBLE')
+    # the word: IMPOSSIBLE; IM is struck out in gold and drops away; POSSIBLE moves to the middle (ZH=1: drawkit.IMP full, strike, keep)
+    W_ALL, W_IM, W_P = drawkit.IMP
+    sz = 48; fnt = drawkit.tfont(sz, W_ALL); w_im = fnt.getlength(W_IM); w_all = fnt.getlength(W_ALL); w_p = fnt.getlength(W_P)
     cx, cy = 660, 290; left = cx - w_all / 2
     k = c_pop(t, 151.75)
     if k:
         xim = left + w_im / 2; xp = left + w_all - w_p / 2
         xp = c_lp(xp, cx, c_ov(t, 152.6, 0.4))
         kim = c_out(t, 152.4, 0.28); dy = 46 * ease(seg(t, 152.4, 152.68))
-        if kim > 0.05: T.append(('IM', cx + (xim - cx) * k, cy + dy, sz * k * kim))
-        T.append(('POSSIBLE', cx + (xp - cx) * k, cy, sz * k))
+        if kim > 0.05: T.append((W_IM, cx + (xim - cx) * k, cy + dy, sz * k * kim))
+        T.append((W_P, cx + (xp - cx) * k, cy, sz * k))
         if t >= 152.15:
             ks = seg(t, 152.15, 152.33) * kim
-            x0, x1 = xim - w_im / 2 - 10, xim + w_im / 2 + 10
+            x0, x1 = xim - w_im / 2 - 10, xim + w_im / 2 + (0 if drawkit.ZH else 10)     # ZH: a 10 px overhang past 不 touches 可
             c_gold(c_sc(reveal([[(x0, cy + 22 + dy), (x1, cy - 34 + dy)]], ks), xim, cy + dy, 1.0))
         if t >= 152.75:
             L += c_spark(cx - w_p / 2 - 34, cy - 40, 22, t, 152.75) + c_spark(cx + w_p / 2 + 30, cy - 46, 26, t, 152.85)

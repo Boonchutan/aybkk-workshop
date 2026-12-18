@@ -1,0 +1,549 @@
+{
+ "title": "学阿斯汤加的4个层次",
+ "pyramid": [
+  "出汗和拉伸",
+  "呼吸和收束",
+  "新体式和启发",
+  "一对一的深入学习"
+ ],
+ "labels": {
+  "BEGINNER": "初学者",
+  "ADVANCED": "高阶学员",
+  "DROP-IN": "单次课",
+  "OR": "或者",
+  "STRETCH": "拉伸",
+  "TWIST": "扭转",
+  "BEND BACK": "后弯",
+  "SUN SALUTATION": "拜日式",
+  "JUMP": "跳跃",
+  "LIFT": "上提",
+  "SHAPES": "外形",
+  "10 CLASSES": "10次卡",
+  "ONCE A WEEK": "每周一次",
+  "BREATHE": "呼吸",
+  "LESS SWEAT": "少出汗",
+  "LESS TIRED": "没那么累",
+  "BANDHA": "收束",
+  "LIGHTER": "更轻盈",
+  "YOGA": "瑜伽",
+  "SLOW": "慢",
+  "ON YOUR OWN": "靠自己",
+  "HOW TO FIX?": "怎么改？",
+  "WORKSHOP": "工作坊",
+  "MYSORE, INDIA": "印度迈索尔",
+  "SHALA": "道场",
+  "NEW ASANA": "新体式",
+  "SAME PATTERN": "老样子",
+  "KAPOTASANA": "卡波",
+  "LEG BEHIND HEAD": "腿绕头",
+  "HARD": "高难",
+  "ASANAS": "体式",
+  "ALL YEAR": "一年到头",
+  "5-6 DAYS A WEEK": "每周5-6天",
+  "TEACHER": "老师",
+  "MANY YEARS": "很多年",
+  "MOVE": "动作",
+  "FOUND IT": "找到了",
+  "NOT YET": "还没完成",
+  "RIGHT NOW": "现在",
+  "DAY 1": "第1天",
+  "DAY 2": "第2天",
+  "DAY 3": "第3天",
+  "BETTER": "越来越好",
+  "SHOULDERS": "肩膀",
+  "BACK": "后背",
+  "LEGS": "双腿",
+  "COMFORTABLE": "舒服",
+  "NO NEED TO PUSH": "不用勉强",
+  "BAKASANA": "鹤禅式",
+  "STEADY": "稳稳的",
+  "IM": "不",
+  "POSSIBLE": "可能",
+  "3-4 TIMES A WEEK": "每周3-4次",
+  "CONSISTENT": "坚持",
+  "BANGKOK": "曼谷"
+ },
+ "weekdays": [
+  "一",
+  "二",
+  "三",
+  "四",
+  "五",
+  "六",
+  "日"
+ ],
+ "impossible": {
+  "full": "不可能",
+  "strike": "不",
+  "keep": "可能"
+ },
+ "captions": [
+  {
+   "i": 0,
+   "zh": "学阿斯汤加"
+  },
+  {
+   "i": 1,
+   "zh": "有4个层次"
+  },
+  {
+   "i": 2,
+   "zh": "初学者"
+  },
+  {
+   "i": 3,
+   "zh": "可能在第4层"
+  },
+  {
+   "i": 4,
+   "zh": "而高阶学员"
+  },
+  {
+   "i": 5,
+   "zh": "可能卡在第2层"
+  },
+  {
+   "i": 6,
+   "zh": "关键在于"
+  },
+  {
+   "i": 7,
+   "zh": "在哪儿学，谁在带你"
+  },
+  {
+   "i": 8,
+   "zh": "第1层是出汗和拉伸"
+  },
+  {
+   "i": 9,
+   "zh": "这是每个人"
+  },
+  {
+   "i": 10,
+   "zh": "学阿斯汤加的起点"
+  },
+  {
+   "i": 11,
+   "zh": "你去上单次课"
+  },
+  {
+   "i": 12,
+   "zh": "或者跟着网上视频练"
+  },
+  {
+   "i": 13,
+   "zh": "你拉伸、扭转"
+  },
+  {
+   "i": 14,
+   "zh": "后弯"
+  },
+  {
+   "i": 15,
+   "zh": "拜日式"
+  },
+  {
+   "i": 16,
+   "zh": "跳跃和上提"
+  },
+  {
+   "i": 17,
+   "zh": "大汗淋漓"
+  },
+  {
+   "i": 18,
+   "zh": "你学会了摆体式"
+  },
+  {
+   "i": 19,
+   "zh": "但很多地方"
+  },
+  {
+   "i": 20,
+   "zh": "可能还是很难"
+  },
+  {
+   "i": 21,
+   "zh": "第2层"
+  },
+  {
+   "i": 22,
+   "zh": "呼吸和收束"
+  },
+  {
+   "i": 23,
+   "zh": "买张10次卡"
+  },
+  {
+   "i": 24,
+   "zh": "或者上单次课"
+  },
+  {
+   "i": 25,
+   "zh": "在家附近的瑜伽馆|每周练一次"
+  },
+  {
+   "i": 26,
+   "zh": "你开始学怎么呼吸"
+  },
+  {
+   "i": 27,
+   "zh": "汗会少一点"
+  },
+  {
+   "i": 28,
+   "zh": "也没那么累了"
+  },
+  {
+   "i": 29,
+   "zh": "你还会学"
+  },
+  {
+   "i": 30,
+   "zh": "怎么练收束"
+  },
+  {
+   "i": 31,
+   "zh": "你的动作"
+  },
+  {
+   "i": 32,
+   "zh": "变得更轻盈一点"
+  },
+  {
+   "i": 33,
+   "zh": "开始有瑜伽的感觉了"
+  },
+  {
+   "i": 34,
+   "zh": "但进步还是很慢"
+  },
+  {
+   "i": 35,
+   "zh": "因为你得靠自己"
+  },
+  {
+   "i": 36,
+   "zh": "找出哪里做错了"
+  },
+  {
+   "i": 37,
+   "zh": "也可能不知道怎么改"
+  },
+  {
+   "i": 38,
+   "zh": "第3层"
+  },
+  {
+   "i": 39,
+   "zh": "新体式和启发"
+  },
+  {
+   "i": 40,
+   "zh": "你开始"
+  },
+  {
+   "i": 41,
+   "zh": "跟着同一位老师"
+  },
+  {
+   "i": 42,
+   "zh": "一有工作坊就去"
+  },
+  {
+   "i": 43,
+   "zh": "或者去印度迈索尔"
+  },
+  {
+   "i": 44,
+   "zh": "阿斯汤加的发源地"
+  },
+  {
+   "i": 45,
+   "zh": "去沙拉斯老师的道场"
+  },
+  {
+   "i": 46,
+   "zh": "几百个练习者"
+  },
+  {
+   "i": 47,
+   "zh": "在同一个房间里"
+  },
+  {
+   "i": 48,
+   "zh": "振奋人心，能量满满"
+  },
+  {
+   "i": 49,
+   "zh": "让你内心很充实"
+  },
+  {
+   "i": 50,
+   "zh": "能学到新体式"
+  },
+  {
+   "i": 51,
+   "zh": "也看到该怎么做"
+  },
+  {
+   "i": 52,
+   "zh": "但学生这么多"
+  },
+  {
+   "i": 53,
+   "zh": "很少有时间"
+  },
+  {
+   "i": 54,
+   "zh": "仔细看看你的身体"
+  },
+  {
+   "i": 55,
+   "zh": "在工作坊"
+  },
+  {
+   "i": 56,
+   "zh": "学到的东西"
+  },
+  {
+   "i": 57,
+   "zh": "要花时间和精力"
+  },
+  {
+   "i": 58,
+   "zh": "在自己身上继续探索"
+  },
+  {
+   "i": 59,
+   "zh": "所以往往"
+  },
+  {
+   "i": 60,
+   "zh": "你的能量"
+  },
+  {
+   "i": 61,
+   "zh": "一回家就掉了"
+  },
+  {
+   "i": 62,
+   "zh": "又回到老样子"
+  },
+  {
+   "i": 63,
+   "zh": "可能肩膀"
+  },
+  {
+   "i": 64,
+   "zh": "还是一样痛"
+  },
+  {
+   "i": 65,
+   "zh": "卡波还是很难"
+  },
+  {
+   "i": 66,
+   "zh": "腿绕头"
+  },
+  {
+   "i": 67,
+   "zh": "还是不舒服"
+  },
+  {
+   "i": 68,
+   "zh": "高难体式"
+  },
+  {
+   "i": 69,
+   "zh": "还是老大难"
+  },
+  {
+   "i": 70,
+   "zh": "第4层"
+  },
+  {
+   "i": 71,
+   "zh": "一对一的深入学习"
+  },
+  {
+   "i": 72,
+   "zh": "在小道场规律练习"
+  },
+  {
+   "i": 73,
+   "zh": "一年到头"
+  },
+  {
+   "i": 74,
+   "zh": "和本地同学一起"
+  },
+  {
+   "i": 75,
+   "zh": "你每周练"
+  },
+  {
+   "i": 76,
+   "zh": "5到6天"
+  },
+  {
+   "i": 77,
+   "zh": "老师在那里"
+  },
+  {
+   "i": 78,
+   "zh": "教了很多年"
+  },
+  {
+   "i": 79,
+   "zh": "建立起一个"
+  },
+  {
+   "i": 80,
+   "zh": "本地阿斯汤加社群"
+  },
+  {
+   "i": 81,
+   "zh": "老师全程观察"
+  },
+  {
+   "i": 82,
+   "zh": "你的动作和呼吸"
+  },
+  {
+   "i": 83,
+   "zh": "帮你找出是什么"
+  },
+  {
+   "i": 84,
+   "zh": "让你一直卡在原地"
+  },
+  {
+   "i": 85,
+   "zh": "所以你从不跳过"
+  },
+  {
+   "i": 86,
+   "zh": "还没完成的体式"
+  },
+  {
+   "i": 87,
+   "zh": "你练的总是"
+  },
+  {
+   "i": 88,
+   "zh": "你现在需要的"
+  },
+  {
+   "i": 89,
+   "zh": "每天你都会"
+  },
+  {
+   "i": 90,
+   "zh": "被提醒要改哪里"
+  },
+  {
+   "i": 91,
+   "zh": "而已经做到的"
+  },
+  {
+   "i": 92,
+   "zh": "会越来越好"
+  },
+  {
+   "i": 93,
+   "zh": "肩膀、后背、双腿"
+  },
+  {
+   "i": 94,
+   "zh": "所以在道场里"
+  },
+  {
+   "i": 95,
+   "zh": "卡波抓到脚跟很正常"
+  },
+  {
+   "i": 96,
+   "zh": "腿绕头很舒服"
+  },
+  {
+   "i": 97,
+   "zh": "头能抬起来"
+  },
+  {
+   "i": 98,
+   "zh": "不用勉强"
+  },
+  {
+   "i": 99,
+   "zh": "跳进鹤禅式"
+  },
+  {
+   "i": 100,
+   "zh": "不会塌"
+  },
+  {
+   "i": 101,
+   "zh": "因为你一直在练"
+  },
+  {
+   "i": 102,
+   "zh": "老师一直在带你"
+  },
+  {
+   "i": 103,
+   "zh": "你也始终清楚"
+  },
+  {
+   "i": 104,
+   "zh": "自己在练什么"
+  },
+  {
+   "i": 105,
+   "zh": "所以那些难的"
+  },
+  {
+   "i": 106,
+   "zh": "不再显得不可能"
+  },
+  {
+   "i": 107,
+   "zh": "你也能在这层"
+  },
+  {
+   "i": 108,
+   "zh": "哪怕是初学者"
+  },
+  {
+   "i": 109,
+   "zh": "找一家道场"
+  },
+  {
+   "i": 110,
+   "zh": "离你近一点的"
+  },
+  {
+   "i": 111,
+   "zh": "每周至少去3到4次"
+  },
+  {
+   "i": 112,
+   "zh": "坚持去练"
+  },
+  {
+   "i": 113,
+   "zh": "懂行的老师"
+  },
+  {
+   "i": 114,
+   "zh": "就有时间帮你"
+  },
+  {
+   "i": 115,
+   "zh": "不然就来曼谷吧"
+  }
+ ],
+ "post_caption_zh": "初学者可能在第4层，高阶学员却可能卡在第2层。关键看你在哪儿学、谁在带你。\n去工作坊，能量满满；一回家，又回到老样子：肩膀可能还是一样痛，卡波还是很难。\n第4层，是在一家小道场规律练习，老师看着你的动作和呼吸，帮你找出是什么让你卡在原地。初学者也能在这一层：找一家离你近的道场，每周至少去3到4次。\n你现在在第几层？评论区说说。\naybkk.net\n#阿斯汤加 #阿斯汤加瑜伽 #迈索尔",
+ "xhs_title": "学阿斯汤加的4个层次，你在第几层？",
+ "notes": "Native editor's final (18 Dec). Base: A where it was more exact, B where it was more natural spoken Chinese, and a few rewrites of my own. Measured in Noto Sans SC 900: every caption is one row of at most 9 characters (594 px at 66 px, 675 px at 75 px), except c25 (2 rows, 在家附近的瑜伽馆|每周练一次). No caption ends in ，。、：. Reading speed is at most 7.0 characters a second (c46). Every caption keeps its English index and times.\n\nTERMS (the same word everywhere: title, pyramid, labels, captions)\n- 层 for layer: title and c1 say 4个层次 (the count), ordinals are 第1层 to 第4层 (digits, like the numbered bars), c107 这层.\n- asana = 体式 (新体式, 高难体式, 还没完成的体式). bandha = 收束 (house rule, not 班达). shala = 道场; the drop-in studio of layer 2 stays 瑜伽馆 on purpose (he contrasts the two). Kapotasana = 卡波 (Bull breath job), leg behind the head = 腿绕头 (Dwipada job). drop-in = 单次课, sun salutation = 拜日式, workshop = 工作坊, Mysore, India = 印度迈索尔, Ashtanga = 阿斯汤加.\n- Sharathji = 沙拉斯老师 (Ep3 glossary name; 老师 carries -ji). The Latin \"Sharath\" was left out of the caption to keep it to 9 characters.\n- beginner = 初学者 (3 things job: 新手 reads as app or gaming slang), advanced student = 高阶学员 (高手 means expert and blurs his point that an advanced student can still be stuck).\n- Bakasana = 鹤禅式: new to our lists. It is the standard mainland Ashtanga name; 乌鸦式 is Kakasana (some studios mix them up).\n- guide = 带 (c7 谁在带你, c102 老师一直在带你), not 辅助, which we keep for a hands-on assist.\n- Layer 4 = 一对一的深入学习 in both the pyramid and c71. 一对一的深层 cannot stand alone as a noun, and 深度学习 means AI deep learning. Fits bar 4: 388 px of text in the 470 px bar at 43 px.\n- Layer 3 inspiration = 启发 (what you take home from a teacher or a trip). c48 \"inspiring and full of energy\" is about the crowded Mysore room, so it is 振奋人心，能量满满 (uplift), not 启发.\n\nCAPTION CHOICES WORTH KNOWING\n- c0/c1 学阿斯汤加 / 有4个层次: topic first, so the halves swap. (A's 学生学阿斯汤加 repeats 学.)\n- c2-c5 初学者 / 可能在第4层 / 而高阶学员 / 可能卡在第2层: 可能 moved to c3 so c2 reads at 4 characters a second; the two halves now mirror each other.\n- c6/c7 关键在于 / 在哪儿学，谁在带你 (B's 和谁带你 is not grammatical).\n- c9/c10 这是每个人 / 学阿斯汤加的起点 (B's 大家都从这里 is 7.3 a second in 0.83 s).\n- c12 YouTube becomes 网上视频: YouTube is blocked in mainland China and his point is learning from online videos. The drawing is a laptop with a play button, no logo, so it still matches.\n- c17 大汗淋漓 (4 characters in 0.9 s, vivid).\n- c18 你学会了摆体式 (QA 18 Dec): 摆体式 is how students say \"getting into the shapes\" before the inner work; 外形 alone had no owner (the outer form of what?). 7 characters in 1.06 s. The SHAPES label 外形 stays: beside the two ticks it reads as the outer form.\n- c23-c25 买张10次卡 / 或者上单次课 / 在家附近的瑜伽馆每周练一次 (QA 18 Dec: c25 gets the verb 练, so the sentence ends on an action, not a pile of fragments; the ONCE A WEEK label stays 每周一次): 10次卡 shows on screen when the card label 10次卡 pops (30.62 s). \"might\" is dropped for reading speed (可能买10次卡 was 7.7 a second); the 或者 keeps the \"one option among others\" feel.\n- c31/c32 你的动作 / 变得更轻盈一点 (contains the label word 更轻盈).\n- c34/c35 但进步还是很慢 / 因为你得靠自己: says what is slow (progress). QA 18 Dec moved 因为 to the start of c35, so no caption ends on a dangling word or has a comma in the middle (same rule as 又 in c61/c62).\n- c35-c37 因为你得靠自己 / 找出哪里做错了 / 也可能不知道怎么改 (avoids A's 自己...自己; c35 is 7 characters in 1.08 s, 6.5 a second).\n- c40-c42 你开始 / 跟着同一位老师 / 一有工作坊就去 (B): it says \"follow the same teacher whenever he or she has a workshop\", his meaning.\n- c55-c58 在工作坊 / 学到的东西 / 要花时间和精力 / 在自己身上继续探索.\n- c59-c62 所以往往 / 你的能量 / 一回家就掉了 / 又回到老样子: keeps his order, so \"go home\" shows when he says it, and 老样子 is on screen when the SAME PATTERN label pops. No caption ends on a dangling 又.\n- c63/c64 可能肩膀 / 还是一样痛, which leads into the 还是 run: 卡波还是很难 / 腿绕头还是不舒服 / 高难体式还是老大难. 老大难 is the everyday word for a problem that never gets solved.\n- c79/c80 建立起一个 / 本地阿斯汤加社群: 社群 keeps \"community\".\n- c81-c84 老师全程观察 / 你的动作和呼吸 / 帮你找出是什么 / 让你一直卡在原地: 全程 = \"through the practice\", and 动作 matches the MOVE label.\n- c87/c88 你练的总是 / 你现在需要的 (QA 18 Dec): the spoken pattern, and it keeps \"you need\"; 你总是在练 / 现在需要的 lost the 你. The RIGHT NOW label 现在 still matches.\n- c89-c92 每天你都会 / 被提醒要改哪里 / 而已经做到的 / 会越来越好 (matches the BETTER label 越来越好).\n- c93 肩膀、后背、双腿: \"you know:\" is filler and was dropped.\n- c95 卡波抓到脚跟很正常 (the usual phrase for the heel catch).\n- c97/c98 头能抬起来 / 不用勉强. 不用勉强 rather than 不用硬来: the classic yoga cue, and 硬来 can carry an unwanted sense in some contexts.\n- c105/c106 所以那些难的 / 不再显得不可能: 不可能 is on screen when the 不可能 -> 可能 animation plays.\n- c112-c114 坚持去练 / 懂行的老师 / 就有时间帮你: 去, not 来 (QA 18 Dec), because the student goes to their own local shala (c111 每周至少去); 来 would read as \"keep coming to us\" one line before 不然就来曼谷吧. Chinese makes the teacher the subject; 就 keeps his \"gives the time\" without the stronger \"only then\" of 才.\n\nLABELS\n- Width against the English label (Chinese at 1.13 x the size): all narrower except OR 或者 (102 against 71 px; it still clears the house wall by 17 px and the laptop by 26 px at x 588; use 或 if it touches), LIFT 上提 (102 against 100) and BETTER 越来越好 (204 against 186 at x 836; use 更好了 if it is tight).\n- LIFT = 上提: 提起 on its own also reads as \"to mention\". SLOW over the snail = 慢 (the road-sign word, and the caption says 进步还是慢). STEADY = 稳稳的. NO NEED TO PUSH = 不用勉强. ALL YEAR = 一年到头 (same words as c73). NOT YET = 还没完成 (same as c86). HARD / ASANAS on the rock = 高难 / 体式 (reads 高难体式, as in c68).\n- HOW TO FIX? = 怎么改？ with a full-width ？. Noto Sans SC sets it fine; if it leaves a gap, draw a Latin ? instead.\n- Weekdays: 一 二 三 四 五 六 日, Monday first, the same order as MTWTFSS, so the Saturday tick lands on 六.\n- IMPOSSIBLE: 不可能; 不 is struck in gold and drops, 可能 slides to the middle.\n\nPOST AND XHS\n- The post uses only his own words from the video: no number other than 3到4次 and the layer numbers, no price, no student count, aybkk.net as the only link. The stakes line is his own: back home, the same pattern. It ends with a question, not a sales line. There is no \"comment aybkk\" ask: on WeChat and Xiaohongshu the link is aybkk.net.\n- XHS title: 17 characters (limit 20).\n\nSTILL UNSURE (low)\n- 鹤禅式 is new to our lists (standard name, but not yet checked by a native reader of ours).\n- 一对一的深入学习 is clear but a little long for a pyramid bar; the shorter fallback is 一对一深入学习.\n- 沙拉斯 is the usual mainland spelling; a few practitioners write 夏拉特."
+}

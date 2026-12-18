@@ -337,7 +337,7 @@ def a_card(t):
         if t >= 30.6: T.append(('10 CLASSES', cx, cy + (-56) * k, 36 * k * min(1.0, pop(t, 30.6, 0.3) / 1.0)))
     # the week, one day ticked
     if t >= 32.01:
-        days = 'MTWTFSS'
+        days = drawkit.WEEK            # 'MTWTFSS', or the Chinese weekdays by index (ZH=1)
         for i, ch in enumerate(days):
             t0 = 32.01 + 0.05 * i
             if t < t0: continue
