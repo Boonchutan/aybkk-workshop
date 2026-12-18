@@ -113,11 +113,13 @@
   .cal .ch{display:block;font-weight:700;font-size:10px;line-height:1.2;overflow-wrap:break-word;padding-left:10px;position:relative}
   .cal .ch::before{content:"";position:absolute;left:0;top:3px;width:7px;height:7px;border-radius:50%;background:currentColor}
   .cal .ch b{display:none}
-  .cal .ch.moon{color:#C9AFCB;padding-left:0}
-  .cal .ch.moon::before{position:static;display:block;width:24px;height:24px;margin:1px 0 3px;background:#0b0610;box-shadow:0 0 0 1.5px rgba(251,245,249,.6)}
+  /* A moon day says its name and "No class" over the moon (Boonchu, 19 Dec 2026). */
+  .cal .ch.moon{display:flex;flex-direction:column;align-items:flex-start;color:#C9AFCB;padding-left:0}
+  .cal .ch.moon b{display:block;font-weight:800;font-size:10px;line-height:1.2;color:#FBF5F9;-webkit-hyphens:auto;hyphens:auto}
+  .cal .ch.moon::before{order:1;position:static;display:block;width:24px;height:24px;margin:4px 0 3px;background:#0b0610;box-shadow:0 0 0 1.5px rgba(251,245,249,.6)}
   .cal .ch.moon.full::before{background:radial-gradient(circle at 38% 35%,#FFF8DE,#F2D98A 55%,#D9A93A);box-shadow:0 0 10px rgba(242,217,138,.6)}
-  .cal .legend .ch.moon{display:inline-flex;align-items:center;gap:6px}
-  .cal .legend .ch.moon::before{width:14px;height:14px;margin:0}
+  .cal .legend .ch.moon{display:inline-flex;flex-direction:row;align-items:center;gap:6px}
+  .cal .legend .ch.moon::before{order:0;width:14px;height:14px;margin:0}
   /* One tappable line per class: time, class, booked/places, checked in. */
   .cal .cl{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;min-width:0;margin:0;
     background:none;border:0;border-radius:4px;padding:2px 1px 3px;color:#FBF5F9;font:inherit;text-align:left;cursor:pointer}
@@ -153,7 +155,6 @@
   .wh .wn{display:block;margin-top:2px;font:900 22px/1.1 'Work Sans','Plex',sans-serif;letter-spacing:0;color:#FBF5F9}
   .wcol.today .wh,.wcol.today .wh .wn{color:#E0B52B}
   .wh .ch{margin-top:4px;text-transform:none;letter-spacing:0}
-  .cal .wh .ch b{display:inline;color:#F2D98A}
   .wb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-width:0;text-align:left;
     background:rgba(251,245,249,.07);border:0;border-left:3px solid #C9AFCB;border-radius:6px;padding:7px 7px 8px;
     color:#FBF5F9;font:inherit;cursor:pointer}
@@ -994,7 +995,7 @@
   Object.assign(STR.en, {
     tabCalendar: 'Calendar', v_month: 'Month', v_week: 'Week', v_day: 'Day', prev: 'Previous', next: 'Next',
     wdShort: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
-    newMoon: 'New moon', fullMoon: 'Full moon', calMoon: 'Moon day', moonShut: 'Moon day: the shala is closed.',
+    newMoon: 'New moon', fullMoon: 'Full moon', noClass: 'No class', calMoon: 'Moon day', moonShut: 'Moon day: the shala is closed.',
     lgCount: 'booked / places', lgIn: 'checked in', lgFull: 'full', lgClosed: 'closed', lgOnline: 'online', lgBookedWord: 'booked',
     nBooked: (b, c) => c == null ? `${b} booked` : `${b}/${c} booked`, nIn: n => `${n} in`, nMin: n => `${n} min`,
     nNoShows: n => `${n} no-show${n === 1 ? '' : 's'}`,
@@ -1038,7 +1039,7 @@
   Object.assign(STR.th, {
     tabCalendar: 'ปฏิทิน', v_month: 'เดือน', v_week: 'สัปดาห์', v_day: 'วัน', prev: 'ก่อนหน้า', next: 'ถัดไป',
     wdShort: ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'],
-    newMoon: 'จันทร์ดับ', fullMoon: 'จันทร์เต็มดวง', calMoon: 'วันพระจันทร์', moonShut: 'วันพระจันทร์ ชาลาปิด',
+    newMoon: 'จันทร์ดับ', fullMoon: 'จันทร์เต็มดวง', noClass: 'ไม่มีคลาส', calMoon: 'วันพระจันทร์', moonShut: 'วันพระจันทร์ ชาลาปิด',
     lgCount: 'จอง / ที่รับได้', lgIn: 'เช็คอินแล้ว', lgFull: 'เต็ม', lgClosed: 'ปิด', lgOnline: 'ออนไลน์', lgBookedWord: 'จอง',
     nBooked: (b, c) => c == null ? `จอง ${b}` : `จอง ${b}/${c}`, nIn: n => `เช็คอิน ${n}`, nMin: n => `${n} นาที`,
     nNoShows: n => `ไม่มา ${n} คน`,
@@ -2427,8 +2428,8 @@
   const calHead = label => `<div class="head">
       <button class="nav" onclick="calNav(-1)" aria-label="${esc(T('prev'))}">‹</button><b>${label}</b>
       <button class="nav" onclick="calNav(1)" aria-label="${esc(T('next'))}">›</button></div>`;
-  const moonChip = k => { const w = esc(T(k === 'new' ? 'newMoon' : 'fullMoon'));
-    return `<span class="ch moon ${k === 'new' ? 'new' : 'full'}" title="${w}"><b>${w}</b>&nbsp;</span>`; };
+  const moonChip = k => { const w = esc(T(k === 'new' ? 'newMoon' : 'fullMoon')), n = esc(T('noClass'));
+    return `<span class="ch moon ${k === 'new' ? 'new' : 'full'}" title="${w}. ${n}"><b>${w}</b><b>${n}</b></span>`; };
   const olTag = c => c.isOnline ? `<b class="ol">${esc(T('lgOnline'))}</b>` : '';
   const lineTitle = (c, today) => [noTime(c) ? T('noTime') : hm(c.startAt), plainTitle(c), c.isOnline ? T('lgOnline') : '', c.teachers,
     T('nBooked', seatsOf(c), c.capacity), shows(c, today) ? T('nIn', c.checkedIn) : '', shows(c, today) && c.noShows ? T('calNsT', c.noShows) : '',
