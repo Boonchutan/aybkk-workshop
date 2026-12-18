@@ -21,7 +21,8 @@ for v, a, b in runs(sp):
 REMOVE = [(11.20, 13.45, 'false start: "It\'s about what you,"'),
           (148.05, 149.60, 'student count "maybe 30 to 50" (private, CLAUDE.md): "with local students"'),
           (222.55, 227.00, 'first take of "Being consistent gives a knowledgeable teacher the time." (retake follows)'),
-          (136.25, 138.15, 'breath-only pause before "The layer four" (QA v1: 2.3 s of dead air; leaves about a 1 s beat)')]
+          (136.25, 138.70, 'breath-only pause before "The layer four" (QA v1: 2.3 s of dead air); v4: all of it, he reaches to the camera there'),
+          (42.30, 43.10, 'v4 (Boonchu: "cut the second that my arm reach to camera just before I say layer 2"): breath + reach before "Layer two"')]
 for a, b, _ in REMOVE: sp[int(a * 100):int(b * 100)] = False
 START, END = 2.15, 234.20
 segs = [(a / 100, b / 100) for v, a, b in runs(sp) if v]

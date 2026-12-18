@@ -120,7 +120,7 @@
   },
   {
    "start": 22.44,
-   "end": 27.36,
+   "end": 26.7628,
    "kind": "photo",
    "src": "bandha_Dec1-135.jpg",
    "crop": [
@@ -141,8 +141,8 @@
    "what": "woman in a standing backbend, sweating (learn the shapes)"
   },
   {
-   "start": 29.3,
-   "end": 35.02,
+   "start": 28.699,
+   "end": 34.419,
    "kind": "photo",
    "src": "potd_Dec16-195.jpg",
    "crop": [
@@ -162,8 +162,8 @@
    "what": "teacher helps a woman in a forward fold at the local studio"
   },
   {
-   "start": 35.02,
-   "end": 39.38,
+   "start": 34.419,
+   "end": 38.779,
    "kind": "photo",
    "src": "bandha_Nov28-065.jpg",
    "crop": [
@@ -184,8 +184,8 @@
    "what": "woman in plank, eyes closed, breathing"
   },
   {
-   "start": 39.38,
-   "end": 45.98,
+   "start": 38.779,
+   "end": 45.379,
    "kind": "photo",
    "src": "potd_Dec16-149.jpg",
    "crop": [
@@ -207,8 +207,8 @@
    "what": "woman lifts her hips over her hands into handstand (bandha, lighter)"
   },
   {
-   "start": 54.2,
-   "end": 58.88,
+   "start": 53.599,
+   "end": 58.279,
    "kind": "photo",
    "src": "bandha_Nov28-1027.jpg",
    "crop": [
@@ -228,8 +228,8 @@
    "what": "teacher assists a backbend at a workshop"
   },
   {
-   "start": 58.88,
-   "end": 65.95,
+   "start": 58.279,
+   "end": 65.349,
    "kind": "photo",
    "src": "folder_Dec1-277.jpg",
    "crop": [
@@ -250,8 +250,8 @@
    "what": "crowded room (\"hundreds of practitioners in one room\")"
   },
   {
-   "start": 65.95,
-   "end": 72.32,
+   "start": 65.349,
+   "end": 71.719,
    "kind": "photo",
    "src": "potd_Dec16-025.jpg",
    "crop": [
@@ -272,8 +272,8 @@
    "what": "teacher guides a dropback in a full room (see how it is done)"
   },
   {
-   "start": 72.32,
-   "end": 77.44,
+   "start": 71.719,
+   "end": 76.839,
    "kind": "photo",
    "src": "potd_Dec17-129.jpg",
    "crop": [
@@ -294,8 +294,8 @@
    "what": "busy room: so many students, an older man in handstand in the middle"
   },
   {
-   "start": 77.44,
-   "end": 83.39,
+   "start": 76.839,
+   "end": 82.789,
    "kind": "photo",
    "src": "bandha_Dec1-388.jpg",
    "crop": [
@@ -315,8 +315,8 @@
    "what": "man exploring a deep arm balance, feet to head"
   },
   {
-   "start": 83.39,
-   "end": 88.14,
+   "start": 82.789,
+   "end": 87.539,
    "kind": "photo",
    "src": "bandha_Dec1-028.jpg",
    "crop": [
@@ -336,8 +336,8 @@
    "what": "students standing at the front of their mats, seen from behind (no student faces)"
   },
   {
-   "start": 101.7779,
-   "end": 106.8679,
+   "start": 100.7763,
+   "end": 105.8663,
    "kind": "clip",
    "src": "bakasana.MP4",
    "in": 0.0,
@@ -354,8 +354,8 @@
    "what": "she walks up to her mat in a full room of local students"
   },
   {
-   "start": 106.8679,
-   "end": 109.0179,
+   "start": 105.8663,
+   "end": 108.0163,
    "kind": "clip",
    "src": "IMG_9478.MOV",
    "in": 0.05,
@@ -376,8 +376,8 @@
    "what": "man in a kneeling backbend"
   },
   {
-   "start": 109.0179,
-   "end": 114.8679,
+   "start": 108.0163,
+   "end": 113.8663,
    "kind": "photo",
    "src": "bandha_Dec1-212.jpg",
    "crop": [
@@ -397,8 +397,8 @@
    "what": "teacher supports a woman in a deep backbend"
   },
   {
-   "start": 114.8679,
-   "end": 120.9579,
+   "start": 113.8663,
+   "end": 119.9563,
    "kind": "clip",
    "src": "IMG_9336.MOV",
    "in": 44.0,
@@ -420,8 +420,8 @@
    "what": "teacher spots a student in handstand drop-overs"
   },
   {
-   "start": 120.9579,
-   "end": 126.6379,
+   "start": 119.9563,
+   "end": 125.6363,
    "kind": "clip",
    "src": "IMG_8542.MOV",
    "in": 3.2,
@@ -439,8 +439,8 @@
    "what": "teacher holds a student through a slow leg lift until she lands in wheel"
   },
   {
-   "start": 126.6379,
-   "end": 132.7579,
+   "start": 125.6363,
+   "end": 131.7563,
    "kind": "clip",
    "src": "IMG_9336.MOV",
    "in": 76.0,
@@ -461,8 +461,8 @@
    "what": "same pair, a later drop-over, steadier"
   },
   {
-   "start": 132.7579,
-   "end": 137.5379,
+   "start": 131.7563,
+   "end": 136.5363,
    "kind": "clip",
    "src": "VID_20261213_083942_711.MP4",
    "in": 34.3,
@@ -480,8 +480,8 @@
    "what": "SAME Kapotasana shot as the opening (payoff)"
   },
   {
-   "start": 137.5379,
-   "end": 141.6279,
+   "start": 136.5363,
+   "end": 140.6263,
    "kind": "photo",
    "src": "potd_Dec16-102.jpg",
    "crop": [
@@ -501,8 +501,8 @@
    "what": "woman with a leg behind her head, hands in prayer, lifting the head"
   },
   {
-   "start": 141.6279,
-   "end": 148.8779,
+   "start": 140.6263,
+   "end": 147.8763,
    "kind": "clip",
    "src": "bakasana.MP4",
    "in": 5.6,
@@ -521,8 +521,8 @@
    "what": "jump into Bakasana and hold"
   },
   {
-   "start": 148.8779,
-   "end": 151.9679,
+   "start": 147.8763,
+   "end": 150.9663,
    "kind": "photo",
    "src": "bandha_Nov28-1208.jpg",
    "crop": [
@@ -542,8 +542,8 @@
    "what": "woman floats her legs over in a drop-over, teacher spotting"
   },
   {
-   "start": 151.9679,
-   "end": 154.8079,
+   "start": 150.9663,
+   "end": 153.8063,
    "kind": "photo",
    "src": "potd_Dec17-194.jpg",
    "crop": [
@@ -563,8 +563,8 @@
    "what": "room: woman standing with hands in prayer, others in backbends"
   },
   {
-   "start": 154.8079,
-   "end": 159.8179,
+   "start": 153.8063,
+   "end": 158.8163,
    "kind": "photo",
    "src": "potd_Dec16-154.jpg",
    "crop": [
@@ -584,8 +584,8 @@
    "what": "room seen from behind: students in leg-behind-head, a full shala (no faces)"
   },
   {
-   "start": 159.8179,
-   "end": 164.1679,
+   "start": 158.8163,
+   "end": 163.1663,
    "kind": "photo",
    "src": "potd_Dec17-112.jpg",
    "crop": [
@@ -605,8 +605,8 @@
    "what": "teacher helps a student in a crowded room"
   },
   {
-   "start": 164.1679,
-   "end": 167.3779,
+   "start": 163.1663,
+   "end": 166.3779,
    "kind": "photo",
    "src": "potd_Dec16-022.jpg",
    "crop": [
@@ -632,16 +632,16 @@
    12.05
   ],
   [
-   27.36,
-   29.3
+   26.7628,
+   28.699
   ],
   [
-   45.98,
-   54.2
+   45.379,
+   53.599
   ],
   [
-   88.14,
-   101.7779
+   87.539,
+   100.7763
   ]
  ],
  "bed": {
@@ -657,6 +657,7 @@
   "Negative lines 25-28: 83.39-88.14 shows students from behind (no student faces); 88.14-103.10 hidden. 45.98-54.20 is also hidden, so no real student sits under 'find your own mistakes / might not know how to fix them'.",
   "potd_Dec17-129 (72.32-77.44) has a sliver of ceiling slats at its top right. The man's raised feet need the full height, and people still fill the box.",
   "The face track at work/aroll_video.mp4 is 167.17 s, not 168.7. If it stays that length, trim the last piece (potd_Dec16-022) at the video end.",
-  "v2 (QA): 5 photo crops fixed (watermark never cut in half, hands in); times after 100 s moved 1.3221 s earlier (pause before layer 4 cut)."
+  "v2 (QA): 5 photo crops fixed (watermark never cut in half, hands in); times after 100 s moved 1.3221 s earlier (pause before layer 4 cut).",
+  "v4: times mapped through talk time after cutting his reach to the camera before Layer two and The layer four."
  ]
 }

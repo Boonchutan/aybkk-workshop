@@ -58,10 +58,6 @@
    38.041666666666664
   ],
   [
-   42.416666666666664,
-   43.041666666666664
-  ],
-  [
    44.083333333333336,
    45.041666666666664
   ],
@@ -196,10 +192,6 @@
   [
    134.875,
    136.125
-  ],
-  [
-   138.16666666666666,
-   138.58333333333334
   ],
   [
    139.41666666666666,
@@ -349,7 +341,6 @@
   22,
   35,
   53,
-  15,
   23,
   98,
   70,
@@ -384,7 +375,6 @@
   36,
   41,
   30,
-  10,
   29,
   54,
   61,
@@ -437,8 +427,13 @@
   ],
   [
    136.25,
-   138.15,
-   "breath-only pause before \"The layer four\" (QA v1: 2.3 s of dead air; leaves about a 1 s beat)"
+   138.7,
+   "breath-only pause before \"The layer four\" (QA v1: 2.3 s of dead air); v4: all of it, he reaches to the camera there"
+  ],
+  [
+   42.3,
+   43.1,
+   "v4 (Boonchu: \"cut the second that my arm reach to camera just before I say layer 2\"): breath + reach before \"Layer two\""
   ]
  ]
 }

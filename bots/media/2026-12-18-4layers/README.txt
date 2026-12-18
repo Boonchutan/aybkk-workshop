@@ -15,3 +15,5 @@ Kept as is (his call): a student's brand-name mat in the Bakasana clip; his own 
 Raw media and outputs stay in the chat scratchpad (scratchpad/layers), never in this repo. The plan here has the people notes removed.
 
 v3 (Boonchu: "dont reveal the layers until i say its name"): pyramid.py NAME_T = word times of each layer name; before it a bar is an empty numbered shape, then the number slides left and the name fades in (0.3 s). Heading windows run longer (L1 to 12.36, L2 to 29.90, L4 to 103.42) so each new name stays up about 1.2 s.
+
+v4 (Boonchu: "Cut the second that my arm reach to camera just before I say layer 2 and layer 4"): both reaches sat in breath-only pause segments; cut.py REMOVE takes the whole segment (talk 42.30-43.10 and 136.25-138.70). drawkit.warp() now maps any frame back to the v1 times through talk time (cut_v1.json, kept here), with the one scene across a cut (the rock, v1 95.43-100.0) played faster; the box plan moves the same way (v2 -> talk -> v4). Changed talk segments must be re-rendered (aroll caches work/seg/sNNN.mp4 by index: move every index from the first changed one). 166.33 s.
