@@ -717,8 +717,9 @@
   .cal .d .n{padding-left:1px;font-variant-numeric:tabular-nums}
   .cal .d.off{cursor:default}
   .cal .d.off .n{opacity:.4}
-  .cal .d.moonday{background:rgba(224,181,43,.08)}
-  .cal .d.moonday .n{color:var(--promo-hi);opacity:1}
+  /* Today is the one box (Boonchu, 18 Dec 2026: a moon day in a box read as today); a moon day shows its moon. */
+  .cal .d.today{background:rgba(224,181,43,.14);border-radius:6px}
+  .cal .d.moonday .n{opacity:1}
   .cal .d.today .n{color:var(--promo-hi)}
   .cal .d.sel{box-shadow:inset 0 0 0 2px var(--promo-hi)}
   .cal .ch{display:block;font-weight:700;font-size:10px;line-height:1.2;overflow-wrap:break-word;
@@ -729,9 +730,11 @@
   .ch.mysore{color:#F0C6F2}
   .ch.led_primary{color:#7FD8CC}
   .ch.led_inter{color:var(--promo-hi)}
-  .ch.moon{color:var(--promo-hi);padding-left:14px}
-  .ch.moon::before{width:9px;height:9px;top:1px;background:transparent;box-shadow:inset 0 0 0 1.4px var(--promo-hi)}
-  .ch.moon.full::before{background:var(--promo-hi)}
+  .ch.moon{color:var(--aub-muted);padding-left:0}
+  .ch.moon::before,.cal .wh .ml::before{position:static;display:block;width:24px;height:24px;margin:1px 0 3px;border-radius:50%;background:#0b0610;box-shadow:0 0 0 1.5px rgba(251,245,249,.6)}
+  .ch.moon.full::before,.cal .wh .ml.full::before{background:radial-gradient(circle at 38% 35%,#FFF8DE,#F2D98A 55%,#D9A93A);box-shadow:0 0 10px rgba(242,217,138,.6)}
+  .cal .legend .ch.moon{display:inline-flex;align-items:center;gap:6px}
+  .cal .legend .ch.moon::before{width:14px;height:14px;margin:0}
   /* Poster format (Boonchu, 4 Oct): class name, time, teacher. Teachers sit on the
      plum/gold/teal triad; class names on the second triad turned 60°, so a class
      colour never reads as a teacher. Saturday puts the class after the time. */
@@ -789,7 +792,7 @@
   .cal .wkbox{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;position:relative}
   .cal .wkgrid{display:grid;grid-template-columns:repeat(7,minmax(100px,1fr));column-gap:4px}
   .cal .wcol{display:flex;flex-direction:column;gap:6px;min-width:0;padding-bottom:8px}
-  .cal .wcol.moonday{background:rgba(224,181,43,.08)}
+  .cal .wcol.today{background:rgba(224,181,43,.14);border-radius:6px}
   .cal .wh{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;min-height:64px;margin:0;padding:0 5px 8px;
     border:0;border-bottom:1px solid rgba(251,245,249,.28);border-radius:0;background:none;color:var(--aub-ink);font:inherit;text-align:left}
   .cal button.wh{cursor:pointer}
@@ -798,7 +801,8 @@
   .cal .wh.today .dd{color:var(--promo-hi)}
   .cal .wh.past .dd{opacity:.4}
   .cal .wh.sel{box-shadow:inset 0 -3px 0 var(--promo-hi)}
-  .cal .wh .ml{font-size:10px;font-weight:700;color:var(--promo-hi)}
+  .cal .wh .ml{font-size:10px;font-weight:700;color:var(--aub-muted)}
+  .cal .wh .ml::before{content:""}
   .cal .wb{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;margin:0;padding:7px 6px 8px 8px;
     border:0;border-left:3px solid var(--aub-muted);border-radius:4px;background:rgba(251,245,249,.07);color:var(--aub-ink);font:inherit;
     text-align:left;cursor:pointer}
@@ -838,6 +842,8 @@
   .ttp .ttd{position:absolute;margin:0;padding:0;border:0;background:transparent;cursor:pointer;border-radius:4px}
   .ttp .ttd:hover,.ttp .ttd:focus-visible{box-shadow:inset 0 0 0 3px var(--pink);outline:none}
   .ttp .ttd[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--pink)}
+  /* Today on the poster: a gold box, as on the dark calendar (a tapped day keeps its pink ring inside it). */
+  .ttp .ttd.today{background:rgba(224,181,43,.22);outline:4px solid #E0B52B;outline-offset:-2px}
   .ttp .ttd.mine::after{content:"✓";position:absolute;top:5%;right:6%;display:grid;place-items:center;width:clamp(16px,4.6vw,24px);
     height:clamp(16px,4.6vw,24px);border-radius:50%;background:var(--promo-hi);color:var(--aub);font-weight:900;font-size:clamp(10px,3vw,15px);line-height:1}
   .ttnav{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
@@ -3392,13 +3398,13 @@
       const moon = MOON[iso];
       const cls = `wh${iso === today ? ' today' : ''}${iso === selDate ? ' sel' : ''}${iso < today ? ' past' : ''}`;
       const head = `<span class="w">${esc(wkDay(iso))}</span><span class="dd">${Number(iso.slice(8))}</span>${
-        moon ? `<span class="ml">${esc(t(moon === 'new' ? 'newMoon' : 'fullMoon'))}</span>` : ''}`;
+        moon ? `<span class="ml ${moon === 'new' ? 'new' : 'full'}">${esc(t(moon === 'new' ? 'newMoon' : 'fullMoon'))}</span>` : ''}`;
       const hd = has.has(iso)
         ? `<button type="button" class="${cls}" data-act="day" data-day="${iso}" aria-pressed="${iso === selDate}" aria-label="${
             esc(fmtDay(iso + 'T12:00:00+07:00'))}">${head}</button>`
         : `<div class="${cls}">${head}</div>`;
       const day = CLASSES.filter(c => c.date === iso), tw = twins(day);
-      return `<div class="wcol${moon ? ' moonday' : ''}" data-col="${iso}">${hd}${
+      return `<div class="wcol${moon ? ' moonday' : ''}${iso === today ? ' today' : ''}" data-col="${iso}">${hd}${
         day.filter(c => !tw.hung.has(clsKey(c))).map(c => weekBlock(c, my)
           + (tw.under.get(clsKey(c)) || []).map(o => onlineBtn(o, c, my, 'wol')).join('')).join('')}</div>`;
     }).join('');
@@ -3536,10 +3542,10 @@
     } catch (_) {}
     const map = posterMap(`${m}-${lang}`);
     const pct = (v, of) => (Math.max(0, Math.min(of, Number(v) || 0)) / of * 100).toFixed(3) + '%';
-    const myDays = new Set(my && my.map ? [...my.map.keys()].map(k => k.split('|')[1]) : []);
+    const myDays = new Set(my && my.map ? [...my.map.keys()].map(k => k.split('|')[1]) : []), today = bkkToday();
     const days = map ? map.days.filter(d => Array.isArray(d) && d[0] >= 1 && d[0] <= 31).map(([d, x, y, w, h]) => {
       const iso = `${m}-${String(d).padStart(2, '0')}`, booked = myDays.has(iso);
-      return `<button type="button" class="ttd${booked ? ' mine' : ''}" data-act="day" data-day="${iso}" aria-pressed="${iso === selDate}"
+      return `<button type="button" class="ttd${booked ? ' mine' : ''}${iso === today ? ' today' : ''}" data-act="day" data-day="${iso}" aria-pressed="${iso === selDate}"
         aria-label="${esc(t('posterDay', fmtDay(iso + 'T12:00:00+07:00')) + (booked ? ', ' + t('bookedByYou') : ''))}"
         style="left:${pct(x, map.w)};top:${pct(y, map.h)};width:${pct(w, map.w)};height:${pct(h, map.h)}"></button>`;
     }).join('') : '';

@@ -106,6 +106,9 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   On `/book` a class leaves the timetable when it ends (start + its length; an online class with the shala class it
   hangs under), and the day list opens on the first day that still has a class (`dropEnded`, `firstDay`; Boonchu,
   4 Dec 2026: at 9 pm the morning's classes still showed). The schedule API still lists them until midnight for Admin.
+  Calendars (Admin month and week, /book's dark month and week, the month poster's tap layer): today is the one gold box;
+  a moon day has no box, only a big moon (black new moon, gold full moon), its date in plain white (Boonchu, 18 Dec 2026:
+  the moon day's box read as today).
 - **One-date classes and closed days (30 Nov 2026):** a slot with `only_date` runs on that date only (`ONE_OFF_SLOTS` in
   `bkk-api.js`, inserted once by code with weekday 7, so older code never shows it; `slotOn(slot, date)`, or
   `SLOT_ON_SQL` in SQL, everywhere a class is picked by weekday). `CLOSED_DAYS` (whole day, or named classes that day) are
