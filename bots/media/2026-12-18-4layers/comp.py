@@ -1,15 +1,17 @@
 """Compose the 4 layers reel: face track (zoom rhythm) + square chest box (B-roll clips and photos from work/broll_plan.json, each square
 crop moving from 'crop' to 'crop_end' with an ease; photos get the slow zoom) + stick figures + the 4-layer pyramid + captions + the
 one-line title + aybkk.net at the end + the quiet room-sound bed. The last frame of his talk holds EXTRA s for the end card.
-Usage: comp.py out.mp4 [--pieces-only] [--clean] [--force]"""
+Usage: comp.py out.mp4 [--pieces-only] [--clean] [--force]
+ZH=1: the Chinese version (draw_zh.mov, pyr_zh.mov, caps_zh.mov, title_zh.png); it reads the English B-roll pieces and writes its own
+scratch (pieces it has to render, box, mask, end card) under zh/, so it never rewrites anything in work/ but the output."""
 import json, subprocess, sys, os, io
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bmap, drawkit
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 B = bmap.B; FPS = 24.0; NF = drawkit.NF; EXTRA = drawkit.EXTRA
-BX, BY, BW, BH, R = 260, 1160, 560, 560, 26        # square box a little under his chin (his chin reaches about y 1145 when he leans in at the top of the zoom, QA v1; Boonchu 18 Dec: "a little lower than my chin")
-CAPY = 1400
+BX, BY, BW, BH, R = 260, int(os.environ.get('BOXY', '1160')), 560, 560, 26        # square box a little under his chin (his chin reaches about y 1145 when he leans in at the top of the zoom, QA v1; Boonchu 18 Dec: "a little lower than my chin")
+CAPY = int(os.environ.get('CAPY', '1400'))     # v5 English: BOXY=1225 CAPY=1116 (captions right under his chin, box a bit lower)
 VOL = float(os.environ.get('MIXVOL', '0'))          # make-up gain after the mix (the voice loudnorm lands about 1 LU low)
 TM = {'hlg': 'zscale=t=linear:npl=203,format=gbrpf32le,exposure=exposure=-0.3,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=full,format=rgb24',
       'sdr': 'format=rgb24'}
@@ -21,13 +23,17 @@ def probe(f):
     w, h = s['width'], s['height']; rot = 0
     for sd in s.get('side_data_list', []): rot = int(sd.get('rotation', 0) or 0)
     return (h, w) if abs(rot) == 90 else (w, h)
-os.makedirs(B + 'work/pc', exist_ok=True)
+ZH = os.environ.get('ZH') == '1'
+PC = B + ('zh/pc/' if ZH else 'work/pc/'); BOX = B + ('zh/box.mp4' if ZH else 'work/box.mp4')
+SRC = {k: B + 'work/' + (k.replace('.', '_zh.') if ZH else k) for k in ('draw.mov', 'pyr.mov', 'caps.mov', 'title.png')}
+os.makedirs(PC, exist_ok=True)
 def render_piece(i, p):
     out = B + f'work/pc/p{i:02d}.mp4'
     a, b = snap(p['start']), snap(p['end']); n = round((b - a) * FPS)
     if os.path.exists(out) and '--force' not in sys.argv:
         m = int(subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', out], capture_output=True, text=True).stdout.strip() or 0)
         if m == n: return out
+    if ZH: out = PC + f'p{i:02d}.mp4'
     c0 = p['crop']; c1 = p.get('crop_end') or c0
     enc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{BW}x{BH}', '-r', '24', '-i', '-', '-c:v', 'libx264',
                             '-preset', 'medium', '-crf', '15', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', out], stdin=subprocess.PIPE)
@@ -62,14 +68,14 @@ def main():
     def job(ip):
         i, p = ip
         if p['kind'] == 'black':
-            n = round((snap(p['end']) - snap(p['start'])) * FPS); out = B + f'work/pc/k{i:02d}.mp4'
+            n = round((snap(p['end']) - snap(p['start'])) * FPS); out = PC + f'k{i:02d}.mp4'
             subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', f'color=c=black:s={BW}x{BH}:r=24', '-frames:v', str(n), '-c:v', 'libx264', '-crf', '15', '-pix_fmt', 'yuv420p', out], check=True)
             return out
         return render_piece(i, p)
     with ThreadPoolExecutor(3) as ex: paths = list(ex.map(job, list(enumerate(seq))))
-    open(B + 'work/pc/list.txt', 'w').write('\n'.join(f"file '{x}'" for x in paths))
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', B + 'work/pc/list.txt', '-c', 'copy', B + 'work/box.mp4'], check=True)
-    m = Image.new('L', (BW, BH), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, BW - 1, BH - 1), R, fill=255); m.save(B + 'work/pc/mask.png')
+    open(PC + 'list.txt', 'w').write('\n'.join(f"file '{x}'" for x in paths))
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', PC + 'list.txt', '-c', 'copy', BOX], check=True)
+    m = Image.new('L', (BW, BH), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, BW - 1, BH - 1), R, fill=255); m.save(PC + 'mask.png')
     if '--pieces-only' in sys.argv: return
     clean = '--clean' in sys.argv
     # end card: aybkk.net in the caption style, from the end of the last caption to the end
@@ -78,11 +84,11 @@ def main():
     card = Image.new('RGBA', (1080, 300), (0, 0, 0, 0)); d = ImageDraw.Draw(card); tx = 'aybkk.net'
     d.text(((1080 - f.getlength(tx)) / 2, 40), tx, font=f, fill=(255, 255, 255, 255)); al = card.getchannel('A')
     sh = Image.new('RGBA', (1080, 300), (0, 0, 0, 0)); sh.paste((0, 0, 0, 215), mask=al.filter(ImageFilter.MaxFilter(5))); sh = sh.filter(ImageFilter.GaussianBlur(6))
-    Image.alpha_composite(sh, card).save(B + 'work/endcard.png')
+    endc = B + ('zh/' if ZH else 'work/') + 'endcard.png'; Image.alpha_composite(sh, card).save(endc)
     bed = PLAN.get('bed') or {}
-    args = ['ffmpeg', '-loglevel', 'error', '-y', '-i', B + 'work/aroll_video.mp4', '-i', B + 'work/aroll_audio.wav', '-i', B + 'work/box.mp4',
-            '-loop', '1', '-t', f'{NF / FPS + 0.5:.3f}', '-i', B + 'work/pc/mask.png', '-i', B + 'work/draw.mov', '-i', B + 'work/pyr.mov', '-i', B + 'work/caps.mov',
-            '-loop', '1', '-t', f'{NF / FPS + 0.5:.3f}', '-i', B + 'work/title.png', '-loop', '1', '-t', f'{NF / FPS + 0.5:.3f}', '-i', B + 'work/endcard.png']
+    args = ['ffmpeg', '-loglevel', 'error', '-y', '-i', os.environ.get('AROLL', B + 'work/aroll_video.mp4'), '-i', B + 'work/aroll_audio.wav', '-i', BOX,
+            '-loop', '1', '-t', f'{NF / FPS + 0.5:.3f}', '-i', PC + 'mask.png', '-i', SRC['draw.mov'], '-i', SRC['pyr.mov'], '-i', SRC['caps.mov'],
+            '-loop', '1', '-t', f'{NF / FPS + 0.5:.3f}', '-i', SRC['title.png'], '-loop', '1', '-t', f'{NF / FPS + 0.5:.3f}', '-i', endc]
     hid = '+'.join(f'between(t,{snap(a):.3f},{snap(b) - 0.001:.3f})' for a, b in hidden) or '0'
     fc = [f"[0:v]tpad=stop_mode=clone:stop_duration={EXTRA}[av]",
           "[2:v]format=rgba[bx];[3:v]format=gray[m];[bx][m]alphamerge[bxm]",

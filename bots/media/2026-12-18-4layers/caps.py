@@ -6,7 +6,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import bmap, drawkit
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 B = bmap.B; FPS = 24.0
-BW, BH, SIZE, GAP, MAXW = 1080, 300, 66, 18, 700
+BW, BH, SIZE, GAP, MAXW = 1080, 300, 60, 16, 860      # v5 (Boonchu 18 Dec): a tiny bit smaller, right under his chin, mostly one row so the box shows
 C = json.load(open(B + 'work/cut.json')); REM = [(a, b) for a, b, _ in C['remove']]
 T = json.load(open(B + 'work/tx.json'))
 raw = [(w['s'], w['e'], w['w'].strip()) for s in T for w in s['words'] if not any(a <= w['s'] < b for a, b in REM)]
