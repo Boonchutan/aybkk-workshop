@@ -10,3 +10,5 @@
 - Inbox 07:08: 0 new, 0 hot.
 
 13:08 check-in: Mysore trip tomorrow, shala cover and January push still open; course prices still waiting (2 days, default B). Inbox: 1 new, 0 hot.
+
+19:08 check-in: Mysore trip tomorrow, shala cover 19 to 26 Dec not answered by 19:00 (default: nothing set). Course prices not repeated (2 mentions today). No win today. Inbox: 0 new, 0 hot.
