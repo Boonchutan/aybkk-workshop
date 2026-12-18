@@ -143,6 +143,11 @@
   #result .r2{font-size:30px;margin:8px 0 0;max-width:960px}
   #result .r3{font-size:24px;color:var(--soft);margin:22px 0 0;max-width:960px}
   #result .r4{font-size:22px;color:var(--soft);margin:4px 0 0;max-width:960px}
+  /* The shala's two daily asks under a fresh check-in (Boonchu, 18 Dec 2026): the mat, and nothing breakable on the floor. */
+  #result .tip{margin:34px 0 0;max-width:960px;padding:16px 26px;border:2px solid rgba(255,255,255,.28);border-radius:16px;text-align:left}
+  #result .tip p{margin:0;font-size:26px;line-height:1.35}
+  #result .tip p+p{margin-top:8px}
+  #result .tip p.l2{font-size:21px;color:var(--soft)}
 
   @media (max-width:700px){
     header{flex-wrap:wrap;padding:12px 16px}
@@ -217,6 +222,7 @@
   <p class="r2 w" id="r2"></p>
   <p class="r3 w" id="r3"></p>
   <p class="r4 w" id="r4"></p>
+  <div class="tip" id="rTip" hidden></div>
 </div>
 
 <script>
@@ -240,6 +246,7 @@
   var WORDS = {
     th: { q: 'ใช่คุณไหม', yes: 'ใช่ เช็กอินเลย', no: 'ไม่ใช่',
       hi: function (n) { return 'ยินดีต้อนรับ ' + n; }, done: 'เช็กอินเรียบร้อยแล้ว',
+      tipMat: 'กรุณาอย่าย้ายเสื่อเอง ครูจะจัดที่ให้', tipThings: 'แว่นตา ต่างหู ของแตกง่าย อย่าวางไว้บนพื้น',
       already: function (t) { return 'เช็กอินไว้แล้วเมื่อ ' + t + ' น.'; },
       bad: 'เช็กอินที่นี่ไม่ได้', bad2: 'กรุณาบอกครู หรือทักมาทาง LINE @aybkk',
       lead: 'แตะชื่อของคุณเพื่อเช็กอิน', qr: 'ไม่เจอชื่อของคุณ? จองคลาสในโทรศัพท์ก่อน แล้วแตะชื่อของคุณ',
@@ -252,6 +259,7 @@
       next: function (d, c, t, o) { return 'คลาสถัดไป: ' + (d ? d + ' ' : '') + c + ' ' + t + ' น. รายชื่อขึ้นตั้งแต่ ' + o + ' น.'; } },
     en: { q: 'Is this you?', yes: 'Yes, check me in', no: 'No',
       hi: function (n) { return 'Welcome, ' + n.replace(/\.$/, '') + '.'; }, done: 'You are checked in.',
+      tipMat: 'Please don’t move your mat by yourself. Ask a teacher.', tipThings: 'Keep glasses, earrings and anything breakable off the floor.',
       already: function (t) { return 'Already checked in at ' + t + '.'; },
       bad: 'We can’t check you in here.', bad2: 'Please see the teacher, or message LINE @aybkk.',
       lead: 'Tap your name to check in.', qr: 'Not on the list? Book on your phone, then tap your name.',
@@ -264,6 +272,7 @@
       next: function (d, c, t, o) { return 'Next class: ' + (d ? d + ', ' : '') + c + ' ' + t + '. Names show from ' + o + '.'; } },
     zh: { q: '这是你吗？', yes: '是的，帮我签到', no: '不是',
       hi: function (n) { return '欢迎你，' + n; }, done: '签到成功。',
+      tipMat: '请不要自己挪垫子，想换位置请找老师。', tipThings: '眼镜、耳环和易碎的东西请不要放在地上。',
       already: function (t) { return '你已在 ' + t + ' 签到。'; },
       bad: '这里无法为你签到。', bad2: '请找老师，或在 LINE 上联系 @aybkk。',
       lead: '点击你的名字签到。', qr: '名单上没有你？先用手机预约，再点击你的名字。',
@@ -276,6 +285,7 @@
       next: function (d, c, t, o) { return '下一节课：' + (d ? d + ' ' : '') + t + ' ' + c + '。' + o + ' 开始显示名单。'; } },
     ru: { q: 'Это вы?', yes: 'Да, отметьте меня', no: 'Нет',
       hi: function (n) { return 'Добро пожаловать, ' + n + '!'; }, done: 'Вы отмечены.',
+      tipMat: 'Пожалуйста, не передвигайте коврик сами. Спросите учителя.', tipThings: 'Не оставляйте на полу очки, серьги и всё хрупкое.',
       already: function (t) { return 'Вы уже отмечены в ' + t + '.'; },
       bad: 'Здесь не получается отметиться.', bad2: 'Подойдите к учителю или напишите нам в LINE @aybkk.',
       lead: 'Нажмите на своё имя, чтобы отметиться.', qr: 'Вас нет в списке? Запишитесь на занятие с телефона, затем нажмите на своё имя.',
@@ -739,8 +749,20 @@
       lines = [].concat.apply([], langs.map(function (l) { return [WORDS[l].bad, WORDS[l].bad2]; }));
     }
     ['#r1', '#r2', '#r3', '#r4'].forEach(function (id, i) { $(id).textContent = lines[i] || ''; $(id).hidden = !lines[i]; });
+    // A fresh check-in also asks for the mat and the floor, in the same languages, and stays a little longer to be read.
+    var tip = $('#rTip'), fresh = kind === 'good' && !d.already;
+    tip.innerHTML = '';
+    if (fresh) langs.forEach(function (l, i) {
+      [WORDS[l].tipMat, WORDS[l].tipThings].forEach(function (w) {
+        var p = document.createElement('p');
+        p.textContent = w; p.lang = HTML_LANG[l];
+        if (i) p.className = 'l2';
+        tip.appendChild(p);
+      });
+    });
+    tip.hidden = !fresh;
     box.hidden = false;
-    armOver(kind === 'good' ? 4000 : 8000);
+    armOver(kind === 'good' ? (fresh ? 8000 : 4000) : 8000);
   }
   $('#result').addEventListener('click', function () { if (settled()) back(); });
 

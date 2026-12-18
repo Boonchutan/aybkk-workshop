@@ -1334,6 +1334,7 @@
       <ul class="points">
         <li data-i18n="f1">New to Mysore style? Start with a monthly package, so the teacher can guide you step by step. Drop-in is for visitors who already know the sequence.</li>
         <li data-i18n="f2">There is no minimum: come when you can. 4 mornings a week gives the best results, so book your classes in advance.</li>
+        <li data-i18n="f7">Please don’t move your mat by yourself: ask a teacher if you’d like another spot. Keep glasses, earrings and anything that can break off the floor.</li>
         <li class="xm" id="fst3" data-i18n="f3">We provide a sweat towel and a shower towel. Bring your own mat, or tick "I need a mat" when you book and rent one at the shala for ฿200. Wear clothes you can move in. Come early, so you have time to settle in and talk to the teacher.</li>
         <li class="xm" id="fst4" data-i18n="f4">No phones, no photos and no talking in the shala during practice.</li>
         <li class="xm" id="fst5" data-i18n="f5">After practice, clean your mat and the floor around it with the spray we provide.</li>
@@ -1497,6 +1498,7 @@
       f4: 'No phones, no photos and no talking in the shala during practice.',
       f5: 'After practice, clean your mat and the floor around it with the spray we provide.',
       f6: 'The shala is closed on full moon and new moon days.',
+      f7: 'Please don’t move your mat by yourself: ask a teacher if you’d like another spot. Keep glasses, earrings and anything that can break off the floor.',
       firstStep: 'Find your first step (4 quick taps)',
       ctaPrices: 'See prices',
       pricesH: 'From 331 baht a class +VAT.',
@@ -1582,6 +1584,7 @@
       f4: 'ระหว่างการฝึก ห้ามใช้โทรศัพท์ ห้ามถ่ายรูป และงดพูดคุยในห้องฝึก',
       f5: 'ฝึกเสร็จแล้ว ทำความสะอาดเสื่อและพื้นรอบ ๆ ด้วยสเปรย์ที่เราเตรียมไว้',
       f6: 'AYBKK ปิดในวันพระจันทร์เต็มดวงและวันพระจันทร์ดับ (moon day)',
+      f7: 'กรุณาอย่าย้ายเสื่อเอง ถ้าอยากเปลี่ยนที่ บอกครูได้เลย ครูจะจัดให้ และอย่าวางแว่นตา ต่างหู หรือของที่แตกหักง่ายไว้บนพื้น',
       firstStep: 'หาก้าวแรกของคุณ (แตะแค่ 4 ครั้ง)',
       ctaPrices: 'ดูราคา',
       pricesH: 'เริ่มต้นเพียง 331 บาทต่อครั้ง +VAT',
@@ -1667,6 +1670,7 @@
       f4: '练习期间，练习室内不可使用手机、拍照或交谈。',
       f5: '练习结束后，请用我们准备的清洁喷雾擦干净垫子和周围的地面。',
       f6: '每逢满月和新月（月亮日），AYBKK 停课。',
+      f7: '请不要自己挪动瑜伽垫，想换位置可以跟老师说。眼镜、耳环和易碎的东西请收好，不要放在地上。',
       firstStep: '找到你的第一步（点 4 下就好）',
       ctaPrices: '查看价格',
       pricesH: '每节课低至 331 泰铢（另加增值税）。',
@@ -1752,6 +1756,7 @@
       f4: 'Во время практики в зале нельзя пользоваться телефоном, фотографировать и разговаривать.',
       f5: 'После практики протрите коврик и пол вокруг него спреем, который мы оставляем в зале.',
       f6: 'В дни полнолуния и новолуния (лунные дни) занятий нет.',
+      f7: 'Пожалуйста, не передвигайте коврик сами: если хотите другое место, спросите учителя. Не оставляйте на полу очки, серьги и всё хрупкое.',
       firstStep: 'Найдите свой первый шаг (4 быстрых нажатия)',
       ctaPrices: 'Цены',
       pricesH: 'От 331 бат за занятие +НДС.',
@@ -2393,7 +2398,7 @@
     cancelRule: h => `Cancel at least ${h} hours before class to get your credit back.`,
     back: 'Back', teacherL: 'Teacher', online: 'online', mins: n => `${n} min`,
     timeRange: (a, b) => `${a} to ${b}`, dateRange: (a, b) => `${a} to ${b}`,
-    bookOk: 'Booked. See you in the shala 🙏', bookOkOnline: 'Booked online. You practise from home 🙏', cancelAsk: 'Cancel this booking?',
+    bookOk: 'Booked. See you in the shala 🙏', matH: 'A friendly reminder for the shala:', matMove: 'Please don’t move your mat by yourself. Want another spot? Just ask a teacher.', matThings: 'Keep glasses, earrings and anything that can break off the floor, so nothing gets stepped on.', bookOkOnline: 'Booked online. You practise from home 🙏', cancelAsk: 'Cancel this booking?',
     cancelBack: 'Cancelled. Your credit is back.',
     cancelLate: h => `Cancelled. It was less than ${h} hours before class, so the credit is used.`,
   });
@@ -2405,7 +2410,7 @@
     cancelRule: h => `ยกเลิกล่วงหน้าอย่างน้อย ${h} ชั่วโมงก่อนคลาส เพื่อไม่เสียสิทธิ์`,
     back: 'กลับ', teacherL: 'ครู', online: 'ออนไลน์', mins: n => `${n} นาที`,
     timeRange: (a, b) => `${a} ถึง ${b}`, dateRange: (a, b) => `${a} ถึง ${b}`,
-    bookOk: 'จองแล้ว แล้วเจอกันที่ชาลา 🙏', bookOkOnline: 'จองคลาสออนไลน์แล้วค่า ฝึกที่บ้านได้เลย 🙏', cancelAsk: 'ยกเลิกการจองนี้ใช่ไหม',
+    bookOk: 'จองแล้ว แล้วเจอกันที่ชาลา 🙏', matH: 'ฝากไว้นิดนึงก่อนมาชาลา', matMove: 'รบกวนอย่าย้ายเสื่อเองนะคะ อยากเปลี่ยนที่ บอกครูได้เลย ครูจะจัดให้', matThings: 'แว่นตา ต่างหู และของที่แตกหักง่าย อย่าวางไว้บนพื้นนะคะ จะได้ไม่โดนเหยียบ', bookOkOnline: 'จองคลาสออนไลน์แล้วค่า ฝึกที่บ้านได้เลย 🙏', cancelAsk: 'ยกเลิกการจองนี้ใช่ไหม',
     cancelBack: 'ยกเลิกแล้ว ได้สิทธิ์คืนแล้ว',
     cancelLate: h => `ยกเลิกแล้ว เหลือเวลาน้อยกว่า ${h} ชั่วโมงก่อนคลาส จึงไม่ได้สิทธิ์คืน`,
   });
@@ -2417,7 +2422,7 @@
     cancelRule: h => `至少提前${h}小时取消，课时才会退回。`,
     back: '返回', teacherL: '老师', online: '线上', mins: n => `${n} 分钟`,
     timeRange: (a, b) => `${a} 至 ${b}`, dateRange: (a, b) => `${a} 至 ${b}`,
-    bookOk: '预约成功，道场见 🙏', bookOkOnline: '线上课预约成功，在家练习 🙏', cancelAsk: '要取消这个预约吗？',
+    bookOk: '预约成功，道场见 🙏', matH: '道场小提醒：', matMove: '请不要自己挪动瑜伽垫。想换个位置？跟老师说一声就好。', matThings: '眼镜、耳环和易碎的东西请不要放在地上，以免被踩到。', bookOkOnline: '线上课预约成功，在家练习 🙏', cancelAsk: '要取消这个预约吗？',
     cancelBack: '已取消，课时已退回。',
     cancelLate: h => `已取消。距离上课不到${h}小时，这次课时已扣除。`,
   });
@@ -2429,7 +2434,7 @@
     cancelRule: h => `Отмените запись минимум за ${h} ч до начала, чтобы сохранить занятие.`,
     back: 'Назад', teacherL: 'Учитель', online: 'онлайн', mins: n => `${n} мин`,
     timeRange: (a, b) => `с ${a} до ${b}`, dateRange: (a, b) => `с ${a} по ${b}`,
-    bookOk: 'Вы записаны. До встречи в шале 🙏', bookOkOnline: 'Вы записаны на онлайн-занятие. Практикуйте дома 🙏', cancelAsk: 'Отменить эту запись?',
+    bookOk: 'Вы записаны. До встречи в шале 🙏', matH: 'Небольшое напоминание для всех в шале:', matMove: 'Пожалуйста, не передвигайте коврик сами. Хотите другое место? Просто спросите учителя.', matThings: 'Не оставляйте, пожалуйста, на полу очки, серьги и всё хрупкое: на них могут случайно наступить.', bookOkOnline: 'Вы записаны на онлайн-занятие. Практикуйте дома 🙏', cancelAsk: 'Отменить эту запись?',
     cancelBack: 'Запись отменена. Занятие вернулось на абонемент.',
     cancelLate: h => `Запись отменена. До занятия было меньше ${h} ч, поэтому занятие списано.`,
   });
@@ -5368,6 +5373,7 @@
   // inside the class) and refresh the seats and their booked marks. BUSY stops
   // a double tap from sending twice.
   let BUSY = false;
+  function matNote() { return `\n\n${t('matH')}\n• ${t('matMove')}\n• ${t('matThings')}`; }
   window.book = async (slotId, date) => {
     // Past its time the tap never goes to the server; if the server says so anyway (this
     // phone's clock is behind), the class grays out here too.
@@ -5402,7 +5408,8 @@
       BUSY = false;
       // Said at once; the new seats and marks come in behind the message.
       refreshSchedule();
-      alert(t(c && c.isOnline ? 'bookOkOnline' : 'bookOk'));
+      // In person, the shala's two daily asks come with it (Boonchu, 18 Dec 2026): the mat, and nothing breakable on the floor.
+      alert(c && c.isOnline ? t('bookOkOnline') : t('bookOk') + matNote());
     } catch (e) { alert(e.message); }
     finally { BUSY = false; }
   };
@@ -5547,7 +5554,7 @@
       focusAfter();
     } else drawAfter('');
     if (j.booking) alert(t('paidBooked', clsName(j.booking.title), clsWhen(j.booking.startAt))
-      + (viaMail ? '\n\n' + t('paidBookedMail') : ''));
+      + (viaMail ? '\n\n' + t('paidBookedMail') : '') + (/online/i.test(j.booking.title || '') ? '' : matNote()));
     // The class they picked was cancelled or over by the time the payment
     // came through: they must not travel to it.
     else if (j.notBooked) alert(t('paidNotBooked', clsName(j.notBooked.title), clsWhen(j.notBooked.startAt))
