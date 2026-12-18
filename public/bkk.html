@@ -730,11 +730,14 @@
   .ch.mysore{color:#F0C6F2}
   .ch.led_primary{color:#7FD8CC}
   .ch.led_inter{color:var(--promo-hi)}
-  .ch.moon{color:var(--aub-muted);padding-left:0}
-  .ch.moon::before,.cal .wh .ml::before{position:static;display:block;width:24px;height:24px;margin:1px 0 3px;border-radius:50%;background:#0b0610;box-shadow:0 0 0 1.5px rgba(251,245,249,.6)}
+  /* A moon day says its name and "No class" over the moon (Boonchu, 19 Dec 2026). */
+  .cal .ch.moon,.cal .wh .ml{display:flex;flex-direction:column;align-items:flex-start;color:var(--aub-muted);padding-left:0}
+  .cal .ch.moon b,.cal .wh .ml b{display:block;font-weight:800;font-size:10px;line-height:1.2;color:var(--aub-ink);-webkit-hyphens:auto;hyphens:auto}
+  .cal .d .ch.moon b{font-size:9.5px;letter-spacing:-.01em}
+  .ch.moon::before,.cal .wh .ml::before{order:1;position:static;display:block;width:24px;height:24px;margin:4px 0 3px;border-radius:50%;background:#0b0610;box-shadow:0 0 0 1.5px rgba(251,245,249,.6)}
   .ch.moon.full::before,.cal .wh .ml.full::before{background:radial-gradient(circle at 38% 35%,#FFF8DE,#F2D98A 55%,#D9A93A);box-shadow:0 0 10px rgba(242,217,138,.6)}
-  .cal .legend .ch.moon{display:inline-flex;align-items:center;gap:6px}
-  .cal .legend .ch.moon::before{width:14px;height:14px;margin:0}
+  .cal .legend .ch.moon{display:inline-flex;flex-direction:row;align-items:center;gap:6px}
+  .cal .legend .ch.moon::before{order:0;width:14px;height:14px;margin:0}
   /* Poster format (Boonchu, 4 Oct): class name, time, teacher. Teachers sit on the
      plum/gold/teal triad; class names on the second triad turned 60°, so a class
      colour never reads as a teacher. Saturday puts the class after the time. */
@@ -1558,7 +1561,7 @@
       tryAgain: 'Try again',
       noClasses: 'No classes scheduled.', loadingMonth: 'Loading this month…', loadingWeek: 'Loading this week…',
       noDay: 'No classes this day.',
-      calTeachers: 'Teachers:', calClasses: 'Classes:', moonDay: 'Moon day', newMoon: 'New moon', fullMoon: 'Full moon',
+      calTeachers: 'Teachers:', calClasses: 'Classes:', moonDay: 'Moon day', newMoon: 'New moon', fullMoon: 'Full moon', noClass: 'No class',
       full: 'Class full', lastSpots: n => n === 1 ? 'Last spot' : `Last ${n} spots`, spotsFree: 'Spots available',
       book: 'Book', buy: 'Buy',
       unlim: d => `Unlimited classes for ${d} days`,
@@ -1644,7 +1647,7 @@
       tryAgain: 'ลองอีกครั้ง',
       noClasses: 'ยังไม่มีคลาส', loadingMonth: 'กำลังโหลดเดือนนี้…', loadingWeek: 'กำลังโหลดสัปดาห์นี้…',
       noDay: 'วันนี้ไม่มีคลาส',
-      calTeachers: 'ครู:', calClasses: 'คลาส:', moonDay: 'วันพระจันทร์', newMoon: 'จันทร์ดับ', fullMoon: 'จันทร์เต็มดวง',
+      calTeachers: 'ครู:', calClasses: 'คลาส:', moonDay: 'วันพระจันทร์', newMoon: 'จันทร์ดับ', fullMoon: 'จันทร์เต็มดวง', noClass: 'ไม่มีคลาส',
       full: 'เต็มแล้ว', lastSpots: n => n === 1 ? 'ที่สุดท้าย' : `เหลือ ${n} ที่สุดท้าย`, spotsFree: 'มีที่ว่าง',
       book: 'จอง', buy: 'ซื้อ',
       unlim: d => `เรียนไม่จำกัด ${d} วัน`,
@@ -1730,7 +1733,7 @@
       tryAgain: '再试一次',
       noClasses: '暂无课程安排。', loadingMonth: '正在加载本月…', loadingWeek: '正在加载本周…',
       noDay: '当天没有课。',
-      calTeachers: '老师：', calClasses: '课程：', moonDay: '月亮日', newMoon: '新月', fullMoon: '满月',
+      calTeachers: '老师：', calClasses: '课程：', moonDay: '月亮日', newMoon: '新月', fullMoon: '满月', noClass: '无课',
       full: '已满', lastSpots: n => `最后 ${n} 个名额`, spotsFree: '有名额',
       book: '预约', buy: '购买',
       unlim: d => `${d} 天内不限次数`,
@@ -1816,7 +1819,7 @@
       tryAgain: 'Ещё раз',
       noClasses: 'Занятий пока нет.', loadingMonth: 'Загружаем месяц…', loadingWeek: 'Загружаем неделю…',
       noDay: 'В этот день занятий нет.',
-      calTeachers: 'Учителя:', calClasses: 'Занятия:', moonDay: 'Лунный день', newMoon: 'Новолуние', fullMoon: 'Полнолуние',
+      calTeachers: 'Учителя:', calClasses: 'Занятия:', moonDay: 'Лунный день', newMoon: 'Новолуние', fullMoon: 'Полнолуние', noClass: 'Нет занятий',
       full: 'Мест нет', lastSpots: n => n === 1 ? 'Последнее место' : `Последние ${n} места`, spotsFree: 'Есть места',
       book: 'Записаться', buy: 'Купить',
       unlim: d => `Без ограничений, ${d} дн.`,
@@ -3264,7 +3267,10 @@
   // A past day shows another week's classes as a guide (src); only a day's own
   // classes are tappable.
   function dayChips(iso, src = iso, my = mine()) {
-    if (MOON[iso]) return `<span class="ch moon ${esc(MOON[iso])}" title="${esc(t(MOON[iso] === 'new' ? 'newMoon' : 'fullMoon'))}"><b>${esc(t(MOON[iso] === 'new' ? 'newMoon' : 'fullMoon'))}</b>&nbsp;</span>`;
+    if (MOON[iso]) {
+      const w = esc(t(MOON[iso] === 'new' ? 'newMoon' : 'fullMoon')), n = esc(t('noClass'));
+      return `<span class="ch moon ${esc(MOON[iso])}" title="${w}. ${n}"><b>${w}</b><b>${n}</b></span>`;
+    }
     const live = src === iso;
     const byKind = {};
     for (const c of CLASSES) {
@@ -3398,7 +3404,8 @@
       const moon = MOON[iso];
       const cls = `wh${iso === today ? ' today' : ''}${iso === selDate ? ' sel' : ''}${iso < today ? ' past' : ''}`;
       const head = `<span class="w">${esc(wkDay(iso))}</span><span class="dd">${Number(iso.slice(8))}</span>${
-        moon ? `<span class="ml ${moon === 'new' ? 'new' : 'full'}">${esc(t(moon === 'new' ? 'newMoon' : 'fullMoon'))}</span>` : ''}`;
+        moon ? `<span class="ml ${moon === 'new' ? 'new' : 'full'}"><b>${esc(t(moon === 'new' ? 'newMoon' : 'fullMoon'))}</b><b>${
+          esc(t('noClass'))}</b></span>` : ''}`;
       const hd = has.has(iso)
         ? `<button type="button" class="${cls}" data-act="day" data-day="${iso}" aria-pressed="${iso === selDate}" aria-label="${
             esc(fmtDay(iso + 'T12:00:00+07:00'))}">${head}</button>`
