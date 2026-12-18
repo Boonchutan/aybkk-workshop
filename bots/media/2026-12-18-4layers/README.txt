@@ -13,3 +13,5 @@ THE 4 LAYERS OF LEARNING ASHTANGA talking-head reel (18 Dec 2026). Same recipe a
 - QA round 1 (2 checkers: picture, sound/timing) found: box over his chin on lean-ins, 4 watermarks cut in half, hands cut in one photo, 'local students' caption 0.5 s late (onset finder misses a word right after a cut-out bit: use the word time), a Whisper 'you know' heard in silence, JUMP/BREATHE/IMPOSSIBLE/SHALA labels 0.4-1.3 s early, 2.3 s dead air, bed too loud, mix 1 LU low. All fixed in v2.
 Kept as is (his call): a student's brand-name mat in the Bakasana clip; his own adidas tee shows while the box is hidden; 3 light grammar fixes in captions ('keeps', 'stops', 'new asanas').
 Raw media and outputs stay in the chat scratchpad (scratchpad/layers), never in this repo. The plan here has the people notes removed.
+
+v3 (Boonchu: "dont reveal the layers until i say its name"): pyramid.py NAME_T = word times of each layer name; before it a bar is an empty numbered shape, then the number slides left and the name fades in (0.3 s). Heading windows run longer (L1 to 12.36, L2 to 29.90, L4 to 103.42) so each new name stays up about 1.2 s.

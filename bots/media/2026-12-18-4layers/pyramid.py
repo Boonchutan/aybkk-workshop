@@ -13,7 +13,10 @@ LAB = ['Sweat & stretch', 'Breath & bandha', 'New asanas & inspiration', 'The 1-
 WID = [860, 730, 600, 470]; BH, GAP, Y0 = 56, 6, 163; CX = 470; FX_ = 985      # bars shifted left: the right side is free for the little figures
 FS = 38; FNT = ImageFont.truetype(B + 'fonts/BarlowSemiCondensed-800.ttf', FS)
 # windows: (t0, t1, mode)
-WIN = [(0.0, 9.73, 'intro'), (10.02, 12.05, 1), (27.36, 29.30, 2), (51.20, 54.20, 3), (100.0, 103.10, 4), (153.29, 155.90, 'cta')]
+WIN = [(0.0, 9.73, 'intro'), (10.02, 12.36, 1), (27.36, 29.90, 2), (51.20, 54.20, 3), (100.0, 103.42, 4), (153.29, 155.90, 'cta')]
+# Boonchu 18 Dec: 'dont reveal the layers until i say its name'. A layer's name shows only from the moment he says it (word times, v1 timeline
+# like WIN); before that its bar is an empty numbered shape. The heading windows run a little longer so each new name stays up about 1.2 s.
+NAME_T = [11.10, 28.35, 52.20, 101.45]
 def lit_at(t, mode):
     if mode == 'intro':
         if 4.10 <= t < 6.70: return 4
@@ -38,8 +41,15 @@ def render(t):
         fill = (20, 18, 22, int(245 * a)) if on else (255, 255, 255, int((150 if dim else 225) * a))
         txtc = (255, 255, 255, int(255 * a)) if on else (24, 22, 26, int((120 if dim else 255) * a))
         d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), radius=int(12 * s), fill=fill)
-        tx = f'{i + 1}   {LAB[i]}'; f = FNT if s > 0.97 else ImageFont.truetype(B + 'fonts/BarlowSemiCondensed-800.ttf', max(10, int(FS * s)))
-        tw = f.getlength(tx); bb = f.getbbox(tx); d.text((cx - tw / 2, cy - (bb[1] + bb[3]) / 2), tx, font=f, fill=txtc)
+        f = FNT if s > 0.97 else ImageFont.truetype(B + 'fonts/BarlowSemiCondensed-800.ttf', max(10, int(FS * s)))
+        num = f'{i + 1}'; full = f'{num}   {LAB[i]}'; bb = f.getbbox(full); ty = cy - (bb[1] + bb[3]) / 2
+        rv = K.cl((t - NAME_T[i]) / 0.3)                         # 0 before he says the name, 1 once it is said
+        xf = cx - f.getlength(full) / 2; xn = cx - f.getlength(num) / 2
+        d.text((xn + (xf - xn) * K.ease(K.cl(rv * 2)), ty), num, font=f, fill=txtc)    # the number slides left first,
+        rn = K.cl((rv - 0.5) / 0.5)                                                         # then the name fades in beside it
+        if rn > 0:
+            nc = txtc[:3] + (int(txtc[3] * rn),)
+            d.text((xf + f.getlength(num + '   '), ty), LAB[i], font=f, fill=nc)
     figs = []
     if mode == 'intro' and t >= 3.08:            # 'A beginner can be in layer four': a small happy figure beside bar 4
         P = mix(STAND, ARMS_UP, K.osc(t - 3.2, 1.2)) if t < 6.7 else STAND

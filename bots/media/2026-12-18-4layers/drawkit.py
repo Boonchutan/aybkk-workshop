@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 B = bmap.B; FPS = 24.0
 CW, CH = 1080, 1030; LW = 11
 TOPF = 395                       # floor line in the TOP band
-PYR = [(0.0, 9.73), (10.02, 12.05), (27.36, 29.30), (51.20, 54.20), (100.0, 103.10), (153.29, 155.90)]
+PYR = [(0.0, 9.73), (10.02, 12.36), (27.36, 29.90), (51.20, 54.20), (100.0, 103.42), (153.29, 155.90)]
 WX0, WX1, WD = 95.43, 100.0, 1.3221   # v2 cut 1.32 s of breath before 'The layer four': scenes keep v1 times; 95.43-100 plays a bit faster
 def warp(tn):
     if tn < WX0: return tn
