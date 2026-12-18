@@ -127,6 +127,10 @@ All writing, advice, Reels and builds follow this. Full brief: `bots/direction.m
   class: it stops at the class end, at once on Unpair, a staff sign-out or a removed photo. Boonchu asked students to
   add a photo for check-in, so a photo in a profile is shown there (20 Nov 2026); the upload card says so in all 4
   languages. Never a member code, email, phone, pass or price. It cannot open Admin, /door or /teach.
+  After a fresh check-in (not an "already") the welcome also shows the shala's two asks in the screen's languages and
+  stays 8 s, a tap closes it: don't move your mat yourself, the teacher arranges the space; nothing breakable on the floor (Boonchu,
+  18 Dec 2026; `tipMat`, `tipThings`). The same asks follow every in-person booking popup on /book and a paid booking's
+  (`matNote`), and sit in "Your first class" (`f7`). TH, ZH and RU need a native check; the Thai popup says นะคะ.
   `/teach` can check in, undo, add someone with a started pass and take off its own add (today, in person,
   each saying who in `bkk_bookings.checkin_via`/`checkin_by`); wrong teacher passcodes lock an address out, but a
   browser that signed in before sends its `X-Teacher-Known` mark and is counted on its own (the shala wifi is one address).
