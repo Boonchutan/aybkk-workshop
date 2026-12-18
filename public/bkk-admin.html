@@ -106,16 +106,18 @@
     display:flex;flex-direction:column;align-items:stretch;gap:4px;cursor:pointer}
   .cal .d .n{align-self:flex-start;background:none;border:0;padding:0 2px;min-height:20px;color:#FBF5F9;cursor:pointer;
     font:700 15px/1 'Plex',sans-serif;font-variant-numeric:tabular-nums}
-  .cal .d.moonday{background:rgba(224,181,43,.08)}
-  .cal .d.moonday .n{color:#F2D98A}
+  /* Today is the one box (Boonchu, 18 Dec 2026: a moon day in a box read as today); a moon day shows its moon. */
+  .cal .d.today{background:rgba(224,181,43,.14);box-shadow:inset 0 0 0 1.5px rgba(242,217,138,.55);border-radius:6px}
   .cal .d.today .n{color:#E0B52B}
   .cal .d.was .cl{opacity:.82}
   .cal .ch{display:block;font-weight:700;font-size:10px;line-height:1.2;overflow-wrap:break-word;padding-left:10px;position:relative}
   .cal .ch::before{content:"";position:absolute;left:0;top:3px;width:7px;height:7px;border-radius:50%;background:currentColor}
   .cal .ch b{display:none}
-  .cal .ch.moon{color:#F2D98A;padding-left:14px}
-  .cal .ch.moon::before{width:9px;height:9px;top:1px;background:transparent;box-shadow:inset 0 0 0 1.4px #E0B52B}
-  .cal .ch.moon.full::before{background:#E0B52B}
+  .cal .ch.moon{color:#C9AFCB;padding-left:0}
+  .cal .ch.moon::before{position:static;display:block;width:24px;height:24px;margin:1px 0 3px;background:#0b0610;box-shadow:0 0 0 1.5px rgba(251,245,249,.6)}
+  .cal .ch.moon.full::before{background:radial-gradient(circle at 38% 35%,#FFF8DE,#F2D98A 55%,#D9A93A);box-shadow:0 0 10px rgba(242,217,138,.6)}
+  .cal .legend .ch.moon{display:inline-flex;align-items:center;gap:6px}
+  .cal .legend .ch.moon::before{width:14px;height:14px;margin:0}
   /* One tappable line per class: time, class, booked/places, checked in. */
   .cal .cl{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;min-width:0;margin:0;
     background:none;border:0;border-radius:4px;padding:2px 1px 3px;color:#FBF5F9;font:inherit;text-align:left;cursor:pointer}
@@ -143,8 +145,7 @@
   .wkgrid{display:grid;grid-template-columns:repeat(7,minmax(108px,1fr))}
   .wcol{min-width:0;padding:0 4px 10px;border-left:1px solid rgba(251,245,249,.16);display:flex;flex-direction:column;gap:6px}
   .wcol:first-child{border-left:0}
-  .wcol.moonday{background:rgba(224,181,43,.06)}
-  .wcol.today{background:rgba(224,181,43,.1);border-radius:6px}
+  .wcol.today{background:rgba(224,181,43,.14);box-shadow:inset 0 0 0 1.5px rgba(242,217,138,.55);border-radius:6px}
   .wh{display:block;width:100%;min-height:44px;background:none;border:0;border-bottom:1px solid rgba(251,245,249,.28);
     color:#C9AFCB;font:700 11px/1.2 'Plex',sans-serif;letter-spacing:.12em;text-transform:uppercase;text-align:left;
     padding:6px 3px 8px;cursor:pointer}
