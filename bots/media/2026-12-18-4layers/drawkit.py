@@ -63,7 +63,8 @@ TRAIL = {'？': 0.52, '！': 0.52}  # Noto Sans SC sets these in the left half o
 def inkw(f, txt): return f.getlength(txt) - TRAIL.get(txt[-1], 0) * f.size
 NOGO = ((0, 60, 1080, 150), (290, 405, 730, 1030))      # TITLE and FACE: never ink
 FITK = {'ALL YEAR': 0.75, 'HARD': 0.88, 'ASANAS': 0.88}  # labels inside a drawn shape (calendar header band, the two lines on the rock): CJK is taller than caps
-ZHDY = {'SHALA': -6}             # 道场 sits 4 px lower than SHALA did: on the roof base line (b_s20a) and in the students' hair (c_s30)
+ZHDY = {'SHALA': -6,             # 道场 sits 4 px lower than SHALA did: on the roof base line (b_s20a) and in the students' hair (c_s30)
+        '3-4 TIMES A WEEK': -5}  # 每周3-4次 is taller than the caps: unlifted its ink touched the floor line (c_s46); -5 leaves 5 px (English 3)
 def zh_text(d, txt, x, y, sz):
     """Chinese mode: a label on its centre (x, y); CJK sits with its em box centred where the Montserrat caps were (baseline y + 0.385 size)."""
     zt = LABELS.get(txt, txt)
