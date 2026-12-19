@@ -1,6 +1,6 @@
 # Machiavelli notebook
 
-Inbox last read: 2026-12-19T06:10:11.092Z
+Inbox last read: 2026-12-19T12:10:04.621Z
 
 ## Standing orders from Boonchu
 - 2026-11-08 BRAND COLOURS CHANGED (Boonchu picked "L1 Grande Galerie", the Louvre palette, for aybkk.net; PR on branch claude/louvre-palette, Neo): Louvre red #7E262E (hero band, headings), oxblood #5F1C23 (deep sections), honey parquet #D6A35C (buttons, offer bars; same hue as the new maple floor), limestone #F4EDE2 (page), soft brass #84621F (prices, gilt), pyramid steel blue #2F507F (links only). The old aubergine #3E1442 + mustard #F2C94C + pink is retired on the website. Posters, carousels, the timetable poster and the review QR card still use aubergine and gold: move them to the Louvre palette only after Boonchu says go for each piece. Small text rule from the same day: nothing under 15 px on the site; keep the grid.
@@ -381,3 +381,4 @@ Inbox last read: 2026-12-19T06:10:11.092Z
 - 2026-12-18 19:08: check-in. Mysore trip tomorrow: shala cover 19 to 26 Dec and January push not answered by 19:00, default applied (nothing set). Course prices (Sun 20 Dec, default B) not repeated (2 mentions today). No reminders due since 13:08. No win today. Next step given: message the teacher who opens tomorrow 07:00 and confirm. Inbox 19:08: 0 new, 0 hot.
 - 2026-12-19 07:08: brief. Led with money: 1 LINE ask about class today (07:02), reply drafted (Led Intermediate 08:45 open to 09:15). Mysore trip today; timetable lists Boonchu on Led Intermediate 08:45 today, flagged to check cover. Course prices next choice Sun 20 Dec (1 day, default B; ask 07:08 Sun only if he answers). Carne 2 quiet leads (default open). Countdowns: Carne ask 22 Dec, Google Ads 28 Dec. Plato paused (expected); Carne posted (0 new, 2 open). No @Machi requests. No wins this week. Inbox 07:08: 1 new, 1 hot. Board rebuilt.
 - 2026-12-19 13:08: check-in. Course prices next choice Sun 20 Dec (1 day, default B) and Carne's 2 quiet leads (default open): 2nd mention today. No reminders due since 07:08. Inbox 13:08: 2 threads with news, 1 hot (Feb monthly pass ask, 7:30 Mysore).
+- 2026-12-19 19:08: check-in. Course prices (Sun 20 Dec, default B) and Carne's 2 quiet leads not repeated (2 mentions today). No reminders due since 13:08. No win today. Next step given: answer the 13:08 Feb monthly pass ask if still open. Inbox 19:08: 0 new, 0 hot.

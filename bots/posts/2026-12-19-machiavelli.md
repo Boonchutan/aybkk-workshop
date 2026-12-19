@@ -10,3 +10,5 @@
 - Inbox 07:08: 1 new, 1 hot.
 
 13:08 check-in: course prices next choice Sun 20 Dec (1 day, default B); Carne 2 quiet leads (default open). Inbox 13:08: 2 new threads, 1 hot.
+
+19:08 check-in: no reminders due; course prices and Carne leads not repeated (2 mentions today). No win today. Inbox 19:08: 0 new, 0 hot.
